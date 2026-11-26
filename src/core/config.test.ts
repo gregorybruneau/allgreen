@@ -5,7 +5,7 @@ import type { Project } from './schema.js'
 
 const base: Project = { version: 1, name: 'P', baseUrl: 'https://x.test', browsers: ['chromium', 'firefox'], devices: ['Desktop', 'iPhone 15'] }
 const cfg = (project: Project): string =>
-  compileConfig({ project, plans: [{ slug: 'login' }, { slug: 'home' }], testDir: '/t/tests', outputDir: '/t/out', importFrom: '@playwright/test', reportFile: '/t/out/r.json' })
+  compileConfig({ project, testDir: '/t/tests', outputDir: '/t/out', importFrom: '@playwright/test', reportFile: '/t/out/r.json' })
 
 describe('config', () => {
   it('slugs device names', () => {
@@ -24,6 +24,7 @@ describe('config', () => {
     const src = cfg(base)
     for (const s of ['retries: 1', 'timeout: 120000', 'actionTimeout: 10000', 'navigationTimeout: 30000', 'screenshot: "only-on-failure"', 'trace: "retain-on-failure"', '"/t/out/r.json"'])
       expect(src).toContain(s)
+    expect(src).toContain('viewport: {"width":1440,"height":900}')
     expect(src).toContain('use: { ...devices["iPhone 15"], browserName: "chromium" }')
     expect(ts.transpileModule(src, { reportDiagnostics: true }).diagnostics).toEqual([])
   })

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { ACTION_TIMEOUT_MS, EXPECT_TIMEOUT_MS, NAVIGATION_TIMEOUT_MS, TEST_TIMEOUT_MS } from './constants.js'
-import { supportsBrowser, type DeviceName } from './devices.js'
+import { resolveDevice, supportsBrowser, type DeviceName } from './devices.js'
 import type { BrowserName, Project } from './schema.js'
 
 const J = JSON.stringify
@@ -20,7 +20,6 @@ export function matrix(project: Project): { browser: BrowserName; device: Device
 /** Compiles the project to the source of a `playwright.config.ts` (one Playwright project per supported pair). */
 export function compileConfig(input: {
   project: Project
-  plans: { slug: string }[]
   testDir: string
   outputDir: string
   importFrom: string
@@ -31,7 +30,7 @@ export function compileConfig(input: {
   const pairs = matrix(project).filter((m) => m.supported)
   const projects: string[] = []
   const entry = (name: string, device: DeviceName, browser: BrowserName, extra: string[], useExtra = ''): void => {
-    const spread = device === 'Desktop' ? 'viewport: { width: 1440, height: 900 }' : `...devices[${J(device)}]`
+    const spread = device === 'Desktop' ? `viewport: ${J(resolveDevice('Desktop').viewport)}` : `...devices[${J(device)}]`
     projects.push(
       [
         '    {',

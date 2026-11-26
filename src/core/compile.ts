@@ -53,32 +53,39 @@ function compileStep(step: Step): string[] {
       return [`await expect(page).toHaveURL(${regex(step.path)})`]
     case 'expectTitle':
       return [`await expect(page).toHaveTitle(${regex(step.text)})`]
-    case 'expectValue':
-      return [`await expect(${compileTarget(step.target)}).toHaveValue(${value(step.value)})`]
+    case 'expectValue': {
+      const name = secretRefName(step.value)
+      // A failed toHaveValue prints expected/received; poll with a fixed message keeps secrets out of reports.
+      if (name)
+        return [
+          `await expect.poll(async () => (await ${compileTarget(step.target)}.inputValue()) === (${value(step.value)}), { message: ${J(`value matches secret ${name}`)} }).toBe(true)`,
+        ]
+      return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
+    }
   }
 }
 
 /**
- * Compiles a plan to the source of a `.spec.ts` file. When the Playwright project carries
- * `metadata.storageStatePath` (the login setup project), the test saves its session there.
+ * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
+ * to `metadata.storageStatePath` (set on the setup projects); other specs stay plain Playwright.
  */
-export function compilePlan(input: { slug: string; plan: Plan; locale: Locale; importFrom: string }): string {
+export function compilePlan(input: { isLoginPlan: boolean; plan: Plan; locale: Locale; importFrom: string }): string {
   const { plan, locale, importFrom } = input
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     '',
-    `test(${J(plan.name)}, async ({ page }, testInfo) => {`,
+    `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
   ]
   plan.steps.forEach((step, i) => {
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
     for (const l of compileStep(step)) lines.push(`    ${l}`)
     lines.push('  }, { box: true })')
   })
-  lines.push(
-    '  const storageStatePath = testInfo.project.metadata.storageStatePath',
-    '  if (storageStatePath) await page.context().storageState({ path: storageStatePath })',
-    '})',
-    '',
-  )
+  if (input.isLoginPlan)
+    lines.push(
+      '  const storageStatePath = testInfo.project.metadata.storageStatePath',
+      '  if (storageStatePath) await page.context().storageState({ path: storageStatePath })',
+    )
+  lines.push('})', '')
   return lines.join('\n')
 }

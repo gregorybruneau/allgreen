@@ -5,7 +5,7 @@ import type { Plan } from './schema.js'
 
 const FROM = '@playwright/test'
 const plan = (steps: Plan['steps'], name = 'P'): Plan => ({ version: 1, name, steps })
-const compile = (p: Plan): string => compilePlan({ slug: 'p', plan: p, locale: 'en', importFrom: FROM })
+const compile = (p: Plan): string => compilePlan({ isLoginPlan: false, plan: p, locale: 'en', importFrom: FROM })
 
 function callNames(source: string): string[] {
   const names: string[] = []
@@ -55,6 +55,26 @@ describe('compilePlan', () => {
     expect(source).toContain('••••')
     const lit = compile(plan([{ action: 'fill', target: { by: 'label', text: 'x' }, value: 'a {{PASSWORD}}' }]))
     expect(lit).not.toContain('process.env')
+  })
+
+  it('never prints a secret in a failed value check', () => {
+    const source = compile(plan([{ action: 'expectValue', target: { by: 'label', text: 'Password' }, value: '{{PASSWORD}}' }]))
+    expect(source).not.toContain('toHaveValue')
+    expect(source).toContain('expect.poll(')
+    expect(source).toContain('inputValue()')
+    expect(source).toContain('process.env.ALLGREEN_PASSWORD ?? ""')
+    expect(source).toContain('value matches secret PASSWORD')
+    expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+  })
+
+  it('saves the session only in the login plan spec', () => {
+    const p = plan([{ action: 'goto', path: '/' }])
+    const plain = compile(p)
+    expect(plain).not.toContain('storageState')
+    expect(plain).not.toContain('testInfo')
+    const login = compilePlan({ isLoginPlan: true, plan: p, locale: 'en', importFrom: FROM })
+    expect(login).toContain('testInfo.project.metadata.storageStatePath')
+    expect(ts.transpileModule(login, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
   it('emits every step kind as valid TypeScript with numbered steps', () => {
