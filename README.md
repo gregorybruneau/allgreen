@@ -17,6 +17,7 @@ node dist/cli/main.js --help   # this is the `allgreen` command used below
 
 ## Usage (CLI)
 
+- `allgreen ui [--port <n>] [--no-open]` (or just `allgreen`): start the visual editor on `http://127.0.0.1:4747` (another free port if taken) and open it in the browser. The printed address carries a session token: the server only answers requests from that page, on this machine. `Ctrl-C` stops it.
 - `allgreen init [--name <name>] [--url <url>]`: create `allgreen/` with a project file, an example plan and an empty secrets file. The example plan only checks that the home page shows a heading: it is meant to be edited.
 - `allgreen run [plans...] [--lang en|fr]`: run all plans, or only the named ones (plan file names without `.json`, e.g. `checkout`), on the browser and device matrix. The project's login plan always runs too, first. Exit code `0` if every plan passed, `1` if a plan failed or could not run (for example after a failed login), `2` for a project, secret or browser error.
 - `allgreen export <outDir> [plans...] [--lang en|fr]`: write the plans as standard Playwright tests.

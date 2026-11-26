@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -147,3 +147,34 @@ test('a failed browser download exits 2', async () => {
   })
   expect(r.status).toBe(2)
 }, 120_000)
+
+test('allgreen with no command serves the UI until Ctrl-C', async () => {
+  const child = spawn(process.execPath, [CLI, '--no-open', '--port', '0'], {
+    cwd: await demoCopy(),
+  })
+  try {
+    const url = await new Promise<string>((resolve, reject) => {
+      let out = ''
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString()
+        const m = /Allgreen is running at (\S+)/.exec(out)
+        if (m?.[1]) resolve(m[1])
+      })
+      child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+    })
+    const token = new URL(url).searchParams.get('token') ?? ''
+    const api = await fetch(new URL('/api/project', url), {
+      headers: { 'x-allgreen-token': token },
+    })
+    expect(api.status).toBe(200)
+    expect((await fetch(url)).status).toBe(200)
+  } finally {
+    child.kill('SIGINT')
+  }
+  const code = await new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  expect(code).toBe(0)
+})
+
+test('ui rejects a bad port as a usage error', async () => {
+  expect((await allgreen(await tmp(), ['ui', '--port', 'abc', '--no-open'])).status).toBe(2)
+})

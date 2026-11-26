@@ -20,6 +20,14 @@ export class ProjectFileError extends Error {
   }
 }
 
+/** No plan has this slug. */
+export class PlanNotFoundError extends Error {
+  constructor(public readonly slug: string) {
+    super(`No plan named "${slug}"`)
+    this.name = 'PlanNotFoundError'
+  }
+}
+
 /** Every invalid file of a project, collected in one error. */
 export class ProjectLoadError extends Error {
   constructor(public readonly errors: ProjectFileError[]) {
@@ -34,7 +42,7 @@ export function selectPlans(
   wanted?: string[],
 ): LoadedProject['plans'] {
   const unknown = (wanted ?? []).filter((p) => !plans.some((a) => a.slug === p))
-  if (unknown.length) throw new Error(`Unknown plan: ${unknown.join(', ')}`)
+  if (unknown.length) throw new PlanNotFoundError(unknown.join(', '))
   return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
 }
 
@@ -164,8 +172,9 @@ export async function initProject(
     devices: ['Desktop', 'iPhone 15'],
   })
   if (!parsed.success)
-    throw new Error(
-      `Invalid project: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+    throw new ProjectFileError(
+      join(dir, 'allgreen', 'project.json'),
+      parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     )
   const project = parsed.data
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.

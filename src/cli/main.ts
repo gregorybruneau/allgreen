@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import { basename } from 'node:path'
-import { Command, CommanderError, Option } from 'commander'
+import { fileURLToPath } from 'node:url'
+import { Command, CommanderError, InvalidArgumentError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
+import { startServer } from '../server/server.js'
 import { describeError, formatRun } from './format.js'
+import { openBrowser } from './open-browser.js'
 
 const lang = () =>
   new Option('--lang <locale>', 'language of step phrases and failure messages')
@@ -76,6 +79,27 @@ program
         })
       }),
   )
+
+program
+  .command('ui', { isDefault: true })
+  .description('open the visual editor in the browser (the default command)')
+  .option('--port <n>', 'port to listen on (another free one if taken)', (v) => {
+    if (!/^\d+$/.test(v) || Number(v) > 65535) throw new InvalidArgumentError('Not a port number.')
+    return Number(v)
+  })
+  .option('--no-open', 'do not open the browser')
+  .action(async (o: { port?: number; open: boolean }) => {
+    const server = await startServer({
+      dir,
+      port: o.port,
+      uiDir: fileURLToPath(new URL('../ui/', import.meta.url)),
+    })
+    console.log(`Allgreen is running at ${server.url}\nPress Ctrl-C to stop it.`)
+    if (o.open) openBrowser(server.url)
+    const stop = () => void server.close().finally(() => process.exit(0))
+    process.once('SIGINT', stop)
+    process.once('SIGTERM', stop)
+  })
 
 program.parseAsync().catch((e: unknown) => {
   if (e instanceof CommanderError && e.exitCode === 0) return // --help, --version

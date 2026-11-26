@@ -6,6 +6,7 @@ import { writeFileAtomic } from './atomic.js'
 import {
   parseData,
   parseText,
+  PlanNotFoundError,
   planSlugs,
   projectIssues,
   ProjectFileError,
@@ -21,13 +22,7 @@ import {
 } from './schema.js'
 import { loadSecrets, secretRefs } from './secrets.js'
 
-/** No plan has this slug. */
-export class PlanNotFoundError extends Error {
-  constructor(public readonly slug: string) {
-    super(`No plan named "${slug}"`)
-    this.name = 'PlanNotFoundError'
-  }
-}
+export { PlanNotFoundError }
 
 /** A plan or project file changed on disk since the caller read it. */
 export class VersionConflictError extends Error {

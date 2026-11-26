@@ -7,7 +7,8 @@ import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
-import { loadProject, selectPlans } from './project-files.js'
+import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
+import type { Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { loadSecrets, missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
 
@@ -58,6 +59,25 @@ export function newRunId(): string {
   return new Date().toISOString().replace(/[:.]/g, '-')
 }
 
+/** What {@link runProject} checks before running anything: valid project, known plans, defined secrets; throws like it. */
+export async function prepareRun(
+  dir: string,
+  wanted?: string[],
+): Promise<{ project: Project; plans: LoadedProject['plans']; secrets: Record<string, string> }> {
+  const loaded = await loadProject(dir)
+  const plans = selectPlans(loaded, wanted)
+  const secrets = await loadSecrets(dir)
+  const missing = missingSecrets(
+    secretRefs(
+      loaded.project,
+      plans.map((p) => p.plan),
+    ),
+    secrets,
+  )
+  if (missing.length) throw new MissingSecretsError(missing)
+  return { project: loaded.project, plans, secrets }
+}
+
 /**
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
  * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
@@ -67,18 +87,7 @@ export async function runProject(
   opts: { plans?: string[]; locale?: Locale; id?: string } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
-  const loaded = await loadProject(dir)
-  const { project } = loaded
-  const plans = selectPlans(loaded, opts.plans)
-  const secrets = await loadSecrets(dir)
-  const missing = missingSecrets(
-    secretRefs(
-      project,
-      plans.map((p) => p.plan),
-    ),
-    secrets,
-  )
-  if (missing.length) throw new MissingSecretsError(missing)
+  const { project, plans, secrets } = await prepareRun(dir, opts.plans)
 
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)

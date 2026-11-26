@@ -1,0 +1,332 @@
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { request } from 'node:http'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { startServer } from '../src/server/server.js'
+import { serveDemo } from './helpers/serve-demo.js'
+
+const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
+const PASSWORD = 'allgreen-demo'
+
+let site: Awaited<ReturnType<typeof serveDemo>>
+let uiDir: string
+const dirs: string[] = []
+const closers: (() => Promise<void>)[] = []
+/** Every response body, to check that no secret value ever leaves the server. */
+const bodies: string[] = []
+
+beforeAll(async () => {
+  site = await serveDemo()
+  uiDir = await mkdtemp(join(tmpdir(), 'allgreen-ui-'))
+  dirs.push(uiDir)
+  await writeFile(join(uiDir, 'index.html'), '<!doctype html><title>Allgreen UI</title>')
+})
+afterAll(async () => {
+  await Promise.all(closers.map((c) => c()))
+  await site.close()
+  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })))
+  for (const b of bodies) expect(b).not.toContain(PASSWORD)
+})
+
+/** Temp copy of the demo project (chromium Desktop only), pointing at the demo site. */
+async function demoCopy(opts: { secrets?: boolean; plans?: Record<string, unknown> } = {}) {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(dir)
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  }) // a git-ignored local file must not leak in
+  const file = join(dir, 'allgreen', 'project.json')
+  const project = {
+    ...JSON.parse(await readFile(file, 'utf8')),
+    baseUrl: site.url,
+    browsers: ['chromium'],
+    devices: ['Desktop'],
+  }
+  await writeFile(file, JSON.stringify(project))
+  if (opts.secrets !== false)
+    await writeFile(join(dir, 'allgreen', 'secrets.local.json'), JSON.stringify({ PASSWORD }))
+  for (const [slug, plan] of Object.entries(opts.plans ?? {}))
+    await writeFile(
+      join(dir, 'allgreen', 'plans', `${slug}.json`),
+      JSON.stringify({ version: 1, name: slug, ...(plan as object) }),
+    )
+  return dir
+}
+
+type Res = { status: number; headers: Record<string, string | string[] | undefined>; body: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- test responses are checked field by field
+
+/** Starts a server on a free port; `call` sends a raw request (no client-side URL normalisation, any Host). */
+async function serve(dir: string, port = 0) {
+  const s = await startServer({ dir, port, uiDir })
+  closers.push(s.close)
+  const { port: bound } = new URL(s.url)
+  const call = (
+    method: string,
+    path: string,
+    opts: { body?: unknown; raw?: string; headers?: Record<string, string>; token?: boolean } = {},
+  ) =>
+    new Promise<Res>((resolve, reject) => {
+      const payload = opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body))
+      const req = request(
+        {
+          host: '127.0.0.1',
+          port: bound,
+          method,
+          path,
+          headers: {
+            ...(opts.token === false ? {} : { 'x-allgreen-token': s.token }),
+            ...(payload ? { 'content-type': 'application/json' } : {}),
+            ...opts.headers,
+          },
+        },
+        (res) => {
+          const chunks: Buffer[] = []
+          res.on('data', (c: Buffer) => chunks.push(c))
+          res.on('end', () => {
+            const raw = Buffer.concat(chunks)
+            bodies.push(raw.toString('latin1'))
+            const json = String(res.headers['content-type']).startsWith('application/json')
+            resolve({
+              status: res.statusCode ?? 0,
+              headers: res.headers,
+              body: json ? JSON.parse(raw.toString()) : raw,
+            })
+          })
+        },
+      )
+      req.on('error', reject)
+      req.end(payload)
+    })
+  return { ...s, port: Number(bound), call }
+}
+
+/** Polls a run until it is no longer running. */
+async function settle(call: Awaited<ReturnType<typeof serve>>['call'], id: string) {
+  for (;;) {
+    const r = await call('GET', `/api/runs/${id}`)
+    if (r.body.status !== 'running') return r
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+}
+
+test('rejects requests without token, foreign Host or foreign Origin', async () => {
+  const dir = await demoCopy()
+  const { call, port, url } = await serve(dir)
+  expect(url).toMatch(new RegExp(`^http://127\\.0\\.0\\.1:${port}/\\?token=[0-9a-f]{64}$`))
+  const plan = join(dir, 'allgreen', 'plans', 'login.json')
+  const before = await readFile(plan, 'utf8')
+  const write = { body: { plan: { version: 1, name: 'x', steps: [] }, version: 'x' } }
+  const refused: Parameters<typeof call>[2][] = [
+    { ...write, token: false },
+    { ...write, headers: { 'x-allgreen-token': '0'.repeat(64) } },
+    { ...write, headers: { host: `evil.example:${port}` } },
+    { ...write, headers: { origin: 'http://evil.example' } },
+  ]
+  for (const opts of refused) {
+    const r = await call('PUT', '/api/plans/login', opts)
+    expect(r.status).toBe(403)
+    expect(r.body.error).toBe('forbidden')
+  }
+  expect((await call('PUT', '/api/plans/x', { ...write, token: false })).status).toBe(403)
+  expect(existsSync(join(dir, 'allgreen', 'plans', 'x.json'))).toBe(false)
+  expect(await readFile(plan, 'utf8')).toBe(before)
+  expect((await call('GET', '/', { headers: { host: `evil.example:${port}` } })).status).toBe(403)
+  // A cross-site form post cannot send JSON.
+  expect(
+    (
+      await call('POST', '/api/plans', {
+        headers: { 'content-type': 'text/plain' },
+        body: { name: 'x' },
+      })
+    ).status,
+  ).toBe(415)
+  const big = await call('POST', '/api/plans', { raw: JSON.stringify({ name: 'x'.repeat(3e6) }) })
+  expect(big.status).toBe(413)
+  expect((await call('GET', '/api/project', { token: false })).headers['cache-control']).toBe(
+    'no-store',
+  )
+  const home = await call('GET', '/', { token: false })
+  expect(home.status).toBe(200)
+  expect(home.headers['content-security-policy']).toContain("default-src 'self'")
+  expect(home.headers['access-control-allow-origin']).toBeUndefined()
+  expect((await call('GET', '/plans/login', { token: false })).body.toString()).toContain(
+    'Allgreen UI',
+  ) // UI routes fall back to index.html
+  expect((await call('GET', '/missing.js', { token: false })).status).toBe(404)
+  const outside = await call('GET', '/..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd', { token: false })
+  expect(outside.status).toBe(404)
+})
+
+test('falls back to a free port', async () => {
+  const blocker = createServer()
+  await new Promise<void>((resolve) => {
+    blocker.once('error', () => resolve()) // 4747 already taken on this machine: fine too
+    blocker.listen(4747, '127.0.0.1', resolve)
+  })
+  try {
+    const { port, call } = await serve(await demoCopy(), 4747)
+    expect(port).not.toBe(4747)
+    expect((await call('GET', '/api/devices')).status).toBe(200)
+  } finally {
+    await new Promise((resolve) => blocker.close(resolve))
+  }
+})
+
+test('API round trip: project, plans, secrets, devices', async () => {
+  const { call } = await serve(await demoCopy())
+  const project = await call('GET', '/api/project')
+  expect(project.status).toBe(200)
+  expect(project.headers['cache-control']).toBe('no-store')
+  expect(project.body.project.name).toBeDefined()
+  expect(project.body.plans.map((p: { slug: string }) => p.slug)).toContain('login')
+
+  const created = await call('POST', '/api/plans', { body: { name: 'My plan' } })
+  expect(created.status).toBe(200)
+  expect(created.body.slug).toBe('my-plan')
+  const read = await call('GET', '/api/plans/my-plan')
+  expect(read.body).toEqual({
+    plan: expect.objectContaining({ name: 'My plan' }),
+    version: created.body.version,
+  })
+  const plan = { ...read.body.plan, name: 'Renamed' }
+  const saved = await call('PUT', '/api/plans/my-plan', {
+    body: { plan, version: read.body.version },
+  })
+  expect(saved.status).toBe(200)
+  expect(saved.body.version).not.toBe(read.body.version)
+  const stale = await call('PUT', '/api/plans/my-plan', {
+    body: { plan, version: read.body.version },
+  })
+  expect(stale.status).toBe(409)
+  expect(stale.body.error).toBe('conflict')
+  const invalid = await call('PUT', '/api/plans/my-plan', {
+    body: { plan: { version: 1, steps: [] }, version: saved.body.version },
+  })
+  expect(invalid.status).toBe(422)
+  expect(invalid.body).toMatchObject({ error: 'invalid', issues: expect.any(Array) })
+  expect(invalid.body.file).toContain('my-plan.json')
+  expect((await call('DELETE', '/api/plans/my-plan')).status).toBe(204)
+  expect((await call('GET', '/api/plans/my-plan')).status).toBe(404)
+  expect((await call('DELETE', '/api/plans/my-plan')).body.error).toBe('notFound')
+
+  const p = project.body
+  const savedProject = await call('PUT', '/api/project', {
+    body: { project: { ...p.project, name: 'Renamed' }, version: p.projectVersion },
+  })
+  expect(savedProject.status).toBe(200)
+  expect(
+    (await call('PUT', '/api/project', { body: { project: p.project, version: p.projectVersion } }))
+      .body.error,
+  ).toBe('conflict')
+
+  expect((await call('GET', '/api/secrets')).body).toEqual([{ name: 'PASSWORD', set: true }])
+  expect((await call('PUT', '/api/secrets/TOKEN', { body: { value: 'abc' } })).status).toBe(204)
+  expect((await call('PUT', '/api/secrets/bad-name', { body: { value: 'x' } })).status).toBe(422)
+  expect((await call('GET', '/api/secrets')).body).toContainEqual({ name: 'TOKEN', set: true })
+  // A malformed body must not be echoed back (it may hold a secret value).
+  const malformed = await call('PUT', '/api/secrets/TOKEN', { raw: `{"value": "${PASSWORD}` })
+  expect(malformed.status).toBe(400)
+
+  const devices = (await call('GET', '/api/devices')).body
+  expect(devices[0]).toEqual({ name: 'Desktop', mobile: false })
+  expect(devices).toContainEqual({ name: 'iPhone 15', mobile: true })
+  expect((await call('GET', '/api/nope')).status).toBe(404)
+})
+
+test('init creates a project in an empty folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(dir)
+  const { call } = await serve(dir)
+  expect((await call('GET', '/api/project')).body).toEqual({ project: null, plans: [] })
+  const bad = await call('POST', '/api/project/init', { body: { name: 'Shop', baseUrl: 'foo' } })
+  expect(bad.status).toBe(422)
+  const body = { name: 'Shop', baseUrl: 'http://localhost:9' }
+  expect((await call('POST', '/api/project/init', { body })).status).toBe(204)
+  expect((await call('GET', '/api/project')).body.project.name).toBe('Shop')
+  expect((await call('POST', '/api/project/init', { body })).body.error).toBe('conflict')
+})
+
+test('run errors are typed', async () => {
+  const missing = await serve(await demoCopy({ secrets: false }))
+  const r = await missing.call('POST', '/api/runs', { body: { locale: 'en' } })
+  expect(r.status).toBe(422)
+  expect(r.body).toMatchObject({ error: 'missingSecrets', names: ['PASSWORD'] })
+  expect(
+    (await missing.call('POST', '/api/runs', { body: { locale: 'en', plans: ['nope'] } })).status,
+  ).toBe(404)
+
+  const empty = await mkdtemp(join(tmpdir(), 'allgreen-nobrowsers-'))
+  dirs.push(empty)
+  const { call } = await serve(await demoCopy())
+  const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
+  process.env.PLAYWRIGHT_BROWSERS_PATH = empty
+  try {
+    const started = await call('POST', '/api/runs', { body: { locale: 'en' } })
+    expect(started.status).toBe(200)
+    const second = await call('POST', '/api/runs', { body: { locale: 'en' } })
+    expect(second.status).toBe(409)
+    expect(second.body).toMatchObject({ error: 'runInProgress', runId: started.body.id })
+    const listed = (await call('GET', '/api/runs')).body
+    expect(listed[0]).toMatchObject({ id: started.body.id, status: 'running' })
+    const done = await settle(call, started.body.id)
+    expect(done.body).toMatchObject({
+      status: 'failedToStart',
+      error: { error: 'browsersMissing', browsers: ['chromium'] },
+    })
+  } finally {
+    if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH
+    else process.env.PLAYWRIGHT_BROWSERS_PATH = saved
+  }
+})
+
+test('a full run goes from running to done, and serves failure screenshots', async () => {
+  const dir = await demoCopy({
+    plans: {
+      ambiguous: {
+        steps: [
+          { action: 'goto', path: '/shop.html' },
+          { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+        ],
+      },
+    },
+  })
+  const { call, token } = await serve(dir)
+  const good = await call('POST', '/api/runs', {
+    body: { locale: 'en', plans: ['add-to-cart', 'checkout'] },
+  })
+  expect((await call('GET', `/api/runs/${good.body.id}`)).body).toEqual({ status: 'running' })
+  const done = (await settle(call, good.body.id)).body
+  expect(done).toMatchObject({ status: 'done', id: good.body.id, summary: { ok: true } })
+  expect((await call('GET', '/api/runs')).body[0]).toMatchObject({
+    id: good.body.id,
+    status: 'done',
+  })
+
+  const bad = await call('POST', '/api/runs', { body: { locale: 'fr', plans: ['ambiguous'] } })
+  const failed = (await settle(call, bad.body.id)).body
+  const shot = failed.cells.find((c: { plan: string }) => c.plan === 'ambiguous').failure.screenshot
+  const files = `/api/runs/${bad.body.id}/files`
+  const png = await call('GET', `${files}/${shot}`)
+  expect(png.status).toBe(200)
+  expect(png.headers['content-type']).toBe('image/png')
+  expect((await call('GET', `${files}/${shot}?token=${token}`, { token: false })).status).toBe(200)
+  const other = (await serve(dir)).token
+  expect((await call('GET', `${files}/${shot}?token=${other}`, { token: false })).status).toBe(403)
+  for (const path of [
+    `${files}/../../secrets.local.json`,
+    `${files}/..%2F..%2F..%2Fallgreen%2Fsecrets.local.json`,
+    `${files}/%2e%2e/%2e%2e/%2e%2e/allgreen/secrets.local.json`,
+    `${files}/%E0%A4%A`,
+    `${files}/a%00b`,
+    `/api/runs/nope/files/result.json`,
+  ]) {
+    const r = await call('GET', path)
+    expect(r.status, path).toBe(404)
+  }
+  expect((await call('GET', '/api/runs/2020-01-01T00-00-00-000Z')).status).toBe(404)
+})
