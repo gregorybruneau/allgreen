@@ -4,8 +4,10 @@ import { useToast } from '@nuxt/ui/composables'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api.js'
+import { errorText, focusFailure } from '../errors.js'
 
-const { t } = useI18n()
+const i18n = useI18n()
+const { t } = i18n
 const toast = useToast()
 const secrets = ref<{ name: string; set: boolean }[]>()
 const drafts = reactive<Record<string, string>>({})
@@ -14,7 +16,7 @@ const failure = ref('')
 const load = async () => {
   secrets.value = await api('GET', '/api/secrets')
 }
-onMounted(() => load().catch((e: Error) => (failure.value = e.message)))
+onMounted(() => load().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 
 async function put(name: string, value: string) {
   failure.value = ''
@@ -24,7 +26,8 @@ async function put(name: string, value: string) {
     await load()
     toast.add({ title: t(value ? 'secrets.saved' : 'secrets.cleared', { name }), color: 'success' })
   } catch (e) {
-    failure.value = (e as Error).message
+    failure.value = errorText(e, i18n)
+    await focusFailure()
   }
 }
 </script>
@@ -37,7 +40,10 @@ async function put(name: string, value: string) {
     class="mt-6"
     color="error"
     variant="subtle"
-    :title="t('common.failed', { message: failure })"
+    :title="failure"
+    role="alert"
+    tabindex="-1"
+    data-failure
   />
   <p v-if="!secrets" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="!secrets.length" class="mt-8 text-muted">{{ t('secrets.empty') }}</p>

@@ -67,6 +67,9 @@ test.describe('an empty folder', () => {
     await page.goto(app.url)
     await expect(page.getByRole('heading', { name: 'Create your project' })).toBeVisible()
     await checkA11y(page)
+    await page.getByRole('button', { name: 'Create project' }).click() // nothing filled in
+    await expect(page.getByLabel('Project name')).toBeFocused()
+    await expect(page.getByText('Enter a name of 1 to 120 characters.')).toBeVisible()
     await page.getByLabel('Project name').fill('My shop')
     await page.getByLabel('Site address').fill('https://shop.example')
     await page.getByRole('button', { name: 'Create project' }).click()
@@ -88,6 +91,7 @@ test('a bad site address shows an error under the field; a good one is saved', a
   await editAddress(page, 'ftp://x')
   const field = page.getByLabel('Site address')
   await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(field).toBeFocused() // a failed save takes the keyboard to the first wrong field
   await expect(page.getByText('Enter a full web address')).toBeVisible()
   await field.fill('https://shop.example/')
   await page.getByRole('button', { name: 'Save' }).click()
@@ -140,5 +144,16 @@ test('a project file that cannot be read is explained in plain words', async ({ 
   await expect(page.getByText('The project file has problems')).toBeVisible()
   await expect(page.getByText('not written correctly')).toBeVisible()
   expect(await page.locator('main').innerText()).not.toMatch(/JSON|selector|locator|CSS/i)
+  await checkA11y(page)
+})
+
+test('a page left open across a restart says how to get back in', async ({ page, app }) => {
+  await page.goto(app.url)
+  await expect(nav(page)).toBeVisible()
+  await page.evaluate(() => sessionStorage.setItem('allgreen.token', 'from-an-earlier-run'))
+  await page.reload()
+  const alert = page.getByRole('alert').filter({ hasText: 'allgreen ui' })
+  await expect(alert).toBeVisible()
+  await expect(alert).not.toContainText('Forbidden')
   await checkA11y(page)
 })

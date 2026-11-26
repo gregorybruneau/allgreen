@@ -12,7 +12,22 @@ export default {
   common: {
     save: 'Save',
     loading: 'Loading…',
-    failed: 'Something went wrong: {message}',
+    loadFailed: 'This page could not be loaded',
+  },
+  errors: {
+    forbidden:
+      'This page lost its link to Allgreen, which was probably restarted. Open the address that the allgreen ui command printed in the terminal.',
+    network:
+      'Allgreen is not answering: it may have stopped. Start it again with allgreen ui, then open the address it prints.',
+    notFound: 'This no longer exists: it may have been deleted or renamed. Reload the page.',
+    exists: 'This folder already has an Allgreen project. Reload the page.',
+    tooLarge: 'This is too large to save (over 1 MB).',
+    request: 'Allgreen could not understand this request. Reload the page and try again.',
+    runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
+    missingSecrets: 'Some secrets have no value yet: {names}. Give them one on the Secrets page.',
+    invalid: 'Some values are not valid.',
+    internal: 'Allgreen hit an unexpected problem: {message}',
+    field: 'This setting is not valid: {field}.',
   },
   conflict: {
     title: 'Changed elsewhere',

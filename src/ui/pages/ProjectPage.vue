@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { BrowserName, Project } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
 import ReloadBanner from '../components/ReloadBanner.vue'
+import { errorText, issueText } from '../errors.js'
 import { useFormErrors } from '../form-errors.js'
 import { inspection, reloadProject } from '../project.js'
 
@@ -15,7 +16,8 @@ const BROWSERS = [
   { label: 'WebKit', value: 'webkit', description: 'Safari' },
 ]
 
-const { t } = useI18n()
+const i18n = useI18n()
+const { t } = i18n
 const toast = useToast()
 const { errors, other, clear, show } = useFormErrors([
   'name',
@@ -37,6 +39,7 @@ const form = reactive({
   loginPlan: NONE,
 })
 const conflict = ref(false)
+const loadFailure = ref('')
 const busy = ref(false)
 const devices = ref<{ name: string; mobile: boolean }[]>([])
 const secretNames = ref<string[]>([])
@@ -60,10 +63,13 @@ onMounted(() =>
   Promise.all([
     api<typeof devices.value>('GET', '/api/devices'),
     api<{ name: string }[]>('GET', '/api/secrets'),
-  ]).then(([d, s]) => {
-    devices.value = d
-    secretNames.value = s.map((x) => x.name)
-  }, show),
+  ]).then(
+    ([d, s]) => {
+      devices.value = d
+      secretNames.value = s.map((x) => x.name)
+    },
+    (e: unknown) => (loadFailure.value = errorText(e, i18n)),
+  ),
 )
 
 const deviceItems = computed(() =>
@@ -101,7 +107,7 @@ async function save() {
     toast.add({ title: t('project.saved'), color: 'success', icon: 'i-lucide-circle-check' })
   } catch (e) {
     if (e instanceof ApiError && e.code === 'conflict') conflict.value = true
-    else show(e)
+    else await show(e)
   } finally {
     busy.value = false
   }
@@ -119,17 +125,28 @@ async function reload() {
   <p class="mt-2 text-muted">{{ t('project.intro') }}</p>
   <ReloadBanner v-if="conflict" class="mt-6" @reload="reload" />
   <UAlert
+    v-if="loadFailure"
+    class="mt-6"
+    color="error"
+    variant="subtle"
+    icon="i-lucide-circle-alert"
+    :title="t('common.loadFailed')"
+    :description="loadFailure"
+    role="alert"
+  />
+  <UAlert
     v-if="inspection?.projectError"
     class="mt-6"
     color="error"
     variant="subtle"
     icon="i-lucide-file-warning"
     :title="t('project.broken')"
+    role="alert"
   >
     <template #description>
       <ul class="list-disc pl-5">
         <li v-for="i in inspection.projectError.issues" :key="i.path + i.message">
-          {{ i.path ? i.message : t('project.unreadable') }}
+          {{ issueText(i, i18n) }}
         </li>
       </ul>
     </template>
@@ -206,6 +223,9 @@ async function reload() {
       icon="i-lucide-circle-alert"
       :title="t('project.notSaved')"
       :description="other.join(' ')"
+      role="alert"
+      tabindex="-1"
+      data-failure
     />
     <div>
       <UButton type="submit" :loading="busy" icon="i-lucide-save">{{ t('common.save') }}</UButton>

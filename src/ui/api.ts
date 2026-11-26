@@ -72,18 +72,19 @@ export function fileUrl(runId: string, path: string): string {
 
 /**
  * Splits an `invalid` answer's issues between the form `fields` (an issue path `devices.2` goes to `devices`) and
- * the `other` messages. The first message per field wins.
+ * the `other` issues. The first message per field wins.
  */
 export function fieldErrors(
   e: ApiError,
   fields: string[],
-): { fields: Record<string, string>; other: string[] } {
+): { fields: Record<string, string>; other: FileIssues['issues'] } {
   const files = (e.details.errors ?? [e.details]) as Partial<FileIssues>[]
-  const result = { fields: {} as Record<string, string>, other: [] as string[] }
-  for (const { path, message } of files.flatMap((f) => f.issues ?? [])) {
+  const result = { fields: {} as Record<string, string>, other: [] as FileIssues['issues'] }
+  for (const issue of files.flatMap((f) => f.issues ?? [])) {
+    const { path, message } = issue
     const field = fields.find((f) => path === f || path.startsWith(`${f}.`))
     if (field) result.fields[field] ??= message
-    else result.other.push(message)
+    else result.other.push(issue)
   }
   return result
 }

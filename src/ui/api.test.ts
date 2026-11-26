@@ -91,7 +91,7 @@ describe('api', () => {
     })
     expect(fieldErrors(e, ['devices', 'basicAuth.username'])).toEqual({
       fields: { devices: 'Unknown device name', 'basicAuth.username': 'Too short' },
-      other: ['Required'],
+      other: [{ path: 'steps', message: 'Required' }],
     })
   })
 

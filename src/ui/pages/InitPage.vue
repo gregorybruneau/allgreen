@@ -23,7 +23,7 @@ async function create() {
     await reloadProject()
     toast.add({ title: t('init.created'), color: 'success', icon: 'i-lucide-circle-check' })
   } catch (e) {
-    show(e)
+    await show(e)
   } finally {
     busy.value = false
   }
@@ -45,7 +45,16 @@ async function create() {
     >
       <UInput v-model="state.baseUrl" class="w-full" inputmode="url" autocomplete="url" />
     </UFormField>
-    <UAlert v-for="m in other" :key="m" color="error" variant="subtle" :title="m" />
+    <UAlert
+      v-for="m in other"
+      :key="m"
+      color="error"
+      variant="subtle"
+      :title="m"
+      role="alert"
+      tabindex="-1"
+      data-failure
+    />
     <div>
       <UButton type="submit" :loading="busy" icon="i-lucide-folder-plus">
         {{ t('init.create') }}

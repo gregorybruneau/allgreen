@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { createI18n } from 'vue-i18n'
+import { ApiError } from './api.js'
+import { errorText, issueText } from './errors.js'
+import en from './i18n/en.js'
+import fr from './i18n/fr.js'
+
+const i18n = (locale: 'en' | 'fr') =>
+  createI18n({ legacy: false, locale, messages: { en, fr } }).global
+const err = (code: string, details = {}) => new ApiError(400, code, 'raw server text', details)
+
+describe('errorText', () => {
+  it.each([
+    ['forbidden', 'allgreen ui'],
+    ['notFound', 'no longer exists'],
+    ['exists', 'already has an Allgreen project'],
+    ['tooLarge', '1 MB'],
+    ['badRequest', 'could not understand'],
+    ['unsupportedMediaType', 'could not understand'],
+    ['runInProgress', 'already in progress'],
+    ['invalid', 'not valid'],
+  ])('translates %s without the raw server text', (code, text) => {
+    const message = errorText(err(code), i18n('en'))
+    expect(message).toContain(text)
+    expect(message).not.toContain('raw server text')
+  })
+
+  it('names the secrets that have no value', () => {
+    expect(errorText(err('missingSecrets', { names: ['A', 'B_2'] }), i18n('en'))).toContain(
+      'A, B_2',
+    )
+  })
+
+  it('says the server may have stopped when the request never got an answer', () => {
+    expect(errorText(new TypeError('Failed to fetch'), i18n('en'))).toContain('allgreen ui')
+  })
+
+  it('keeps the raw text only for an internal error', () => {
+    expect(errorText(err('internal'), i18n('en'))).toContain('raw server text')
+    expect(errorText(new Error('boom'), i18n('en'))).toContain('boom')
+  })
+
+  it('speaks French', () => {
+    const fr = i18n('fr')
+    expect(errorText(err('forbidden'), fr)).toContain('allgreen ui')
+    expect(errorText(err('forbidden'), fr)).not.toBe(errorText(err('forbidden'), i18n('en')))
+    expect(errorText(new TypeError('Failed to fetch'), fr)).toMatch(/répond/)
+    expect(errorText(err('missingSecrets', { names: ['A'] }), fr)).toContain('A')
+  })
+})
+
+describe('issueText', () => {
+  it('uses the field message when there is one', () => {
+    expect(issueText({ path: 'devices.3', message: 'Unknown device name' }, i18n('en'))).toBe(
+      en.project.invalid.devices,
+    )
+    expect(issueText({ path: 'baseUrl', message: 'x' }, i18n('fr'))).toBe(
+      fr.project.invalid.baseUrl,
+    )
+  })
+
+  it('names any other setting in plain words, never the raw message', () => {
+    const text = issueText({ path: 'basicAuth.extra', message: 'Unrecognized key' }, i18n('en'))
+    expect(text).toContain('basicAuth › extra')
+    expect(text).not.toContain('Unrecognized')
+  })
+
+  it('explains an unreadable file', () => {
+    expect(issueText({ path: '', message: 'Unexpected end of JSON input' }, i18n('fr'))).toBe(
+      fr.project.unreadable,
+    )
+  })
+})

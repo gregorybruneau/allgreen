@@ -1,0 +1,51 @@
+import { nextTick } from 'vue'
+import { ApiError } from './api.js'
+
+/** The translation functions errors need (vue-i18n's `useI18n()` or `i18n.global`). */
+export type Translate = {
+  t: (key: string, named?: Record<string, unknown>) => string
+  te: (key: string) => boolean
+}
+
+const CODES: Record<string, string> = {
+  forbidden: 'errors.forbidden',
+  notFound: 'errors.notFound',
+  exists: 'errors.exists',
+  tooLarge: 'errors.tooLarge',
+  badRequest: 'errors.request',
+  unsupportedMediaType: 'errors.request',
+  runInProgress: 'errors.runInProgress',
+  conflict: 'conflict.text',
+  invalid: 'errors.invalid',
+}
+
+/** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */
+export function errorText(e: unknown, { t }: Translate): string {
+  if (e instanceof TypeError) return t('errors.network') // fetch never got an answer
+  if (e instanceof ApiError) {
+    if (e.code === 'missingSecrets')
+      return t('errors.missingSecrets', { names: ((e.details.names as string[]) ?? []).join(', ') })
+    const key = CODES[e.code]
+    if (key) return t(key)
+  }
+  return t('errors.internal', { message: e instanceof Error ? e.message : String(e) })
+}
+
+/** One issue of a project file: the field's own message if it has one, else the setting named in plain words. */
+export function issueText(issue: { path: string; message: string }, { t, te }: Translate): string {
+  if (!issue.path) return t('project.unreadable')
+  const key = `project.invalid.${issue.path
+    .split('.')
+    .filter((p) => !/^\d+$/.test(p))
+    .pop()}`
+  return te(key) ? t(key) : t('errors.field', { field: issue.path.split('.').join(' › ') })
+}
+
+/** After a failed save: moves the keyboard to the first wrong field, else to the failure alert (`data-failure`). */
+export async function focusFailure(): Promise<void> {
+  await nextTick()
+  const el =
+    document.querySelector<HTMLElement>('main [aria-invalid="true"]') ??
+    document.querySelector<HTMLElement>('main [data-failure]')
+  el?.focus()
+}

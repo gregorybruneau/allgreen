@@ -16,7 +16,23 @@ export default {
   common: {
     save: 'Enregistrer',
     loading: 'Chargement…',
-    failed: 'Un problème est survenu : {message}',
+    loadFailed: 'Cette page n’a pas pu être chargée',
+  },
+  errors: {
+    forbidden:
+      'Cette page a perdu son lien avec Allgreen, qui a sans doute été relancé. Ouvrez l’adresse affichée dans le terminal par la commande allgreen ui.',
+    network:
+      'Allgreen ne répond pas\u00a0: il s’est peut-être arrêté. Relancez-le avec allgreen ui, puis ouvrez l’adresse qu’il affiche.',
+    notFound: 'Ceci n’existe plus\u00a0: peut-être supprimé ou renommé. Rechargez la page.',
+    exists: 'Ce dossier a déjà un projet Allgreen. Rechargez la page.',
+    tooLarge: 'C’est trop volumineux pour être enregistré (plus de 1\u00a0Mo).',
+    request: 'Allgreen n’a pas compris cette demande. Rechargez la page et réessayez.',
+    runInProgress: 'Une exécution est déjà en cours. Attendez qu’elle se termine, puis réessayez.',
+    missingSecrets:
+      'Des secrets n’ont pas encore de valeur\u00a0: {names}. Donnez-leur une valeur dans la page Secrets.',
+    invalid: 'Certaines valeurs ne sont pas valides.',
+    internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
+    field: 'Ce réglage n’est pas valide\u00a0: {field}.',
   },
   conflict: {
     title: 'Modifié ailleurs',

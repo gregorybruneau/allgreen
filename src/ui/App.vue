@@ -2,12 +2,14 @@
 import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { errorText } from './errors.js'
 import InitPage from './pages/InitPage.vue'
 import { inspection, reloadProject } from './project.js'
 
-const { t, locale } = useI18n()
+const i18n = useI18n()
+const { t, locale } = i18n
 const failure = ref('')
-onMounted(() => reloadProject().catch((e: Error) => (failure.value = e.message)))
+onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 
 const links = computed(() => [
   { label: t('nav.plans'), icon: 'i-lucide-list-checks', to: '/' },
@@ -58,7 +60,9 @@ const languages = [
             color="error"
             variant="subtle"
             icon="i-lucide-circle-alert"
-            :title="t('common.failed', { message: failure })"
+            :title="t('common.loadFailed')"
+            :description="failure"
+            role="alert"
           />
           <p v-else-if="!inspection" class="text-muted">{{ t('common.loading') }}</p>
           <InitPage v-else-if="!inspection.project && !inspection.projectError" />
