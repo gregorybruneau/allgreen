@@ -31,14 +31,28 @@ export function errorText(e: unknown, { t }: Translate): string {
   return t('errors.internal', { message: e instanceof Error ? e.message : String(e) })
 }
 
-/** One issue of a project file: the field's own message if it has one, else the setting named in plain words. */
-export function issueText(issue: { path: string; message: string }, { t, te }: Translate): string {
+/**
+ * One issue of a project file (or a plan file with `scope` `plan`): the field's own message if it has one, else the
+ * setting named in plain words.
+ */
+export function issueText(
+  issue: { path: string; message: string },
+  { t, te }: Translate,
+  scope: 'project' | 'plan' = 'project',
+): string {
   if (!issue.path) return t('project.unreadable')
-  const key = `project.invalid.${issue.path
+  const key = `${scope}.invalid.${issue.path
     .split('.')
     .filter((p) => !/^\d+$/.test(p))
     .pop()}`
   return te(key) ? t(key) : t('errors.field', { field: issue.path.split('.').join(' › ') })
+}
+
+/** One issue of a plan file, prefixed with its step number (from 1) when it is inside a step. */
+export function planIssueText(issue: { path: string; message: string }, i18n: Translate): string {
+  const m = /^steps\.(\d+)\./.exec(issue.path)
+  const text = issueText(issue, i18n, 'plan')
+  return m ? i18n.t('plan.stepIssue', { n: Number(m[1]) + 1, text }) : text
 }
 
 const CONTROL = ':is(input, button, select, textarea, [tabindex])'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createI18n } from 'vue-i18n'
 import { ApiError, NetworkError } from './api.js'
-import { errorText, issueText } from './errors.js'
+import { errorText, issueText, planIssueText } from './errors.js'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
 
@@ -73,5 +73,25 @@ describe('issueText', () => {
     expect(issueText({ path: '', message: 'Unexpected end of JSON input' }, i18n('fr'))).toBe(
       fr.project.unreadable,
     )
+  })
+})
+
+describe('planIssueText', () => {
+  it('names the step, counted from 1, and the plan field in plain words', () => {
+    const text = planIssueText({ path: 'steps.2.target.text', message: 'Too small' }, i18n('en'))
+    expect(text).toBe(`Step 3: ${en.plan.invalid.text}`)
+  })
+
+  it('explains an unreadable plan file and an empty plan name', () => {
+    expect(planIssueText({ path: '', message: 'Unexpected token' }, i18n('fr'))).toBe(
+      fr.project.unreadable,
+    )
+    expect(planIssueText({ path: 'name', message: 'x' }, i18n('en'))).toBe(en.plan.invalid.name)
+  })
+
+  it('never shows the raw message of an unknown field', () => {
+    const text = planIssueText({ path: 'steps.0.extra', message: 'Unrecognized key' }, i18n('en'))
+    expect(text).toContain('Step 1')
+    expect(text).not.toContain('Unrecognized')
   })
 })

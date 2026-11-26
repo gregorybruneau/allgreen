@@ -8,6 +8,8 @@ import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
 import LaterPage from './pages/LaterPage.vue'
+import PlanEditor from './pages/PlanEditor.vue'
+import PlansPage from './pages/PlansPage.vue'
 import ProjectPage from './pages/ProjectPage.vue'
 import SecretsPage from './pages/SecretsPage.vue'
 
@@ -36,12 +38,12 @@ captureToken() // before the router reads the address
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: LaterPage, props: { page: 'plans' } },
-    { path: '/plans/:slug', component: LaterPage, props: { page: 'plans' } },
+    { path: '/', component: PlansPage },
+    { path: '/plans/:slug', component: PlanEditor, props: true },
     { path: '/project', component: ProjectPage },
     { path: '/secrets', component: SecretsPage },
-    { path: '/runs', component: LaterPage, props: { page: 'runs' } },
-    { path: '/runs/:id', component: LaterPage, props: { page: 'runs' } },
+    { path: '/runs', component: LaterPage },
+    { path: '/runs/:id', component: LaterPage },
   ],
 })
 

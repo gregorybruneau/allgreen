@@ -1,0 +1,186 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Locator, Page } from '@playwright/test'
+import { checkA11y, expect, test } from './fixtures.js'
+
+const NB = ' '
+const planFile = (dir: string, slug: string) => join(dir, 'allgreen', 'plans', `${slug}.json`)
+const readPlan = async (dir: string, slug: string) =>
+  JSON.parse(await readFile(planFile(dir, slug), 'utf8'))
+const step = (page: Page, n: number) => page.getByRole('group', { name: `Step ${n}`, exact: true })
+const toast = (page: Page) => page.getByRole('region', { name: /Notifications/ })
+
+/** Opens the drop-down list labelled `label` (the outermost one in `scope`) and picks `option`. */
+async function choose(scope: Locator, label: string, option: string) {
+  await scope.getByRole('combobox', { name: label, exact: true }).first().click()
+  await scope.page().getByRole('option', { name: option, exact: true }).click()
+}
+
+/** Opens a plan from the list. */
+async function open(page: Page, url: string, name: string) {
+  await page.goto(url)
+  await page.getByRole('link', { name, exact: true }).click()
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+}
+
+test('a plan written without code is saved, reloaded and read back in English and French', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  await page.getByLabel('New plan name').fill('Checkout')
+  await page.getByRole('button', { name: 'Create plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Checkout', level: 1 })).toBeVisible()
+  // the demo already has a checkout plan: the new file gets the next free name
+  const slug = new URL(page.url()).pathname.split('/').pop() ?? ''
+  expect(slug).toBe('checkout-2')
+  await expect(step(page, 1)).toContainText('Go to /')
+
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  await choose(step(page, 2), 'Kind of element', 'Link')
+  await step(page, 2).getByLabel('Name shown').fill('Shop')
+
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  const third = step(page, 3)
+  await third.getByLabel('Name shown').fill('Add to cart')
+  await third.getByLabel('Which one').fill('2')
+  await third.getByRole('button', { name: 'Only look inside an area' }).click()
+  await third.getByRole('group', { name: 'Area' }).getByLabel('Name shown').fill('Product B')
+
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  await choose(step(page, 4), 'What to do', 'Check that … is visible')
+  await choose(step(page, 4), 'Recognize it by', 'Its visible text')
+  await step(page, 4).getByLabel('Text to look for').fill('1 item')
+
+  const english = [
+    'Go to /',
+    'Click the "Shop" link',
+    'Click the 2nd "Add to cart" button in the "Product B" region',
+    'Verify that "1 item" is visible',
+  ]
+  for (const [i, phrase] of english.entries()) await expect(step(page, i + 1)).toContainText(phrase)
+
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Plan saved')).toBeVisible()
+  expect(await readPlan(app.dir, slug)).toEqual({
+    version: 1,
+    name: 'Checkout',
+    steps: [
+      { action: 'goto', path: '/' },
+      { action: 'click', target: { by: 'role', role: 'link', name: 'Shop' } },
+      {
+        action: 'click',
+        target: {
+          by: 'role',
+          role: 'button',
+          name: 'Add to cart',
+          nth: 2,
+          within: { by: 'role', role: 'region', name: 'Product B' },
+        },
+      },
+      { action: 'expectVisible', target: { by: 'text', text: '1 item' } },
+    ],
+  })
+
+  await page.reload()
+  for (const [i, phrase] of english.entries()) await expect(step(page, i + 1)).toContainText(phrase)
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  const french = [
+    'Aller à /',
+    `Cliquer sur le lien «${NB}Shop${NB}»`,
+    `Cliquer sur le 2e bouton «${NB}Add to cart${NB}» dans la région «${NB}Product B${NB}»`,
+    `Vérifier que «${NB}1 item${NB}» est visible`,
+  ]
+  for (const [i, phrase] of french.entries())
+    await expect(page.getByRole('group', { name: `Étape ${i + 1}`, exact: true })).toContainText(
+      phrase,
+    )
+})
+
+test('broken plan is listed with its error', async ({ page, app }) => {
+  await writeFile(planFile(app.dir, 'broken'), '{ "version": 1, "name": "Broken", "steps": [] }')
+  await page.goto(app.url)
+  const item = page.getByRole('listitem').filter({ hasText: 'broken' })
+  await expect(item.getByText('To fix')).toBeVisible()
+  await expect(item.getByText('Add at least one step.')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Sign in' })).toContainText('Sign-in')
+  await checkA11y(page)
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Place an order', level: 1 })).toBeVisible()
+})
+
+test('stale save asks to reload', async ({ page, app }) => {
+  await open(page, app.url, 'Place an order')
+  await page.getByLabel('Plan name').fill('Mine')
+  const plan = await readPlan(app.dir, 'checkout')
+  await writeFile(planFile(app.dir, 'checkout'), JSON.stringify({ ...plan, name: 'From disk' }))
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Changed elsewhere' })).toBeVisible()
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(page.getByLabel('Plan name')).toHaveValue('From disk')
+})
+
+test('a value turned into a secret is saved as a reference and masked', async ({ page, app }) => {
+  await open(page, app.url, 'Place an order')
+  const fill = step(page, 2)
+  await fill.getByRole('switch', { name: 'Use a secret' }).click()
+  await fill.getByRole('button', { name: 'Secret', exact: true }).click()
+  await page.getByRole('option', { name: 'PASSWORD', exact: true }).click()
+  await expect(fill).toContainText('Fill "Email" with ••••')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Plan saved')).toBeVisible()
+  expect((await readPlan(app.dir, 'checkout')).steps[1].value).toBe('{{PASSWORD}}')
+})
+
+test('the editor speaks plain words, works from the keyboard and is accessible', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Add a product to the cart')
+  // move by keyboard: the moved step keeps the focus
+  await page.getByRole('button', { name: 'Move step 3 up' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(step(page, 2)).toContainText('Click the "Add to cart" button in the "Product B"')
+  await expect(page.getByRole('button', { name: 'Move step 2 up' })).toBeFocused()
+
+  // a wrong value is caught before saving and takes the keyboard to its field
+  await step(page, 1).getByLabel('Page address').fill('checkout')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(step(page, 1).getByLabel('Page address')).toBeFocused()
+  await expect(step(page, 1).getByText('Start with /')).toBeVisible()
+  await step(page, 1).getByRole('combobox', { name: 'What to do' }).click() // menus load their icons offline
+  await expect(page.getByRole('option', { name: 'Check the page title' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await step(page, 2).getByRole('combobox', { name: 'Kind of element' }).first().click()
+  await expect(page.getByRole('option', { name: 'Text box' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await checkA11y(page)
+  expect(await page.locator('main').innerText()).not.toMatch(
+    /s[ée]lecteur|selector|locator|localisateur|\bCSS\b|\bJSON\b/i,
+  )
+
+  // leaving with unsaved changes asks first, in the page
+  await page.getByRole('link', { name: 'Project' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
+  await expect(dialog).toBeVisible()
+  await checkA11y(page)
+  await dialog.getByRole('button', { name: 'Stay' }).click()
+  await expect(page.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
+  await page.getByRole('link', { name: 'Project' }).click()
+  await dialog.getByRole('button', { name: 'Leave' }).click()
+  await expect(page.getByRole('heading', { name: 'Project', level: 1 })).toBeVisible()
+})
+
+test('a plan is deleted after confirming; the sign-in plan cannot be', async ({ page, app }) => {
+  await page.goto(app.url)
+  await expect(page.getByRole('button', { name: 'Delete Sign in' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Delete Place an order' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Delete this plan?' })
+  await expect(dialog).toContainText('“Place an order” will be removed')
+  await checkA11y(page)
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Place an order' })).toHaveCount(0)
+  await expect(readFile(planFile(app.dir, 'checkout'))).rejects.toThrow()
+})
