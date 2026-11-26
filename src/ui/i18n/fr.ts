@@ -30,6 +30,10 @@ export default {
     runInProgress: 'Une exécution est déjà en cours. Attendez qu’elle se termine, puis réessayez.',
     missingSecrets:
       'Des secrets n’ont pas encore de valeur\u00a0: {names}. Donnez-leur une valeur dans la page Secrets.',
+    browsersMissing:
+      'Des navigateurs ne sont pas installés sur cet ordinateur\u00a0: {browsers}. Installez-les avec npx allgreen install-browsers dans un terminal, puis relancez.',
+    secretsLink: 'Ouvrir Secrets',
+    runLink: 'Voir l’exécution en cours',
     invalid: 'Certaines valeurs ne sont pas valides.',
     internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
     field: 'Ce réglage n’est pas valide\u00a0: {field}.',
@@ -39,8 +43,60 @@ export default {
     text: 'Ceci a été modifié sur le disque depuis son ouverture. Rechargez pour voir la nouvelle version ; vos modifications non enregistrées seront perdues.',
     reload: 'Recharger',
   },
-  later: {
-    runs: 'Les exécutions passées apparaîtront ici.',
+  runs: {
+    title: 'Exécutions',
+    intro: 'Chaque exécution de vos plans, la plus récente en premier.',
+    empty:
+      'Aucune exécution pour l’instant. Lancez-en une depuis la page Plans avec «\u00a0Lancer tout\u00a0».',
+    running: 'En cours',
+    interrupted: 'Interrompue',
+    green: 'Tout est vert',
+    notGreen: 'En échec',
+    counts: '{passed} réussis · {failed} en échec · {flaky} instables · {notRun} non lancés',
+  },
+  report: {
+    back: 'Toutes les exécutions',
+    running: 'En cours…',
+    runningText:
+      'Les plans tournent dans de vrais navigateurs. Cette page se met à jour toute seule.',
+    elapsed: '{time} écoulées',
+    started: 'Lancée le {date}',
+    green: 'Tout est vert',
+    greenText: 'Chaque plan a réussi sur chaque navigateur et appareil.',
+    failed: '{n} plan en échec | {n} plans en échec',
+    notRun: '{n} plan non lancé | {n} plans non lancés',
+    flaky:
+      '{n} plan n’a réussi qu’au second essai\u00a0: il marche, mais pas de façon fiable. | {n} plans n’ont réussi qu’au second essai\u00a0: ils marchent, mais pas de façon fiable.',
+    interrupted: 'Interrompue',
+    interruptedText:
+      'Cette exécution s’est arrêtée avant la fin, peut-être parce qu’Allgreen a été fermé. Relancez-la depuis la page Plans.',
+    failedToStart: 'L’exécution n’a pas pu démarrer',
+    count: '{label}\u00a0: {n}',
+    counts: 'Résultats par statut',
+    grid: 'Résultats par plan, navigateur et appareil',
+    plan: 'Plan',
+    naHelp: 'Firefox n’émule pas les mobiles',
+    na: 'N/A\u00a0: Firefox n’émule pas les mobiles.',
+    limits:
+      'Safari = WebKit piloté par Playwright\u00a0; iPhone = émulation (taille, toucher, agent), pas un vrai téléphone.',
+    status: {
+      passed: 'Réussi',
+      failed: 'Échec',
+      flaky: 'Réussi, instable',
+      notRun: 'Non lancé',
+      notApplicable: 'N/A',
+      missing: 'Pas de résultat',
+    },
+  },
+  detail: {
+    step: 'Étape {n}\u00a0: {phrase}',
+    unknownStep: 'L’étape en échec n’a pas pu être identifiée.',
+    flaky:
+      'Ce plan a échoué une fois ici, puis réussi au second essai. Il marche, mais pas de façon fiable\u00a0: le site est peut-être lent, ou une étape demande un élément plus précis.',
+    raw: 'Premières lignes de l’erreur',
+    screenshot: 'La page au moment de l’échec',
+    trace: 'Télécharger la trace',
+    traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
   },
   plans: {
     title: 'Plans',
@@ -61,6 +117,7 @@ export default {
     deleted: 'Plan supprimé',
     cancel: 'Annuler',
     confirmDelete: 'Supprimer',
+    runAll: 'Lancer tout',
   },
   plan: {
     back: 'Tous les plans',
@@ -113,6 +170,7 @@ export default {
     leaveText: 'Vos modifications de ce plan seront perdues.',
     stay: 'Rester',
     leave: 'Quitter',
+    run: 'Lancer ce plan',
     invalid: {
       name: 'Saisissez un nom de 1 à 120 caractères.',
       steps: 'Ajoutez au moins une étape.',

@@ -25,6 +25,10 @@ export function errorText(e: unknown, { t }: Translate): string {
   if (e instanceof ApiError) {
     if (e.code === 'missingSecrets')
       return t('errors.missingSecrets', { names: ((e.details.names as string[]) ?? []).join(', ') })
+    if (e.code === 'browsersMissing')
+      return t('errors.browsersMissing', {
+        browsers: ((e.details.browsers as string[]) ?? []).join(', '),
+      })
     const key = CODES[e.code]
     if (key) return t(key)
   }

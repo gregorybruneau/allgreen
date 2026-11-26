@@ -2,6 +2,7 @@
 import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { errorText } from './errors.js'
 import InitPage from './pages/InitPage.vue'
 import { inspection, reloadProject } from './project.js'
@@ -9,6 +10,7 @@ import { inspection, reloadProject } from './project.js'
 const i18n = useI18n()
 const { t, locale } = i18n
 const failure = ref('')
+const route = useRoute()
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 
 const links = computed(() => [
@@ -54,7 +56,8 @@ const languages = [
         </div>
       </aside>
       <main class="flex-1 px-5 py-8 md:px-12 md:py-12">
-        <div class="mx-auto max-w-2xl">
+        <!-- a report's grid needs the room -->
+        <div class="mx-auto" :class="route.path.startsWith('/runs/') ? 'max-w-5xl' : 'max-w-2xl'">
           <UAlert
             v-if="failure"
             color="error"

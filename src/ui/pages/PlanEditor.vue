@@ -6,6 +6,7 @@ import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import LaunchAlert from '../components/LaunchAlert.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
 import StepRow from '../components/StepRow.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
@@ -17,6 +18,7 @@ import {
   SECRETS,
   unnamedSecrets,
 } from '../lib/step-form.js'
+import { useLaunch } from '../lib/launch.js'
 import { useLeaveGuard } from '../lib/leave-guard.js'
 import { reloadProject } from '../project.js'
 
@@ -95,14 +97,15 @@ async function reload() {
   nameInput.value?.inputRef?.focus()
 }
 
-async function save() {
+/** Saves the plan; true once it is on disk. */
+async function save(): Promise<boolean> {
   failure.value = ''
   const checked = PlanSchema.safeParse(plan.value)
   issues.value = [
     ...(checked.success ? [] : zodIssues(checked.error)),
     ...unnamedSecrets(rows.value),
   ]
-  if (!checked.success || issues.value.length) return focusFailure()
+  if (!checked.success || issues.value.length) return focusFailure().then(() => false)
   const sent = JSON.stringify(plan.value) // edits typed during the request stay unsaved
   busy.value = true
   try {
@@ -116,19 +119,27 @@ async function save() {
     toast.add({ title: t('plan.saved'), color: 'success', icon: 'i-lucide-circle-check' })
     // saved already: a failed refresh of the plan list only shows on the Plans page
     reloadProject().catch(() => undefined)
+    return true
   } catch (e) {
     if (e instanceof ApiError && e.code === 'conflict') {
       conflict.value = true
       await nextTick()
       document.querySelector<HTMLElement>('main [data-conflict] button')?.focus()
-      return
+      return false
     } else if (e instanceof ApiError && e.code === 'invalid')
       issues.value = (e.details.issues ?? []) as Issue[]
     else failure.value = errorText(e, i18n)
     await focusFailure()
+    return false
   } finally {
     busy.value = false
   }
+}
+
+const { launching, failure: launchFailure, launch } = useLaunch()
+// unsaved edits are saved first: never run an older version than the one on screen
+async function run() {
+  if (!dirty.value || (await save())) await launch([props.slug])
 }
 
 const focusIn = (id: number, sel: string) =>
@@ -223,7 +234,19 @@ const { asking, answer } = useLeaveGuard(dirty)
     <div
       class="sticky bottom-0 -mx-2 border-t border-default bg-default/90 px-2 py-4 backdrop-blur"
     >
-      <UButton type="submit" :loading="busy" icon="i-lucide-save">{{ t('common.save') }}</UButton>
+      <LaunchAlert v-if="launchFailure" class="mb-4" :failure="launchFailure" />
+      <div class="flex flex-wrap gap-3">
+        <UButton type="submit" :loading="busy" icon="i-lucide-save">{{ t('common.save') }}</UButton>
+        <UButton
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-play"
+          :loading="launching"
+          :disabled="busy"
+          @click="run"
+          >{{ t('plan.run') }}</UButton
+        >
+      </div>
     </div>
   </form>
   <ConfirmModal

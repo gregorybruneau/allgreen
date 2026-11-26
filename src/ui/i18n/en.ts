@@ -25,6 +25,10 @@ export default {
     request: 'Allgreen could not understand this request. Reload the page and try again.',
     runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
     missingSecrets: 'Some secrets have no value yet: {names}. Give them one on the Secrets page.',
+    browsersMissing:
+      'Some browsers are not installed on this computer: {browsers}. Install them with npx allgreen install-browsers in a terminal, then run again.',
+    secretsLink: 'Open Secrets',
+    runLink: 'See the run in progress',
     invalid: 'Some values are not valid.',
     internal: 'Allgreen hit an unexpected problem: {message}',
     field: 'This setting is not valid: {field}.',
@@ -34,8 +38,58 @@ export default {
     text: 'This was changed on disk since you opened it. Reload to see the new version; your unsaved edits will be lost.',
     reload: 'Reload',
   },
-  later: {
-    runs: 'Past runs will be listed here.',
+  runs: {
+    title: 'Runs',
+    intro: 'Every run of your plans, the most recent first.',
+    empty: 'No runs yet. Start one from the Plans page with “Run all”.',
+    running: 'Running',
+    interrupted: 'Interrupted',
+    green: 'All green',
+    notGreen: 'Failed',
+    counts: '{passed} passed · {failed} failed · {flaky} unstable · {notRun} not run',
+  },
+  report: {
+    back: 'All runs',
+    running: 'Running…',
+    runningText: 'The plans are running in real browsers. This page updates by itself.',
+    elapsed: '{time} elapsed',
+    started: 'Started {date}',
+    green: 'All green',
+    greenText: 'Every plan passed on every browser and device.',
+    failed: '{n} plan failed | {n} plans failed',
+    notRun: '{n} plan not run | {n} plans not run',
+    flaky:
+      '{n} plan passed only on a second try: it works, but not reliably. | {n} plans passed only on a second try: they work, but not reliably.',
+    interrupted: 'Interrupted',
+    interruptedText:
+      'This run stopped before the end, perhaps because Allgreen was closed. Start it again from the Plans page.',
+    failedToStart: 'The run could not start',
+    count: '{label}: {n}',
+    counts: 'Results by status',
+    grid: 'Results by plan, browser and device',
+    plan: 'Plan',
+    naHelp: 'Firefox does not emulate mobiles',
+    na: 'N/A: Firefox does not emulate mobiles.',
+    limits:
+      'Safari = WebKit driven by Playwright; iPhone = emulation (size, touch, user agent), not a real phone.',
+    status: {
+      passed: 'Passed',
+      failed: 'Failed',
+      flaky: 'Passed, unstable',
+      notRun: 'Not run',
+      notApplicable: 'N/A',
+      missing: 'No result',
+    },
+  },
+  detail: {
+    step: 'Step {n}: {phrase}',
+    unknownStep: 'The step that failed could not be identified.',
+    flaky:
+      'This plan failed once here, then passed on the second try. It works, but not reliably: the site may be slow, or a step may need a more precise element.',
+    raw: 'First lines of the error',
+    screenshot: 'The page when the step failed',
+    trace: 'Download the trace',
+    traceHelp: 'For a developer, to replay the run step by step:',
   },
   plans: {
     title: 'Plans',
@@ -55,6 +109,7 @@ export default {
     deleted: 'Plan deleted',
     cancel: 'Cancel',
     confirmDelete: 'Delete',
+    runAll: 'Run all',
   },
   plan: {
     back: 'All plans',
@@ -105,6 +160,7 @@ export default {
     leaveText: 'Your changes to this plan will be lost.',
     stay: 'Stay',
     leave: 'Leave',
+    run: 'Run this plan',
     invalid: {
       name: 'Enter a name of 1 to 120 characters.',
       steps: 'Add at least one step.',

@@ -31,6 +31,13 @@ describe('errorText', () => {
     )
   })
 
+  it('names the missing browsers and the command that installs them', () => {
+    const text = errorText(err('browsersMissing', { browsers: ['webkit'] }), i18n('fr'))
+    expect(text).toContain('webkit')
+    expect(text).toContain('npx allgreen install-browsers')
+    expect(text).not.toContain('raw server text')
+  })
+
   it('says the server may have stopped when the request never got an answer', () => {
     expect(errorText(new NetworkError(), i18n('en'))).toContain('allgreen ui')
   })

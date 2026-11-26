@@ -21,10 +21,10 @@ type App = { dir: string; url: string }
 
 /**
  * `app`: an Allgreen server on a temp copy of the demo project (pointing at the demo site), or on an empty folder
- * with `test.use({ demo: false })`. `page` fails the test on any request off this machine and on any page error.
+ * with `test.use({ demo: false })`; `test.use({ secrets: true })` gives the demo's secrets their values. `page` fails the test on any request off this machine and on any page error.
  */
 export const test = base.extend<
-  { demo: boolean; app: App },
+  { demo: boolean; secrets: boolean; app: App },
   { site: Awaited<ReturnType<typeof serveDemo>> }
 >({
   site: [
@@ -36,7 +36,8 @@ export const test = base.extend<
     { scope: 'worker' },
   ],
   demo: [true, { option: true }],
-  app: async ({ site, demo }, use) => {
+  secrets: [false, { option: true }],
+  app: async ({ site, demo, secrets }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-e2e-'))
     if (demo) {
       // a git-ignored local file must not leak in
@@ -47,6 +48,8 @@ export const test = base.extend<
       const file = join(dir, 'allgreen', 'project.json')
       const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: site.url }
       await writeFile(file, JSON.stringify(project, null, 2))
+      if (secrets)
+        await cp(join(DEMO, 'secrets.example.json'), join(dir, 'allgreen', 'secrets.local.json'))
     }
     const server = await startServer({ dir, port: 0, uiDir: UI_DIR })
     await use({ dir, url: server.url })

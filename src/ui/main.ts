@@ -7,10 +7,11 @@ import { captureToken } from './api.js'
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
-import LaterPage from './pages/LaterPage.vue'
 import PlanEditor from './pages/PlanEditor.vue'
 import PlansPage from './pages/PlansPage.vue'
 import ProjectPage from './pages/ProjectPage.vue'
+import RunReport from './pages/RunReport.vue'
+import RunsPage from './pages/RunsPage.vue'
 import SecretsPage from './pages/SecretsPage.vue'
 
 const LOCALE_KEY = 'allgreen.locale'
@@ -42,8 +43,8 @@ const router = createRouter({
     { path: '/plans/:slug', component: PlanEditor, props: true },
     { path: '/project', component: ProjectPage },
     { path: '/secrets', component: SecretsPage },
-    { path: '/runs', component: LaterPage },
-    { path: '/runs/:id', component: LaterPage },
+    { path: '/runs', component: RunsPage },
+    { path: '/runs/:id', component: RunReport, props: true },
   ],
 })
 

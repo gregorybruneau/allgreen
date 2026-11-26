@@ -5,8 +5,10 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import LaunchAlert from '../components/LaunchAlert.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
 import { useFormErrors } from '../form-errors.js'
+import { useLaunch } from '../lib/launch.js'
 import { inspection, reloadProject } from '../project.js'
 
 const i18n = useI18n()
@@ -14,6 +16,7 @@ const { t } = i18n
 const toast = useToast()
 const router = useRouter()
 const { errors, other, clear, show } = useFormErrors(['name'])
+const { launching, failure: launchFailure, launch } = useLaunch()
 const newName = ref('')
 const busy = ref(false)
 const failure = ref('')
@@ -62,8 +65,14 @@ async function remove(ok: boolean) {
 </script>
 
 <template>
-  <h1 class="text-2xl font-semibold tracking-tight">{{ t('plans.title') }}</h1>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-2xl font-semibold tracking-tight">{{ t('plans.title') }}</h1>
+    <UButton v-if="plans.length" icon="i-lucide-play" :loading="launching" @click="launch()">{{
+      t('plans.runAll')
+    }}</UButton>
+  </div>
   <p class="mt-2 text-muted">{{ t('plans.intro') }}</p>
+  <LaunchAlert v-if="launchFailure" class="mt-6" :failure="launchFailure" />
   <UAlert
     v-if="failure"
     class="mt-6"
