@@ -16,9 +16,9 @@ export default {
   },
   errors: {
     forbidden:
-      'This page lost its link to Allgreen, which was probably restarted. Open the address that the allgreen ui command printed in the terminal.',
+      'This page lost its link to Allgreen, which was probably restarted. Open the address that the npx allgreen ui command printed in the terminal.',
     network:
-      'Allgreen is not answering: it may have stopped. Start it again with allgreen ui, then open the address it prints.',
+      'Allgreen is not answering: it may have stopped. Start it again with npx allgreen ui, then open the address it prints.',
     notFound: 'This no longer exists: it may have been deleted or renamed. Reload the page.',
     exists: 'This folder already has an Allgreen project. Reload the page.',
     tooLarge: 'This is too large to save (over 1 MB).',
@@ -30,6 +30,8 @@ export default {
     secretsLink: 'Open Secrets',
     runLink: 'See the run in progress',
     invalid: 'Some values are not valid.',
+    secretsUnreadable:
+      'The secrets file of this project cannot be read: it was probably edited by hand. Ask a developer to fix it, or delete it and enter the secrets again on the Secrets page.',
     internal: 'Allgreen hit an unexpected problem: {message}',
     field: 'This setting is not valid: {field}.',
   },
@@ -46,7 +48,6 @@ export default {
     interrupted: 'Interrupted',
     green: 'All green',
     notGreen: 'Failed',
-    counts: '{passed} passed · {failed} failed · {flaky} unstable · {notRun} not run',
   },
   report: {
     back: 'All runs',
@@ -95,6 +96,8 @@ export default {
     raw: 'First lines of the error',
     screenshot: 'The page when the step failed',
     trace: 'Download the trace',
+    traceWarning:
+      'The trace holds everything typed during the run, passwords included: share it only with someone you trust.',
     traceHelp: 'For a developer, to replay the run step by step:',
   },
   plans: {
@@ -310,6 +313,7 @@ export default {
     loginPlanHelp: 'Runs before the other plans, so they start signed in.',
     none: 'None',
     saved: 'Project saved',
+    leaveText: 'Your changes to the project will be lost.',
     notSaved: 'The project was not saved:',
     broken: 'The project file has problems to fix before it can be edited here:',
     unreadable:
@@ -329,7 +333,7 @@ export default {
   secrets: {
     title: 'Secrets',
     intro:
-      'Passwords and other private values your plans use. They stay on this computer, in a file that is never shared, and are never shown again once saved.',
+      'Passwords and other private values your plans use. They stay in a file on this computer that Allgreen never sends anywhere, and are never shown again once saved. The traces of failed runs can contain them.',
     empty: 'No secrets yet. A secret appears here as soon as a plan or the project uses one.',
     isSet: 'Value saved',
     unset: 'No value yet',
@@ -339,6 +343,8 @@ export default {
     clear: 'Clear',
     saved: '{name} saved',
     cleared: '{name} cleared',
+    invalidValue:
+      'A secret is one line of text: remove the line breaks, tabs and other invisible characters.',
   },
   init: {
     title: 'Create your project',

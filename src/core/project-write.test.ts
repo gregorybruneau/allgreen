@@ -50,6 +50,19 @@ describe('inspectProject', () => {
     const broken = plans[0]!
     expect('error' in broken && broken.error.issues[0]?.path).toBe('steps')
   })
+  it('keeps a schema-valid project next to its cross-file problems, so it can be fixed in a form', async () => {
+    const { project } = await inspectProject(dir)
+    await writeFile(
+      join(dir, 'allgreen/project.json'),
+      JSON.stringify({ ...project, loginPlan: 'ghost', devices: ['Desktop', 'Nope'] }),
+    )
+    const i = await inspectProject(dir)
+    expect(i.project?.devices).toEqual(['Desktop', 'Nope'])
+    expect(i.projectError?.issues.map((x) => x.path)).toEqual(['loginPlan', 'devices.1'])
+    expect(i.projectVersion).toBeDefined()
+    await writeFile(join(dir, 'allgreen/project.json'), '{"version":1}')
+    expect((await inspectProject(dir)).project).toBeNull() // fails the schema: nothing to edit
+  })
   it('reports no project without a folder', async () => {
     const empty = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await inspectProject(empty)).toEqual({ project: null, plans: [] })

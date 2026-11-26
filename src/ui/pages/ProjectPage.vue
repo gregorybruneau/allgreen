@@ -4,9 +4,11 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { BrowserName, Project } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
+import ConfirmModal from '../components/ConfirmModal.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
 import { errorText, issueText } from '../errors.js'
 import { useFormErrors } from '../form-errors.js'
+import { useLeaveGuard } from '../lib/leave-guard.js'
 import { inspection, reloadProject } from '../project.js'
 
 const NONE = '_none' // no plan slug has an underscore
@@ -43,6 +45,9 @@ const loadFailure = ref('')
 const busy = ref(false)
 const devices = ref<{ name: string; mobile: boolean }[]>([])
 const secretNames = ref<string[]>([])
+/** The form as last loaded or saved: anything else is unsaved. */
+const saved = ref('')
+const dirty = computed(() => !!saved.value && JSON.stringify(form) !== saved.value)
 
 watch(
   inspection,
@@ -56,6 +61,9 @@ watch(
       passwordSecret: p.basicAuth?.passwordSecret ?? '',
       loginPlan: p.loginPlan ?? NONE,
     })
+    saved.value = JSON.stringify(form)
+    // valid file, cross-file problems (unknown device, missing sign-in plan): shown on the fields to fix here
+    if (i.projectError) void show(new ApiError(422, 'invalid', '', i.projectError), false)
   },
   { immediate: true },
 )
@@ -80,13 +88,17 @@ const browserItems = computed(() =>
       : b,
   ),
 )
-const deviceItems = computed(() =>
-  devices.value.map((d) => ({
+const deviceItems = computed(() => [
+  ...devices.value.map((d) => ({
     label: d.name,
     value: d.name,
     icon: d.mobile ? 'i-lucide-smartphone' : 'i-lucide-monitor',
   })),
-)
+  // an unknown device from the file stays listed, so it can be seen and unchecked
+  ...form.devices
+    .filter((n) => !devices.value.some((d) => d.name === n))
+    .map((n) => ({ label: n, value: n, icon: 'i-lucide-circle-help' })),
+])
 const planItems = computed(() => [
   { label: t('project.none'), value: NONE },
   ...(inspection.value?.plans ?? []).map((p) => ({
@@ -108,8 +120,10 @@ async function save() {
     ...(form.loginPlan !== NONE && { loginPlan: form.loginPlan }),
   }
   busy.value = true
+  const sent = JSON.stringify(form)
   try {
     await api('PUT', '/api/project', { project, version: inspection.value?.projectVersion })
+    saved.value = sent
     clear()
     await reloadProject()
     toast.add({ title: t('project.saved'), color: 'success', icon: 'i-lucide-circle-check' })
@@ -126,6 +140,8 @@ async function reload() {
   clear()
   await reloadProject()
 }
+
+const { asking, answer } = useLeaveGuard(dirty)
 </script>
 
 <template>
@@ -143,7 +159,7 @@ async function reload() {
     role="alert"
   />
   <UAlert
-    v-if="inspection?.projectError"
+    v-if="inspection?.projectError && !inspection.project"
     class="mt-6"
     color="error"
     variant="subtle"
@@ -242,4 +258,12 @@ async function reload() {
       <UButton type="submit" :loading="busy" icon="i-lucide-save">{{ t('common.save') }}</UButton>
     </div>
   </form>
+  <ConfirmModal
+    :open="asking()"
+    :title="t('plan.leaveTitle')"
+    :description="t('project.leaveText')"
+    :cancel="t('plan.stay')"
+    :confirm="t('plan.leave')"
+    @answer="answer"
+  />
 </template>

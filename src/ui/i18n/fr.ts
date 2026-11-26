@@ -20,9 +20,9 @@ export default {
   },
   errors: {
     forbidden:
-      'Cette page a perdu son lien avec Allgreen, qui a sans doute été relancé. Ouvrez l’adresse affichée dans le terminal par la commande allgreen ui.',
+      'Cette page a perdu son lien avec Allgreen, qui a sans doute été relancé. Ouvrez l’adresse affichée dans le terminal par la commande npx allgreen ui.',
     network:
-      'Allgreen ne répond pas\u00a0: il s’est peut-être arrêté. Relancez-le avec allgreen ui, puis ouvrez l’adresse qu’il affiche.',
+      'Allgreen ne répond pas\u00a0: il s’est peut-être arrêté. Relancez-le avec npx allgreen ui, puis ouvrez l’adresse qu’il affiche.',
     notFound: 'Ceci n’existe plus\u00a0: peut-être supprimé ou renommé. Rechargez la page.',
     exists: 'Ce dossier a déjà un projet Allgreen. Rechargez la page.',
     tooLarge: 'C’est trop volumineux pour être enregistré (plus de 1\u00a0Mo).',
@@ -35,6 +35,8 @@ export default {
     secretsLink: 'Ouvrir Secrets',
     runLink: 'Voir l’exécution en cours',
     invalid: 'Certaines valeurs ne sont pas valides.',
+    secretsUnreadable:
+      'Le fichier des secrets de ce projet est illisible\u00a0: il a sans doute été modifié à la main. Demandez à un développeur de le corriger, ou supprimez-le et saisissez à nouveau les secrets sur la page Secrets.',
     internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
     field: 'Ce réglage n’est pas valide\u00a0: {field}.',
   },
@@ -52,7 +54,6 @@ export default {
     interrupted: 'Interrompue',
     green: 'Tout est vert',
     notGreen: 'En échec',
-    counts: '{passed} réussis · {failed} en échec · {flaky} instables · {notRun} non lancés',
   },
   report: {
     back: 'Toutes les exécutions',
@@ -102,6 +103,8 @@ export default {
     raw: 'Premières lignes de l’erreur',
     screenshot: 'La page au moment de l’échec',
     trace: 'Télécharger la trace',
+    traceWarning:
+      'La trace contient tout ce qui a été saisi pendant l’exécution, mots de passe compris\u00a0: ne la partagez qu’avec une personne de confiance.',
     traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
   },
   plans: {
@@ -322,6 +325,7 @@ export default {
     loginPlanHelp: 'S’exécute avant les autres plans, pour qu’ils démarrent connectés.',
     none: 'Aucun',
     saved: 'Projet enregistré',
+    leaveText: 'Vos modifications du projet seront perdues.',
     notSaved: 'Le projet n’a pas été enregistré :',
     broken: 'Le fichier du projet a des problèmes à corriger avant de pouvoir le modifier ici :',
     unreadable:
@@ -341,7 +345,7 @@ export default {
   secrets: {
     title: 'Secrets',
     intro:
-      'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent sur cet ordinateur, dans un fichier jamais partagé, et ne sont plus jamais affichés une fois enregistrés.',
+      'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent dans un fichier sur cet ordinateur, qu’Allgreen n’envoie jamais nulle part, et ne sont plus jamais affichés une fois enregistrés. Les traces des exécutions en échec peuvent les contenir.',
     empty:
       'Aucun secret pour l’instant. Un secret apparaît ici dès qu’un plan ou le projet en utilise un.',
     isSet: 'Valeur enregistrée',
@@ -352,6 +356,8 @@ export default {
     clear: 'Effacer',
     saved: '{name} enregistré',
     cleared: '{name} effacé',
+    invalidValue:
+      'Un secret tient sur une ligne\u00a0: retirez les retours à la ligne, tabulations et autres caractères invisibles.',
   },
   init: {
     title: 'Créer votre projet',

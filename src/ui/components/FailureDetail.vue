@@ -67,6 +67,10 @@ const traceName = computed(
           >
             <UIcon name="i-lucide-download" class="size-4" />{{ t('detail.trace') }}
           </a>
+          <p class="flex gap-2 text-sm">
+            <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
+            {{ t('detail.traceWarning') }}
+          </p>
           <p class="text-sm text-muted">{{ t('detail.traceHelp') }}</p>
           <code class="rounded-md bg-muted p-2 text-xs break-all"
             >npx playwright show-trace {{ traceName }}</code

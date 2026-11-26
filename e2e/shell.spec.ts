@@ -33,6 +33,9 @@ test('the interface loads offline, without the token in the address, accessible 
     await expect(page.getByText('Enter a full web address')).toBeVisible()
     await checkA11y(page)
     await nav(page).getByRole('link', { name: 'Secrets' }).click()
+    // the refused address is still unsaved
+    const leave = page.getByRole('dialog', { name: 'Leave without saving?' })
+    await leave.getByRole('button', { name: 'Leave' }).click()
     await expect(page.getByRole('heading', { name: 'Secrets' })).toBeVisible()
     await checkA11y(page)
   }
@@ -170,5 +173,86 @@ test('a browser group left empty takes the keyboard to its first box and describ
   const first = page.getByRole('checkbox', { name: 'Chromium' })
   await expect(first).toBeFocused()
   await expect(first).toHaveAccessibleDescription(/Choose at least one browser/)
+  await checkA11y(page)
+})
+
+test('leaving the project page with unsaved changes asks first, in the page and on reload', async ({
+  page,
+  app,
+}) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => (asked.push(d.type()), d.accept()))
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
+  await page.reload() // nothing changed: no question
+  await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
+  expect(asked).toEqual([])
+  await nav(page).getByRole('link', { name: 'Plans' }).click() // untouched: leaves at once
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+
+  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await page.getByLabel('Project name').fill('Changed')
+  await nav(page).getByRole('link', { name: 'Plans' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
+  await expect(dialog).toContainText('changes to the project')
+  await checkA11y(page)
+  await dialog.getByRole('button', { name: 'Stay' }).click()
+  await expect(page.getByLabel('Project name')).toHaveValue('Changed')
+  await page.reload()
+  expect(asked).toEqual(['beforeunload'])
+  await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
+
+  await page.getByLabel('Project name').fill('Saved name')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  await nav(page).getByRole('link', { name: 'Plans' }).click() // saved: no question
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+})
+
+test('a project naming an unknown device opens in the form, the device in error, and is fixed there', async ({
+  page,
+  app,
+}) => {
+  await writeFile(
+    projectFile(app.dir),
+    JSON.stringify({ ...(await readProject(app.dir)), devices: ['Desktop', 'Nokia 3310'] }),
+  )
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
+  await expect(page.getByText('Choose at least one known device.')).toBeVisible()
+  await expect(page.getByText('The project file has problems')).toHaveCount(0)
+  const devices = page.getByRole('button', { name: 'Devices' })
+  await expect(devices).toHaveAttribute('aria-invalid', 'true')
+  await checkA11y(page)
+  await devices.click()
+  await page.getByRole('option', { name: 'Nokia 3310' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  await expect(devices).not.toHaveAttribute('aria-invalid', 'true')
+  expect((await readProject(app.dir)).devices).toEqual(['Desktop'])
+})
+
+test('a secret value on several lines is refused in plain words', async ({ page, app }) => {
+  const secrets = join(app.dir, 'allgreen', 'secrets.local.json')
+  const before = await readFile(secrets, 'utf8').catch(() => undefined)
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Secrets' }).click()
+  const row = page.getByRole('listitem').filter({ hasText: 'PASSWORD' })
+  await row.getByLabel('New value for PASSWORD').fill('hun\u0000ter2')
+  await row.getByRole('button', { name: 'Set' }).click()
+  await expect(page.getByRole('alert')).toContainText('one line')
+  expect(await readFile(secrets, 'utf8').catch(() => undefined)).toBe(before)
+})
+
+test('a secrets file that cannot be read is explained in plain words', async ({ page, app }) => {
+  await writeFile(join(app.dir, 'allgreen', 'secrets.local.json'), '{ "PASSWORD": ')
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Secrets' }).click()
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText('secrets file')
+  expect(await page.locator('main').innerText()).not.toMatch(/JSON|secrets\.local|unexpected/i)
   await checkA11y(page)
 })

@@ -24,6 +24,13 @@ onMounted(() =>
   ),
 )
 
+// the report's own result counts, those with at least one result
+const counts = (s: RunResult['summary']) =>
+  (['passed', 'failed', 'flaky', 'notRun', 'notApplicable'] as const)
+    .filter((k) => s[k])
+    .map((k) => t(`report.cells.${k}`, s[k]))
+    .join(' · ')
+
 const badge = (r: Summary) =>
   r.status === 'running'
     ? { label: t('runs.running'), color: 'neutral' as const, icon: 'i-lucide-loader-circle' }
@@ -51,15 +58,14 @@ const badge = (r: Summary) =>
   <p v-else-if="!runs.length" class="mt-8 text-muted">{{ t('runs.empty') }}</p>
   <ul v-else class="mt-8 divide-y divide-default rounded-lg border border-default">
     <li v-for="r in runs" :key="r.id">
-      <ULink
-        :to="`/runs/${r.id}`"
-        class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 hover:bg-elevated/50"
-      >
-        <span class="font-medium text-highlighted">{{
-          new Date(r.startedAt).toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })
-        }}</span>
-        <UBadge v-bind="badge(r)" variant="subtle" />
-        <span v-if="r.summary" class="text-sm text-muted">{{ t('runs.counts', r.summary) }}</span>
+      <ULink :to="`/runs/${r.id}`" class="grid gap-1 p-4 hover:bg-elevated/50">
+        <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="font-medium text-highlighted">{{
+            new Date(r.startedAt).toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })
+          }}</span>
+          <UBadge v-bind="badge(r)" variant="subtle" />
+        </span>
+        <span v-if="r.summary" class="text-sm text-muted">{{ counts(r.summary) }}</span>
       </ULink>
     </li>
   </ul>

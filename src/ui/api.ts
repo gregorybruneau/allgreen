@@ -20,7 +20,7 @@ export class NetworkError extends Error {}
 /** What is wrong in one project file, as the API reports it. */
 export type FileIssues = { file: string; issues: { path: string; message: string }[] }
 
-/** `GET /api/project`: the project (or why it is invalid), its version and every plan. */
+/** `GET /api/project`: the project and/or why it is invalid (both: fixable in the form), its version and every plan. */
 export type ProjectInspection = {
   project: Project | null
   projectError?: FileIssues

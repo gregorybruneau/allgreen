@@ -17,6 +17,7 @@ const CODES: Record<string, string> = {
   runInProgress: 'errors.runInProgress',
   conflict: 'conflict.text',
   invalid: 'errors.invalid',
+  secretsUnreadable: 'errors.secretsUnreadable',
 }
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */

@@ -11,7 +11,7 @@ const err = (code: string, details = {}) => new ApiError(400, code, 'raw server 
 
 describe('errorText', () => {
   it.each([
-    ['forbidden', 'allgreen ui'],
+    ['forbidden', 'npx allgreen ui'],
     ['notFound', 'no longer exists'],
     ['exists', 'already has an Allgreen project'],
     ['tooLarge', '1 MB'],
@@ -24,6 +24,16 @@ describe('errorText', () => {
     expect(message).toContain(text)
     expect(message).not.toContain('raw server text')
   })
+
+  it.each(['en', 'fr'] as const)(
+    'explains an unreadable secrets file in plain words (%s)',
+    (locale) => {
+      const message = errorText(err('secretsUnreadable'), i18n(locale))
+      expect(message).not.toContain('raw server text')
+      expect(message).not.toMatch(/JSON|secrets\.local|\//)
+      expect(message).toMatch(/secret/i)
+    },
+  )
 
   it('names the secrets that have no value', () => {
     expect(errorText(err('missingSecrets', { names: ['A', 'B_2'] }), i18n('en'))).toContain(
@@ -39,7 +49,8 @@ describe('errorText', () => {
   })
 
   it('says the server may have stopped when the request never got an answer', () => {
-    expect(errorText(new NetworkError(), i18n('en'))).toContain('allgreen ui')
+    expect(errorText(new NetworkError(), i18n('en'))).toContain('npx allgreen ui')
+    expect(errorText(new NetworkError(), i18n('fr'))).toContain('npx allgreen ui')
   })
 
   it('does not blame the network for a programming error', () => {
@@ -53,7 +64,7 @@ describe('errorText', () => {
 
   it('speaks French', () => {
     const fr = i18n('fr')
-    expect(errorText(err('forbidden'), fr)).toContain('allgreen ui')
+    expect(errorText(err('forbidden'), fr)).toContain('npx allgreen ui')
     expect(errorText(err('forbidden'), fr)).not.toBe(errorText(err('forbidden'), i18n('en')))
     expect(errorText(new NetworkError(), fr)).toMatch(/répond/)
     expect(errorText(err('missingSecrets', { names: ['A'] }), fr)).toContain('A')

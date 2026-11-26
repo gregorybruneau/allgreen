@@ -19,7 +19,8 @@ export function useFormErrors(fields: string[]) {
       errors.value = {}
       other.value = []
     },
-    show(e: unknown) {
+    /** Shows `e`'s errors, then moves the keyboard to them unless `focus` is false (a page just opened). */
+    show(e: unknown, focus = true) {
       if (e instanceof ApiError && e.code === 'invalid') {
         const r = fieldErrors(e, fields)
         errors.value = Object.fromEntries(
@@ -30,7 +31,7 @@ export function useFormErrors(fields: string[]) {
         errors.value = {}
         other.value = [errorText(e, i18n)]
       }
-      return focusFailure()
+      return focus ? focusFailure() : Promise.resolve()
     },
   }
 }

@@ -3,7 +3,7 @@
 import { useToast } from '@nuxt/ui/composables'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api } from '../api.js'
+import { api, ApiError } from '../api.js'
 import { errorText, focusFailure } from '../errors.js'
 
 const i18n = useI18n()
@@ -26,7 +26,9 @@ async function put(name: string, value: string) {
     await load()
     toast.add({ title: t(value ? 'secrets.saved' : 'secrets.cleared', { name }), color: 'success' })
   } catch (e) {
-    failure.value = errorText(e, i18n)
+    // the only field the server checks here is the value (one line)
+    failure.value =
+      e instanceof ApiError && e.code === 'invalid' ? t('secrets.invalidValue') : errorText(e, i18n)
     await focusFailure()
   }
 }

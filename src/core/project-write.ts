@@ -37,7 +37,10 @@ export type PlanEntry = { slug: string; version: string } & (
   { plan: Plan } | { error: ProjectFileError }
 )
 
-/** What `<dir>/allgreen/` holds. `project: null` without `projectError` means there is no project folder. */
+/**
+ * What `<dir>/allgreen/` holds. `project: null` without `projectError` means there is no project folder; a
+ * `project` with a `projectError` passed the schema but has cross-file problems (unknown device, missing login plan).
+ */
 export type ProjectInspection = {
   project: Project | null
   projectError?: ProjectFileError
@@ -93,14 +96,19 @@ export async function inspectProject(dir: string): Promise<ProjectInspection> {
     throw e
   }
   const projectVersion = planVersion(text)
+  let project: Project
   try {
-    const project = parseText(file, text, ProjectSchema)
-    const errors = projectIssues(file, project, slugs)
-    if (errors.length) throw merge(file, errors)
-    return { project, projectVersion, plans }
+    project = parseText(file, text, ProjectSchema)
   } catch (e) {
     if (!(e instanceof ProjectFileError)) throw e
     return { project: null, projectError: e, projectVersion, plans }
+  }
+  const errors = projectIssues(file, project, slugs)
+  return {
+    project,
+    ...(errors.length && { projectError: merge(file, errors) }),
+    projectVersion,
+    plans,
   }
 }
 
