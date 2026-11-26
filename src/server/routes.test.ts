@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, expect, test, vi } from 'vitest'
+import { SecretsFileError } from '../core/secrets.js'
 import { describeWithSecrets } from './routes.js'
 
 const dirs: string[] = []
@@ -59,4 +60,31 @@ test('a missing secrets file does not degrade the message', async () => {
   dirs.push(dir)
   const r = await describeWithSecrets(dir, new Error('plain failure'))
   expect(r.body.message).toBe('plain failure')
+})
+
+test('no fragment of a multi-line secret reaches the message or the log', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-routes-'))
+  dirs.push(dir)
+  await mkdir(join(dir, 'allgreen'))
+  await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"hunter2\\nsecret"}')
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    const r = await describeWithSecrets(dir, new Error('failed with hunter2\nsecret'))
+    const logged = spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n')
+    expect(r.body.message).not.toContain('hunter2')
+    expect(logged).not.toContain('hunter2')
+  } finally {
+    spy.mockRestore()
+  }
+})
+
+test('an unreadable secrets file is typed and names no path', async () => {
+  const r = await describeWithSecrets(
+    '/x',
+    new SecretsFileError('/x/allgreen/secrets.local.json', 'is not valid JSON'),
+  )
+  expect(r).toEqual({
+    status: 422,
+    body: { error: 'secretsUnreadable', message: 'The secrets file cannot be read' },
+  })
 })

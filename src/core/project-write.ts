@@ -20,7 +20,7 @@ import {
   type Project,
   type SecretName,
 } from './schema.js'
-import { loadSecrets, secretRefs } from './secrets.js'
+import { CONTROL_CHAR, loadSecrets, secretRefs } from './secrets.js'
 
 export { PlanNotFoundError }
 
@@ -216,12 +216,18 @@ export async function secretStatus(dir: string): Promise<{ name: SecretName; set
   return names.map((name) => ({ name, set: Object.hasOwn(values, name) }))
 }
 
-/** Stores a secret value in `secrets.local.json`; an empty value removes it. */
+/** Stores a secret value (one line, no control character) in `secrets.local.json`; an empty value removes it. */
 export async function setSecret(dir: string, name: SecretName, value: string): Promise<void> {
   SecretNameSchema.parse(name)
   if (typeof value !== 'string') throw new TypeError('A secret value must be a string')
+  const file = join(root(dir), 'secrets.local.json')
+  // Node echoes a refused env value (a NUL byte) in an escaped, truncated form no redaction can match
+  if (CONTROL_CHAR.test(value))
+    throw new ProjectFileError(file, [
+      { path: 'value', message: 'A secret is one line, without control characters' },
+    ])
   const values = await loadSecrets(dir)
   if (value === '') delete values[name]
   else values[name] = value
-  await writeFileAtomic(join(root(dir), 'secrets.local.json'), json(values), 0o600)
+  await writeFileAtomic(file, json(values), 0o600)
 }

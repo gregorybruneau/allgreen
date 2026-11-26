@@ -243,6 +243,29 @@ test('API round trip: project, plans, secrets, devices', async () => {
   expect((await call('GET', '/api/nope')).status).toBe(404)
 })
 
+test('a secret value with a control character is refused and never echoed', async () => {
+  const dir = await demoCopy()
+  const { call } = await serve(dir)
+  const file = join(dir, 'allgreen', 'secrets.local.json')
+  const before = await readFile(file, 'utf8')
+  const put = await call('PUT', '/api/secrets/PASSWORD', { body: { value: 'hun\u0000ter2' } })
+  expect(put.status).toBe(422)
+  expect(put.body.issues).toEqual([{ path: 'value', message: expect.any(String) }])
+  expect(await readFile(file, 'utf8')).toBe(before)
+  // written by hand: refused as unreadable before any run starts, with no value or path in the answer
+  await writeFile(file, JSON.stringify({ PASSWORD: `${'x'.repeat(200)}\u0000ter2` }))
+  for (const r of [
+    await call('POST', '/api/runs', { body: { locale: 'en' } }),
+    await call('GET', '/api/secrets'),
+  ]) {
+    expect(r.status).toBe(422)
+    expect(r.body).toEqual({ error: 'secretsUnreadable', message: expect.any(String) })
+    expect(JSON.stringify(r.body)).not.toMatch(/xxx|ter2|secrets\.local/)
+  }
+  await writeFile(file, '{ not json')
+  expect((await call('GET', '/api/secrets')).body.error).toBe('secretsUnreadable')
+})
+
 test('init creates a project in an empty folder', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
   dirs.push(dir)

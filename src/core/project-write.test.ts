@@ -158,6 +158,16 @@ describe('hardening', () => {
     await expect(setSecret(dir, 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
     expect(await read('secrets.local.json')).toBe(before)
   })
+  it('setSecret rejects a value with a control character (a secret is one line), file unchanged', async () => {
+    const before = await read('secrets.local.json')
+    for (const value of ['hun\u0000ter2', 'two\nlines', 'a\tb', 'zz\r']) {
+      const err = await fail(setSecret(dir, 'PASSWORD', value))
+      expect(err).toBeInstanceOf(ProjectFileError)
+      expect(err.issues.map((i) => i.path)).toEqual(['value'])
+      expect(JSON.stringify(err.issues)).not.toContain(value.slice(0, 2))
+    }
+    expect(await read('secrets.local.json')).toBe(before)
+  })
   it('secrets.local.json is private', async () => {
     if (process.platform === 'win32') return
     expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)

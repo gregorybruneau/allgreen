@@ -16,7 +16,7 @@ import {
 import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
 import { BrowsersMissingError, MissingSecretsError, RUN_ID } from '../core/run.js'
 import type { SecretName } from '../core/schema.js'
-import { loadSecrets, redactSecrets } from '../core/secrets.js'
+import { loadSecrets, redactSecrets, SecretsFileError } from '../core/secrets.js'
 import { RunInProgressError, type runRegistry } from './runs.js'
 import { decodePath, sendFile } from './static.js'
 
@@ -36,7 +36,7 @@ class HttpError extends Error {
 const fileError = (e: ProjectFileError) => ({ file: e.file, issues: e.issues })
 const errno = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 
-/** Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body; never a stack. Logs nothing. */
+/** Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body; never a stack. Logs nothing. An internal message is whole: {@link describeWithSecrets} redacts then cuts it. */
 export function describeError(e: unknown): {
   status: number
   body: { error: string; message: string }
@@ -57,12 +57,17 @@ export function describeError(e: unknown): {
     })
   if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
   if (e instanceof BrowsersMissingError) return r(500, 'browsersMissing', { browsers: e.browsers })
+  if (e instanceof SecretsFileError)
+    return {
+      status: 422,
+      body: { error: 'secretsUnreadable', message: 'The secrets file cannot be read' },
+    }
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
   if (errno(e) === 'EEXIST') return r(409, 'exists')
-  return { status: 500, body: { error: 'internal', message: message.split('\n')[0] ?? '' } }
+  return { status: 500, body: { error: 'internal', message } } // cut to one line once redacted
 }
 
-/** {@link describeError} with an internal message redacted of the project's secret values (generic if they cannot be read). */
+/** {@link describeError} with an internal message redacted of the project's secret values, then cut to its first line (generic if they cannot be read). */
 export async function describeWithSecrets(
   dir: string,
   e: unknown,
@@ -70,7 +75,10 @@ export async function describeWithSecrets(
   const d = describeError(e)
   if (d.body.error !== 'internal') return d
   const secrets = await loadSecrets(dir).catch(() => undefined)
-  const message = secrets ? redactSecrets(d.body.message, secrets) : 'Internal error'
+  // redacted before the cut: a value spanning lines would otherwise leave its first fragment unmatched
+  const message = secrets
+    ? (redactSecrets(d.body.message, secrets).split('\n')[0] ?? '')
+    : 'Internal error'
   // Only the redacted line: the raw error or its stack could carry a secret value to the terminal.
   console.error(`Allgreen server error (${e instanceof Error ? e.name : typeof e}): ${message}`)
   return { ...d, body: { ...d.body, message } }

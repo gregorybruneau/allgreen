@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,6 +8,7 @@ import {
   loadSecrets,
   missingSecrets,
   redactSecrets,
+  SecretsFileError,
   secretEnv,
   secretRefName,
   secretRefs,
@@ -69,6 +71,14 @@ describe('secrets', () => {
     await expect(loadSecrets(await tmp('{"A":1}'))).rejects.toThrow(/secrets\.local\.json/)
     await expect(loadSecrets(await tmp('[]'))).rejects.toThrow(/secrets\.local\.json/)
   })
+  it('loadSecrets rejects a hand-written value with a control character, as a typed error', async () => {
+    for (const value of ['hun\u0000ter2', 'two\nlines', 'a\tb']) {
+      const e = await loadSecrets(await tmp(JSON.stringify({ A: value }))).catch((x: unknown) => x)
+      expect(e).toBeInstanceOf(SecretsFileError)
+      expect(String((e as Error).message)).not.toContain(value.slice(0, 3))
+    }
+    await expect(loadSecrets(await tmp('{nope'))).rejects.toBeInstanceOf(SecretsFileError)
+  })
 })
 
 describe('redactSecrets', () => {
@@ -80,6 +90,18 @@ describe('redactSecrets', () => {
 
   it('masks URL-encoded values', () => {
     expect(redactSecrets('GET /login?pw=a%20b%26c', { A: 'a b&c' })).toBe('GET /login?pw=••••')
+  })
+
+  it("masks the escaped form Node prints when it refuses a value (spawn's env check)", () => {
+    const value = "it's\u0000hunter2"
+    let message = ''
+    try {
+      spawnSync(process.execPath, ['-e', ''], { env: { A: value } })
+    } catch (e) {
+      message = (e as Error).message
+    }
+    expect(message).toContain('hunter2') // Node's own echo of the value
+    expect(redactSecrets(message, { A: value })).not.toContain('hunter2')
   })
 
   it('masks a value containing another value whole', () => {
