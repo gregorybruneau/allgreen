@@ -51,7 +51,15 @@ describe('project files', () => {
     await write('plans/bad.json', '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"text","text":"a","oops":1}}]}')
     const issue = (await loadErrors())[0]?.issues[0]
     expect(issue?.path).toMatch(/^steps\.0\.target/)
-    expect(issue?.message.length).toBeGreaterThan(0)
+    expect(issue?.message).toContain('oops')
+  })
+
+  it('names what is wrong when a target has a bad role', async () => {
+    await init()
+    await write('plans/bad.json', '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"role","role":"bogus"}}]}')
+    const issue = (await loadErrors())[0]?.issues[0]
+    expect(issue?.path).toBe('steps.0.target.role')
+    expect(issue?.message).not.toBe('Invalid input')
   })
 
   it('names the file on broken JSON and collects every error', async () => {
@@ -61,9 +69,19 @@ describe('project files', () => {
     await write('plans/notes.txt', 'ignored')
     const errors = await loadErrors()
     expect(errors.map((e) => e.file.split(/[\\/]/).pop()).sort()).toEqual(['Bad_Name.json', 'broken.json'])
-    const err = new Error((await loadErrors()).map((e) => e.message).join('\n'))
+    const err = await loadProject(dir).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(ProjectLoadError)
+    if (!(err instanceof ProjectLoadError)) return
     expect(err.message).toContain('broken.json')
     expect(err.message).toContain('Bad_Name.json')
+  })
+
+  it('sorts plans by slug, not by file name', async () => {
+    await init()
+    const ok = JSON.stringify({ version: 1, name: 'x', steps: [{ action: 'goto', path: '/' }] })
+    await write('plans/a.json', ok)
+    await write('plans/a-b.json', ok)
+    expect((await loadProject(dir)).plans.map((p) => p.slug)).toEqual(['a', 'a-b', 'example'])
   })
 
   it('flags a loginPlan that matches no plan', async () => {

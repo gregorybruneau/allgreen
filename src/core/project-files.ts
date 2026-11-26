@@ -38,11 +38,16 @@ async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
   if (r.success) return r.data
   throw new ProjectFileError(
     file,
-    r.error.issues.map((i) => ({
-      path: i.path.join('.'),
-      // A bad value inside a target makes the union report a generic message.
-      message: i.code === 'invalid_union' ? 'Invalid target: check its keys (by, role/text, name, exact, nth, within)' : i.message,
-    })),
+    r.error.issues.map((i) => {
+      const path = i.path.map(String)
+      const last = path[path.length - 1]
+      if (i.code === 'invalid_union' && (last === 'target' || last === 'within')) {
+        // Report the best-matching union branch (fewest issues) instead of the generic "Invalid input".
+        const best = [...i.errors].sort((a, b) => a.length - b.length)[0]?.[0]
+        if (best) return { path: [...path, ...best.path.map(String)].join('.'), message: best.message }
+      }
+      return { path: path.join('.'), message: i.message }
+    }),
   )
 }
 
@@ -60,11 +65,18 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   }
 
   const project = await collect(join(root, 'project.json'), ProjectSchema)
-  const names = (await readdir(join(root, 'plans')).catch(() => [] as string[])).filter((n) => n.endsWith('.json')).sort()
+  const slugs = (
+    await readdir(join(root, 'plans')).catch((e: NodeJS.ErrnoException) => {
+      if (e.code === 'ENOENT') return [] as string[]
+      throw e
+    })
+  )
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => n.slice(0, -'.json'.length))
+    .sort()
   const plans: LoadedProject['plans'] = []
-  for (const name of names) {
-    const file = join(root, 'plans', name)
-    const slug = name.slice(0, -'.json'.length)
+  for (const slug of slugs) {
+    const file = join(root, 'plans', `${slug}.json`)
     if (!SLUG.test(slug)) {
       errors.push(new ProjectFileError(file, [{ path: '', message: 'Plan file name must match [a-z0-9-]+.json' }]))
       continue
@@ -72,7 +84,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
     const plan = await collect(file, PlanSchema)
     if (plan) plans.push({ slug, plan })
   }
-  if (project?.loginPlan && !names.includes(`${project.loginPlan}.json`)) {
+  if (project?.loginPlan && !slugs.includes(project.loginPlan)) {
     errors.push(new ProjectFileError(join(root, 'project.json'), [{ path: 'loginPlan', message: `No plan named "${project.loginPlan}"` }]))
   }
   if (errors.length || !project) throw new ProjectLoadError(errors)
