@@ -4,12 +4,23 @@ No-code test plans for Playwright, run on your machine, with a clear pass/fail r
 
 Work in progress: the core engine and CLI exist; the web UI comes next.
 
+## Getting the `allgreen` command
+
+Allgreen is not on npm yet. Build it from a clone (Node 22.18 or later, pnpm via `corepack enable`):
+
+```sh
+git clone <this repository> && cd allgreen
+pnpm install
+pnpm build
+node dist/cli/main.js --help   # this is the `allgreen` command used below
+```
+
 ## Usage (CLI)
 
-- `allgreen init`: create `allgreen/` with an example plan and an empty secrets file.
-- `allgreen run [plans...] [--lang en|fr]`: run all plans, or the named ones, on the browser and device matrix. Exit code `0` if all passed, `1` if a plan failed, `2` for a project, secret or browser error.
-- `allgreen export <outDir> [plans...]`: write the plans as standard Playwright tests.
-- `allgreen install-browsers`: download Chromium, Firefox and WebKit for Allgreen.
+- `allgreen init [--name <name>] [--url <url>]`: create `allgreen/` with a project file, an example plan and an empty secrets file. The example plan only checks that the home page shows a heading: it is meant to be edited.
+- `allgreen run [plans...] [--lang en|fr]`: run all plans, or only the named ones (plan file names without `.json`, e.g. `checkout`), on the browser and device matrix. The project's login plan always runs too, first. Exit code `0` if every plan passed, `1` if a plan failed or could not run (for example after a failed login), `2` for a project, secret or browser error.
+- `allgreen export <outDir> [plans...] [--lang en|fr]`: write the plans as standard Playwright tests.
+- `allgreen install-browsers`: download Chromium, Firefox and WebKit for Allgreen. On Linux it does not install the system libraries the browsers need: run `pnpm exec playwright install-deps` (or `pnpm exec playwright install --with-deps`), which may need sudo.
 
 A plan is a JSON file in `allgreen/plans/`, for example:
 
@@ -30,7 +41,7 @@ A plan is a JSON file in `allgreen/plans/`, for example:
 
 Secret values live in `allgreen/secrets.local.json`, which is git-ignored and created by `init`. Plans reference them as `{{NAME}}`. Exported tests read `ALLGREEN_<NAME>` environment variables instead.
 
-Playwright traces are kept for failed runs, under `.allgreen/` (git-ignored). They record typed values, secrets included. Reports and terminal output never contain secret values.
+Reports (`result.json`) and terminal output never contain secret values. Other files under `.allgreen/` (git-ignored) may hold them in clear: Playwright traces and failure screenshots, `error-context.md` files, the saved login sessions in `auth/*.json`, and Playwright's raw report if a run is interrupted. Do not share `.allgreen/`.
 
 ## Development
 
@@ -46,7 +57,7 @@ pnpm test:browsers     # integration tests, in real browsers
 pnpm build
 ```
 
-Demo: start the demo site with `pnpm demo:site`. Then, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
+Demo: start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
 
 ## License
 
