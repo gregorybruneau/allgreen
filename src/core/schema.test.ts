@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { PlanSchema, ProjectSchema, TargetSchema } from './schema.js'
+
+const btn = { by: 'role', role: 'button', name: 'Sign in' } as const
+const plan = {
+  version: 1,
+  name: 'Login',
+  steps: [
+    { action: 'goto', path: '/login' },
+    { action: 'fill', target: { by: 'label', text: 'Email' }, value: 'a@b.c' },
+    { action: 'fill', target: { by: 'label', text: 'Password' }, value: '{{PASSWORD}}' },
+    { action: 'click', target: btn },
+    { action: 'expectUrl', path: '/dashboard' },
+    { action: 'expectVisible', target: { by: 'text', text: 'Welcome', nth: 1 } },
+  ],
+}
+const project = {
+  version: 1,
+  name: 'Site',
+  baseUrl: 'https://example.com',
+  browsers: ['chromium'],
+  devices: ['Desktop'],
+}
+
+describe('PlanSchema', () => {
+  it('accepts a valid plan', () => {
+    expect(PlanSchema.safeParse(plan).success).toBe(true)
+  })
+  it('rejects nth 0, unknown fields, bad path, empty steps', () => {
+    const step = (s: unknown) => PlanSchema.safeParse({ ...plan, steps: [s] }).success
+    expect(step({ action: 'click', target: { ...btn, nth: 0 } })).toBe(false)
+    expect(step({ action: 'click', target: btn, foo: 1 })).toBe(false)
+    expect(step({ action: 'goto', path: 'login' })).toBe(false)
+    expect(step({ action: 'wait', ms: 30_001 })).toBe(false)
+    expect(step({ action: 'click', target: { by: 'role', role: 'nope' } })).toBe(false)
+    expect(PlanSchema.safeParse({ ...plan, steps: [] }).success).toBe(false)
+  })
+  it('reports nested issue paths', () => {
+    const r = PlanSchema.safeParse({
+      ...plan,
+      steps: [{ action: 'click', target: { ...btn, nth: 0 } }],
+    })
+    expect(r.error?.issues[0]?.path).toEqual(['steps', 0, 'target', 'nth'])
+  })
+})
+
+describe('TargetSchema within depth', () => {
+  const nest = (n: number): unknown =>
+    n === 0 ? btn : { by: 'text', text: 'x', within: nest(n - 1) }
+  it('allows 3 levels, refuses 4', () => {
+    expect(TargetSchema.safeParse(nest(3)).success).toBe(true)
+    expect(TargetSchema.safeParse(nest(4)).success).toBe(false)
+  })
+})
+
+describe('ProjectSchema', () => {
+  it('accepts a valid project', () => {
+    expect(
+      ProjectSchema.safeParse({
+        ...project,
+        basicAuth: { username: 'u', passwordSecret: 'PASS_1' },
+        loginPlan: 'login',
+      }).success,
+    ).toBe(true)
+  })
+  it('points credentials in baseUrl to basicAuth', () => {
+    const r = ProjectSchema.safeParse({ ...project, baseUrl: 'https://user:pw@example.com' })
+    expect(r.error?.issues[0]?.message).toContain('basicAuth')
+  })
+  it.each([
+    ['file url', { baseUrl: 'file:///etc' }],
+    ['credentials in the url', { baseUrl: 'https://user:pw@example.com' }],
+    ['a username in the url', { baseUrl: 'https://user@example.com' }],
+    ['duplicate browsers', { browsers: ['chromium', 'chromium'] }],
+    ['unknown device', { devices: ['Nope'] }],
+    ['empty devices', { devices: [] }],
+    ['bad secret', { basicAuth: { username: 'u', passwordSecret: 'pass' } }],
+    ['bad slug', { loginPlan: 'Login Plan' }],
+    ['unknown field', { foo: 1 }],
+  ])('rejects %s', (_n, patch) => {
+    expect(ProjectSchema.safeParse({ ...project, ...patch }).success).toBe(false)
+  })
+})

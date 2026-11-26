@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Sign in",
+  "steps": [
+    { "action": "goto", "path": "/login.html" },
+    { "action": "fill", "target": { "by": "label", "text": "Password" }, "value": "{{PASSWORD}}" },
+    { "action": "click", "target": { "by": "role", "role": "button", "name": "Sign in" } },
+    { "action": "expectUrl", "path": "/shop.html" }
+  ]
+}
