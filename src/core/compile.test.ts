@@ -1,0 +1,91 @@
+import ts from 'typescript'
+import { describe, expect, it } from 'vitest'
+import { compilePlan, compileTarget } from './compile.js'
+import type { Plan } from './schema.js'
+
+const FROM = '@playwright/test'
+const plan = (steps: Plan['steps'], name = 'P'): Plan => ({ version: 1, name, steps })
+const compile = (p: Plan): string => compilePlan({ slug: 'p', plan: p, locale: 'en', importFrom: FROM })
+
+function callNames(source: string): string[] {
+  const names: string[] = []
+  const sf = ts.createSourceFile('a.spec.ts', source, ts.ScriptTarget.Latest, true)
+  const visit = (n: ts.Node): void => {
+    if (ts.isCallExpression(n)) names.push(n.expression.getText(sf))
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  return names
+}
+
+describe('compileTarget', () => {
+  it('chains within first, then the target, then nth', () => {
+    expect(
+      compileTarget({ by: 'role', role: 'button', name: 'Add to cart', nth: 2, within: { by: 'role', role: 'region', name: 'Product B' } }),
+    ).toBe('page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" }).nth(1)')
+  })
+  it('handles label, text, placeholder and exact', () => {
+    expect(compileTarget({ by: 'label', text: 'Email' })).toBe('page.getByLabel("Email")')
+    expect(compileTarget({ by: 'text', text: 'Hi', exact: true })).toBe('page.getByText("Hi", { exact: true })')
+    expect(compileTarget({ by: 'placeholder', text: 'Search' })).toBe('page.getByPlaceholder("Search")')
+  })
+})
+
+describe('compilePlan', () => {
+  it.each(['"); process.exit(1); ("', '`${process.exit(1)}`"); process.exit(1); ("'])('never turns plan text into code: %s', (evil) => {
+    const source = compile(
+      plan(
+        [
+          { action: 'goto', path: `/${evil}` },
+          { action: 'click', target: { by: 'text', text: evil } },
+          { action: 'fill', target: { by: 'label', text: evil }, value: evil },
+          { action: 'expectTitle', text: evil },
+          { action: 'expectUrl', path: `/${evil}` },
+        ],
+        evil,
+      ),
+    )
+    expect(source).toContain(JSON.stringify(evil))
+    expect(callNames(source)).not.toContain('process.exit')
+  })
+
+  it('turns a whole {{NAME}} value into an env read and never prints the name value', () => {
+    const source = compile(plan([{ action: 'fill', target: { by: 'label', text: 'Password' }, value: '{{PASSWORD}}' }]))
+    expect(source).toContain('process.env.ALLGREEN_PASSWORD ?? ""')
+    expect(source).toContain('••••')
+    const lit = compile(plan([{ action: 'fill', target: { by: 'label', text: 'x' }, value: 'a {{PASSWORD}}' }]))
+    expect(lit).not.toContain('process.env')
+  })
+
+  it('emits every step kind as valid TypeScript with numbered steps', () => {
+    const t = { by: 'role', role: 'button', name: 'Go' } as const
+    const source = compile(
+      plan([
+        { action: 'goto', path: '/a' },
+        { action: 'click', target: t },
+        { action: 'select', target: t, option: 'o' },
+        { action: 'check', target: t, checked: false },
+        { action: 'press', key: 'Enter' },
+        { action: 'press', key: 'Tab', target: t },
+        { action: 'wait', ms: 500 },
+        { action: 'expectVisible', target: t },
+        { action: 'expectHidden', target: t },
+        { action: 'expectUrl', path: '/a.b' },
+        { action: 'expectTitle', text: 'T (1)' },
+        { action: 'expectValue', target: t, value: 'v' },
+      ]),
+    )
+    const out = ts.transpileModule(source, { reportDiagnostics: true, compilerOptions: { module: ts.ModuleKind.ESNext } })
+    expect(out.diagnostics).toEqual([])
+    expect(source).toContain('import { test, expect } from "@playwright/test"')
+    expect(source).toContain('test.step("[0] ')
+    expect(source).toContain('test.step("[11] ')
+    expect(source).toContain('{ box: true }')
+    expect(source).toContain('page.keyboard.press("Enter")')
+    expect(source).toContain('.setChecked(false)')
+    expect(source).toContain('.selectOption("o")')
+    expect(source).toContain('page.waitForTimeout(500)')
+    expect(source).toContain('new RegExp("\\\\/a\\\\.b")')
+    expect(source).toContain('new RegExp("T \\\\(1\\\\)")')
+  })
+})

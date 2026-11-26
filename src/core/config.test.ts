@@ -1,0 +1,44 @@
+import ts from 'typescript'
+import { describe, expect, it } from 'vitest'
+import { compileConfig, deviceSlug, matrix } from './config.js'
+import type { Project } from './schema.js'
+
+const base: Project = { version: 1, name: 'P', baseUrl: 'https://x.test', browsers: ['chromium', 'firefox'], devices: ['Desktop', 'iPhone 15'] }
+const cfg = (project: Project): string =>
+  compileConfig({ project, plans: [{ slug: 'login' }, { slug: 'home' }], testDir: '/t/tests', outputDir: '/t/out', importFrom: '@playwright/test', reportFile: '/t/out/r.json' })
+
+describe('config', () => {
+  it('slugs device names', () => {
+    expect(deviceSlug('iPhone 15')).toBe('iphone-15')
+    expect(deviceSlug('Desktop')).toBe('desktop')
+  })
+  it('firefox with a mobile device is not applicable', () => {
+    expect(matrix(base)).toContainEqual({ browser: 'firefox', device: 'iPhone 15', supported: false })
+    expect(matrix(base)).toHaveLength(4)
+    const src = cfg(base)
+    expect(src).not.toContain('firefox__iphone-15')
+    expect(src).toContain('"chromium__iphone-15"')
+    expect(src).toContain('"firefox__desktop"')
+  })
+  it('sets timeouts, retries, reporter and puts browserName after the device spread', () => {
+    const src = cfg(base)
+    for (const s of ['retries: 1', 'timeout: 120000', 'actionTimeout: 10000', 'navigationTimeout: 30000', 'screenshot: "only-on-failure"', 'trace: "retain-on-failure"', '"/t/out/r.json"'])
+      expect(src).toContain(s)
+    expect(src).toContain('use: { ...devices["iPhone 15"], browserName: "chromium" }')
+    expect(ts.transpileModule(src, { reportDiagnostics: true }).diagnostics).toEqual([])
+  })
+  it('reads basic auth password from the environment', () => {
+    const src = cfg({ ...base, basicAuth: { username: 'u"x', passwordSecret: 'PW' } })
+    expect(src).toContain('httpCredentials: { username: "u\\"x", password: process.env.ALLGREEN_PW ?? "" }')
+  })
+  it('adds a setup project per browser x device and depends on it', () => {
+    const src = cfg({ ...base, loginPlan: 'login' })
+    expect(src).toContain('"setup__chromium__desktop"')
+    expect(src).toContain('dependencies: ["setup__chromium__desktop"]')
+    expect(src).toContain('testIgnore: "**/login.spec.ts"')
+    expect(src).toContain('testMatch: "**/login.spec.ts"')
+    expect(src).toContain('/t/out/auth/chromium__desktop.json')
+    expect(src).toContain('storageState')
+    expect(src).not.toContain('setup__firefox__iphone-15')
+  })
+})

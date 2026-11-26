@@ -1,0 +1,80 @@
+import { join } from 'node:path'
+import { ACTION_TIMEOUT_MS, EXPECT_TIMEOUT_MS, NAVIGATION_TIMEOUT_MS, TEST_TIMEOUT_MS } from './constants.js'
+import { supportsBrowser, type DeviceName } from './devices.js'
+import type { BrowserName, Project } from './schema.js'
+
+const J = JSON.stringify
+
+/** Lowercase, non-alphanumerics to `-`, trimmed: `'iPhone 15'` gives `'iphone-15'`. */
+export function deviceSlug(device: string): string {
+  return device.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+/** Every browser x device pair of the project, flagging the ones the browser cannot emulate. */
+export function matrix(project: Project): { browser: BrowserName; device: DeviceName; supported: boolean }[] {
+  return project.browsers.flatMap((browser) =>
+    project.devices.map((device) => ({ browser, device, supported: supportsBrowser(device, browser) })),
+  )
+}
+
+/** Compiles the project to the source of a `playwright.config.ts` (one Playwright project per supported pair). */
+export function compileConfig(input: {
+  project: Project
+  plans: { slug: string }[]
+  testDir: string
+  outputDir: string
+  importFrom: string
+  reportFile: string
+}): string {
+  const { project, testDir, outputDir, importFrom, reportFile } = input
+  const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
+  const pairs = matrix(project).filter((m) => m.supported)
+  const projects: string[] = []
+  const entry = (name: string, device: DeviceName, browser: BrowserName, extra: string[], useExtra = ''): void => {
+    const spread = device === 'Desktop' ? 'viewport: { width: 1440, height: 900 }' : `...devices[${J(device)}]`
+    projects.push(
+      [
+        '    {',
+        `      name: ${J(name)},`,
+        ...extra.map((l) => `      ${l}`),
+        `      use: { ${spread}, browserName: ${J(browser)}${useExtra} },`,
+        '    },',
+      ].join('\n'),
+    )
+  }
+  for (const { browser, device } of pairs) {
+    const id = `${browser}__${deviceSlug(device)}`
+    const state = join(outputDir, 'auth', `${id}.json`)
+    if (login) {
+      entry(`setup__${id}`, device, browser, [`testMatch: ${J(login)},`, `metadata: { storageStatePath: ${J(state)} },`])
+      entry(id, device, browser, [`testIgnore: ${J(login)},`, `dependencies: [${J(`setup__${id}`)}],`], `, storageState: ${J(state)}`)
+    } else entry(id, device, browser, [])
+  }
+  const auth = project.basicAuth
+    ? [`    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env.ALLGREEN_${project.basicAuth.passwordSecret} ?? "" },`]
+    : []
+  return [
+    `import { defineConfig, devices } from ${J(importFrom)}`,
+    '',
+    'export default defineConfig({',
+    `  testDir: ${J(testDir)},`,
+    `  outputDir: ${J(join(outputDir, 'artifacts'))},`,
+    '  retries: 1,',
+    `  timeout: ${TEST_TIMEOUT_MS},`,
+    `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
+    `  reporter: [["json", { outputFile: ${J(reportFile)} }]],`,
+    '  use: {',
+    `    baseURL: ${J(project.baseUrl)},`,
+    ...auth,
+    `    actionTimeout: ${ACTION_TIMEOUT_MS},`,
+    `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
+    '    screenshot: "only-on-failure",',
+    '    trace: "retain-on-failure",',
+    '  },',
+    '  projects: [',
+    projects.join('\n'),
+    '  ],',
+    '})',
+    '',
+  ].join('\n')
+}

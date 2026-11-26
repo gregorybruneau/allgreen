@@ -1,8 +1,10 @@
 import { devices } from '@playwright/test'
 import type { BrowserName } from './schema.js'
 
-/** Playwright's device descriptor shape (a subset of context options plus the browser it targets). */
-export type DeviceDescriptor = (typeof devices)[string]
+type CatalogDescriptor = (typeof devices)[string]
+
+/** A device descriptor: Playwright's shape, where only the viewport and mobile flag are guaranteed (Desktop has no more). */
+export type DeviceDescriptor = Partial<CatalogDescriptor> & Pick<CatalogDescriptor, 'viewport' | 'isMobile'>
 
 /** `'Desktop'` or any device name from Playwright's catalog. */
 export type DeviceName = 'Desktop' | (string & {})
@@ -10,7 +12,7 @@ export type DeviceName = 'Desktop' | (string & {})
 const DESKTOP: DeviceDescriptor = {
   viewport: { width: 1440, height: 900 },
   isMobile: false,
-} as DeviceDescriptor
+}
 
 /** True when `name` is `'Desktop'` or a key of Playwright's device catalog. */
 export function isDeviceName(name: string): name is DeviceName {
