@@ -34,6 +34,13 @@ describe('runs history', () => {
     expect(list[1]).toMatchObject({ ok: true, summary })
     expect((await readRun(dir, done)).projectName).toBe('S')
   })
+  it('treats a truncated result as interrupted', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const id = '2026-01-01T10-00-00-000Z'
+    await mkdir(join(dir, '.allgreen/runs', id), { recursive: true })
+    await writeFile(join(dir, '.allgreen/runs', id, 'result.json'), '{"version":1,')
+    expect((await listRuns(dir)).map((r) => r.status)).toEqual(['interrupted'])
+  })
   it('returns nothing without a runs folder and rejects unsafe ids', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await listRuns(dir)).toEqual([])

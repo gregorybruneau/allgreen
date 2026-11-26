@@ -61,17 +61,42 @@ export function parseData<T>(file: string, data: unknown, schema: ZodType<T>): T
   )
 }
 
-/** Reads and validates one JSON file; a read or parse failure is a {@link ProjectFileError} too. */
-export async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+/** Parses and validates JSON `text` for `file`; a syntax error is a {@link ProjectFileError} too. */
+export function parseText<T>(file: string, text: string, schema: ZodType<T>): T {
   let data: unknown
   try {
-    data = JSON.parse(await readFile(file, 'utf8'))
+    data = JSON.parse(text)
   } catch (e) {
     throw new ProjectFileError(file, [
       { path: '', message: e instanceof Error ? e.message : String(e) },
     ])
   }
   return parseData(file, data, schema)
+}
+
+/** Reads and validates one JSON file. */
+export async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+  let text: string
+  try {
+    text = await readFile(file, 'utf8')
+  } catch (e) {
+    throw new ProjectFileError(file, [
+      { path: '', message: e instanceof Error ? e.message : String(e) },
+    ])
+  }
+  return parseText(file, text, schema)
+}
+
+/** Sorted plan slugs (file names without `.json`) under `<dir>/allgreen/plans`; none when the folder is missing. */
+export async function planSlugs(dir: string): Promise<string[]> {
+  const names = await readdir(join(dir, 'allgreen', 'plans')).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === 'ENOENT') return [] as string[]
+    throw e
+  })
+  return names
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => n.slice(0, -'.json'.length))
+    .sort()
 }
 
 /** Cross-file checks on a valid project: the login plan exists and device names are known. */
@@ -106,15 +131,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   }
 
   const project = await collect(join(root, 'project.json'), ProjectSchema)
-  const slugs = (
-    await readdir(join(root, 'plans')).catch((e: NodeJS.ErrnoException) => {
-      if (e.code === 'ENOENT') return [] as string[]
-      throw e
-    })
-  )
-    .filter((n) => n.endsWith('.json'))
-    .map((n) => n.slice(0, -'.json'.length))
-    .sort()
+  const slugs = await planSlugs(dir)
   const plans: LoadedProject['plans'] = []
   for (const slug of slugs) {
     const file = join(root, 'plans', `${slug}.json`)
@@ -167,6 +184,6 @@ export async function initProject(
   const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
   await writeFile(join(root, 'project.json'), json(project))
   await writeFile(join(root, 'plans', 'example.json'), json(plan))
-  await writeFile(join(root, 'secrets.local.json'), '{}')
+  await writeFile(join(root, 'secrets.local.json'), '{}', { mode: 0o600 })
   await writeFile(join(root, '.gitignore'), 'secrets.local.json\n')
 }

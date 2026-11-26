@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { RunResult } from './results.js'
-import { RUN_ID } from './run.js'
+import { RUN_ID, runStartedAt } from './run.js'
 
 /** One past run. A run folder without `result.json` was interrupted. */
 export type RunSummary = {
@@ -43,10 +43,9 @@ export async function listRuns(dir: string): Promise<RunSummary[]> {
           ok: r.summary.ok,
           summary: r.summary,
         }
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
-        const startedAt = id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')
-        return { id, startedAt, status: 'interrupted' }
+      } catch {
+        // missing, truncated or old-format result: shown as interrupted rather than failing the list
+        return { id, startedAt: runStartedAt(id), status: 'interrupted' }
       }
     }),
   )

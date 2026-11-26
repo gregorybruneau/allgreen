@@ -1,9 +1,16 @@
-import { createHash } from 'node:crypto'
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash, randomBytes } from 'node:crypto'
+import { link, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ZodType } from 'zod'
+import { z } from 'zod'
 import { writeFileAtomic } from './atomic.js'
-import { parseData, projectIssues, ProjectFileError, SLUG } from './project-files.js'
+import {
+  parseData,
+  parseText,
+  planSlugs,
+  projectIssues,
+  ProjectFileError,
+  SLUG,
+} from './project-files.js'
 import {
   PlanSchema,
   ProjectSchema,
@@ -14,11 +21,19 @@ import {
 } from './schema.js'
 import { loadSecrets, secretRefs } from './secrets.js'
 
-/** The file changed on disk since the caller read it. */
-export class PlanConflictError extends Error {
+/** No plan has this slug. */
+export class PlanNotFoundError extends Error {
+  constructor(public readonly slug: string) {
+    super(`No plan named "${slug}"`)
+    this.name = 'PlanNotFoundError'
+  }
+}
+
+/** A plan or project file changed on disk since the caller read it. */
+export class VersionConflictError extends Error {
   constructor(public readonly file: string) {
     super(`${file} changed on disk since it was read`)
-    this.name = 'PlanConflictError'
+    this.name = 'VersionConflictError'
   }
 }
 
@@ -49,27 +64,6 @@ const merge = (file: string, errors: ProjectFileError[]) =>
 /** Fingerprint of a file's text: the first 16 hex characters of its sha256. */
 export function planVersion(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 16)
-}
-
-function parseText<T>(file: string, text: string, schema: ZodType<T>): T {
-  let data: unknown
-  try {
-    data = JSON.parse(text)
-  } catch (e) {
-    throw new ProjectFileError(file, [{ path: '', message: (e as Error).message }])
-  }
-  return parseData(file, data, schema)
-}
-
-async function planSlugs(dir: string): Promise<string[]> {
-  const names = await readdir(join(root(dir), 'plans')).catch((e) => {
-    if (missing(e)) return [] as string[]
-    throw e
-  })
-  return names
-    .filter((n) => n.endsWith('.json'))
-    .map((n) => n.slice(0, -'.json'.length))
-    .sort()
 }
 
 function checkSlug(dir: string, slug: string): string {
@@ -120,9 +114,6 @@ export async function createPlan(
   dir: string,
   name: string,
 ): Promise<{ slug: string; version: string }> {
-  const text = json(
-    parseData('plan', { version: 1, name, steps: [{ action: 'goto', path: '/' }] }, PlanSchema),
-  )
   const base =
     name
       .toLowerCase()
@@ -130,14 +121,27 @@ export async function createPlan(
       .replace(/^-+/, '')
       .slice(0, 60)
       .replace(/-+$/, '') || 'plan'
-  for (let n = 1; ; n++) {
-    const slug = n === 1 ? base : `${base}-${n}`
-    try {
-      await writeFile(planFile(dir, slug), text, { flag: 'wx' }) // fails if taken, even under a race
-      return { slug, version: planVersion(text) }
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+  const text = json(
+    parseData(
+      planFile(dir, base),
+      { version: 1, name, steps: [{ action: 'goto', path: '/' }] },
+      PlanSchema,
+    ),
+  )
+  const tmp = join(root(dir), 'plans', `.${base}.${randomBytes(6).toString('hex')}.tmp`)
+  await writeFile(tmp, text)
+  try {
+    for (let n = 1; ; n++) {
+      const slug = n === 1 ? base : `${base}-${n}`
+      try {
+        await link(tmp, planFile(dir, slug)) // all-or-nothing and fails if taken, even under a race
+        return { slug, version: planVersion(text) }
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+      }
     }
+  } finally {
+    await rm(tmp, { force: true })
   }
 }
 
@@ -146,7 +150,8 @@ async function writeVersioned(
   text: string,
   expected: string,
 ): Promise<{ version: string }> {
-  if (planVersion(await readFile(file, 'utf8')) !== expected) throw new PlanConflictError(file)
+  // shortcut: the read -> write gap is a race between two writers in one process; add a per-file lock if the UI and MCP ever share a process.
+  if (planVersion(await readFile(file, 'utf8')) !== expected) throw new VersionConflictError(file)
   await writeFileAtomic(file, text)
   return { version: planVersion(text) }
 }
@@ -159,18 +164,34 @@ export async function savePlan(
   expectedVersion: string,
 ): Promise<{ version: string }> {
   const file = checkSlug(dir, slug)
-  return writeVersioned(file, json(parseData(file, plan, PlanSchema)), expectedVersion)
+  const text = json(parseData(file, plan, PlanSchema))
+  return writeVersioned(file, text, expectedVersion).catch((e) => {
+    throw missing(e) ? new PlanNotFoundError(slug) : e
+  })
 }
 
 /** Deletes a plan; refuses the project's login plan. */
 export async function deletePlan(dir: string, slug: string): Promise<void> {
   const file = checkSlug(dir, slug)
-  const { project } = await inspectProject(dir)
-  if (project?.loginPlan === slug)
-    throw new ProjectFileError(projectFile(dir), [
-      { path: 'loginPlan', message: `"${slug}" is the login plan and cannot be deleted` },
-    ])
-  await rm(file)
+  // Read loginPlan from the raw file: any other issue in project.json must not disable the guard.
+  const raw = await readFile(projectFile(dir), 'utf8').catch((e) => {
+    if (missing(e)) return undefined
+    throw e
+  })
+  if (raw !== undefined) {
+    const { loginPlan } = parseText(
+      projectFile(dir),
+      raw,
+      z.object({ loginPlan: z.unknown().optional() }).loose(),
+    )
+    if (loginPlan === slug)
+      throw new ProjectFileError(projectFile(dir), [
+        { path: 'loginPlan', message: `"${slug}" is the login plan and cannot be deleted` },
+      ])
+  }
+  await rm(file).catch((e) => {
+    throw missing(e) ? new PlanNotFoundError(slug) : e
+  })
 }
 
 /** Validates then overwrites `project.json` (known devices, existing login plan) if its version is still `expectedVersion`. */
@@ -203,8 +224,9 @@ export async function secretStatus(dir: string): Promise<{ name: SecretName; set
 /** Stores a secret value in `secrets.local.json`; an empty value removes it. */
 export async function setSecret(dir: string, name: SecretName, value: string): Promise<void> {
   SecretNameSchema.parse(name)
+  if (typeof value !== 'string') throw new TypeError('A secret value must be a string')
   const values = await loadSecrets(dir)
   if (value === '') delete values[name]
   else values[name] = value
-  await writeFileAtomic(join(root(dir), 'secrets.local.json'), json(values))
+  await writeFileAtomic(join(root(dir), 'secrets.local.json'), json(values), 0o600)
 }

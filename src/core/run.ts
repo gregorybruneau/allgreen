@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
+import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
@@ -47,6 +48,11 @@ function runPlaywright(
 /** The shape of a run id: an ISO timestamp with `:` and `.` replaced by `-`. */
 export const RUN_ID = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/
 
+/** The ISO start time an id was made from. */
+export function runStartedAt(id: string): string {
+  return id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')
+}
+
 /** A fresh run id for the current instant. */
 export function newRunId(): string {
   return new Date().toISOString().replace(/[:.]/g, '-')
@@ -75,8 +81,7 @@ export async function runProject(
   if (missing.length) throw new MissingSecretsError(missing)
 
   const id = opts.id ?? newRunId()
-  // Inverse of the id encoding; a caller-given id keeps its own timestamp.
-  const startedAt = id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')
+  const startedAt = runStartedAt(id)
   const runDir = join(dir, '.allgreen', 'runs', id)
   const generated = join(runDir, 'generated')
   const reportFile = join(runDir, 'report.json')
@@ -131,6 +136,6 @@ export async function runProject(
     cells,
     summary: summarize(cells),
   }
-  await writeFile(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
+  await writeFileAtomic(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
   return result
 }

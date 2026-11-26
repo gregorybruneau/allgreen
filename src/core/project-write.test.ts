@@ -2,13 +2,15 @@ import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { stat } from 'node:fs/promises'
 import { writeFileAtomic } from './atomic.js'
 import { initProject, loadProject, ProjectFileError } from './project-files.js'
 import {
   createPlan,
   deletePlan,
   inspectProject,
-  PlanConflictError,
+  PlanNotFoundError,
+  VersionConflictError,
   saveProject,
   savePlan,
   secretStatus,
@@ -67,7 +69,9 @@ describe('plans', () => {
     await writeFile(join(plansDir(), 'example.json'), before.replace('Home page', 'Hand edit'))
     const edited = await read('plans/example.json')
     const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
-    await expect(savePlan(dir, 'example', plan, version)).rejects.toBeInstanceOf(PlanConflictError)
+    await expect(savePlan(dir, 'example', plan, version)).rejects.toBeInstanceOf(
+      VersionConflictError,
+    )
     expect(await read('plans/example.json')).toBe(edited)
   })
   it('savePlan writes valid plans and returns the new version', async () => {
@@ -113,7 +117,7 @@ describe('saveProject', () => {
     const { version } = await saveProject(dir, { ...project, name: 'Shop 2' }, projectVersion!)
     expect((await inspectProject(dir)).projectVersion).toBe(version)
     await expect(saveProject(dir, project, projectVersion!)).rejects.toBeInstanceOf(
-      PlanConflictError,
+      VersionConflictError,
     )
   })
 })
@@ -135,5 +139,41 @@ describe('secrets', () => {
       projectVersion!,
     )
     expect(await secretStatus(dir)).toEqual([{ name: 'PASSWORD', set: false }])
+  })
+})
+
+describe('hardening', () => {
+  it('deletePlan still guards the login plan when the project has another issue', async () => {
+    const { project } = await inspectProject(dir)
+    await writeFile(
+      join(dir, 'allgreen/project.json'),
+      JSON.stringify({ ...project, loginPlan: 'example', devices: ['Nope'] }),
+    )
+    const err = await fail(deletePlan(dir, 'example'))
+    expect(err).toBeInstanceOf(ProjectFileError)
+    expect(existsSync(join(plansDir(), 'example.json'))).toBe(true)
+  })
+  it('setSecret rejects non-string values before touching the file', async () => {
+    const before = await read('secrets.local.json')
+    await expect(setSecret(dir, 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
+    expect(await read('secrets.local.json')).toBe(before)
+  })
+  it('secrets.local.json is private', async () => {
+    if (process.platform === 'win32') return
+    expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
+    await setSecret(dir, 'PASSWORD', 'x')
+    expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
+  })
+  it('createPlan errors carry the target path and leave no temp file', async () => {
+    const err = await fail(createPlan(dir, ''))
+    expect(err).toBeInstanceOf(ProjectFileError)
+    expect(err.file).toContain(join('allgreen', 'plans'))
+    await createPlan(dir, 'Ok')
+    expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
+  })
+  it('savePlan and deletePlan on a missing slug throw PlanNotFoundError', async () => {
+    const plan = { version: 1, name: 'M', steps: [{ action: 'goto', path: '/' }] }
+    await expect(savePlan(dir, 'nope', plan, 'v')).rejects.toBeInstanceOf(PlanNotFoundError)
+    await expect(deletePlan(dir, 'nope')).rejects.toBeInstanceOf(PlanNotFoundError)
   })
 })
