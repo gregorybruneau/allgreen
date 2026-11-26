@@ -23,6 +23,10 @@ test('the query token only works for run files', () => {
   expect(
     ok(req(`/api/runs/2026-01-01T00-00-00-000Z/files/artifacts/a/shot.png?token=${TOKEN}`)),
   ).toBe(true)
+  const file = `/api/runs/2026-01-01T00-00-00-000Z/files/a.png?token=${TOKEN}`
+  expect(ok(req(file, {}, 'HEAD'))).toBe(true)
+  expect(ok(req(file, {}, 'POST'))).toBe(false)
+  expect(ok(req(file, {}, 'DELETE'))).toBe(false)
 })
 
 test('a foreign Host is refused, even with the token or for static files', () => {

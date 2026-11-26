@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { request } from 'node:http'
 import { createServer } from 'node:net'
@@ -94,7 +94,7 @@ async function serve(dir: string, port = 0) {
             resolve({
               status: res.statusCode ?? 0,
               headers: res.headers,
-              body: json ? JSON.parse(raw.toString()) : raw,
+              body: json && raw.length ? JSON.parse(raw.toString()) : raw,
             })
           })
         },
@@ -150,6 +150,11 @@ test('rejects requests without token, foreign Host or foreign Origin', async () 
   expect((await call('GET', '/api/project', { token: false })).headers['cache-control']).toBe(
     'no-store',
   )
+  for (const method of ['HEAD', 'OPTIONS']) {
+    expect((await call(method, '/api/project', { token: false })).status, method).toBe(403)
+    const foreign = { headers: { origin: 'http://evil.example' } }
+    expect((await call(method, '/api/project', foreign)).status, method).toBe(403)
+  }
   const home = await call('GET', '/', { token: false })
   expect(home.status).toBe(200)
   expect(home.headers['content-security-policy']).toContain("default-src 'self'")
@@ -248,7 +253,7 @@ test('init creates a project in an empty folder', async () => {
   const body = { name: 'Shop', baseUrl: 'http://localhost:9' }
   expect((await call('POST', '/api/project/init', { body })).status).toBe(204)
   expect((await call('GET', '/api/project')).body.project.name).toBe('Shop')
-  expect((await call('POST', '/api/project/init', { body })).body.error).toBe('conflict')
+  expect((await call('POST', '/api/project/init', { body })).body.error).toBe('exists')
 })
 
 test('run errors are typed', async () => {
@@ -329,4 +334,8 @@ test('a full run goes from running to done, and serves failure screenshots', asy
     expect(r.status, path).toBe(404)
   }
   expect((await call('GET', '/api/runs/2020-01-01T00-00-00-000Z')).status).toBe(404)
+  await mkdir(join(dir, '.allgreen', 'runs', '2020-01-01T00-00-00-000Z'))
+  expect((await call('GET', '/api/runs/2020-01-01T00-00-00-000Z')).body).toEqual({
+    status: 'interrupted',
+  })
 })

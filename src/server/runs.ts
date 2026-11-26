@@ -14,10 +14,11 @@ export class RunInProgressError extends Error {
 export type RunStatus =
   | { status: 'running' }
   | { status: 'failedToStart'; error: unknown }
+  | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
 
 /** The server's runs: at most one at a time, in the background; start failures are kept for the server's lifetime. */
-export function runRegistry(dir: string, describe: (e: unknown) => unknown) {
+export function runRegistry(dir: string, describe: (e: unknown) => Promise<unknown>) {
   let running: string | undefined
   const failed = new Map<string, unknown>()
   return {
@@ -33,7 +34,7 @@ export function runRegistry(dir: string, describe: (e: unknown) => unknown) {
         throw e
       }
       runProject(dir, { ...opts, id })
-        .catch((e: unknown) => void failed.set(id, describe(e)))
+        .catch(async (e: unknown) => void failed.set(id, await describe(e)))
         .finally(() => (running = undefined))
       return id
     },
@@ -46,11 +47,17 @@ export function runRegistry(dir: string, describe: (e: unknown) => unknown) {
       const current = { id: running, startedAt: runStartedAt(running), status: 'running' as const }
       return [current, ...runs.filter((r) => r.id !== running)]
     },
-    /** One run's status; rejects (ENOENT or invalid id) for an unknown run. */
+    /** One run's status (`interrupted` when `listRuns` says so); rejects (ENOENT or invalid id) for an unknown run. */
     async status(id: string): Promise<RunStatus> {
       if (id === running) return { status: 'running' }
       if (failed.has(id)) return { status: 'failedToStart', error: failed.get(id) }
-      return { ...(await readRun(dir, id)), status: 'done' }
+      try {
+        return { ...(await readRun(dir, id)), status: 'done' }
+      } catch (e) {
+        if ((await listRuns(dir)).some((r) => r.id === id && r.status === 'interrupted'))
+          return { status: 'interrupted' }
+        throw e
+      }
     },
   }
 }

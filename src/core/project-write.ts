@@ -161,7 +161,7 @@ export async function savePlan(
   const file = checkSlug(dir, slug)
   const text = json(parseData(file, plan, PlanSchema))
   return writeVersioned(file, text, expectedVersion).catch((e) => {
-    throw missing(e) ? new PlanNotFoundError(slug) : e
+    throw missing(e) ? new PlanNotFoundError([slug]) : e
   })
 }
 
@@ -185,7 +185,7 @@ export async function deletePlan(dir: string, slug: string): Promise<void> {
       ])
   }
   await rm(file).catch((e) => {
-    throw missing(e) ? new PlanNotFoundError(slug) : e
+    throw missing(e) ? new PlanNotFoundError([slug]) : e
   })
 }
 

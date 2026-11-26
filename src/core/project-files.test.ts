@@ -3,7 +3,13 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { initProject, loadProject, ProjectLoadError } from './project-files.js'
+import {
+  initProject,
+  loadProject,
+  PlanNotFoundError,
+  ProjectLoadError,
+  selectPlans,
+} from './project-files.js'
 
 let dir: string
 beforeEach(async () => {
@@ -120,5 +126,19 @@ describe('project files', () => {
     const errors = await loadErrors()
     expect(errors[0]?.file.endsWith('project.json')).toBe(true)
     expect(errors[0]?.issues).toEqual([{ path: 'devices.1', message: 'Unknown device name' }])
+  })
+})
+
+describe('selectPlans', () => {
+  it('names every unknown plan in one PlanNotFoundError', async () => {
+    await init()
+    const loaded = await loadProject(dir)
+    expect(() => selectPlans(loaded, ['a', 'b'])).toThrow('No plans named "a", "b"')
+    expect(() => selectPlans(loaded, ['a', 'b'])).toThrow(PlanNotFoundError)
+    try {
+      selectPlans(loaded, ['a'])
+    } catch (e) {
+      expect(e).toMatchObject({ slugs: ['a'], message: 'No plan named "a"' })
+    }
   })
 })

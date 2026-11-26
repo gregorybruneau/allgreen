@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { describeError, handleApi } from './routes.js'
+import { describeWithSecrets, handleApi } from './routes.js'
 import { runRegistry } from './runs.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -24,11 +24,10 @@ export async function startServer(opts: {
   uiDir: string
 }): Promise<{ url: string; token: string; close(): Promise<void> }> {
   const token = newToken()
-  const runs = runRegistry(opts.dir, (e) => describeError(e).body)
+  const runs = runRegistry(opts.dir, async (e) => (await describeWithSecrets(opts.dir, e)).body)
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
-    if (req.url?.startsWith('/api/')) res.setHeader('cache-control', 'no-store') // refusals included
     const done = (e?: unknown) => {
       if (e === undefined) return
       console.error(e)
@@ -36,12 +35,13 @@ export async function startServer(opts: {
       res.end()
     }
     try {
+      const { pathname } = new URL(req.url ?? '/', 'http://x')
+      if (pathname.startsWith('/api/')) res.setHeader('cache-control', 'no-store') // refusals included
       if (!isAllowed(req, port, token)) {
         res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' })
         res.end(JSON.stringify({ error: 'forbidden', message: 'Forbidden' }))
         return
       }
-      const { pathname } = new URL(req.url ?? '/', 'http://x')
       const handled = pathname.startsWith('/api/')
         ? handleApi({ dir: opts.dir, runs }, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)

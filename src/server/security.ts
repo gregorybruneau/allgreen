@@ -19,7 +19,7 @@ const FILES = /^\/api\/runs\/[^/]+\/files\//
  * must be that same host (other web pages), and `/api/*` needs the session token.
  */
 export function isAllowed(
-  req: { url?: string; headers: IncomingHttpHeaders },
+  req: { url?: string; method?: string; headers: IncomingHttpHeaders },
   port: number,
   token: string,
 ): boolean {
@@ -33,7 +33,7 @@ export function isAllowed(
   const given =
     typeof header === 'string'
       ? header
-      : FILES.test(url.pathname)
+      : FILES.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')
         ? (url.searchParams.get('token') ?? '')
         : ''
   return same(given, token)

@@ -20,10 +20,10 @@ export class ProjectFileError extends Error {
   }
 }
 
-/** No plan has this slug. */
+/** No plan has these slugs. */
 export class PlanNotFoundError extends Error {
-  constructor(public readonly slug: string) {
-    super(`No plan named "${slug}"`)
+  constructor(public readonly slugs: string[]) {
+    super(`No plan${slugs.length > 1 ? 's' : ''} named ${slugs.map((s) => `"${s}"`).join(', ')}`)
     this.name = 'PlanNotFoundError'
   }
 }
@@ -42,7 +42,7 @@ export function selectPlans(
   wanted?: string[],
 ): LoadedProject['plans'] {
   const unknown = (wanted ?? []).filter((p) => !plans.some((a) => a.slug === p))
-  if (unknown.length) throw new PlanNotFoundError(unknown.join(', '))
+  if (unknown.length) throw new PlanNotFoundError(unknown)
   return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
 }
 

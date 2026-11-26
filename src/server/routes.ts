@@ -16,6 +16,7 @@ import {
 import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
 import { BrowsersMissingError, MissingSecretsError, RUN_ID } from '../core/run.js'
 import type { SecretName } from '../core/schema.js'
+import { loadSecrets, redactSecrets } from '../core/secrets.js'
 import { RunInProgressError, type runRegistry } from './runs.js'
 import { decodePath, sendFile } from './static.js'
 
@@ -57,10 +58,24 @@ export function describeError(e: unknown): {
   if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
   if (e instanceof BrowsersMissingError) return r(500, 'browsersMissing', { browsers: e.browsers })
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
-  if (errno(e) === 'EEXIST') return r(409, 'conflict')
+  if (errno(e) === 'EEXIST') return r(409, 'exists')
   console.error(e)
   return { status: 500, body: { error: 'internal', message: message.split('\n')[0] ?? '' } }
 }
+
+/** {@link describeError} with an internal message redacted of the project's secret values (generic if they cannot be read). */
+export async function describeWithSecrets(
+  dir: string,
+  e: unknown,
+): Promise<ReturnType<typeof describeError>> {
+  const d = describeError(e)
+  if (d.body.error !== 'internal') return d
+  const secrets = await loadSecrets(dir).catch(() => undefined)
+  const message = secrets ? redactSecrets(d.body.message, secrets) : 'Internal error'
+  return { ...d, body: { ...d.body, message } }
+}
+
+const tooLarge = () => new HttpError(413, 'tooLarge', 'The request body is over 1 MB')
 
 async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? ''))
@@ -69,11 +84,13 @@ async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> 
       'unsupportedMediaType',
       'Send a JSON body (Content-Type: application/json)',
     )
+  // Answered before reading: leaving the stream mid-body would reset the connection instead of sending the 413.
+  if (Number(req.headers['content-length']) > MAX_BODY) throw tooLarge()
   let size = 0
   const chunks: Buffer[] = []
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length
-    if (size > MAX_BODY) throw new HttpError(413, 'tooLarge', 'The request body is over 1 MB')
+    if (size > MAX_BODY) throw tooLarge() // chunked body: the connection may be reset instead
     chunks.push(chunk)
   }
   let body: unknown
@@ -154,7 +171,7 @@ const routes: Route[] = [
     /^\/api\/plans\/([^/]+)$/,
     async ({ dir }, [slug]) => {
       const entry = (await inspectProject(dir)).plans.find((p) => p.slug === slug)
-      if (!entry) throw new PlanNotFoundError(slug ?? '')
+      if (!entry) throw new PlanNotFoundError([slug ?? ''])
       if ('error' in entry) throw entry.error
       return { body: { plan: entry.plan, version: entry.version } }
     },
@@ -246,7 +263,7 @@ export async function handleApi(
     }
     throw new HttpError(404, 'notFound', 'No such API route')
   } catch (e) {
-    const { status, body } = describeError(e)
+    const { status, body } = await describeWithSecrets(ctx.dir, e)
     send(res, status, body)
   }
 }

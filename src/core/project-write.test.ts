@@ -175,5 +175,6 @@ describe('hardening', () => {
     const plan = { version: 1, name: 'M', steps: [{ action: 'goto', path: '/' }] }
     await expect(savePlan(dir, 'nope', plan, 'v')).rejects.toBeInstanceOf(PlanNotFoundError)
     await expect(deletePlan(dir, 'nope')).rejects.toBeInstanceOf(PlanNotFoundError)
+    await expect(deletePlan(dir, 'nope')).rejects.toMatchObject({ slugs: ['nope'] })
   })
 })
