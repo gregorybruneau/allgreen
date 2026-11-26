@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
-import { basename } from 'node:path'
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
+import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
 import { describeError, formatRun } from './format.js'
 import { openBrowser } from './open-browser.js'
@@ -99,6 +102,50 @@ program
     const stop = () => void server.close().finally(() => process.exit(0))
     process.once('SIGINT', stop)
     process.once('SIGTERM', stop)
+  })
+
+program
+  .command('demo')
+  .description('try Allgreen on a temporary demo project and a local demo site')
+  .option('--no-open', 'do not open the browser')
+  .action(async (o: { open: boolean }) => {
+    const root = await mkdtemp(join(tmpdir(), 'allgreen-demo-'))
+    const demo = fileURLToPath(new URL('../../demo/allgreen/', import.meta.url))
+    const site = await serveDemoSite()
+    let server: Awaited<ReturnType<typeof startServer>> | undefined
+    const stop = async (code: number) => {
+      await Promise.allSettled([site.close(), server?.close()])
+      await rm(root, { recursive: true, force: true }).catch(() =>
+        console.error(`Could not delete the demo copy: remove ${root} yourself.`),
+      )
+      process.exit(code)
+    }
+    process.once('SIGINT', () => void stop(0))
+    process.once('SIGTERM', () => void stop(0))
+    try {
+      const copy = join(root, 'allgreen')
+      await cp(demo, copy, { recursive: true, filter: (s) => !s.endsWith('secrets.local.json') })
+      await writeFile(
+        join(copy, 'secrets.local.json'),
+        await readFile(join(copy, 'secrets.example.json')),
+        { mode: 0o600 },
+      )
+      const file = join(copy, 'project.json')
+      const project = JSON.parse(await readFile(file, 'utf8')) as object
+      await writeFile(file, JSON.stringify({ ...project, baseUrl: site.url }, null, 2))
+      server = await startServer({
+        dir: root,
+        uiDir: fileURLToPath(new URL('../ui/', import.meta.url)),
+      })
+    } catch (e) {
+      console.error(describeError(e))
+      return void (await stop(2))
+    }
+    console.log(
+      `Allgreen demo is running at ${server.url}\nDemo site: ${site.url}\n` +
+        `This is a demo copy in ${root}; it is deleted when you stop (Ctrl-C).`,
+    )
+    if (o.open) openBrowser(server.url)
   })
 
 program.parseAsync().catch((e: unknown) => {

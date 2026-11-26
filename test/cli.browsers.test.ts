@@ -178,3 +178,28 @@ test('allgreen with no command serves the UI until Ctrl-C', async () => {
 test('ui rejects a bad port as a usage error', async () => {
   expect((await allgreen(await tmp(), ['ui', '--port', 'abc', '--no-open'])).status).toBe(2)
 })
+
+test('demo serves a temporary demo project against its own site, and removes it on Ctrl-C', async () => {
+  const child = spawn(process.execPath, [CLI, 'demo', '--no-open'], { cwd: await tmp() })
+  let out = ''
+  const url = await new Promise<string>((resolve, reject) => {
+    child.stdout.on('data', (d: Buffer) => {
+      out += d.toString()
+      const m = /(http:\/\/127\.0\.0\.1:\d+\/\?token=\S+)/.exec(out)
+      if (m?.[1] && /demo site/i.test(out)) resolve(m[1])
+    })
+    child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+  })
+  const token = new URL(url).searchParams.get('token') ?? ''
+  const res = await fetch(new URL('/api/project', url), { headers: { 'x-allgreen-token': token } })
+  expect(res.status).toBe(200)
+  const { project } = (await res.json()) as { project: { name: string; baseUrl: string } }
+  expect(project.name).toBe('Demo shop')
+  expect((await fetch(project.baseUrl)).status).toBe(200)
+  expect((await fetch(`${project.baseUrl}/..%2f..%2fpackage.json`)).status).toBe(404)
+  const copy = /in (\/[^;\s]*allgreen-demo-[^;\s]+);/.exec(out)?.[1]
+  expect(copy && existsSync(copy)).toBe(true)
+  child.kill('SIGINT')
+  expect(await new Promise((resolve) => child.on('exit', (c) => resolve(c)))).toBe(0)
+  expect(existsSync(copy ?? '')).toBe(false)
+})

@@ -12,7 +12,8 @@
     "allgreen": "dist/cli/main.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "demo"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",
@@ -22,7 +23,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:browsers": "vitest run --config vitest.browsers.config.ts",
-    "demo:site": "node test/helpers/serve-demo.ts 4173",
+    "demo:site": "node -e \"import('./dist/server/demo-site.js').then((m) => m.serveDemoSite({ port: 4173 })).then((s) => console.log('Demo site on ' + s.url))\"",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "dev:ui": "vite"
   },
