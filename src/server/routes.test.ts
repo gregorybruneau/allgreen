@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, expect, test } from 'vitest'
+import { afterAll, expect, test, vi } from 'vitest'
 import { describeWithSecrets } from './routes.js'
 
 const dirs: string[] = []
@@ -34,4 +34,29 @@ test('EEXIST is answered as exists, not conflict', async () => {
     status: 409,
     body: { error: 'exists' },
   })
+})
+
+test('the server log of a 500 carries only the redacted line, never the raw error or its stack', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-routes-'))
+  dirs.push(dir)
+  await mkdir(join(dir, 'allgreen'))
+  await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"hunter2-secret"}')
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await describeWithSecrets(dir, new Error('first line\nsecond hunter2-secret'))
+    await describeWithSecrets(dir, new Error('typed hunter2-secret'))
+    const logged = spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n')
+    expect(logged).toContain('typed')
+    expect(logged).not.toContain('hunter2-secret')
+    expect(logged).not.toContain('    at ')
+  } finally {
+    spy.mockRestore()
+  }
+})
+
+test('a missing secrets file does not degrade the message', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-routes-'))
+  dirs.push(dir)
+  const r = await describeWithSecrets(dir, new Error('plain failure'))
+  expect(r.body.message).toBe('plain failure')
 })

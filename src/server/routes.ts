@@ -36,7 +36,7 @@ class HttpError extends Error {
 const fileError = (e: ProjectFileError) => ({ file: e.file, issues: e.issues })
 const errno = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 
-/** Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body; never a stack. */
+/** Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body; never a stack. Logs nothing. */
 export function describeError(e: unknown): {
   status: number
   body: { error: string; message: string }
@@ -59,7 +59,6 @@ export function describeError(e: unknown): {
   if (e instanceof BrowsersMissingError) return r(500, 'browsersMissing', { browsers: e.browsers })
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
   if (errno(e) === 'EEXIST') return r(409, 'exists')
-  console.error(e)
   return { status: 500, body: { error: 'internal', message: message.split('\n')[0] ?? '' } }
 }
 
@@ -72,6 +71,8 @@ export async function describeWithSecrets(
   if (d.body.error !== 'internal') return d
   const secrets = await loadSecrets(dir).catch(() => undefined)
   const message = secrets ? redactSecrets(d.body.message, secrets) : 'Internal error'
+  // Only the redacted line: the raw error or its stack could carry a secret value to the terminal.
+  console.error(`Allgreen server error (${e instanceof Error ? e.name : typeof e}): ${message}`)
   return { ...d, body: { ...d.body, message } }
 }
 

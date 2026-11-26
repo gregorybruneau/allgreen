@@ -30,7 +30,7 @@ export async function startServer(opts: {
     res.setHeader('x-content-type-options', 'nosniff')
     const done = (e?: unknown) => {
       if (e === undefined) return
-      console.error(e)
+      console.error(`Allgreen server error (${e instanceof Error ? e.name : typeof e})`) // no message: could hold a secret
       if (!res.headersSent) res.writeHead(500)
       res.end()
     }
