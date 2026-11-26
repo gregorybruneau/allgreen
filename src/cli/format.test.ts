@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Cell, RunResult } from '../core/run.js'
 import { summarize } from '../core/results.js'
 import type { LoadedProject } from '../core/project-files.js'
-import { formatRun } from './format.js'
+import { describeError, formatRun } from './format.js'
 
 const plans: LoadedProject['plans'] = [
   { slug: 'checkout', plan: { version: 1, name: 'Checkout', steps: [{ action: 'goto', path: '/shop.html' }, { action: 'click', target: { by: 'role', role: 'button', name: 'Pay' } }] } },
@@ -58,4 +58,32 @@ test('formats the grid and failures in French', () => {
 test('colour adds ANSI codes only when asked', () => {
   expect(formatRun(result, plans, 'en', false)).not.toContain('\u001b[')
   expect(formatRun(result, plans, 'en', true)).toContain('\u001b[')
+})
+
+test('an unknown failure prints the first lines of the raw error, indented', () => {
+  const raw = ['Error: locator.fill: Element is not an <input>', 'Call log:', '  - a', '  - b', '  - c', '  - d', '  - e'].join('\n')
+  const unknown: Cell = { plan: 'login', browser: 'chromium', device: 'Desktop', status: 'failed', durationMs: 1, failure: { stepIndex: 0, code: 'unknown', params: {}, raw } }
+  const text = formatRun({ ...result, cells: [unknown], summary: summarize([unknown]) }, plans, 'en', false)
+  expect(text).toContain(
+    [
+      '  The step failed with an unexpected error (details below).',
+      '    Error: locator.fill: Element is not an <input>',
+      '    Call log:',
+      '      - a',
+      '      - b',
+      '      - c',
+      '',
+    ].join('\n'),
+  )
+  expect(text).not.toContain('- d')
+})
+
+test('describeError prints a run error in full, capped, without a stack', () => {
+  const output = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n')
+  const e = new Error(`Playwright produced no report:\n${output}`)
+  const text = describeError(e)
+  expect(text.split('\n')[0]).toBe('Playwright produced no report:')
+  expect(text).toContain('line 1\n')
+  expect(text.split('\n')).toHaveLength(20)
+  expect(text).not.toContain('    at ')
 })

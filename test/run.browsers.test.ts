@@ -85,9 +85,11 @@ test('ambiguous target yields readable failure', async () => {
 
 test('unreachable site yields siteUnreachable', async () => {
   const baseUrl = `http://127.0.0.1:${await closedPort()}`
-  const r = await runProject(await demoCopy({ project: { ...CHROMIUM_DESKTOP, baseUrl } }))
-  expect(cell(r, 'login')?.status).toBe('failed')
-  expect(cell(r, 'login')?.failure).toMatchObject({ code: 'siteUnreachable', params: { url: `${baseUrl}/login.html` }, stepIndex: 0 })
+  const r = await runProject(await demoCopy({ project: { browsers: ['chromium', 'webkit'], devices: ['Desktop'], baseUrl } }))
+  for (const browser of ['chromium', 'webkit']) {
+    expect(cell(r, 'login', browser)?.status).toBe('failed')
+    expect(cell(r, 'login', browser)?.failure).toMatchObject({ code: 'siteUnreachable', params: { url: `${baseUrl}/login.html` }, stepIndex: 0 })
+  }
 })
 
 test('a failing login plan leaves the other plans notRun', async () => {

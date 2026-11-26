@@ -4,22 +4,11 @@ import { basename } from 'node:path'
 import { Command, CommanderError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
-import { initProject, loadProject, ProjectLoadError } from '../core/project-files.js'
-import { BrowsersMissingError, MissingSecretsError, playwrightPaths, runProject } from '../core/run.js'
-import { formatRun } from './format.js'
+import { initProject, loadProject } from '../core/project-files.js'
+import { playwrightPaths, runProject } from '../core/run.js'
+import { describeError, formatRun } from './format.js'
 
 const lang = () => new Option('--lang <locale>', 'language of step phrases and failure messages').choices(['en', 'fr']).default('en')
-
-/** Message printed on stderr for an error; never a stack trace. */
-function describe(e: unknown): string {
-  if (e instanceof ProjectLoadError)
-    return ['Invalid project files:', ...e.errors.flatMap((f) => f.issues.map((i) => `  ${f.file}${i.path ? ` (${i.path})` : ''}: ${i.message}`))].join('\n')
-  if (e instanceof MissingSecretsError)
-    return `Missing secrets: ${e.names.join(', ')}\nDefine them in allgreen/secrets.local.json, e.g. {"${e.names[0]}": "..."}`
-  if (e instanceof BrowsersMissingError) return `Browsers not installed: ${e.browsers.join(', ')}\nRun: allgreen install-browsers`
-  if ((e as NodeJS.ErrnoException).code === 'EEXIST') return 'allgreen/ already exists here; nothing was changed.'
-  return (e instanceof Error ? e.message : String(e)).split('\n')[0] ?? 'Unknown error'
-}
 
 const program = new Command('allgreen').description('No-code browser test plans, run with Playwright.')
 const dir = process.cwd()
@@ -74,6 +63,6 @@ program
 program.parseAsync().catch((e: unknown) => {
   if (e instanceof CommanderError && e.exitCode === 0) return // --help, --version
   // Commander already printed its own usage message.
-  if (!(e instanceof CommanderError)) console.error(describe(e))
+  if (!(e instanceof CommanderError)) console.error(describeError(e))
   process.exitCode = 2
 })

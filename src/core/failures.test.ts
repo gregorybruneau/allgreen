@@ -8,6 +8,10 @@ const REFUSED_CHROMIUM =
   'Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:59999/\nCall log:\n\u001b[2m  - navigating to "http://127.0.0.1:59999/", waiting until "load"\u001b[22m\n'
 const REFUSED_FIREFOX =
   'Error: page.goto: NS_ERROR_CONNECTION_REFUSED\nCall log:\n\u001b[2m  - navigating to "http://127.0.0.1:59999/", waiting until "load"\u001b[22m\n'
+const REFUSED_WEBKIT =
+  'Error: page.goto: Could not connect to 127.0.0.1: Connection refused\nCall log:\n\u001b[2m  - navigating to "http://127.0.0.1:59999/", waiting until "load"\u001b[22m\n'
+const UNRESOLVED_WEBKIT =
+  'Error: page.goto: Error resolving \u201cnope.invalid\u201d: Name or service not known\nCall log:\n\u001b[2m  - navigating to "http://nope.invalid/", waiting until "load"\u001b[22m\n'
 const NOT_VISIBLE =
   "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Nope')\nExpected: visible\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Nope') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Nope')\u001b[22m\n"
 const SECRET_VALUE_MISMATCH =
@@ -22,9 +26,13 @@ describe('classifyFailure', () => {
     expect(classifyFailure(STRICT_MODE)).toEqual({ code: 'ambiguous', params: { count: 3 } })
   })
 
-  test('refused connection is siteUnreachable with the url (chromium and firefox)', () => {
-    expect(classifyFailure(REFUSED_CHROMIUM)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
-    expect(classifyFailure(REFUSED_FIREFOX)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
+  test('refused connection is siteUnreachable with the url (chromium, firefox and webkit)', () => {
+    for (const raw of [REFUSED_CHROMIUM, REFUSED_FIREFOX, REFUSED_WEBKIT])
+      expect(classifyFailure(raw)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
+  })
+
+  test('unresolvable host on webkit is siteUnreachable with the url', () => {
+    expect(classifyFailure(UNRESOLVED_WEBKIT)).toEqual({ code: 'siteUnreachable', params: { url: 'http://nope.invalid/' } })
   })
 
   test('failed toBeVisible is expectationFailed', () => {

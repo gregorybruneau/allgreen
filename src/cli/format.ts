@@ -1,7 +1,7 @@
 import { failureText } from '../core/failures.js'
 import { stepPhrase, type Locale } from '../core/phrases.js'
-import type { LoadedProject } from '../core/project-files.js'
-import type { CellStatus, RunResult } from '../core/run.js'
+import { ProjectLoadError, type LoadedProject } from '../core/project-files.js'
+import { BrowsersMissingError, MissingSecretsError, type CellStatus, type RunResult } from '../core/run.js'
 
 const SYMBOL: Record<CellStatus, string> = { passed: '✓', failed: '✗', flaky: '~', notRun: '–', notApplicable: 'n/a' }
 const COLOR: Record<CellStatus, number> = { passed: 32, failed: 31, flaky: 33, notRun: 31, notApplicable: 90 }
@@ -42,8 +42,21 @@ export function formatRun(result: RunResult, plans: LoadedProject['plans'], loca
       paint(`${SYMBOL.failed} ${cell.plan} (${cell.browser} ${cell.device})`, 31),
       ...(step ? [`  ${L.step} ${failure.stepIndex! + 1}: ${stepPhrase(step, locale)}`] : []),
       `  ${failureText(failure, locale)}`,
+      // The unknown phrase promises details: show the start of the (already redacted) raw error.
+      ...(failure.code === 'unknown' ? failure.raw.split('\n').slice(0, 5).map((l) => `    ${l}`) : []),
       ...(failure.screenshot ? [`  ${L.screenshot}: .allgreen/runs/${result.id}/${failure.screenshot}`] : []),
     ]
   })
   return [result.projectName, '', ...grid, '', counts.join(', '), ...failures, ''].join('\n')
+}
+
+/** Message printed on stderr for an error: the full (already redacted) message, at most 20 lines, never a stack trace. */
+export function describeError(e: unknown): string {
+  if (e instanceof ProjectLoadError)
+    return ['Invalid project files:', ...e.errors.flatMap((f) => f.issues.map((i) => `  ${f.file}${i.path ? ` (${i.path})` : ''}: ${i.message}`))].join('\n')
+  if (e instanceof MissingSecretsError)
+    return `Missing secrets: ${e.names.join(', ')}\nDefine them in allgreen/secrets.local.json, e.g. {"${e.names[0]}": "..."}`
+  if (e instanceof BrowsersMissingError) return `Browsers not installed: ${e.browsers.join(', ')}\nRun: allgreen install-browsers`
+  if ((e as NodeJS.ErrnoException).code === 'EEXIST') return 'allgreen/ already exists here; nothing was changed.'
+  return (e instanceof Error ? e.message : String(e)).trimEnd().split('\n').slice(0, 20).join('\n')
 }
