@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
+import { isDeviceName } from './devices.js'
 import { PlanSchema, ProjectSchema, type Plan, type Project } from './schema.js'
 
 /** A project loaded from disk. Plans are sorted by slug. */
@@ -110,6 +111,14 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
       ]),
     )
   }
+  project?.devices.forEach((d, i) => {
+    if (!isDeviceName(d))
+      errors.push(
+        new ProjectFileError(join(root, 'project.json'), [
+          { path: `devices.${i}`, message: 'Unknown device name' },
+        ]),
+      )
+  })
   if (errors.length || !project) throw new ProjectLoadError(errors)
   return { dir, project, plans }
 }

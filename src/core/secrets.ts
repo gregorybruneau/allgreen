@@ -1,24 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { SecretNameSchema, type Plan, type Project, type SecretName } from './schema.js'
+import type { Plan, Project, SecretName } from './schema.js'
+import { secretRefName, stepValue } from './refs.js'
+
+export { secretRefName, stepValue }
 
 const SECRETS_FILE = 'allgreen/secrets.local.json'
-
-/** Returns the secret name when `value` is exactly `{{NAME}}`, otherwise undefined (any other text is literal). */
-export function secretRefName(value: string): SecretName | undefined {
-  const m = /^\{\{(.*)\}\}$/.exec(value)
-  const parsed = SecretNameSchema.safeParse(m?.[1])
-  return parsed.success ? parsed.data : undefined
-}
-
-/** The user-typed value of a step (fill value, select option, expected value), if it has one. */
-export function stepValue(step: Plan['steps'][number]): string | undefined {
-  return step.action === 'fill' || step.action === 'expectValue'
-    ? step.value
-    : step.action === 'select'
-      ? step.option
-      : undefined
-}
 
 /** Sorted unique secret names referenced by the project's basic auth and the plans' step values. */
 export function secretRefs(project: Project, plans: Plan[]): SecretName[] {

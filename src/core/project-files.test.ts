@@ -112,4 +112,13 @@ describe('project files', () => {
     expect(errors[0]?.file.endsWith('project.json')).toBe(true)
     expect(errors[0]?.issues[0]?.path).toBe('loginPlan')
   })
+
+  it('flags a device unknown to Playwright at devices.<i>', async () => {
+    await init()
+    const p = JSON.parse(await readFile(join(dir, 'allgreen/project.json'), 'utf8')) as object
+    await write('project.json', JSON.stringify({ ...p, devices: ['Desktop', 'Nope'] }))
+    const errors = await loadErrors()
+    expect(errors[0]?.file.endsWith('project.json')).toBe(true)
+    expect(errors[0]?.issues).toEqual([{ path: 'devices.1', message: 'Unknown device name' }])
+  })
 })

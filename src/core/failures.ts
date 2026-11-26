@@ -1,4 +1,3 @@
-import { stripVTControlCharacters } from 'node:util'
 import type { Locale } from './phrases.js'
 
 /** Why a step failed, in terms a non-developer can act on. */
@@ -15,9 +14,12 @@ export type Failure = {
   trace?: string
 }
 
+// Local ANSI-escape stripper: keeps this module free of node:util so the browser can import it.
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g
+
 /** Maps a raw Playwright error message to a failure code and its parameters. */
 export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
-  const text = stripVTControlCharacters(raw)
+  const text = raw.replace(ANSI, '')
   const strict = /strict mode violation: .* resolved to (\d+) elements/.exec(text)
   if (strict) return { code: 'ambiguous', params: { count: Number(strict[1]) } }
   // WebKit: 'Could not connect to'/'Error resolving' captured on Linux; the rest covers its other ports, uncaptured.

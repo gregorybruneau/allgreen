@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { isDeviceName, type DeviceName } from './devices.js'
 import type { Page } from '@playwright/test'
 
 /** Browser engines Playwright can drive. */
@@ -14,11 +13,8 @@ export const SecretNameSchema = z
 /** A secret name. */
 export type SecretName = z.infer<typeof SecretNameSchema>
 
-/** Device name: 'Desktop' or a key of Playwright's device catalog. */
-export const DeviceNameSchema = z.custom<DeviceName>(
-  (v) => typeof v === 'string' && isDeviceName(v),
-  'Unknown device name',
-)
+/** Device name: 'Desktop' or a key of Playwright's device catalog (the catalog check lives in loadProject, to keep this module browser-safe). */
+export const DeviceNameSchema = z.string().min(1)
 
 /** Closed list of ARIA roles accepted by Playwright's getByRole. */
 export const ARIA_ROLES = [

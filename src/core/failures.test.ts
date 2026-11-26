@@ -94,3 +94,11 @@ describe('failureText', () => {
         expect(failureText(failure(code), locale)).toMatch(/\w/)
   })
 })
+
+describe('classifyFailure ANSI handling', () => {
+  test('ignores colour codes in the raw message', () => {
+    const raw =
+      '\u001b[31mError:\u001b[39m locator.click: Timeout 5000ms exceeded.\n  - waiting for \u001b[2mgetByRole\u001b[22m'
+    expect(classifyFailure(raw).code).toBe('notFound')
+  })
+})

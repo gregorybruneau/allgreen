@@ -1,5 +1,5 @@
 import type { Step, Target } from './schema.js'
-import { secretRefName, stepValue } from './secrets.js'
+import { secretRefName, stepValue } from './refs.js'
 
 /** Supported phrase languages. */
 export type Locale = 'en' | 'fr'

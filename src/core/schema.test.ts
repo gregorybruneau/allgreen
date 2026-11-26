@@ -72,7 +72,6 @@ describe('ProjectSchema', () => {
     ['credentials in the url', { baseUrl: 'https://user:pw@example.com' }],
     ['a username in the url', { baseUrl: 'https://user@example.com' }],
     ['duplicate browsers', { browsers: ['chromium', 'chromium'] }],
-    ['unknown device', { devices: ['Nope'] }],
     ['empty devices', { devices: [] }],
     ['bad secret', { basicAuth: { username: 'u', passwordSecret: 'pass' } }],
     ['bad slug', { loginPlan: 'Login Plan' }],
