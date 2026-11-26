@@ -60,11 +60,11 @@ export function secretEnv(values: Record<string, string>): Record<string, string
   return Object.fromEntries(Object.entries(values).map(([k, v]) => [`ALLGREEN_${k}`, v]))
 }
 
-/** Replaces every non-empty secret value in `text` (raw or JSON-escaped, as Playwright's call log prints it) with `••••`. */
+/** Replaces every non-empty secret value in `text` (raw, JSON-escaped as Playwright's call log prints it, or URL-encoded) with `••••`. */
 export function redactSecrets(text: string, values: Record<string, string>): string {
   return Object.values(values)
     .filter(Boolean)
-    .flatMap((v) => [v, JSON.stringify(v).slice(1, -1)])
+    .flatMap((v) => [v, JSON.stringify(v).slice(1, -1), encodeURIComponent(v)])
     .sort((a, b) => b.length - a.length) // longest first: a secret containing another is masked whole
     .reduce((t, v) => t.split(v).join('••••'), text)
 }

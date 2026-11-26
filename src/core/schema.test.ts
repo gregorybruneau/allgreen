@@ -48,8 +48,14 @@ describe('ProjectSchema', () => {
   it('accepts a valid project', () => {
     expect(ProjectSchema.safeParse({ ...project, basicAuth: { username: 'u', passwordSecret: 'PASS_1' }, loginPlan: 'login' }).success).toBe(true)
   })
+  it('points credentials in baseUrl to basicAuth', () => {
+    const r = ProjectSchema.safeParse({ ...project, baseUrl: 'https://user:pw@example.com' })
+    expect(r.error?.issues[0]?.message).toContain('basicAuth')
+  })
   it.each([
     ['file url', { baseUrl: 'file:///etc' }],
+    ['credentials in the url', { baseUrl: 'https://user:pw@example.com' }],
+    ['a username in the url', { baseUrl: 'https://user@example.com' }],
     ['duplicate browsers', { browsers: ['chromium', 'chromium'] }],
     ['unknown device', { devices: ['Nope'] }],
     ['empty devices', { devices: [] }],

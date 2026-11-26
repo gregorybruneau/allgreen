@@ -34,6 +34,7 @@ afterAll(async () => {
 test('exports standard Playwright tests that pass in CI conditions', async () => {
   const files = await exportProject(dir, OUT)
   expect(files.map((f) => posix(f.slice(OUT.length + 1))).sort()).toEqual([
+    '.gitignore',
     'README.md',
     'playwright.config.ts',
     'tests/add-to-cart.spec.ts',
@@ -48,6 +49,7 @@ test('exports standard Playwright tests that pass in CI conditions', async () =>
   const readme = await readFile(join(OUT, 'README.md'), 'utf8')
   expect(readme).toContain('ALLGREEN_PASSWORD')
   expect(readme).toContain('npm i -D @playwright/test@1.65.1')
+  expect(await readFile(join(OUT, '.gitignore'), 'utf8')).toBe('test-results/\n')
 
   // Node + Playwright's cli.js directly: a shell-less spawn of an npx/.cmd shim fails on Windows.
   await run(process.execPath, [playwrightPaths().cli, 'test', '-c', join(OUT, 'playwright.config.ts'), '--project', 'chromium__desktop'], {

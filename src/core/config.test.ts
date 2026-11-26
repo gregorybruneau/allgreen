@@ -40,7 +40,11 @@ describe('config', () => {
   })
   it('reads basic auth password from the environment', () => {
     const src = cfg({ ...base, basicAuth: { username: 'u"x', passwordSecret: 'PW' } })
-    expect(src).toContain('httpCredentials: { username: "u\\"x", password: process.env.ALLGREEN_PW ?? "" }')
+    expect(src).toContain('httpCredentials: { username: "u\\"x", password: process.env["ALLGREEN_PW"] ?? "" }')
+  })
+  it('quotes the basic auth secret name even if a project bypassed the schema', () => {
+    const src = cfg({ ...base, basicAuth: { username: 'u', passwordSecret: 'X; process.exit(1); //' } })
+    expect(src).toContain('process.env["ALLGREEN_X; process.exit(1); //"]')
   })
   it('adds a setup project per browser x device and depends on it', () => {
     const src = cfg({ ...base, loginPlan: 'login' })

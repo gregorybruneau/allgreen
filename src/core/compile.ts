@@ -8,7 +8,7 @@ const J = JSON.stringify
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
   const base = target.within ? compileTarget(target.within, parent) : parent
-  const exact = target.exact === undefined ? '' : `exact: ${target.exact}`
+  const exact = target.exact === undefined ? '' : `exact: ${Boolean(target.exact)}`
   let call: string
   if (target.by === 'role') {
     const opts = [target.name === undefined ? '' : `name: ${J(target.name)}`, exact].filter(Boolean).join(', ')

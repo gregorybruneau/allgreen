@@ -62,7 +62,7 @@ export function compileConfig(input: {
     } else entry(id, device, browser, [])
   }
   const auth = project.basicAuth
-    ? [`    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env.ALLGREEN_${project.basicAuth.passwordSecret} ?? "" },`]
+    ? [`    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "" },`]
     : []
   return [
     `import { defineConfig, devices } from ${J(importFrom)}`,

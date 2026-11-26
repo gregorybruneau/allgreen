@@ -94,7 +94,10 @@ const unique = <T>(items: T[]): boolean => new Set(items).size === items.length
 export const ProjectSchema = z.strictObject({
   version: z.literal(1),
   name: z.string().min(1).max(120),
-  baseUrl: z.string().refine((u) => URL.canParse(u) && /^https?:$/.test(new URL(u).protocol), 'baseUrl must be an http(s) URL'),
+  baseUrl: z
+    .string()
+    .refine((u) => URL.canParse(u) && /^https?:$/.test(new URL(u).protocol), 'baseUrl must be an http(s) URL')
+    .refine((u) => !URL.canParse(u) || (!new URL(u).username && !new URL(u).password), 'baseUrl must not contain credentials: use basicAuth'),
   browsers: z.array(BrowserNameSchema).min(1).refine(unique, 'Browsers must be unique'),
   devices: z.array(DeviceNameSchema).min(1).refine(unique, 'Devices must be unique'),
   basicAuth: z.strictObject({ username: z.string().min(1), passwordSecret: SecretNameSchema }).optional(),

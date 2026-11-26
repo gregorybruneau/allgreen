@@ -24,6 +24,11 @@ describe('compileTarget', () => {
       compileTarget({ by: 'role', role: 'button', name: 'Add to cart', nth: 2, within: { by: 'role', role: 'region', name: 'Product B' } }),
     ).toBe('page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" }).nth(1)')
   })
+  it('emits nth and exact as a number and a boolean even if a plan bypassed the schema', () => {
+    const evil = 'true }); process.exit(1); ({ a: 1'
+    const src = compileTarget({ by: 'text', text: 'Hi', exact: evil as unknown as boolean, nth: evil as unknown as number })
+    expect(src).toBe('page.getByText("Hi", { exact: true }).nth(NaN)')
+  })
   it('handles label, text, placeholder and exact', () => {
     expect(compileTarget({ by: 'label', text: 'Email' })).toBe('page.getByLabel("Email")')
     expect(compileTarget({ by: 'text', text: 'Hi', exact: true })).toBe('page.getByText("Hi", { exact: true })')

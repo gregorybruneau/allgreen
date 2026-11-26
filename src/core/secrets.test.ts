@@ -62,6 +62,10 @@ describe('redactSecrets', () => {
     expect(redactSecrets('fill("p\\"w") then p"w', { A: 'p"w', B: '' })).toBe('fill("••••") then ••••')
   })
 
+  it('masks URL-encoded values', () => {
+    expect(redactSecrets('GET /login?pw=a%20b%26c', { A: 'a b&c' })).toBe('GET /login?pw=••••')
+  })
+
   it('masks a value containing another value whole', () => {
     expect(redactSecrets('xabcx and abc', { A: 'abc', B: 'xabcx' })).toBe('•••• and ••••')
   })

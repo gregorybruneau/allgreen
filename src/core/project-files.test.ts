@@ -1,4 +1,5 @@
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -28,8 +29,18 @@ describe('project files', () => {
     expect(loaded.project.browsers).toEqual(['chromium', 'firefox', 'webkit'])
     expect(loaded.project.devices).toEqual(['Desktop', 'iPhone 15'])
     expect(loaded.plans).toHaveLength(1)
+    expect(loaded.plans[0]?.plan.steps).toEqual([
+      { action: 'goto', path: '/' },
+      { action: 'expectVisible', target: { by: 'role', role: 'heading', nth: 1 } },
+    ])
     expect(await readFile(join(dir, 'allgreen/secrets.local.json'), 'utf8')).toBe('{}')
     expect(await readFile(join(dir, 'allgreen/.gitignore'), 'utf8')).toContain('secrets.local.json')
+  })
+
+  it('validates the project before creating anything', async () => {
+    const sub = join(dir, 'sub')
+    await expect(initProject(sub, { name: 'Shop', baseUrl: 'foo' })).rejects.toThrow(/baseUrl/)
+    expect(existsSync(sub)).toBe(false)
   })
 
   it('refuses to init twice', async () => {

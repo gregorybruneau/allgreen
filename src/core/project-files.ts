@@ -98,21 +98,24 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   return { dir, project, plans }
 }
 
-/** Creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore`; rejects if it already exists. */
+/** Validates the project, then creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore`; rejects if it already exists. */
 export async function initProject(dir: string, opts: { name: string; baseUrl: string }): Promise<void> {
-  const root = join(dir, 'allgreen')
-  await mkdir(dir, { recursive: true })
-  await mkdir(root) // throws EEXIST if already initialised
-  await mkdir(join(root, 'plans'))
-  const project: Project = { version: 1, name: opts.name, baseUrl: opts.baseUrl, browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop', 'iPhone 15'] }
+  const parsed = ProjectSchema.safeParse({ version: 1, name: opts.name, baseUrl: opts.baseUrl, browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop', 'iPhone 15'] })
+  if (!parsed.success) throw new Error(`Invalid project: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`)
+  const project = parsed.data
+  // "The page shows a heading": fails on a blank or broken page, passes on most sites.
   const plan: Plan = {
     version: 1,
     name: 'Home page loads',
     steps: [
       { action: 'goto', path: '/' },
-      { action: 'expectUrl', path: '/' },
+      { action: 'expectVisible', target: { by: 'role', role: 'heading', nth: 1 } },
     ],
   }
+  const root = join(dir, 'allgreen')
+  await mkdir(dir, { recursive: true })
+  await mkdir(root) // throws EEXIST if already initialised
+  await mkdir(join(root, 'plans'))
   const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
   await writeFile(join(root, 'project.json'), json(project))
   await writeFile(join(root, 'plans', 'example.json'), json(plan))

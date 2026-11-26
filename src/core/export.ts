@@ -34,7 +34,7 @@ const readme = (names: string[]): string =>
 
 /**
  * Writes the project's plans (all, or `opts.plans` plus the login plan) as standard Playwright Test files:
- * `playwright.config.ts`, `tests/<slug>.spec.ts` and a `README.md`. Refuses a non-empty `outDir`.
+ * `playwright.config.ts`, `tests/<slug>.spec.ts`, a `README.md` and a `.gitignore`. Refuses a non-empty `outDir`.
  * Returns the written file paths.
  */
 export async function exportProject(dir: string, outDir: string, opts: { plans?: string[]; locale?: Locale } = {}): Promise<string[]> {
@@ -52,6 +52,7 @@ export async function exportProject(dir: string, outDir: string, opts: { plans?:
       compilePlan({ isLoginPlan: slug === project.loginPlan, plan, locale: opts.locale ?? 'en', importFrom }),
     ]),
     ['README.md', readme(secretRefs(project, plans.map((p) => p.plan)))],
+    ['.gitignore', 'test-results/\n'],
   ]
   await mkdir(join(outDir, 'tests'), { recursive: true })
   for (const [name, text] of files) await writeFile(join(outDir, name), text)
