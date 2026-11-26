@@ -235,7 +235,10 @@ test('a project naming an unknown device opens in the form, the device in error,
   expect((await readProject(app.dir)).devices).toEqual(['Desktop'])
 })
 
-test('a secret value on several lines is refused in plain words', async ({ page, app }) => {
+test('a secret value with an invisible character is refused in plain words', async ({
+  page,
+  app,
+}) => {
   const secrets = join(app.dir, 'allgreen', 'secrets.local.json')
   const before = await readFile(secrets, 'utf8').catch(() => undefined)
   await page.goto(app.url)

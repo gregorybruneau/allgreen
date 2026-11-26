@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -18,12 +18,9 @@ test('the package never ships run results or local secrets, even when they exist
   await mkdir(join(dir, 'demo/.allgreen/runs/r/auth'), { recursive: true })
   await writeFile(join(dir, 'demo/.allgreen/runs/r/auth/chromium__desktop.json'), '{}')
   await writeFile(join(dir, 'demo/allgreen/secrets.local.json'), '{"PASSWORD":"x"}')
-  const out = execFileSync('corepack', ['pnpm', 'pack', '--dry-run', '--json'], {
-    cwd: dir,
-    encoding: 'utf8',
-  })
+  const out = execSync('corepack pnpm pack --dry-run --json', { cwd: dir, encoding: 'utf8' }) // a shell: corepack is a .cmd on Windows
   const paths = (JSON.parse(out) as { files: { path: string }[] }).files.map((f) => f.path)
-  expect(paths.filter((p) => /\.allgreen\/|secrets\.local\.json/.test(p))).toEqual([])
+  expect(paths.filter((p) => /\.allgreen[\\/]|secrets\.local\.json/.test(p))).toEqual([])
   expect(paths).toEqual(
     expect.arrayContaining([
       'demo/site/index.html',

@@ -338,11 +338,14 @@ test('a full run goes from running to done, and serves failure screenshots', asy
 
   const bad = await call('POST', '/api/runs', { body: { locale: 'fr', plans: ['ambiguous'] } })
   const failed = (await settle(call, bad.body.id)).body
-  const shot = failed.cells.find((c: { plan: string }) => c.plan === 'ambiguous').failure.screenshot
+  const { screenshot: shot, trace } = failed.cells.find(
+    (c: { plan: string }) => c.plan === 'ambiguous',
+  ).failure
   const files = `/api/runs/${bad.body.id}/files`
   const png = await call('GET', `${files}/${shot}`)
   expect(png.status).toBe(200)
   expect(png.headers['content-type']).toBe('image/png')
+  expect((await call('GET', `${files}/${trace}`)).headers['content-type']).toBe('application/zip')
   expect((await call('GET', `${files}/${shot}?token=${token}`, { token: false })).status).toBe(200)
   const other = (await serve(dir)).token
   expect((await call('GET', `${files}/${shot}?token=${other}`, { token: false })).status).toBe(403)

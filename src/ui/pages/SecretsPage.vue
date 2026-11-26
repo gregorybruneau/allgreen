@@ -26,9 +26,10 @@ async function put(name: string, value: string) {
     await load()
     toast.add({ title: t(value ? 'secrets.saved' : 'secrets.cleared', { name }), color: 'success' })
   } catch (e) {
-    // the only field the server checks here is the value (one line)
-    failure.value =
-      e instanceof ApiError && e.code === 'invalid' ? t('secrets.invalidValue') : errorText(e, i18n)
+    const badValue =
+      e instanceof ApiError &&
+      (e.details.issues as { path: string }[] | undefined)?.some((i) => i.path === 'value')
+    failure.value = badValue ? t('secrets.invalidValue') : errorText(e, i18n)
     await focusFailure()
   }
 }
