@@ -18,7 +18,7 @@ const TYPES: Record<string, string> = {
 
 /** The CSP of the UI page. */
 const CSP =
-  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'"
+  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
 
 /** `decodeURIComponent`, but a bad encoding or a NUL byte gives `undefined` (answered as not found). */
 export function decodePath(p: string): string | undefined {

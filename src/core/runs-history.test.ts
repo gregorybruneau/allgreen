@@ -41,6 +41,22 @@ describe('runs history', () => {
     await writeFile(join(dir, '.allgreen/runs', id, 'result.json'), '{"version":1,')
     expect((await listRuns(dir)).map((r) => r.status)).toEqual(['interrupted'])
   })
+  it('treats an old-format or broken result as interrupted, and readRun rejects it', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const shapes = [
+      { version: 2, cells: [], summary: { ok: true } },
+      { version: 1, summary: { ok: true } },
+      { version: 1, cells: [] },
+      null,
+    ]
+    for (const [i, shape] of shapes.entries()) {
+      const id = `2026-01-0${i + 1}T10-00-00-000Z`
+      await mkdir(join(dir, '.allgreen/runs', id), { recursive: true })
+      await writeFile(join(dir, '.allgreen/runs', id, 'result.json'), JSON.stringify(shape))
+      await expect(readRun(dir, id), id).rejects.toThrow()
+    }
+    expect((await listRuns(dir)).map((r) => r.status)).toEqual(shapes.map(() => 'interrupted'))
+  })
   it('returns nothing without a runs folder and rejects unsafe ids', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await listRuns(dir)).toEqual([])

@@ -15,10 +15,15 @@ export type RunSummary = {
 
 const runsDir = (dir: string) => join(dir, '.allgreen', 'runs')
 
-/** Reads a run's `result.json`; the id must have the shape `runProject` produces. */
+/** Reads a run's `result.json`; the id must have the shape `runProject` produces, the result the current format. */
 export async function readRun(dir: string, id: string): Promise<RunResult> {
   if (!RUN_ID.test(id)) throw new Error(`Invalid run id: ${id}`)
-  return JSON.parse(await readFile(join(runsDir(dir), id, 'result.json'), 'utf8')) as RunResult
+  const r = JSON.parse(
+    await readFile(join(runsDir(dir), id, 'result.json'), 'utf8'),
+  ) as Partial<RunResult> | null
+  if (r?.version !== 1 || typeof r.summary !== 'object' || !r.summary || !Array.isArray(r.cells))
+    throw new Error(`Run ${id} has no result in the current format`)
+  return r as RunResult
 }
 
 /** Past runs, most recent first. */

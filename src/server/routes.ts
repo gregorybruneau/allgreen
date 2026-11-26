@@ -15,6 +15,7 @@ import {
 } from '../core/project-write.js'
 import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
 import { BrowsersMissingError, MissingSecretsError, RUN_ID } from '../core/run.js'
+import { readRun } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
 import { loadSecrets, redactSecrets, SecretsFileError } from '../core/secrets.js'
 import { RunInProgressError, type runRegistry } from './runs.js'
@@ -240,8 +241,17 @@ const routes: Route[] = [
     /^\/api\/runs\/([^/]+)\/files\/(.+)$/,
     async ({ dir }, [id, rel], _, res) => {
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      // only what the report links to: the run folder also holds signed-in session state
+      const named = await readRun(dir, id ?? '').then(
+        (r) => r.cells.flatMap((c) => [c.failure?.screenshot, c.failure?.trace]),
+        (): (string | undefined)[] => [],
+      )
       const runDir = join(dir, '.allgreen', 'runs', id ?? '')
-      if (await sendFile(res, runDir, rel, { 'cache-control': 'no-store' })) return 'sent'
+      if (
+        named.includes(rel) &&
+        (await sendFile(res, runDir, rel, { 'cache-control': 'no-store' }))
+      )
+        return 'sent'
       throw new HttpError(404, 'notFound', 'No such file')
     },
   ],

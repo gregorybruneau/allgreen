@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { request } from 'node:http'
 import { createServer } from 'node:net'
@@ -158,6 +158,7 @@ test('rejects requests without token, foreign Host or foreign Origin', async () 
   const home = await call('GET', '/', { token: false })
   expect(home.status).toBe(200)
   expect(home.headers['content-security-policy']).toContain("default-src 'self'")
+  expect(home.headers['content-security-policy']).toContain("frame-ancestors 'none'")
   expect(home.headers['access-control-allow-origin']).toBeUndefined()
   expect((await call('GET', '/plans/login', { token: false })).body.toString()).toContain(
     'Allgreen UI',
@@ -345,6 +346,11 @@ test('a full run goes from running to done, and serves failure screenshots', asy
   expect((await call('GET', `${files}/${shot}?token=${token}`, { token: false })).status).toBe(200)
   const other = (await serve(dir)).token
   expect((await call('GET', `${files}/${shot}?token=${other}`, { token: false })).status).toBe(403)
+  // only the screenshots and traces the report names: never the signed-in session state or other run files
+  const auth = await readdir(join(dir, '.allgreen', 'runs', bad.body.id, 'auth'))
+  expect(auth.length).toBeGreaterThan(0)
+  for (const path of [`auth/${auth[0]}`, 'result.json'])
+    expect((await call('GET', `${files}/${path}`)).status, path).toBe(404)
   for (const path of [
     `${files}/../../secrets.local.json`,
     `${files}/..%2F..%2F..%2Fallgreen%2Fsecrets.local.json`,
