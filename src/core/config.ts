@@ -1,0 +1,127 @@
+import {
+  ACTION_TIMEOUT_MS,
+  EXPECT_TIMEOUT_MS,
+  NAVIGATION_TIMEOUT_MS,
+  TEST_TIMEOUT_MS,
+} from './constants.js'
+import { resolveDevice, supportsBrowser, type DeviceName } from './devices.js'
+import type { BrowserName, Project } from './schema.js'
+
+const J = JSON.stringify
+
+/** Lowercase, non-alphanumerics to `-`, trimmed: `'iPhone 15'` gives `'iphone-15'`. */
+export function deviceSlug(device: string): string {
+  return device
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/** Name of the Playwright project for a browser x device pair: `'chromium__iphone-15'`. */
+export function projectId(browser: BrowserName, device: string): string {
+  return `${browser}__${deviceSlug(device)}`
+}
+
+/** Name of the setup project (login plan) for a browser x device pair: `'setup__chromium__iphone-15'`. */
+export function setupProjectId(browser: BrowserName, device: string): string {
+  return `setup__${projectId(browser, device)}`
+}
+
+/** Every browser x device pair of the project, flagging the ones the browser cannot emulate. */
+export function matrix(
+  project: Project,
+): { browser: BrowserName; device: DeviceName; supported: boolean }[] {
+  return project.browsers.flatMap((browser) =>
+    project.devices.map((device) => ({
+      browser,
+      device,
+      supported: supportsBrowser(device, browser),
+    })),
+  )
+}
+
+/** Compiles the project to the source of a `playwright.config.ts` (one Playwright project per supported pair). */
+export function compileConfig(input: {
+  project: Project
+  testDir: string
+  outputDir: string
+  importFrom: string
+  /** JSON report path; omitted, Playwright's default reporter is kept (exported projects). */
+  reportFile?: string
+}): string {
+  const { project, testDir, outputDir, importFrom, reportFile } = input
+  const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
+  const pairs = matrix(project).filter((m) => m.supported)
+  const projects: string[] = []
+  const entry = (
+    name: string,
+    device: DeviceName,
+    browser: BrowserName,
+    extra: string[],
+    useExtra = '',
+  ): void => {
+    const spread =
+      device === 'Desktop'
+        ? `viewport: ${J(resolveDevice('Desktop').viewport)}`
+        : `...devices[${J(device)}]`
+    projects.push(
+      [
+        '    {',
+        `      name: ${J(name)},`,
+        ...extra.map((l) => `      ${l}`),
+        `      use: { ${spread}, browserName: ${J(browser)}${useExtra} },`,
+        '    },',
+      ].join('\n'),
+    )
+  }
+  for (const { browser, device } of pairs) {
+    const id = projectId(browser, device)
+    // '/' on every OS: an exported config must not carry Windows backslashes.
+    const state = `${outputDir}/auth/${id}.json`
+    if (login) {
+      const setup = setupProjectId(browser, device)
+      entry(setup, device, browser, [
+        `testMatch: ${J(login)},`,
+        `metadata: { storageStatePath: ${J(state)} },`,
+      ])
+      entry(
+        id,
+        device,
+        browser,
+        [`testIgnore: ${J(login)},`, `dependencies: [${J(setup)}],`],
+        `, storageState: ${J(state)}`,
+      )
+    } else entry(id, device, browser, [])
+  }
+  const auth = project.basicAuth
+    ? [
+        `    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "" },`,
+      ]
+    : []
+  return [
+    `import { defineConfig, devices } from ${J(importFrom)}`,
+    '',
+    'export default defineConfig({',
+    `  testDir: ${J(testDir)},`,
+    `  outputDir: ${J(`${outputDir}/artifacts`)},`,
+    '  retries: 1,',
+    `  timeout: ${TEST_TIMEOUT_MS},`,
+    `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
+    ...(reportFile === undefined
+      ? []
+      : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
+    '  use: {',
+    `    baseURL: ${J(project.baseUrl)},`,
+    ...auth,
+    `    actionTimeout: ${ACTION_TIMEOUT_MS},`,
+    `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
+    '    screenshot: "only-on-failure",',
+    '    trace: "retain-on-failure",',
+    '  },',
+    '  projects: [',
+    projects.join('\n'),
+    '  ],',
+    '})',
+    '',
+  ].join('\n')
+}
