@@ -59,3 +59,11 @@ export function missingSecrets(refs: SecretName[], values: Record<string, string
 export function secretEnv(values: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(values).map(([k, v]) => [`ALLGREEN_${k}`, v]))
 }
+
+/** Replaces every non-empty secret value in `text` (raw or JSON-escaped, as Playwright's call log prints it) with `••••`. */
+export function redactSecrets(text: string, values: Record<string, string>): string {
+  return Object.values(values)
+    .filter(Boolean)
+    .flatMap((v) => [v, JSON.stringify(v).slice(1, -1)])
+    .reduce((t, v) => t.split(v).join('••••'), text)
+}

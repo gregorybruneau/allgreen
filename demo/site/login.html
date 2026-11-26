@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sign in</title></head>
+<body>
+  <h1>Sign in</h1>
+  <form id="login">
+    <label>Password <input type="password" name="password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="error" role="alert" hidden>Wrong password</p>
+  <script>
+    // Demo only: the password is checked in the browser, the cookie is the "session".
+    document.getElementById('login').addEventListener('submit', (e) => {
+      e.preventDefault()
+      if (e.target.password.value === 'allgreen-demo') {
+        document.cookie = 'session=demo; path=/'
+        location.href = 'shop.html'
+      } else document.getElementById('error').hidden = false
+    })
+  </script>
+</body>
+</html>

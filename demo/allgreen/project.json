@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Demo shop",
+  "baseUrl": "http://127.0.0.1:4173",
+  "browsers": ["chromium", "firefox", "webkit"],
+  "devices": ["Desktop", "iPhone 15"],
+  "loginPlan": "login"
+}

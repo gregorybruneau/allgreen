@@ -1,16 +1,14 @@
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { playwrightPaths } from '../src/core/run.js'
 
 // Architecture proof: a generated ESM folder outside the repo (no node_modules) imports
 // @playwright/test by absolute file:// URL and runs with Allgreen's own Playwright CLI.
 test('generated folder outside the repo can import @playwright/test by file URL', () => {
-  const entry = fileURLToPath(import.meta.resolve('@playwright/test'))
-  const url = pathToFileURL(entry).href
-  const cli = join(dirname(entry), 'cli.js')
+  const { importFrom: url, cli } = playwrightPaths()
   const dir = mkdtempSync(join(tmpdir(), 'allgreen-spike-'))
   try {
     mkdirSync(join(dir, 'tests'))

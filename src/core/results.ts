@@ -1,0 +1,86 @@
+import { relative } from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
+import type { JSONReport, JSONReportSuite, JSONReportTest, JSONReportTestResult } from '@playwright/test/reporter'
+import { deviceSlug, matrix } from './config.js'
+import type { DeviceName } from './devices.js'
+import { classifyFailure, type Failure } from './failures.js'
+import type { BrowserName, Project } from './schema.js'
+import { redactSecrets } from './secrets.js'
+
+/** Outcome of one plan on one browser x device pair. */
+export type CellStatus = 'passed' | 'failed' | 'flaky' | 'notRun' | 'notApplicable'
+
+/** One plan on one browser x device pair. */
+export type Cell = { plan: string; browser: BrowserName; device: DeviceName; status: CellStatus; durationMs: number; failure?: Failure }
+
+/** What `result.json` holds. `summary.ok` is true when no cell is `failed` or `notRun` (`flaky` keeps it true). */
+export type RunResult = {
+  version: 1
+  id: string
+  startedAt: string
+  finishedAt: string
+  projectName: string
+  cells: Cell[]
+  summary: Record<CellStatus, number> & { ok: boolean }
+}
+
+/** Playwright could not find a browser executable: `allgreen install-browsers` fixes it. */
+export class BrowsersMissingError extends Error {
+  constructor(public readonly browsers: BrowserName[]) {
+    super(`Browsers not installed: ${browsers.join(', ')}`)
+    this.name = 'BrowsersMissingError'
+  }
+}
+
+const STATUS: Record<JSONReportTest['status'], CellStatus> = { expected: 'passed', flaky: 'flaky', unexpected: 'failed', skipped: 'notRun' }
+
+const testsOf = (suites: JSONReportSuite[] = []): { file: string; test: JSONReportTest }[] =>
+  suites.flatMap((s) => [...s.specs.flatMap((sp) => sp.tests.map((test) => ({ file: sp.file, test }))), ...testsOf(s.suites)])
+
+function failureOf(result: JSONReportTestResult, runDir: string, secrets: Record<string, string>): Failure {
+  const raw = redactSecrets(stripVTControlCharacters(result.errors.map((e) => e.message).join('\n\n')), secrets)
+  const step = result.steps?.find((s) => s.error && /^\[\d+\] /.test(s.title))
+  const attachment = (name: string) => {
+    const path = result.attachments.find((a) => a.name === name && a.path)?.path
+    return path ? { [name]: relative(runDir, path) } : {}
+  }
+  return {
+    stepIndex: step ? Number(/^\[(\d+)\]/.exec(step.title)?.[1]) : null,
+    ...classifyFailure(raw),
+    raw,
+    ...attachment('screenshot'),
+    ...attachment('trace'),
+  }
+}
+
+/**
+ * Maps a Playwright JSON report to one cell per plan x matrix pair; throws {@link BrowsersMissingError}
+ * when a browser executable is missing. Secret values are redacted from failure messages.
+ */
+export function toCells(input: { report: JSONReport; project: Project; slugs: string[]; runDir: string; secrets: Record<string, string> }): Cell[] {
+  const { report, project, slugs, runDir, secrets } = input
+  const byKey = new Map(testsOf(report.suites).map(({ file, test }) => [`${test.projectName}|${file}`, test]))
+  const missing = new Set<BrowserName>()
+  const cells = slugs.flatMap((plan) =>
+    matrix(project).map(({ browser, device, supported }): Cell => {
+      if (!supported) return { plan, browser, device, status: 'notApplicable', durationMs: 0 }
+      const id = `${browser}__${deviceSlug(device)}`
+      const test = byKey.get(`${plan === project.loginPlan ? `setup__${id}` : id}|${plan}.spec.ts`)
+      const last = test?.results.at(-1)
+      if (!test || !last) return { plan, browser, device, status: 'notRun', durationMs: 0 }
+      const status = STATUS[test.status]
+      if (last.errors.some((e) => e.message.includes("Executable doesn't exist"))) missing.add(browser)
+      const durationMs = test.results.reduce((sum, r) => sum + r.duration, 0)
+      return { plan, browser, device, status, durationMs, ...(status === 'failed' ? { failure: failureOf(last, runDir, secrets) } : {}) }
+    }),
+  )
+  if (missing.size) throw new BrowsersMissingError([...missing])
+  return cells
+}
+
+/** Counts cells per status; `ok` when none is `failed` or `notRun`. */
+export function summarize(cells: Cell[]): RunResult['summary'] {
+  const count = (s: CellStatus) => cells.filter((c) => c.status === s).length
+  const summary = { passed: count('passed'), failed: count('failed'), flaky: count('flaky'), notRun: count('notRun'), notApplicable: count('notApplicable') }
+  return { ...summary, ok: summary.failed === 0 && summary.notRun === 0 }
+}

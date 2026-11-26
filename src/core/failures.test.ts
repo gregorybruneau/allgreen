@@ -1,0 +1,65 @@
+import { describe, expect, test } from 'vitest'
+import { classifyFailure, failureText, type Failure } from './failures.js'
+
+// Real Playwright 1.65.1 error messages (JSON reporter, ANSI codes kept), captured on the demo site.
+const STRICT_MODE =
+  "Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Add to cart' }) resolved to 3 elements:\n    1) <button type=\"button\">Add to cart</button> aka getByRole('region', { name: 'Product A' }).getByRole('button', { name: 'Add to cart' })\n    2) <button type=\"button\">Add to cart</button> aka getByRole('region', { name: 'Product B' }).getByRole('button', { name: 'Add to cart' })\n    3) <button type=\"button\">Add to cart</button> aka getByRole('region', { name: 'Product C' }).getByRole('button', { name: 'Add to cart' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Add to cart' })\u001b[22m\n"
+const REFUSED_CHROMIUM =
+  'Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:59999/\nCall log:\n\u001b[2m  - navigating to "http://127.0.0.1:59999/", waiting until "load"\u001b[22m\n'
+const REFUSED_FIREFOX =
+  'Error: page.goto: NS_ERROR_CONNECTION_REFUSED\nCall log:\n\u001b[2m  - navigating to "http://127.0.0.1:59999/", waiting until "load"\u001b[22m\n'
+const NOT_VISIBLE =
+  "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Nope')\nExpected: visible\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Nope') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Nope')\u001b[22m\n"
+const SECRET_VALUE_MISMATCH =
+  'Error: value matches secret PASSWORD\n\nvalue matches secret PASSWORD\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 2000ms exceeded while waiting on the predicate'
+const CLICK_NOT_FOUND =
+  "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Nope' })\u001b[22m\n"
+const NOT_FILLABLE =
+  'Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for getByRole(\'button\', { name: \'Sign in\' })\u001b[22m\n\u001b[2m    - locator resolved to <button type="submit">Sign in</button>\u001b[22m\n\u001b[2m    - fill("s3cret-VALUE")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n'
+
+describe('classifyFailure', () => {
+  test('strict mode violation is ambiguous with the element count', () => {
+    expect(classifyFailure(STRICT_MODE)).toEqual({ code: 'ambiguous', params: { count: 3 } })
+  })
+
+  test('refused connection is siteUnreachable with the url (chromium and firefox)', () => {
+    expect(classifyFailure(REFUSED_CHROMIUM)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
+    expect(classifyFailure(REFUSED_FIREFOX)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
+  })
+
+  test('failed toBeVisible is expectationFailed', () => {
+    expect(classifyFailure(NOT_VISIBLE).code).toBe('expectationFailed')
+    expect(classifyFailure(SECRET_VALUE_MISMATCH).code).toBe('expectationFailed')
+  })
+
+  test('action timeout while no element resolved is notFound', () => {
+    expect(classifyFailure(CLICK_NOT_FOUND)).toEqual({ code: 'notFound', params: {} })
+  })
+
+  test('other errors are unknown', () => {
+    expect(classifyFailure(NOT_FILLABLE).code).toBe('unknown')
+  })
+})
+
+describe('failureText', () => {
+  const failure = (code: Failure['code'], params: Failure['params'] = {}): Failure => ({ stepIndex: 1, code, params, raw: '' })
+
+  test('ambiguous', () => {
+    expect(failureText(failure('ambiguous', { count: 3 }), 'en')).toBe(
+      '3 elements match this target: say which one (its position or the region it is in).',
+    )
+    expect(failureText(failure('ambiguous', { count: 3 }), 'fr')).toBe(
+      '3 éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).',
+    )
+  })
+
+  test('siteUnreachable names the url', () => {
+    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'en')).toContain('http://x.test/')
+    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'fr')).toContain('http://x.test/')
+  })
+
+  test('every code has a phrase in both locales', () => {
+    for (const code of ['notFound', 'ambiguous', 'expectationFailed', 'siteUnreachable', 'timeout', 'unknown'] as const)
+      for (const locale of ['en', 'fr'] as const) expect(failureText(failure(code), locale)).toMatch(/\w/)
+  })
+})
