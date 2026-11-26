@@ -3,7 +3,11 @@
   "name": "Place an order",
   "steps": [
     { "action": "goto", "path": "/checkout.html" },
-    { "action": "fill", "target": { "by": "label", "text": "Email" }, "value": "buyer@example.com" },
+    {
+      "action": "fill",
+      "target": { "by": "label", "text": "Email" },
+      "value": "buyer@example.com"
+    },
     { "action": "click", "target": { "by": "role", "role": "button", "name": "Order" } },
     { "action": "expectVisible", "target": { "by": "role", "role": "heading", "name": "Thanks" } }
   ]

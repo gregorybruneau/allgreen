@@ -11,10 +11,14 @@ export function compileTarget(target: Target, parent = 'page'): string {
   const exact = target.exact === undefined ? '' : `exact: ${Boolean(target.exact)}`
   let call: string
   if (target.by === 'role') {
-    const opts = [target.name === undefined ? '' : `name: ${J(target.name)}`, exact].filter(Boolean).join(', ')
+    const opts = [target.name === undefined ? '' : `name: ${J(target.name)}`, exact]
+      .filter(Boolean)
+      .join(', ')
     call = `getByRole(${J(target.role)}${opts ? `, { ${opts} }` : ''})`
   } else {
-    const method = { label: 'getByLabel', text: 'getByText', placeholder: 'getByPlaceholder' }[target.by]
+    const method = { label: 'getByLabel', text: 'getByText', placeholder: 'getByPlaceholder' }[
+      target.by
+    ]
     call = `${method}(${J(target.text)}${exact ? `, { ${exact} }` : ''})`
   }
   return `${base}.${call}${target.nth === undefined ? '' : `.nth(${target.nth - 1})`}`
@@ -42,7 +46,11 @@ function compileStep(step: Step): string[] {
     case 'check':
       return [`await ${compileTarget(step.target)}.setChecked(${step.checked ? 'true' : 'false'})`]
     case 'press':
-      return [step.target ? `await ${compileTarget(step.target)}.press(${J(step.key)})` : `await page.keyboard.press(${J(step.key)})`]
+      return [
+        step.target
+          ? `await ${compileTarget(step.target)}.press(${J(step.key)})`
+          : `await page.keyboard.press(${J(step.key)})`,
+      ]
     case 'wait':
       return [`await page.waitForTimeout(${Number(step.ms)})`]
     case 'expectVisible':
@@ -69,7 +77,12 @@ function compileStep(step: Step): string[] {
  * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
  * to `metadata.storageStatePath` (set on the setup projects); other specs stay plain Playwright.
  */
-export function compilePlan(input: { isLoginPlan: boolean; plan: Plan; locale: Locale; importFrom: string }): string {
+export function compilePlan(input: {
+  isLoginPlan: boolean
+  plan: Plan
+  locale: Locale
+  importFrom: string
+}): string {
   const { plan, locale, importFrom } = input
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,

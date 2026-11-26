@@ -12,7 +12,9 @@ export class ProjectFileError extends Error {
     public readonly file: string,
     public readonly issues: { path: string; message: string }[],
   ) {
-    super(`${file}: ${issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join('; ')}`)
+    super(
+      `${file}: ${issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join('; ')}`,
+    )
     this.name = 'ProjectFileError'
   }
 }
@@ -26,7 +28,10 @@ export class ProjectLoadError extends Error {
 }
 
 /** The plans a run or export covers: all, or the `wanted` slugs plus the login plan; throws on an unknown slug. */
-export function selectPlans({ project, plans }: LoadedProject, wanted?: string[]): LoadedProject['plans'] {
+export function selectPlans(
+  { project, plans }: LoadedProject,
+  wanted?: string[],
+): LoadedProject['plans'] {
   const unknown = (wanted ?? []).filter((p) => !plans.some((a) => a.slug === p))
   if (unknown.length) throw new Error(`Unknown plan: ${unknown.join(', ')}`)
   return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
@@ -39,7 +44,9 @@ async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
   try {
     data = JSON.parse(await readFile(file, 'utf8'))
   } catch (e) {
-    throw new ProjectFileError(file, [{ path: '', message: e instanceof Error ? e.message : String(e) }])
+    throw new ProjectFileError(file, [
+      { path: '', message: e instanceof Error ? e.message : String(e) },
+    ])
   }
   const r = schema.safeParse(data)
   if (r.success) return r.data
@@ -51,7 +58,8 @@ async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
       if (i.code === 'invalid_union' && (last === 'target' || last === 'within')) {
         // Report the best-matching union branch (fewest issues) instead of the generic "Invalid input".
         const best = [...i.errors].sort((a, b) => a.length - b.length)[0]?.[0]
-        if (best) return { path: [...path, ...best.path.map(String)].join('.'), message: best.message }
+        if (best)
+          return { path: [...path, ...best.path.map(String)].join('.'), message: best.message }
       }
       return { path: path.join('.'), message: i.message }
     }),
@@ -85,23 +93,43 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   for (const slug of slugs) {
     const file = join(root, 'plans', `${slug}.json`)
     if (!SLUG.test(slug)) {
-      errors.push(new ProjectFileError(file, [{ path: '', message: 'Plan file name must match [a-z0-9-]+.json' }]))
+      errors.push(
+        new ProjectFileError(file, [
+          { path: '', message: 'Plan file name must match [a-z0-9-]+.json' },
+        ]),
+      )
       continue
     }
     const plan = await collect(file, PlanSchema)
     if (plan) plans.push({ slug, plan })
   }
   if (project?.loginPlan && !slugs.includes(project.loginPlan)) {
-    errors.push(new ProjectFileError(join(root, 'project.json'), [{ path: 'loginPlan', message: `No plan named "${project.loginPlan}"` }]))
+    errors.push(
+      new ProjectFileError(join(root, 'project.json'), [
+        { path: 'loginPlan', message: `No plan named "${project.loginPlan}"` },
+      ]),
+    )
   }
   if (errors.length || !project) throw new ProjectLoadError(errors)
   return { dir, project, plans }
 }
 
 /** Validates the project, then creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore`; rejects if it already exists. */
-export async function initProject(dir: string, opts: { name: string; baseUrl: string }): Promise<void> {
-  const parsed = ProjectSchema.safeParse({ version: 1, name: opts.name, baseUrl: opts.baseUrl, browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop', 'iPhone 15'] })
-  if (!parsed.success) throw new Error(`Invalid project: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`)
+export async function initProject(
+  dir: string,
+  opts: { name: string; baseUrl: string },
+): Promise<void> {
+  const parsed = ProjectSchema.safeParse({
+    version: 1,
+    name: opts.name,
+    baseUrl: opts.baseUrl,
+    browsers: ['chromium', 'firefox', 'webkit'],
+    devices: ['Desktop', 'iPhone 15'],
+  })
+  if (!parsed.success)
+    throw new Error(
+      `Invalid project: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+    )
   const project = parsed.data
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.
   const plan: Plan = {

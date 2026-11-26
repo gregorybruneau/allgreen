@@ -59,7 +59,10 @@ describe('project files', () => {
 
   it('reports an unknown key inside a target with a useful message', async () => {
     await init()
-    await write('plans/bad.json', '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"text","text":"a","oops":1}}]}')
+    await write(
+      'plans/bad.json',
+      '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"text","text":"a","oops":1}}]}',
+    )
     const issue = (await loadErrors())[0]?.issues[0]
     expect(issue?.path).toMatch(/^steps\.0\.target/)
     expect(issue?.message).toContain('oops')
@@ -67,7 +70,10 @@ describe('project files', () => {
 
   it('names what is wrong when a target has a bad role', async () => {
     await init()
-    await write('plans/bad.json', '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"role","role":"bogus"}}]}')
+    await write(
+      'plans/bad.json',
+      '{"version":1,"name":"x","steps":[{"action":"click","target":{"by":"role","role":"bogus"}}]}',
+    )
     const issue = (await loadErrors())[0]?.issues[0]
     expect(issue?.path).toBe('steps.0.target.role')
     expect(issue?.message).not.toBe('Invalid input')
@@ -79,7 +85,10 @@ describe('project files', () => {
     await write('plans/Bad_Name.json', '{}')
     await write('plans/notes.txt', 'ignored')
     const errors = await loadErrors()
-    expect(errors.map((e) => e.file.split(/[\\/]/).pop()).sort()).toEqual(['Bad_Name.json', 'broken.json'])
+    expect(errors.map((e) => e.file.split(/[\\/]/).pop()).sort()).toEqual([
+      'Bad_Name.json',
+      'broken.json',
+    ])
     const err = await loadProject(dir).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ProjectLoadError)
     if (!(err instanceof ProjectLoadError)) return

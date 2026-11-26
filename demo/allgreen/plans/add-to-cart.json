@@ -4,7 +4,15 @@
   "steps": [
     { "action": "goto", "path": "/" },
     { "action": "click", "target": { "by": "role", "role": "link", "name": "Shop" } },
-    { "action": "click", "target": { "by": "role", "role": "button", "name": "Add to cart", "within": { "by": "role", "role": "region", "name": "Product B" } } },
+    {
+      "action": "click",
+      "target": {
+        "by": "role",
+        "role": "button",
+        "name": "Add to cart",
+        "within": { "by": "role", "role": "region", "name": "Product B" }
+      }
+    },
     { "action": "expectVisible", "target": { "by": "text", "text": "1 item", "exact": true } }
   ]
 }

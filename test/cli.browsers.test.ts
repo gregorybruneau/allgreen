@@ -32,19 +32,32 @@ const tmp = async () => {
 /** Temp copy of the demo (chromium Desktop only, for speed) pointing at `baseUrl`. */
 async function demoCopy(opts: { baseUrl?: string; secrets?: boolean } = {}) {
   const dir = await tmp()
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
-  const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: opts.baseUrl ?? server.url, browsers: ['chromium'], devices: ['Desktop'] }
+  const project = {
+    ...JSON.parse(await readFile(file, 'utf8')),
+    baseUrl: opts.baseUrl ?? server.url,
+    browsers: ['chromium'],
+    devices: ['Desktop'],
+  }
   await writeFile(file, JSON.stringify(project))
-  if (opts.secrets !== false) await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"allgreen-demo"}')
+  if (opts.secrets !== false)
+    await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"allgreen-demo"}')
   return dir
 }
 
 /** Async on purpose: the demo server lives in this process, so a blocking spawn would starve it. */
 const allgreen = (cwd: string, args: string[], env: Record<string, string> = {}) =>
   new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve) =>
-    execFile(process.execPath, [CLI, ...args], { cwd, env: { ...process.env, NO_COLOR: '1', ...env } }, (error, stdout, stderr) =>
-      resolve({ status: error ? ((error.code as number | undefined) ?? 1) : 0, stdout, stderr }),
+    execFile(
+      process.execPath,
+      [CLI, ...args],
+      { cwd, env: { ...process.env, NO_COLOR: '1', ...env } },
+      (error, stdout, stderr) =>
+        resolve({ status: error ? ((error.code as number | undefined) ?? 1) : 0, stdout, stderr }),
     ),
   )
 
@@ -56,7 +69,12 @@ test('run on the demo project prints the grid and exits 0', async () => {
 })
 
 test('a failing run exits 1 with a readable failure in the chosen language', async () => {
-  const r = await allgreen(await demoCopy({ baseUrl: 'http://127.0.0.1:1' }), ['run', 'add-to-cart', '--lang', 'fr'])
+  const r = await allgreen(await demoCopy({ baseUrl: 'http://127.0.0.1:1' }), [
+    'run',
+    'add-to-cart',
+    '--lang',
+    'fr',
+  ])
   expect(r.status, r.stdout + r.stderr).toBe(1)
   expect(r.stdout).toContain('✗')
   expect(r.stdout).toContain('injoignable')
@@ -77,7 +95,10 @@ test('missing browsers point to install-browsers', async () => {
 
 test('invalid project files exit 2 listing file and field', async () => {
   const dir = await demoCopy()
-  await writeFile(join(dir, 'allgreen', 'plans', 'bad.json'), '{"version":1,"name":"Bad","steps":[{"action":"nope"}]}')
+  await writeFile(
+    join(dir, 'allgreen', 'plans', 'bad.json'),
+    '{"version":1,"name":"Bad","steps":[{"action":"nope"}]}',
+  )
   const r = await allgreen(dir, ['run'])
   expect(r.status).toBe(2)
   expect(r.stderr).toContain('bad.json')
@@ -95,7 +116,10 @@ test('init creates the project, then refuses to overwrite it; export writes Play
   const dir = await tmp()
   const first = await allgreen(dir, ['init', '--name', 'Shop', '--url', 'http://localhost:9'])
   expect(first.status, first.stderr).toBe(0)
-  expect(JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))).toMatchObject({ name: 'Shop', baseUrl: 'http://localhost:9' })
+  expect(JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))).toMatchObject({
+    name: 'Shop',
+    baseUrl: 'http://localhost:9',
+  })
   expect((await allgreen(dir, ['init'])).status).toBe(2)
   const bad = await tmp()
   expect((await allgreen(bad, ['init', '--url', 'foo'])).status).toBe(2)
@@ -117,6 +141,9 @@ test('usage errors exit 2, help exits 0', async () => {
 
 test('a failed browser download exits 2', async () => {
   // Empty browsers dir and an unreachable host: nothing can land in the real cache.
-  const r = await allgreen(await tmp(), ['install-browsers'], { PLAYWRIGHT_BROWSERS_PATH: await tmp(), PLAYWRIGHT_DOWNLOAD_HOST: 'http://127.0.0.1:1' })
+  const r = await allgreen(await tmp(), ['install-browsers'], {
+    PLAYWRIGHT_BROWSERS_PATH: await tmp(),
+    PLAYWRIGHT_DOWNLOAD_HOST: 'http://127.0.0.1:1',
+  })
   expect(r.status).toBe(2)
 }, 120_000)

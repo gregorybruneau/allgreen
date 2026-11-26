@@ -29,13 +29,21 @@ export async function serveDemo(port = 0): Promise<{ url: string; close: () => P
     const file = normalize(join(SITE, path === '/' ? 'index.html' : path))
     if (!file.startsWith(SITE)) return void res.writeHead(403).end()
     readFile(file).then(
-      (body) => res.writeHead(200, { 'content-type': extname(file) === '.html' ? 'text/html' : 'application/octet-stream' }).end(body),
+      (body) =>
+        res
+          .writeHead(200, {
+            'content-type': extname(file) === '.html' ? 'text/html' : 'application/octet-stream',
+          })
+          .end(body),
       () => res.writeHead(404).end(),
     )
   })
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve))
   const { port: bound } = server.address() as AddressInfo
-  return { url: `http://127.0.0.1:${bound}`, close: () => new Promise((resolve) => server.close(() => resolve())) }
+  return {
+    url: `http://127.0.0.1:${bound}`,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  }
 }
 
 // `pnpm demo:site`: serve the demo for manual runs.

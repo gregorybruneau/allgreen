@@ -25,21 +25,45 @@ afterAll(async () => {
 })
 
 /** Copies the demo project to a temp dir outside the repo (so @playwright/test cannot resolve from it by chance). */
-async function demoCopy(opts: { project?: Partial<Project>; secrets?: Record<string, string> | null; plans?: Record<string, unknown> } = {}) {
+async function demoCopy(
+  opts: {
+    project?: Partial<Project>
+    secrets?: Record<string, string> | null
+    plans?: Record<string, unknown>
+  } = {},
+) {
   const dir = await mkdtemp(join(tmpdir(), 'allgreen-run-'))
   dirs.push(dir)
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
-  const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url, ...opts.project }
+  const project = {
+    ...JSON.parse(await readFile(file, 'utf8')),
+    baseUrl: server.url,
+    ...opts.project,
+  }
   await writeFile(file, JSON.stringify(project))
-  if (opts.secrets !== null) await writeFile(join(dir, 'allgreen', 'secrets.local.json'), JSON.stringify(opts.secrets ?? { PASSWORD }))
+  if (opts.secrets !== null)
+    await writeFile(
+      join(dir, 'allgreen', 'secrets.local.json'),
+      JSON.stringify(opts.secrets ?? { PASSWORD }),
+    )
   for (const [slug, plan] of Object.entries(opts.plans ?? {}))
-    await writeFile(join(dir, 'allgreen', 'plans', `${slug}.json`), JSON.stringify({ version: 1, name: slug, ...(plan as object) }))
+    await writeFile(
+      join(dir, 'allgreen', 'plans', `${slug}.json`),
+      JSON.stringify({ version: 1, name: slug, ...(plan as object) }),
+    )
   return dir
 }
 
-const cell = (r: Awaited<ReturnType<typeof runProject>>, plan: string, browser = 'chromium', device = 'Desktop') =>
-  r.cells.find((c) => c.plan === plan && c.browser === browser && c.device === device)
+const cell = (
+  r: Awaited<ReturnType<typeof runProject>>,
+  plan: string,
+  browser = 'chromium',
+  device = 'Desktop',
+) => r.cells.find((c) => c.plan === plan && c.browser === browser && c.device === device)
 
 async function closedPort(): Promise<number> {
   const s = createServer()
@@ -52,13 +76,18 @@ async function closedPort(): Promise<number> {
 test('the demo project passes on every supported pair', async () => {
   const dir = await demoCopy()
   const r = await runProject(dir)
-  expect(r.cells.filter((c) => c.status !== 'passed' && c.status !== 'notApplicable'), JSON.stringify(r.cells, null, 2)).toEqual([])
+  expect(
+    r.cells.filter((c) => c.status !== 'passed' && c.status !== 'notApplicable'),
+    JSON.stringify(r.cells, null, 2),
+  ).toEqual([])
   expect(r.summary.ok).toBe(true)
   for (const plan of ['add-to-cart', 'checkout', 'login']) {
     expect(cell(r, plan, 'firefox', 'iPhone 15')?.status).toBe('notApplicable')
     expect(r.cells.filter((c) => c.plan === plan && c.status === 'passed')).toHaveLength(5)
   }
-  expect(JSON.parse(await readFile(join(dir, '.allgreen', 'runs', r.id, 'result.json'), 'utf8'))).toEqual(r)
+  expect(
+    JSON.parse(await readFile(join(dir, '.allgreen', 'runs', r.id, 'result.json'), 'utf8')),
+  ).toEqual(r)
 })
 
 test('ambiguous target yields readable failure', async () => {
@@ -85,15 +114,25 @@ test('ambiguous target yields readable failure', async () => {
 
 test('unreachable site yields siteUnreachable', async () => {
   const baseUrl = `http://127.0.0.1:${await closedPort()}`
-  const r = await runProject(await demoCopy({ project: { browsers: ['chromium', 'webkit'], devices: ['Desktop'], baseUrl } }))
+  const r = await runProject(
+    await demoCopy({
+      project: { browsers: ['chromium', 'webkit'], devices: ['Desktop'], baseUrl },
+    }),
+  )
   for (const browser of ['chromium', 'webkit']) {
     expect(cell(r, 'login', browser)?.status).toBe('failed')
-    expect(cell(r, 'login', browser)?.failure).toMatchObject({ code: 'siteUnreachable', params: { url: `${baseUrl}/login.html` }, stepIndex: 0 })
+    expect(cell(r, 'login', browser)?.failure).toMatchObject({
+      code: 'siteUnreachable',
+      params: { url: `${baseUrl}/login.html` },
+      stepIndex: 0,
+    })
   }
 })
 
 test('a failing login plan leaves the other plans notRun', async () => {
-  const r = await runProject(await demoCopy({ project: CHROMIUM_DESKTOP, secrets: { PASSWORD: 'wrong' } }))
+  const r = await runProject(
+    await demoCopy({ project: CHROMIUM_DESKTOP, secrets: { PASSWORD: 'wrong' } }),
+  )
   expect(cell(r, 'login')?.status).toBe('failed')
   expect(cell(r, 'add-to-cart')?.status).toBe('notRun')
   expect(cell(r, 'checkout')?.status).toBe('notRun')
@@ -103,7 +142,14 @@ test('a failing login plan leaves the other plans notRun', async () => {
 test('a step that passes on retry is flaky and keeps the run ok', async () => {
   const dir = await demoCopy({
     project: CHROMIUM_DESKTOP,
-    plans: { flaky: { steps: [{ action: 'goto', path: `${FLAKY_PATH}?key=${randomUUID()}` }, { action: 'expectVisible', target: { by: 'role', role: 'button', name: 'Continue' } }] } },
+    plans: {
+      flaky: {
+        steps: [
+          { action: 'goto', path: `${FLAKY_PATH}?key=${randomUUID()}` },
+          { action: 'expectVisible', target: { by: 'role', role: 'button', name: 'Continue' } },
+        ],
+      },
+    },
   })
   const project = JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))
   delete project.loginPlan
@@ -124,10 +170,14 @@ test('a failed fill with a secret keeps the secret value out of result.json', as
   const dir = await demoCopy({
     project: CHROMIUM_DESKTOP,
     plans: {
-      'leak': {
+      leak: {
         steps: [
           { action: 'goto', path: '/login.html' },
-          { action: 'fill', target: { by: 'role', role: 'button', name: 'Sign in' }, value: '{{PASSWORD}}' },
+          {
+            action: 'fill',
+            target: { by: 'role', role: 'button', name: 'Sign in' },
+            value: '{{PASSWORD}}',
+          },
         ],
       },
     },
@@ -139,8 +189,12 @@ test('a failed fill with a secret keeps the secret value out of result.json', as
   expect(JSON.stringify(r)).not.toContain(PASSWORD)
   // Every file written outside Playwright's artifacts (traces keep typed values by design, see README).
   const runDir = join(dir, '.allgreen', 'runs', r.id)
-  const files = (await readdir(runDir, { recursive: true, withFileTypes: true })).filter((e) => e.isFile())
-  const written = files.map((e) => join(e.parentPath, e.name)).filter((f) => !f.startsWith(join(runDir, 'artifacts')))
+  const files = (await readdir(runDir, { recursive: true, withFileTypes: true })).filter((e) =>
+    e.isFile(),
+  )
+  const written = files
+    .map((e) => join(e.parentPath, e.name))
+    .filter((f) => !f.startsWith(join(runDir, 'artifacts')))
   expect(written).toContain(join(runDir, 'result.json'))
   for (const f of written) expect(await readFile(f, 'utf8'), f).not.toContain(PASSWORD)
 })
@@ -159,7 +213,10 @@ test('missing browser executables throw BrowsersMissingError naming the browser'
   const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
   process.env.PLAYWRIGHT_BROWSERS_PATH = empty
   try {
-    await expect(runProject(dir)).rejects.toMatchObject({ name: 'BrowsersMissingError', browsers: ['firefox'] })
+    await expect(runProject(dir)).rejects.toMatchObject({
+      name: 'BrowsersMissingError',
+      browsers: ['firefox'],
+    })
     await expect(runProject(dir)).rejects.toThrow(BrowsersMissingError)
   } finally {
     if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH

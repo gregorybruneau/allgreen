@@ -21,9 +21,15 @@ let dir: string
 beforeAll(async () => {
   server = await serveDemo()
   dir = await mkdtemp(join(tmpdir(), 'allgreen-export-'))
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
-  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url }))
+  await writeFile(
+    file,
+    JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url }),
+  )
   await rm(OUT, { recursive: true, force: true })
 })
 afterAll(async () => {
@@ -52,10 +58,21 @@ test('exports standard Playwright tests that pass in CI conditions', async () =>
   expect(await readFile(join(OUT, '.gitignore'), 'utf8')).toBe('test-results/\n')
 
   // Node + Playwright's cli.js directly: a shell-less spawn of an npx/.cmd shim fails on Windows.
-  await run(process.execPath, [playwrightPaths().cli, 'test', '-c', join(OUT, 'playwright.config.ts'), '--project', 'chromium__desktop'], {
-    cwd: REPO,
-    env: { ...process.env, ALLGREEN_PASSWORD: PASSWORD },
-  })
+  await run(
+    process.execPath,
+    [
+      playwrightPaths().cli,
+      'test',
+      '-c',
+      join(OUT, 'playwright.config.ts'),
+      '--project',
+      'chromium__desktop',
+    ],
+    {
+      cwd: REPO,
+      env: { ...process.env, ALLGREEN_PASSWORD: PASSWORD },
+    },
+  )
 }, 120_000)
 
 test('refuses a non-empty output directory', async () => {
@@ -67,6 +84,11 @@ test('exports only the requested plans plus the login plan', async () => {
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
   const files = await exportProject(dir, out, { plans: ['checkout'] })
-  expect(files.map((f) => posix(f.slice(out.length + 1))).filter((f) => f.endsWith('.spec.ts')).sort()).toEqual(['tests/checkout.spec.ts', 'tests/login.spec.ts'])
+  expect(
+    files
+      .map((f) => posix(f.slice(out.length + 1)))
+      .filter((f) => f.endsWith('.spec.ts'))
+      .sort(),
+  ).toEqual(['tests/checkout.spec.ts', 'tests/login.spec.ts'])
   await rm(out, { recursive: true, force: true })
 })

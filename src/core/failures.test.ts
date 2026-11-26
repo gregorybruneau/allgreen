@@ -28,11 +28,17 @@ describe('classifyFailure', () => {
 
   test('refused connection is siteUnreachable with the url (chromium, firefox and webkit)', () => {
     for (const raw of [REFUSED_CHROMIUM, REFUSED_FIREFOX, REFUSED_WEBKIT])
-      expect(classifyFailure(raw)).toEqual({ code: 'siteUnreachable', params: { url: 'http://127.0.0.1:59999/' } })
+      expect(classifyFailure(raw)).toEqual({
+        code: 'siteUnreachable',
+        params: { url: 'http://127.0.0.1:59999/' },
+      })
   })
 
   test('unresolvable host on webkit is siteUnreachable with the url', () => {
-    expect(classifyFailure(UNRESOLVED_WEBKIT)).toEqual({ code: 'siteUnreachable', params: { url: 'http://nope.invalid/' } })
+    expect(classifyFailure(UNRESOLVED_WEBKIT)).toEqual({
+      code: 'siteUnreachable',
+      params: { url: 'http://nope.invalid/' },
+    })
   })
 
   test('failed toBeVisible is expectationFailed', () => {
@@ -50,7 +56,12 @@ describe('classifyFailure', () => {
 })
 
 describe('failureText', () => {
-  const failure = (code: Failure['code'], params: Failure['params'] = {}): Failure => ({ stepIndex: 1, code, params, raw: '' })
+  const failure = (code: Failure['code'], params: Failure['params'] = {}): Failure => ({
+    stepIndex: 1,
+    code,
+    params,
+    raw: '',
+  })
 
   test('ambiguous', () => {
     expect(failureText(failure('ambiguous', { count: 3 }), 'en')).toBe(
@@ -62,12 +73,24 @@ describe('failureText', () => {
   })
 
   test('siteUnreachable names the url', () => {
-    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'en')).toContain('http://x.test/')
-    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'fr')).toContain('http://x.test/')
+    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'en')).toContain(
+      'http://x.test/',
+    )
+    expect(failureText(failure('siteUnreachable', { url: 'http://x.test/' }), 'fr')).toContain(
+      'http://x.test/',
+    )
   })
 
   test('every code has a phrase in both locales', () => {
-    for (const code of ['notFound', 'ambiguous', 'expectationFailed', 'siteUnreachable', 'timeout', 'unknown'] as const)
-      for (const locale of ['en', 'fr'] as const) expect(failureText(failure(code), locale)).toMatch(/\w/)
+    for (const code of [
+      'notFound',
+      'ambiguous',
+      'expectationFailed',
+      'siteUnreachable',
+      'timeout',
+      'unknown',
+    ] as const)
+      for (const locale of ['en', 'fr'] as const)
+        expect(failureText(failure(code), locale)).toMatch(/\w/)
   })
 })

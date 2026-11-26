@@ -1,4 +1,9 @@
-import { ACTION_TIMEOUT_MS, EXPECT_TIMEOUT_MS, NAVIGATION_TIMEOUT_MS, TEST_TIMEOUT_MS } from './constants.js'
+import {
+  ACTION_TIMEOUT_MS,
+  EXPECT_TIMEOUT_MS,
+  NAVIGATION_TIMEOUT_MS,
+  TEST_TIMEOUT_MS,
+} from './constants.js'
 import { resolveDevice, supportsBrowser, type DeviceName } from './devices.js'
 import type { BrowserName, Project } from './schema.js'
 
@@ -6,7 +11,10 @@ const J = JSON.stringify
 
 /** Lowercase, non-alphanumerics to `-`, trimmed: `'iPhone 15'` gives `'iphone-15'`. */
 export function deviceSlug(device: string): string {
-  return device.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return device
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
 
 /** Name of the Playwright project for a browser x device pair: `'chromium__iphone-15'`. */
@@ -20,9 +28,15 @@ export function setupProjectId(browser: BrowserName, device: string): string {
 }
 
 /** Every browser x device pair of the project, flagging the ones the browser cannot emulate. */
-export function matrix(project: Project): { browser: BrowserName; device: DeviceName; supported: boolean }[] {
+export function matrix(
+  project: Project,
+): { browser: BrowserName; device: DeviceName; supported: boolean }[] {
   return project.browsers.flatMap((browser) =>
-    project.devices.map((device) => ({ browser, device, supported: supportsBrowser(device, browser) })),
+    project.devices.map((device) => ({
+      browser,
+      device,
+      supported: supportsBrowser(device, browser),
+    })),
   )
 }
 
@@ -39,8 +53,17 @@ export function compileConfig(input: {
   const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
   const pairs = matrix(project).filter((m) => m.supported)
   const projects: string[] = []
-  const entry = (name: string, device: DeviceName, browser: BrowserName, extra: string[], useExtra = ''): void => {
-    const spread = device === 'Desktop' ? `viewport: ${J(resolveDevice('Desktop').viewport)}` : `...devices[${J(device)}]`
+  const entry = (
+    name: string,
+    device: DeviceName,
+    browser: BrowserName,
+    extra: string[],
+    useExtra = '',
+  ): void => {
+    const spread =
+      device === 'Desktop'
+        ? `viewport: ${J(resolveDevice('Desktop').viewport)}`
+        : `...devices[${J(device)}]`
     projects.push(
       [
         '    {',
@@ -57,12 +80,23 @@ export function compileConfig(input: {
     const state = `${outputDir}/auth/${id}.json`
     if (login) {
       const setup = setupProjectId(browser, device)
-      entry(setup, device, browser, [`testMatch: ${J(login)},`, `metadata: { storageStatePath: ${J(state)} },`])
-      entry(id, device, browser, [`testIgnore: ${J(login)},`, `dependencies: [${J(setup)}],`], `, storageState: ${J(state)}`)
+      entry(setup, device, browser, [
+        `testMatch: ${J(login)},`,
+        `metadata: { storageStatePath: ${J(state)} },`,
+      ])
+      entry(
+        id,
+        device,
+        browser,
+        [`testIgnore: ${J(login)},`, `dependencies: [${J(setup)}],`],
+        `, storageState: ${J(state)}`,
+      )
     } else entry(id, device, browser, [])
   }
   const auth = project.basicAuth
-    ? [`    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "" },`]
+    ? [
+        `    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "" },`,
+      ]
     : []
   return [
     `import { defineConfig, devices } from ${J(importFrom)}`,
@@ -73,7 +107,9 @@ export function compileConfig(input: {
     '  retries: 1,',
     `  timeout: ${TEST_TIMEOUT_MS},`,
     `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
-    ...(reportFile === undefined ? [] : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
+    ...(reportFile === undefined
+      ? []
+      : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,

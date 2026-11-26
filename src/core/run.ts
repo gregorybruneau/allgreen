@@ -26,9 +26,16 @@ export function playwrightPaths(): { importFrom: string; cli: string } {
   return { importFrom: pathToFileURL(entry).href, cli: join(dirname(entry), 'cli.js') }
 }
 
-function runPlaywright(cli: string, config: string, env: Record<string, string>): Promise<{ output: string; signal: NodeJS.Signals | null }> {
+function runPlaywright(
+  cli: string,
+  config: string,
+  env: Record<string, string>,
+): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cli, 'test', '-c', config], { cwd: dirname(config), env: { ...process.env, ...env } })
+    const child = spawn(process.execPath, [cli, 'test', '-c', config], {
+      cwd: dirname(config),
+      env: { ...process.env, ...env },
+    })
     let output = ''
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))
     child.stderr.on('data', (d: Buffer) => (output += d.toString()))
@@ -41,12 +48,21 @@ function runPlaywright(cli: string, config: string, env: Record<string, string>)
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
  * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
  */
-export async function runProject(dir: string, opts: { plans?: string[]; locale?: Locale } = {}): Promise<RunResult> {
+export async function runProject(
+  dir: string,
+  opts: { plans?: string[]; locale?: Locale } = {},
+): Promise<RunResult> {
   const loaded = await loadProject(dir)
   const { project } = loaded
   const plans = selectPlans(loaded, opts.plans)
   const secrets = await loadSecrets(dir)
-  const missing = missingSecrets(secretRefs(project, plans.map((p) => p.plan)), secrets)
+  const missing = missingSecrets(
+    secretRefs(
+      project,
+      plans.map((p) => p.plan),
+    ),
+    secrets,
+  )
   if (missing.length) throw new MissingSecretsError(missing)
 
   const startedAt = new Date().toISOString()
@@ -60,10 +76,18 @@ export async function runProject(dir: string, opts: { plans?: string[]; locale?:
   for (const { slug, plan } of plans)
     await writeFile(
       join(generated, `${slug}.spec.ts`),
-      compilePlan({ isLoginPlan: slug === project.loginPlan, plan, locale: opts.locale ?? 'en', importFrom }),
+      compilePlan({
+        isLoginPlan: slug === project.loginPlan,
+        plan,
+        locale: opts.locale ?? 'en',
+        importFrom,
+      }),
     )
   const config = join(generated, 'playwright.config.ts')
-  await writeFile(config, compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }))
+  await writeFile(
+    config,
+    compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }),
+  )
 
   const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets))
   let text: string | undefined
@@ -74,8 +98,10 @@ export async function runProject(dir: string, opts: { plans?: string[]; locale?:
   } finally {
     await rm(reportFile, { force: true }) // Playwright's report holds unredacted call logs (typed secret values)
   }
-  if (signal) throw new Error(`Playwright was stopped by ${signal}:\n${redactSecrets(output, secrets)}`)
-  if (text === undefined) throw new Error(`Playwright produced no report:\n${redactSecrets(output, secrets)}`)
+  if (signal)
+    throw new Error(`Playwright was stopped by ${signal}:\n${redactSecrets(output, secrets)}`)
+  if (text === undefined)
+    throw new Error(`Playwright produced no report:\n${redactSecrets(output, secrets)}`)
   let report: JSONReport
   try {
     report = JSON.parse(text) as JSONReport
@@ -86,7 +112,15 @@ export async function runProject(dir: string, opts: { plans?: string[]; locale?:
   if (report.errors.length && expected + unexpected + flaky + skipped === 0)
     throw new Error(redactSecrets(report.errors.map((e) => e.message).join('\n'), secrets))
   const cells = toCells({ report, project, slugs: plans.map((p) => p.slug), runDir, secrets })
-  const result: RunResult = { version: 1, id, startedAt, finishedAt: new Date().toISOString(), projectName: project.name, cells, summary: summarize(cells) }
+  const result: RunResult = {
+    version: 1,
+    id,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    projectName: project.name,
+    cells,
+    summary: summarize(cells),
+  }
   await writeFile(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
   return result
 }

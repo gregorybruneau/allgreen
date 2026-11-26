@@ -13,7 +13,11 @@ export function secretRefName(value: string): SecretName | undefined {
 
 /** The user-typed value of a step (fill value, select option, expected value), if it has one. */
 export function stepValue(step: Plan['steps'][number]): string | undefined {
-  return step.action === 'fill' || step.action === 'expectValue' ? step.value : step.action === 'select' ? step.option : undefined
+  return step.action === 'fill' || step.action === 'expectValue'
+    ? step.value
+    : step.action === 'select'
+      ? step.option
+      : undefined
 }
 
 /** Sorted unique secret names referenced by the project's basic auth and the plans' step values. */
@@ -45,7 +49,12 @@ export async function loadSecrets(dir: string): Promise<Record<string, string>> 
   } catch {
     throw new Error(`${file} is not valid JSON`)
   }
-  if (typeof data !== 'object' || data === null || Array.isArray(data) || !Object.values(data).every((v) => typeof v === 'string'))
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    Array.isArray(data) ||
+    !Object.values(data).every((v) => typeof v === 'string')
+  )
     throw new Error(`${file} must be a JSON object whose values are all strings`)
   return data as Record<string, string>
 }

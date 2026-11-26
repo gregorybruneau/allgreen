@@ -3,9 +3,21 @@ import { describe, expect, it } from 'vitest'
 import { compileConfig, deviceSlug, matrix, projectId, setupProjectId } from './config.js'
 import type { Project } from './schema.js'
 
-const base: Project = { version: 1, name: 'P', baseUrl: 'https://x.test', browsers: ['chromium', 'firefox'], devices: ['Desktop', 'iPhone 15'] }
+const base: Project = {
+  version: 1,
+  name: 'P',
+  baseUrl: 'https://x.test',
+  browsers: ['chromium', 'firefox'],
+  devices: ['Desktop', 'iPhone 15'],
+}
 const cfg = (project: Project): string =>
-  compileConfig({ project, testDir: '/t/tests', outputDir: '/t/out', importFrom: '@playwright/test', reportFile: '/t/out/r.json' })
+  compileConfig({
+    project,
+    testDir: '/t/tests',
+    outputDir: '/t/out',
+    importFrom: '@playwright/test',
+    reportFile: '/t/out/r.json',
+  })
 
 describe('config', () => {
   it('slugs device names', () => {
@@ -17,13 +29,22 @@ describe('config', () => {
     expect(setupProjectId('chromium', 'iPhone 15')).toBe('setup__chromium__iphone-15')
   })
   it('emits outputDir-based paths with / as written, on every OS', () => {
-    const src = compileConfig({ project: { ...base, loginPlan: 'login' }, testDir: './tests', outputDir: './test-results', importFrom: '@playwright/test' })
+    const src = compileConfig({
+      project: { ...base, loginPlan: 'login' },
+      testDir: './tests',
+      outputDir: './test-results',
+      importFrom: '@playwright/test',
+    })
     expect(src).toContain('outputDir: "./test-results/artifacts"')
     expect(src).toContain('"./test-results/auth/chromium__desktop.json"')
     expect(src).not.toContain('\\')
   })
   it('firefox with a mobile device is not applicable', () => {
-    expect(matrix(base)).toContainEqual({ browser: 'firefox', device: 'iPhone 15', supported: false })
+    expect(matrix(base)).toContainEqual({
+      browser: 'firefox',
+      device: 'iPhone 15',
+      supported: false,
+    })
     expect(matrix(base)).toHaveLength(4)
     const src = cfg(base)
     expect(src).not.toContain('firefox__iphone-15')
@@ -32,7 +53,15 @@ describe('config', () => {
   })
   it('sets timeouts, retries, reporter and puts browserName after the device spread', () => {
     const src = cfg(base)
-    for (const s of ['retries: 1', 'timeout: 120000', 'actionTimeout: 10000', 'navigationTimeout: 30000', 'screenshot: "only-on-failure"', 'trace: "retain-on-failure"', '"/t/out/r.json"'])
+    for (const s of [
+      'retries: 1',
+      'timeout: 120000',
+      'actionTimeout: 10000',
+      'navigationTimeout: 30000',
+      'screenshot: "only-on-failure"',
+      'trace: "retain-on-failure"',
+      '"/t/out/r.json"',
+    ])
       expect(src).toContain(s)
     expect(src).toContain('viewport: {"width":1440,"height":900}')
     expect(src).toContain('use: { ...devices["iPhone 15"], browserName: "chromium" }')
@@ -40,10 +69,15 @@ describe('config', () => {
   })
   it('reads basic auth password from the environment', () => {
     const src = cfg({ ...base, basicAuth: { username: 'u"x', passwordSecret: 'PW' } })
-    expect(src).toContain('httpCredentials: { username: "u\\"x", password: process.env["ALLGREEN_PW"] ?? "" }')
+    expect(src).toContain(
+      'httpCredentials: { username: "u\\"x", password: process.env["ALLGREEN_PW"] ?? "" }',
+    )
   })
   it('quotes the basic auth secret name even if a project bypassed the schema', () => {
-    const src = cfg({ ...base, basicAuth: { username: 'u', passwordSecret: 'X; process.exit(1); //' } })
+    const src = cfg({
+      ...base,
+      basicAuth: { username: 'u', passwordSecret: 'X; process.exit(1); //' },
+    })
     expect(src).toContain('process.env["ALLGREEN_X; process.exit(1); //"]')
   })
   it('adds a setup project per browser x device and depends on it', () => {

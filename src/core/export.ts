@@ -24,7 +24,14 @@ const readme = (names: string[]): string =>
     '```',
     '',
     ...(names.length
-      ? ['## Environment variables', '', 'Set these before running (values are not included in the export):', '', ...names.map((n) => `- \`ALLGREEN_${n}\``), '']
+      ? [
+          '## Environment variables',
+          '',
+          'Set these before running (values are not included in the export):',
+          '',
+          ...names.map((n) => `- \`ALLGREEN_${n}\``),
+          '',
+        ]
       : []),
     '## Note',
     '',
@@ -37,21 +44,47 @@ const readme = (names: string[]): string =>
  * `playwright.config.ts`, `tests/<slug>.spec.ts`, a `README.md` and a `.gitignore`. Refuses a non-empty `outDir`.
  * Returns the written file paths.
  */
-export async function exportProject(dir: string, outDir: string, opts: { plans?: string[]; locale?: Locale } = {}): Promise<string[]> {
+export async function exportProject(
+  dir: string,
+  outDir: string,
+  opts: { plans?: string[]; locale?: Locale } = {},
+): Promise<string[]> {
   const loaded = await loadProject(dir)
   const { project } = loaded
   const plans = selectPlans(loaded, opts.plans)
-  if ((await readdir(outDir).catch((e: NodeJS.ErrnoException) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).length)
+  if (
+    (
+      await readdir(outDir).catch((e: NodeJS.ErrnoException) =>
+        e.code === 'ENOENT' ? [] : Promise.reject(e),
+      )
+    ).length
+  )
     throw new Error(`Output directory is not empty: ${outDir}`)
 
   const importFrom = '@playwright/test'
   const files: [string, string][] = [
-    ['playwright.config.ts', compileConfig({ project, testDir: './tests', outputDir: './test-results', importFrom })],
+    [
+      'playwright.config.ts',
+      compileConfig({ project, testDir: './tests', outputDir: './test-results', importFrom }),
+    ],
     ...plans.map(({ slug, plan }): [string, string] => [
       join('tests', `${slug}.spec.ts`),
-      compilePlan({ isLoginPlan: slug === project.loginPlan, plan, locale: opts.locale ?? 'en', importFrom }),
+      compilePlan({
+        isLoginPlan: slug === project.loginPlan,
+        plan,
+        locale: opts.locale ?? 'en',
+        importFrom,
+      }),
     ]),
-    ['README.md', readme(secretRefs(project, plans.map((p) => p.plan)))],
+    [
+      'README.md',
+      readme(
+        secretRefs(
+          project,
+          plans.map((p) => p.plan),
+        ),
+      ),
+    ],
     ['.gitignore', 'test-results/\n'],
   ]
   await mkdir(join(outDir, 'tests'), { recursive: true })

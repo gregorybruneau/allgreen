@@ -8,9 +8,14 @@ import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
 import { describeError, formatRun } from './format.js'
 
-const lang = () => new Option('--lang <locale>', 'language of step phrases and failure messages').choices(['en', 'fr']).default('en')
+const lang = () =>
+  new Option('--lang <locale>', 'language of step phrases and failure messages')
+    .choices(['en', 'fr'])
+    .default('en')
 
-const program = new Command('allgreen').description('No-code browser test plans, run with Playwright.')
+const program = new Command('allgreen').description(
+  'No-code browser test plans, run with Playwright.',
+)
 const dir = process.cwd()
 // Commander would exit 1 on usage errors; throw instead so the catch below maps them to 2.
 program.exitOverride().configureOutput({ writeErr: (t) => process.stderr.write(t) })
@@ -30,9 +35,14 @@ program
   .description('run the plans (all, or the named ones) and print a summary; exit 1 if any failed')
   .addOption(lang())
   .action(async (names: string[], o: { lang: Locale }) => {
-    const result = await runProject(dir, { plans: names.length ? names : undefined, locale: o.lang })
+    const result = await runProject(dir, {
+      plans: names.length ? names : undefined,
+      locale: o.lang,
+    })
     const { plans } = await loadProject(dir)
-    console.log(formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)))
+    console.log(
+      formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
+    )
     process.exitCode = result.summary.ok ? 0 : 1
   })
 
@@ -41,7 +51,10 @@ program
   .description('write the plans as standard Playwright tests')
   .addOption(lang())
   .action(async (outDir: string, names: string[], o: { lang: Locale }) => {
-    const files = await exportProject(dir, outDir, { plans: names.length ? names : undefined, locale: o.lang })
+    const files = await exportProject(dir, outDir, {
+      plans: names.length ? names : undefined,
+      locale: o.lang,
+    })
     console.log(`Exported ${files.length} files to ${outDir}`)
   })
 
@@ -51,7 +64,11 @@ program
   .action(
     () =>
       new Promise<void>((resolve, reject) => {
-        const child = spawn(process.execPath, [playwrightPaths().cli, 'install', 'chromium', 'firefox', 'webkit'], { stdio: 'inherit' })
+        const child = spawn(
+          process.execPath,
+          [playwrightPaths().cli, 'install', 'chromium', 'firefox', 'webkit'],
+          { stdio: 'inherit' },
+        )
         child.on('error', reject)
         child.on('close', (code) => {
           process.exitCode = code === 0 ? 0 : 2

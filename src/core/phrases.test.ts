@@ -8,15 +8,27 @@ const NB = ' '
 describe('phrases', () => {
   it('click in en and fr', () => {
     expect(stepPhrase({ action: 'click', target: shop }, 'en')).toBe('Click the "Shop" button')
-    expect(stepPhrase({ action: 'click', target: shop }, 'fr')).toBe(`Cliquer sur le bouton «${NB}Shop${NB}»`)
+    expect(stepPhrase({ action: 'click', target: shop }, 'fr')).toBe(
+      `Cliquer sur le bouton «${NB}Shop${NB}»`,
+    )
   })
   it('expectVisible text in fr', () => {
-    expect(stepPhrase({ action: 'expectVisible', target: { by: 'text', text: '1 item' } }, 'fr')).toBe(`Vérifier que «${NB}1 item${NB}» est visible`)
+    expect(
+      stepPhrase({ action: 'expectVisible', target: { by: 'text', text: '1 item' } }, 'fr'),
+    ).toBe(`Vérifier que «${NB}1 item${NB}» est visible`)
   })
   it('nth and within', () => {
-    const t: Target = { by: 'role', role: 'button', name: 'Add to cart', nth: 2, within: { by: 'role', role: 'region', name: 'Product B' } }
+    const t: Target = {
+      by: 'role',
+      role: 'button',
+      name: 'Add to cart',
+      nth: 2,
+      within: { by: 'role', role: 'region', name: 'Product B' },
+    }
     expect(targetPhrase(t, 'en')).toBe('the 2nd "Add to cart" button in the "Product B" region')
-    expect(targetPhrase(t, 'fr')).toBe(`le 2e bouton «${NB}Add to cart${NB}» dans la région «${NB}Product B${NB}»`)
+    expect(targetPhrase(t, 'fr')).toBe(
+      `le 2e bouton «${NB}Add to cart${NB}» dans la région «${NB}Product B${NB}»`,
+    )
   })
   it('French articles and ordinals agree with the role noun', () => {
     const fr = (role: AriaRole, nth?: number) => targetPhrase({ by: 'role', role, nth }, 'fr')
@@ -34,7 +46,9 @@ describe('phrases', () => {
   it('English ordinals', () => {
     const en = (nth: number) => targetPhrase({ by: 'role', role: 'button', nth }, 'en')
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(en)).toEqual(
-      ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '111th'].map((o) => `the ${o} button`),
+      ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '111th'].map(
+        (o) => `the ${o} button`,
+      ),
     )
   })
   it('masks secrets and never shows the name', () => {
@@ -50,7 +64,9 @@ describe('phrases', () => {
         expect(p).not.toContain('PASSWORD')
       }
     }
-    expect(stepPhrase({ action: 'fill', target, value: '{{PASSWORD}}' }, 'en')).toBe('Fill "Password" with ••••')
+    expect(stepPhrase({ action: 'fill', target, value: '{{PASSWORD}}' }, 'en')).toBe(
+      'Fill "Password" with ••••',
+    )
   })
   it('covers all 12 actions in both locales', () => {
     const steps: Step[] = [
@@ -74,6 +90,8 @@ describe('phrases', () => {
       expect(stepPhrase(s, 'fr')).toMatch(/\S/)
     }
     expect(stepPhrase({ action: 'wait', ms: 500 }, 'fr')).toBe('Attendre 500 ms')
-    expect(stepPhrase({ action: 'check', target: shop, checked: false }, 'en')).toBe('Uncheck the "Shop" button')
+    expect(stepPhrase({ action: 'check', target: shop, checked: false }, 'en')).toBe(
+      'Uncheck the "Shop" button',
+    )
   })
 })

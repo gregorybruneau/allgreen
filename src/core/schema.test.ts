@@ -14,7 +14,13 @@ const plan = {
     { action: 'expectVisible', target: { by: 'text', text: 'Welcome', nth: 1 } },
   ],
 }
-const project = { version: 1, name: 'Site', baseUrl: 'https://example.com', browsers: ['chromium'], devices: ['Desktop'] }
+const project = {
+  version: 1,
+  name: 'Site',
+  baseUrl: 'https://example.com',
+  browsers: ['chromium'],
+  devices: ['Desktop'],
+}
 
 describe('PlanSchema', () => {
   it('accepts a valid plan', () => {
@@ -30,7 +36,10 @@ describe('PlanSchema', () => {
     expect(PlanSchema.safeParse({ ...plan, steps: [] }).success).toBe(false)
   })
   it('reports nested issue paths', () => {
-    const r = PlanSchema.safeParse({ ...plan, steps: [{ action: 'click', target: { ...btn, nth: 0 } }] })
+    const r = PlanSchema.safeParse({
+      ...plan,
+      steps: [{ action: 'click', target: { ...btn, nth: 0 } }],
+    })
     expect(r.error?.issues[0]?.path).toEqual(['steps', 0, 'target', 'nth'])
   })
 })
@@ -46,7 +55,13 @@ describe('TargetSchema within depth', () => {
 
 describe('ProjectSchema', () => {
   it('accepts a valid project', () => {
-    expect(ProjectSchema.safeParse({ ...project, basicAuth: { username: 'u', passwordSecret: 'PASS_1' }, loginPlan: 'login' }).success).toBe(true)
+    expect(
+      ProjectSchema.safeParse({
+        ...project,
+        basicAuth: { username: 'u', passwordSecret: 'PASS_1' },
+        loginPlan: 'login',
+      }).success,
+    ).toBe(true)
   })
   it('points credentials in baseUrl to basicAuth', () => {
     const r = ProjectSchema.safeParse({ ...project, baseUrl: 'https://user:pw@example.com' })

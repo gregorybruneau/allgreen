@@ -4,7 +4,8 @@ import type { BrowserName } from './schema.js'
 type CatalogDescriptor = (typeof devices)[string]
 
 /** A device descriptor: Playwright's shape, where only the viewport and mobile flag are guaranteed (Desktop has no more). */
-export type DeviceDescriptor = Partial<CatalogDescriptor> & Pick<CatalogDescriptor, 'viewport' | 'isMobile'>
+export type DeviceDescriptor = Partial<CatalogDescriptor> &
+  Pick<CatalogDescriptor, 'viewport' | 'isMobile'>
 
 /** `'Desktop'` or any device name from Playwright's catalog. */
 export type DeviceName = 'Desktop' | (string & {})
@@ -31,4 +32,3 @@ export function resolveDevice(name: DeviceName): DeviceDescriptor {
 export function supportsBrowser(name: DeviceName, browser: BrowserName): boolean {
   return !(browser === 'firefox' && resolveDevice(name).isMobile)
 }
-

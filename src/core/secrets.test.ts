@@ -3,9 +3,23 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Plan, Project } from './schema.js'
-import { loadSecrets, missingSecrets, redactSecrets, secretEnv, secretRefName, secretRefs } from './secrets.js'
+import {
+  loadSecrets,
+  missingSecrets,
+  redactSecrets,
+  secretEnv,
+  secretRefName,
+  secretRefs,
+} from './secrets.js'
 
-const project: Project = { version: 1, name: 'P', baseUrl: 'https://e.com', browsers: ['chromium'], devices: ['Desktop'], basicAuth: { username: 'u', passwordSecret: 'BASIC' } }
+const project: Project = {
+  version: 1,
+  name: 'P',
+  baseUrl: 'https://e.com',
+  browsers: ['chromium'],
+  devices: ['Desktop'],
+  basicAuth: { username: 'u', passwordSecret: 'BASIC' },
+}
 const box = { by: 'label', text: 'Box' } as const
 const plan: Plan = {
   version: 1,
@@ -59,7 +73,9 @@ describe('secrets', () => {
 
 describe('redactSecrets', () => {
   it('masks raw and JSON-escaped values, ignores empty ones', () => {
-    expect(redactSecrets('fill("p\\"w") then p"w', { A: 'p"w', B: '' })).toBe('fill("••••") then ••••')
+    expect(redactSecrets('fill("p\\"w") then p"w', { A: 'p"w', B: '' })).toBe(
+      'fill("••••") then ••••',
+    )
   })
 
   it('masks URL-encoded values', () => {
