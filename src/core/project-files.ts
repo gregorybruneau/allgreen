@@ -1,0 +1,102 @@
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { ZodType } from 'zod'
+import { PlanSchema, ProjectSchema, type Plan, type Project } from './schema.js'
+
+/** A project loaded from disk. Plans are sorted by slug. */
+export type LoadedProject = { dir: string; project: Project; plans: { slug: string; plan: Plan }[] }
+
+/** One invalid project file, with the offending fields. */
+export class ProjectFileError extends Error {
+  constructor(
+    public readonly file: string,
+    public readonly issues: { path: string; message: string }[],
+  ) {
+    super(`${file}: ${issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join('; ')}`)
+    this.name = 'ProjectFileError'
+  }
+}
+
+/** Every invalid file of a project, collected in one error. */
+export class ProjectLoadError extends Error {
+  constructor(public readonly errors: ProjectFileError[]) {
+    super(errors.map((e) => e.message).join('\n'))
+    this.name = 'ProjectLoadError'
+  }
+}
+
+const SLUG = /^[a-z0-9-]+$/
+
+async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+  let data: unknown
+  try {
+    data = JSON.parse(await readFile(file, 'utf8'))
+  } catch (e) {
+    throw new ProjectFileError(file, [{ path: '', message: e instanceof Error ? e.message : String(e) }])
+  }
+  const r = schema.safeParse(data)
+  if (r.success) return r.data
+  throw new ProjectFileError(
+    file,
+    r.error.issues.map((i) => ({
+      path: i.path.join('.'),
+      // A bad value inside a target makes the union report a generic message.
+      message: i.code === 'invalid_union' ? 'Invalid target: check its keys (by, role/text, name, exact, nth, within)' : i.message,
+    })),
+  )
+}
+
+/** Reads `<dir>/allgreen/project.json` and `plans/*.json`; throws one {@link ProjectLoadError} listing every invalid file. */
+export async function loadProject(dir: string): Promise<LoadedProject> {
+  const root = join(dir, 'allgreen')
+  const errors: ProjectFileError[] = []
+  const collect = async <T>(file: string, schema: ZodType<T>): Promise<T | undefined> => {
+    try {
+      return await readJson(file, schema)
+    } catch (e) {
+      if (!(e instanceof ProjectFileError)) throw e
+      errors.push(e)
+    }
+  }
+
+  const project = await collect(join(root, 'project.json'), ProjectSchema)
+  const names = (await readdir(join(root, 'plans')).catch(() => [] as string[])).filter((n) => n.endsWith('.json')).sort()
+  const plans: LoadedProject['plans'] = []
+  for (const name of names) {
+    const file = join(root, 'plans', name)
+    const slug = name.slice(0, -'.json'.length)
+    if (!SLUG.test(slug)) {
+      errors.push(new ProjectFileError(file, [{ path: '', message: 'Plan file name must match [a-z0-9-]+.json' }]))
+      continue
+    }
+    const plan = await collect(file, PlanSchema)
+    if (plan) plans.push({ slug, plan })
+  }
+  if (project?.loginPlan && !names.includes(`${project.loginPlan}.json`)) {
+    errors.push(new ProjectFileError(join(root, 'project.json'), [{ path: 'loginPlan', message: `No plan named "${project.loginPlan}"` }]))
+  }
+  if (errors.length || !project) throw new ProjectLoadError(errors)
+  return { dir, project, plans }
+}
+
+/** Creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore`; rejects if it already exists. */
+export async function initProject(dir: string, opts: { name: string; baseUrl: string }): Promise<void> {
+  const root = join(dir, 'allgreen')
+  await mkdir(dir, { recursive: true })
+  await mkdir(root) // throws EEXIST if already initialised
+  await mkdir(join(root, 'plans'))
+  const project: Project = { version: 1, name: opts.name, baseUrl: opts.baseUrl, browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop', 'iPhone 15'] }
+  const plan: Plan = {
+    version: 1,
+    name: 'Home page loads',
+    steps: [
+      { action: 'goto', path: '/' },
+      { action: 'expectUrl', path: '/' },
+    ],
+  }
+  const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
+  await writeFile(join(root, 'project.json'), json(project))
+  await writeFile(join(root, 'plans', 'example.json'), json(plan))
+  await writeFile(join(root, 'secrets.local.json'), '{}')
+  await writeFile(join(root, '.gitignore'), 'secrets.local.json\n')
+}
