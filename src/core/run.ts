@@ -26,14 +26,14 @@ export function playwrightPaths(): { importFrom: string; cli: string } {
   return { importFrom: pathToFileURL(entry).href, cli: join(dirname(entry), 'cli.js') }
 }
 
-function runPlaywright(cli: string, config: string, env: Record<string, string>): Promise<string> {
+function runPlaywright(cli: string, config: string, env: Record<string, string>): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, 'test', '-c', config], { cwd: dirname(config), env: { ...process.env, ...env } })
     let output = ''
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))
     child.stderr.on('data', (d: Buffer) => (output += d.toString()))
     child.on('error', reject)
-    child.on('close', () => resolve(output))
+    child.on('close', (_code, signal) => resolve({ output, signal }))
   })
 }
 
@@ -66,13 +66,22 @@ export async function runProject(dir: string, opts: { plans?: string[]; locale?:
   const config = join(generated, 'playwright.config.ts')
   await writeFile(config, compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }))
 
-  const output = await runPlaywright(cli, config, secretEnv(secrets))
+  const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets))
+  let text: string | undefined
+  try {
+    text = await readFile(reportFile, 'utf8')
+  } catch {
+    // no report: reported below
+  } finally {
+    await rm(reportFile, { force: true }) // Playwright's report holds unredacted call logs (typed secret values)
+  }
+  if (signal) throw new Error(`Playwright was stopped by ${signal}:\n${redactSecrets(output, secrets)}`)
+  if (text === undefined) throw new Error(`Playwright produced no report:\n${redactSecrets(output, secrets)}`)
   let report: JSONReport
   try {
-    report = JSON.parse(await readFile(reportFile, 'utf8')) as JSONReport
-    await rm(reportFile) // Playwright's report holds unredacted call logs (typed secret values)
-  } catch {
-    throw new Error(`Playwright produced no report:\n${redactSecrets(output, secrets)}`)
+    report = JSON.parse(text) as JSONReport
+  } catch (e) {
+    throw new Error(`Playwright's report is not valid JSON: ${redactSecrets(String(e), secrets)}`)
   }
   const { expected, unexpected, flaky, skipped } = report.stats
   if (report.errors.length && expected + unexpected + flaky + skipped === 0)

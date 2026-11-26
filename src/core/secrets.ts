@@ -65,5 +65,6 @@ export function redactSecrets(text: string, values: Record<string, string>): str
   return Object.values(values)
     .filter(Boolean)
     .flatMap((v) => [v, JSON.stringify(v).slice(1, -1)])
+    .sort((a, b) => b.length - a.length) // longest first: a secret containing another is masked whole
     .reduce((t, v) => t.split(v).join('••••'), text)
 }

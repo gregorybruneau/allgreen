@@ -61,4 +61,8 @@ describe('redactSecrets', () => {
   it('masks raw and JSON-escaped values, ignores empty ones', () => {
     expect(redactSecrets('fill("p\\"w") then p"w', { A: 'p"w', B: '' })).toBe('fill("••••") then ••••')
   })
+
+  it('masks a value containing another value whole', () => {
+    expect(redactSecrets('xabcx and abc', { A: 'abc', B: 'xabcx' })).toBe('•••• and ••••')
+  })
 })

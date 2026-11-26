@@ -1,4 +1,5 @@
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -100,7 +101,7 @@ test('a failing login plan leaves the other plans notRun', async () => {
 test('a step that passes on retry is flaky and keeps the run ok', async () => {
   const dir = await demoCopy({
     project: CHROMIUM_DESKTOP,
-    plans: { flaky: { steps: [{ action: 'goto', path: FLAKY_PATH }, { action: 'expectVisible', target: { by: 'role', role: 'button', name: 'Continue' } }] } },
+    plans: { flaky: { steps: [{ action: 'goto', path: `${FLAKY_PATH}?key=${randomUUID()}` }, { action: 'expectVisible', target: { by: 'role', role: 'button', name: 'Continue' } }] } },
   })
   const project = JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))
   delete project.loginPlan
