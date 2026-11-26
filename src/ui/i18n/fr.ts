@@ -124,7 +124,10 @@ export default {
       key: 'Saisissez une touche, par exemple Enter.',
       ms: 'Saisissez un nombre entier de 1 à 30000.',
       nth: 'Saisissez 1 ou plus, ou laissez vide.',
-      secret:
+      option: 'Saisissez le choix à sélectionner.',
+      secret: 'Choisissez un secret, ou désactivez «\u00a0Utiliser un secret\u00a0».',
+      other: 'Ce réglage n’est pas valide.',
+      badSecret:
         'Utilisez des majuscules, des chiffres et des tirets bas, en commençant par une lettre (par exemple PASSWORD).',
     },
   },

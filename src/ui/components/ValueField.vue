@@ -1,17 +1,17 @@
 <script setup lang="ts">
 // A typed value, or a secret: then the plan holds only `{{NAME}}` and the value stays in the secrets file.
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { secretRefName } from '../../core/refs.js'
+import { SECRETS } from '../lib/step-form.js'
 
 const value = defineModel<string>({ required: true })
+// owned by the editor, which refuses to save a secret left without a name
+const secret = defineModel<boolean>('secret', { required: true })
 defineProps<{ label: string; error?: string | undefined }>()
-const names = defineModel<string[]>('names', { required: true })
 const { t } = useI18n()
-const secret = ref(secretRefName(value.value) !== undefined)
+const secrets = inject(SECRETS)
 const badName = ref(false)
-// a plan reloaded from disk decides again; an empty value keeps the switch as the user left it
-watch(value, (v) => (secret.value = secretRefName(v) !== undefined || (secret.value && !v)))
 
 const name = computed({
   get: () => secretRefName(value.value),
@@ -27,8 +27,8 @@ function create(typed: string) {
     .toUpperCase()
     .replace(/[\s-]+/g, '_')
   badName.value = !secretRefName(`{{${n}}}`)
-  if (badName.value) return
-  if (!names.value.includes(n)) names.value = [...names.value, n]
+  if (badName.value || !secrets) return
+  if (!secrets.names.value.includes(n)) secrets.names.value = [...secrets.names.value, n]
   name.value = n
 }
 </script>
@@ -38,11 +38,12 @@ function create(typed: string) {
     <UFormField
       v-if="secret"
       :label="t('plan.secret')"
-      :error="badName ? t('plan.invalid.secret') : error"
+      :help="secrets?.failure.value || undefined"
+      :error="badName ? t('plan.invalid.badSecret') : error"
     >
       <USelectMenu
         v-model="name"
-        :items="names"
+        :items="secrets?.names.value ?? []"
         create-item
         :placeholder="t('plan.secretPlaceholder')"
         class="w-full sm:w-72"

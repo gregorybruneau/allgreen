@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
@@ -19,6 +19,7 @@ const busy = ref(false)
 const failure = ref('')
 const doomed = ref({ slug: '', name: '' })
 const asking = ref(false)
+const newInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 const plans = computed(() => inspection.value?.plans ?? [])
@@ -42,11 +43,17 @@ async function remove(ok: boolean) {
   asking.value = false
   if (!ok) return
   const plan = doomed.value
+  const at = plans.value.findIndex((p) => p.slug === plan.slug)
   failure.value = ''
   try {
     await api('DELETE', `/api/plans/${encodeURIComponent(plan.slug)}`)
     await reloadProject()
     toast.add({ title: t('plans.deleted'), color: 'success', icon: 'i-lucide-circle-check' })
+    // the keyboard goes to the plan that took its place, else the one before, else "New plan name"
+    await nextTick()
+    const rows = document.querySelectorAll('main [data-plan]')
+    const row = rows[at] ?? rows[at - 1]
+    ;(row?.querySelector<HTMLElement>('a, button') ?? newInput.value?.inputRef)?.focus()
   } catch (e) {
     failure.value = errorText(e, i18n)
     await focusFailure()
@@ -70,7 +77,12 @@ async function remove(ok: boolean) {
   />
   <p v-if="!plans.length" class="mt-8 text-muted">{{ t('plans.empty') }}</p>
   <ul v-else class="mt-8 divide-y divide-default rounded-lg border border-default">
-    <li v-for="p in plans" :key="p.slug" class="flex items-start justify-between gap-4 p-4">
+    <li
+      v-for="p in plans"
+      :key="p.slug"
+      data-plan
+      class="flex items-start justify-between gap-4 p-4"
+    >
       <div v-if="'plan' in p" class="grid gap-1">
         <div class="flex flex-wrap items-center gap-2">
           <ULink :to="`/plans/${p.slug}`" class="font-medium text-highlighted hover:underline">{{
@@ -126,7 +138,7 @@ async function remove(ok: boolean) {
     @submit.prevent="create"
   >
     <UFormField :label="t('plans.newName')" :error="errors.name" class="sm:w-80">
-      <UInput v-model="newName" class="w-full" autocomplete="off" />
+      <UInput ref="newInput" v-model="newName" class="w-full" autocomplete="off" />
     </UFormField>
     <UButton type="submit" :loading="busy" icon="i-lucide-plus" class="sm:mt-6">{{
       t('plans.create')

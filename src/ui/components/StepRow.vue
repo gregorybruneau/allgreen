@@ -3,13 +3,14 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
+import { secretRefName, stepValue } from '../../core/refs.js'
 import type { Step } from '../../core/schema.js'
 import { changeAction, STEP_ACTIONS } from '../lib/step-form.js'
 import TargetField from './TargetField.vue'
 import ValueField from './ValueField.vue'
 
 const step = defineModel<Step>({ required: true })
-const names = defineModel<string[]>('names', { required: true })
+const secret = defineModel<boolean>('secret', { required: true })
 const props = defineProps<{
   n: number
   count: number
@@ -31,7 +32,10 @@ const actionItems = computed(() => {
 })
 const action = computed({
   get: () => step.value.action,
-  set: (a) => (step.value = changeAction(step.value, a)),
+  set: (a) => {
+    step.value = changeAction(step.value, a)
+    secret.value = secretRefName(stepValue(step.value) ?? '') !== undefined
+  },
 })
 const phrase = computed(() => stepPhrase(step.value, locale.value as Locale))
 
@@ -130,16 +134,16 @@ function pressIn(on: boolean) {
       <ValueField
         v-if="step.action === 'fill' || step.action === 'expectValue'"
         v-model="step.value"
-        v-model:names="names"
+        v-model:secret="secret"
         :label="t(step.action === 'fill' ? 'plan.value' : 'plan.expected')"
-        :error="errors.value"
+        :error="errors.value || errors.secret"
       />
       <ValueField
         v-if="step.action === 'select'"
         v-model="step.option"
-        v-model:names="names"
+        v-model:secret="secret"
         :label="t('plan.option')"
-        :error="errors.option"
+        :error="errors.option || errors.secret"
       />
       <UFormField v-if="step.action === 'check'" :label="t('plan.checked')">
         <USelect

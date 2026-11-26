@@ -74,6 +74,22 @@ describe('project files', () => {
     expect(issue?.message).toContain('oops')
   })
 
+  it('names the empty text of a nested area, as the interface does', async () => {
+    await init()
+    const target = {
+      by: 'role',
+      role: 'button',
+      within: { by: 'role', role: 'region', within: { by: 'text', text: '' } },
+    }
+    await write(
+      'plans/bad.json',
+      JSON.stringify({ version: 1, name: 'x', steps: [{ action: 'click', target }] }),
+    )
+    expect((await loadErrors())[0]?.issues.map((i) => i.path)).toEqual([
+      'steps.0.target.within.within.text',
+    ])
+  })
+
   it('names what is wrong when a target has a bad role', async () => {
     await init()
     await write(

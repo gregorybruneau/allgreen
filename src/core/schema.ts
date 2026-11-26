@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z, type ZodError } from 'zod'
 import type { Page } from '@playwright/test'
 
 /** Browser engines Playwright can drive. */
@@ -150,7 +150,7 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('goto'), path }),
   z.strictObject({ action: z.literal('click'), target: TargetSchema }),
   z.strictObject({ action: z.literal('fill'), target: TargetSchema, value: z.string() }),
-  z.strictObject({ action: z.literal('select'), target: TargetSchema, option: z.string() }),
+  z.strictObject({ action: z.literal('select'), target: TargetSchema, option: z.string().min(1) }),
   z.strictObject({ action: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
   z.strictObject({
     action: z.literal('press'),
@@ -161,7 +161,7 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('expectVisible'), target: TargetSchema }),
   z.strictObject({ action: z.literal('expectHidden'), target: TargetSchema }),
   z.strictObject({ action: z.literal('expectUrl'), path }),
-  z.strictObject({ action: z.literal('expectTitle'), text: z.string() }),
+  z.strictObject({ action: z.literal('expectTitle'), text: z.string().min(1) }),
   z.strictObject({ action: z.literal('expectValue'), target: TargetSchema, value: z.string() }),
 ])
 /** A plan step. */
@@ -204,3 +204,20 @@ export const ProjectSchema = z.strictObject({
 })
 /** A project. */
 export type Project = z.infer<typeof ProjectSchema>
+
+type ZodIssue = ZodError['issues'][number]
+
+/** The issue itself, or for a failed union the best-matching branch's first issue (fewest issues), at any depth. */
+function leaf(issue: ZodIssue, prefix: PropertyKey[]): { path: string; message: string } {
+  const path = [...prefix, ...issue.path]
+  if (issue.code === 'invalid_union') {
+    const best = [...issue.errors].sort((a, b) => a.length - b.length)[0]?.[0]
+    if (best) return leaf(best, path)
+  }
+  return { path: path.map(String).join('.'), message: issue.message }
+}
+
+/** A failed check as `{ path, message }` issues with dotted paths, pointing inside a failed target instead of at it. */
+export function zodIssues(error: ZodError): { path: string; message: string }[] {
+  return error.issues.map((i) => leaf(i, []))
+}

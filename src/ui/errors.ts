@@ -45,7 +45,11 @@ export function issueText(
     .split('.')
     .filter((p) => !/^\d+$/.test(p))
     .pop()}`
-  return te(key) ? t(key) : t('errors.field', { field: issue.path.split('.').join(' › ') })
+  if (te(key)) return t(key)
+  // a plan path counts steps from 0: never shown as such
+  return scope === 'plan'
+    ? t('plan.invalid.other')
+    : t('errors.field', { field: issue.path.split('.').join(' › ') })
 }
 
 /** One issue of a plan file, prefixed with its step number (from 1) when it is inside a step. */

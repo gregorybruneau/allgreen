@@ -116,7 +116,10 @@ export default {
       key: 'Enter a key, for example Enter.',
       ms: 'Enter a whole number from 1 to 30000.',
       nth: 'Enter 1 or more, or leave empty.',
-      secret:
+      option: 'Enter the choice to pick.',
+      secret: 'Choose a secret, or turn off “Use a secret”.',
+      other: 'This setting is not valid.',
+      badSecret:
         'Use capital letters, digits and underscores, starting with a letter (for example PASSWORD).',
     },
   },

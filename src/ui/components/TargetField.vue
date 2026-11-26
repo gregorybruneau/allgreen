@@ -19,6 +19,7 @@ const COMMON: AriaRole[] = [
   'img',
   'listitem',
 ]
+const HIDDEN: AriaRole[] = ['none', 'presentation', 'generic']
 const BY = ['role', 'label', 'text', 'placeholder'] as const
 
 const target = defineModel<Target>({ required: true })
@@ -30,7 +31,12 @@ const err = (field?: string) => props.errors[field ? `${props.prefix}.${field}` 
 const byItems = computed(() => BY.map((value) => ({ value, label: t(`by.${value}`) })))
 const roleItems = computed(() => {
   const item = (value: AriaRole) => ({ value, label: t(`roles.${value}`) })
-  const rest = ARIA_ROLES.filter((r) => !COMMON.includes(r))
+  // roles with no meaning to a reader, kept only when a plan already uses one
+  const rest = ARIA_ROLES.filter(
+    (r) =>
+      !COMMON.includes(r) &&
+      (!HIDDEN.includes(r) || (target.value.by === 'role' && r === target.value.role)),
+  )
     .map(item)
     .sort((a, b) => a.label.localeCompare(b.label))
   return [COMMON.map(item), [{ type: 'label' as const, label: t('plan.moreKinds') }, ...rest]]

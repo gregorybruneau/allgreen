@@ -1,4 +1,4 @@
-import type { ZodError } from 'zod'
+import type { InjectionKey, Ref } from 'vue'
 import type { Step, Target } from '../../core/schema.js'
 import { stepValue } from '../../core/refs.js'
 
@@ -20,7 +20,7 @@ export const STEP_ACTIONS = [
 
 const POINTED = ['click', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
 
-/** A new step of `action` with starting values (empty texts are caught by the plan check). */
+/** A new step of `action` with starting values; texts start empty (the plan check flags those that must not be). */
 export function emptyStep(action: Step['action']): Step {
   const target: Target = POINTED.includes(action)
     ? { by: 'role', role: 'button' }
@@ -96,19 +96,24 @@ export function issuesByStep(
   return map
 }
 
-type Issue = ZodError['issues'][number]
-
-/** Leaf of a failed target: the branch with the fewest issues, at any depth (not the generic "Invalid input"). */
-function leaf(issue: Issue, prefix: PropertyKey[]): { path: string; message: string } {
-  const path = [...prefix, ...issue.path]
-  if (issue.code === 'invalid_union') {
-    const best = [...issue.errors].sort((a, b) => a.length - b.length)[0]?.[0]
-    if (best) return leaf(best, path)
-  }
-  return { path: path.map(String).join('.'), message: issue.message }
+/** Values switched to a secret but with no secret chosen yet (the plan would silently hold an empty value). */
+export function unnamedSecrets(
+  rows: { step: Step; secret: boolean }[],
+): { path: string; message: string }[] {
+  return rows.flatMap(({ step, secret }, i) =>
+    secret && stepValue(step) === ''
+      ? [{ path: `steps.${i}.secret`, message: 'No secret chosen' }]
+      : [],
+  )
 }
 
-/** A failed plan check as `{ path, message }` issues, with dotted paths as the server reports them. */
-export function planIssues(error: ZodError): { path: string; message: string }[] {
-  return error.issues.map((i) => leaf(i, []))
+/** Whether a step's form shows the field at this path (`target.within.name`); other issues go to the summary. */
+export function isShown(field: string): boolean {
+  return /^(path|key|ms|text|value|option|secret|target(\.within)*(\.(role|name|text|nth))?)$/.test(
+    field,
+  )
 }
+
+/** Secret names for the secret pickers of the editor, and why they could not be loaded (translated), if so. */
+export const SECRETS: InjectionKey<{ names: Ref<string[]>; failure: Ref<string> }> =
+  Symbol('secrets')

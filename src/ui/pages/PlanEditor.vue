@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
-import { PlanSchema, type Plan, type Step } from '../../core/schema.js'
+import { secretRefName, stepValue } from '../../core/refs.js'
+import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
 import StepRow from '../components/StepRow.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
-import { emptyStep, issuesByStep, moveStep, planIssues } from '../lib/step-form.js'
+import {
+  emptyStep,
+  isShown,
+  issuesByStep,
+  moveStep,
+  SECRETS,
+  unnamedSecrets,
+} from '../lib/step-form.js'
+import { useLeaveGuard } from '../lib/leave-guard.js'
 import { reloadProject } from '../project.js'
 
 type Issue = { path: string; message: string }
@@ -20,7 +28,7 @@ const toast = useToast()
 
 let nextId = 0 // rows keep their id when moved, so focus and field state move with them
 const name = ref('')
-const rows = ref<{ id: number; step: Step }[]>([])
+const rows = ref<{ id: number; step: Step; secret: boolean }[]>([])
 const version = ref('')
 const saved = ref('')
 const loaded = ref(false)
@@ -30,6 +38,9 @@ const failure = ref('')
 const conflict = ref(false)
 const busy = ref(false)
 const secretNames = ref<string[]>([])
+const secretsFailure = ref('')
+provide(SECRETS, { names: secretNames, failure: secretsFailure })
+const nameInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 const plan = computed<Plan>(() => ({
   version: 1,
@@ -37,26 +48,31 @@ const plan = computed<Plan>(() => ({
   steps: rows.value.map((r) => r.step),
 }))
 const dirty = computed(() => loaded.value && JSON.stringify(plan.value) !== saved.value)
-const byStep = computed(() => issuesByStep(issues.value))
+const shown = (i: Issue) =>
+  i.path === 'name' || isShown(i.path.replace(/^steps\.\d+\.?/, '') || '-')
+const byStep = computed(() => issuesByStep(issues.value.filter(shown)))
 const nameError = computed(() => issues.value.some((i) => i.path === 'name'))
-const others = computed(() =>
-  issues.value.filter((i) => i.path !== 'name' && !/^steps\.\d+/.test(i.path)),
-)
+// whole-step issues and fields the form does not show: listed in the summary
+const others = computed(() => issues.value.filter((i) => !shown(i)))
 
 async function load() {
   loaded.value = false
+  loadIssues.value = []
   conflict.value = false
   issues.value = []
   failure.value = ''
   try {
-    const [r, s] = await Promise.all([
-      api<{ plan: Plan; version: string }>('GET', `/api/plans/${encodeURIComponent(props.slug)}`),
-      api<{ name: string }[]>('GET', '/api/secrets'),
-    ])
+    const r = await api<{ plan: Plan; version: string }>(
+      'GET',
+      `/api/plans/${encodeURIComponent(props.slug)}`,
+    )
     name.value = r.plan.name
-    rows.value = r.plan.steps.map((step) => ({ id: nextId++, step }))
+    rows.value = r.plan.steps.map((step) => ({
+      id: nextId++,
+      step,
+      secret: secretRefName(stepValue(step) ?? '') !== undefined,
+    }))
     version.value = r.version
-    secretNames.value = s.map((x) => x.name)
     saved.value = JSON.stringify(plan.value)
     loaded.value = true
   } catch (e) {
@@ -67,12 +83,27 @@ async function load() {
   }
 }
 watch(() => props.slug, load, { immediate: true })
+// the secret pickers only: a failure here must not block the editor
+api<{ name: string }[]>('GET', '/api/secrets').then(
+  (s) => (secretNames.value = s.map((x) => x.name)),
+  (e: unknown) => (secretsFailure.value = errorText(e, i18n)),
+)
+
+async function reload() {
+  await load()
+  await nextTick()
+  nameInput.value?.inputRef?.focus()
+}
 
 async function save() {
   failure.value = ''
   const checked = PlanSchema.safeParse(plan.value)
-  issues.value = checked.success ? [] : planIssues(checked.error)
-  if (!checked.success) return focusFailure()
+  issues.value = [
+    ...(checked.success ? [] : zodIssues(checked.error)),
+    ...unnamedSecrets(rows.value),
+  ]
+  if (!checked.success || issues.value.length) return focusFailure()
+  const sent = JSON.stringify(plan.value) // edits typed during the request stay unsaved
   busy.value = true
   try {
     const r = await api<{ version: string }>(
@@ -81,12 +112,17 @@ async function save() {
       { plan: checked.data, version: version.value },
     )
     version.value = r.version
-    saved.value = JSON.stringify(plan.value)
+    saved.value = sent
     toast.add({ title: t('plan.saved'), color: 'success', icon: 'i-lucide-circle-check' })
-    await reloadProject()
+    // saved already: a failed refresh of the plan list only shows on the Plans page
+    reloadProject().catch(() => undefined)
   } catch (e) {
-    if (e instanceof ApiError && e.code === 'conflict') conflict.value = true
-    else if (e instanceof ApiError && e.code === 'invalid')
+    if (e instanceof ApiError && e.code === 'conflict') {
+      conflict.value = true
+      await nextTick()
+      document.querySelector<HTMLElement>('main [data-conflict] button')?.focus()
+      return
+    } else if (e instanceof ApiError && e.code === 'invalid')
       issues.value = (e.details.issues ?? []) as Issue[]
     else failure.value = errorText(e, i18n)
     await focusFailure()
@@ -109,24 +145,17 @@ function move(i: number, by: -1 | 1) {
 function remove(i: number) {
   rows.value.splice(i, 1)
   issues.value = []
-  const next = rows.value[i] ?? rows.value[i - 1]
-  return next ? focusIn(next.id, 'button[role="combobox"]') : undefined
+  const next = rows.value[i] // the step that took its place; after the last one: "Add a step"
+  if (next) return focusIn(next.id, 'button[role="combobox"]')
+  return nextTick(() => document.querySelector<HTMLElement>('main [data-add]')?.focus())
 }
 function add() {
   const id = nextId++
-  rows.value.push({ id, step: emptyStep('click') })
+  rows.value.push({ id, step: emptyStep('click'), secret: false })
   return focusIn(id, 'button[role="combobox"]')
 }
 
-// Unsaved changes: ask in the page before leaving (another page, or another plan by the history).
-const leaving = ref<(ok: boolean) => void>()
-const guard = () => !dirty.value || new Promise<boolean>((r) => (leaving.value = r))
-onBeforeRouteLeave(guard)
-onBeforeRouteUpdate(guard)
-function answer(ok: boolean) {
-  leaving.value?.(ok)
-  leaving.value = undefined
-}
+const { asking, answer } = useLeaveGuard(dirty)
 </script>
 
 <template>
@@ -151,16 +180,16 @@ function answer(ok: boolean) {
   </UAlert>
   <p v-else-if="!loaded" class="mt-6 text-muted">{{ t('common.loading') }}</p>
   <form v-else class="mt-8 grid gap-8" novalidate @submit.prevent="save">
-    <ReloadBanner v-if="conflict" @reload="load" />
+    <ReloadBanner v-if="conflict" data-conflict @reload="reload" />
     <UFormField :label="t('plan.name')" :error="nameError && t('plan.invalid.name')" required>
-      <UInput v-model="name" class="w-full" autocomplete="off" />
+      <UInput ref="nameInput" v-model="name" class="w-full" autocomplete="off" />
     </UFormField>
     <section :aria-label="t('plan.steps')">
       <ol class="grid gap-4">
         <li v-for="(row, i) in rows" :key="row.id" :data-row="row.id">
           <StepRow
             v-model="row.step"
-            v-model:names="secretNames"
+            v-model:secret="row.secret"
             :n="i + 1"
             :count="rows.length"
             :issues="byStep.get(i) ?? []"
@@ -169,7 +198,14 @@ function answer(ok: boolean) {
           />
         </li>
       </ol>
-      <UButton class="mt-4" color="neutral" variant="outline" icon="i-lucide-plus" @click="add">
+      <UButton
+        class="mt-4"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-plus"
+        data-add
+        @click="add"
+      >
         {{ t('plan.add') }}
       </UButton>
     </section>
@@ -191,7 +227,7 @@ function answer(ok: boolean) {
     </div>
   </form>
   <ConfirmModal
-    :open="!!leaving"
+    :open="asking()"
     :title="t('plan.leaveTitle')"
     :description="t('plan.leaveText')"
     :cancel="t('plan.stay')"

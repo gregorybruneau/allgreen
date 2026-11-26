@@ -118,8 +118,10 @@ test('stale save asks to reload', async ({ page, app }) => {
   await writeFile(planFile(app.dir, 'checkout'), JSON.stringify({ ...plan, name: 'From disk' }))
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Changed elsewhere' })).toBeVisible()
-  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(page.getByRole('button', { name: 'Reload' })).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByLabel('Plan name')).toHaveValue('From disk')
+  await expect(page.getByLabel('Plan name')).toBeFocused()
 })
 
 test('a value turned into a secret is saved as a reference and masked', async ({ page, app }) => {
@@ -161,6 +163,9 @@ test('the editor speaks plain words, works from the keyboard and is accessible',
     /s[ée]lecteur|selector|locator|localisateur|\bCSS\b|\bJSON\b/i,
   )
 
+  await page.getByRole('button', { name: 'Delete step 4' }).click()
+  await expect(page.getByRole('button', { name: 'Add a step' })).toBeFocused()
+
   // leaving with unsaved changes asks first, in the page
   await page.getByRole('link', { name: 'Project' }).click()
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
@@ -182,5 +187,82 @@ test('a plan is deleted after confirming; the sign-in plan cannot be', async ({ 
   await checkA11y(page)
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Place an order' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeFocused()
   await expect(readFile(planFile(app.dir, 'checkout'))).rejects.toThrow()
+})
+
+test('a secret switched on without a name is not saved as an empty value', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Place an order')
+  const before = await readFile(planFile(app.dir, 'checkout'), 'utf8')
+  await step(page, 2).getByRole('switch', { name: 'Use a secret' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(step(page, 2).getByRole('button', { name: 'Secret', exact: true })).toBeFocused()
+  await expect(step(page, 2).getByText('Choose a secret')).toBeVisible()
+  expect(await readFile(planFile(app.dir, 'checkout'), 'utf8')).toBe(before)
+})
+
+test('edits typed while a save is on its way stay unsaved', async ({ page, app }) => {
+  await open(page, app.url, 'Place an order')
+  let release = () => {}
+  await page.route('**/api/plans/checkout', async (route) => {
+    if (route.request().method() === 'PUT') await new Promise<void>((r) => (release = r))
+    await route.continue()
+  })
+  await page.getByLabel('Plan name').fill('First')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByLabel('Plan name').fill('Second')
+  release()
+  await expect(toast(page).getByText('Plan saved')).toBeVisible()
+  expect((await readPlan(app.dir, 'checkout')).name).toBe('First')
+  await page.getByRole('link', { name: 'Project' }).click()
+  await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+})
+
+test('closing or reloading with unsaved changes asks the browser to confirm', async ({
+  page,
+  app,
+}) => {
+  const asked: string[] = []
+  page.on('dialog', (d) => (asked.push(d.type()), d.accept()))
+  await open(page, app.url, 'Place an order')
+  await page.reload() // nothing changed: no question
+  await expect(page.getByLabel('Plan name')).toHaveValue('Place an order')
+  expect(asked).toEqual([])
+  await page.getByLabel('Plan name').fill('Changed')
+  await page.reload()
+  await expect(page.getByLabel('Plan name')).toHaveValue('Place an order')
+  expect(asked).toEqual(['beforeunload'])
+})
+
+test('the editor opens without secret names and says why', async ({ page, app }) => {
+  await page.route('**/api/secrets', (route) => route.abort())
+  await open(page, app.url, 'Place an order')
+  await step(page, 2).getByRole('switch', { name: 'Use a secret' }).click()
+  await expect(step(page, 2).getByText('Allgreen is not answering')).toBeVisible()
+})
+
+test('a problem on a field the form does not show is listed and announced', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Place an order')
+  await page.route('**/api/plans/checkout', (route) =>
+    route.request().method() === 'PUT'
+      ? route.fulfill({
+          status: 422,
+          json: {
+            error: 'invalid',
+            message: 'x',
+            issues: [{ path: 'steps.0.extra', message: 'x' }],
+          },
+        })
+      : route.continue(),
+  )
+  await page.getByRole('button', { name: 'Save' }).click()
+  const alert = page.getByRole('alert').filter({ hasText: 'Step 1: This setting is not valid.' })
+  await expect(alert).toBeFocused()
+  await expect(alert).not.toContainText('steps')
 })

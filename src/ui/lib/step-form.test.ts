@@ -6,9 +6,10 @@ import {
   changeBy,
   emptyStep,
   issuesByStep,
+  isShown,
   moveStep,
-  planIssues,
   STEP_ACTIONS,
+  unnamedSecrets,
 } from './step-form.js'
 
 const button: Step = { action: 'click', target: { by: 'role', role: 'button', name: 'Buy' } }
@@ -93,27 +94,33 @@ describe('issuesByStep', () => {
   })
 })
 
-describe('planIssues', () => {
-  const issues = (steps: unknown[]) => {
-    const r = PlanSchema.safeParse({ version: 1, name: 'x', steps })
-    return r.success ? [] : planIssues(r.error)
-  }
-
-  it('points at the empty text of a target, not at the whole target', () => {
-    expect(issues([{ action: 'click', target: { by: 'text', text: '' } }])).toEqual([
-      { path: 'steps.0.target.text', message: expect.any(String) },
-    ])
+describe('unnamedSecrets', () => {
+  it('flags a value switched to a secret without a secret name', () => {
+    const fill = emptyStep('fill')
+    const named = { ...emptyStep('select'), option: '{{PASSWORD}}' } as Step
+    expect(
+      unnamedSecrets([
+        { step: fill, secret: true },
+        { step: named, secret: true },
+        { step: fill, secret: false },
+        { step: button, secret: true }, // no value field any more
+      ]),
+    ).toEqual([{ path: 'steps.0.secret', message: 'No secret chosen' }])
   })
+})
 
-  it('points inside a nested area', () => {
-    const target = {
-      by: 'role',
-      role: 'button',
-      within: { by: 'role', role: 'region', within: { by: 'label', text: '' } },
-    }
-    expect(issues([{ action: 'click', target }]).map((i) => i.path)).toEqual([
-      'steps.0.target.within.within.text',
-    ])
+describe('isShown', () => {
+  it.each([
+    ['path', true],
+    ['secret', true],
+    ['target', true],
+    ['target.within.within.text', true],
+    ['target.nth', true],
+    ['target.exact', false],
+    ['', false],
+    ['extra', false],
+  ])('%s -> %s', (field, shown) => {
+    expect(isShown(field)).toBe(shown)
   })
 })
 

@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
 import { isDeviceName } from './devices.js'
-import { PlanSchema, ProjectSchema, type Plan, type Project } from './schema.js'
+import { PlanSchema, ProjectSchema, zodIssues, type Plan, type Project } from './schema.js'
 
 /** A project loaded from disk. Plans are sorted by slug. */
 export type LoadedProject = { dir: string; project: Project; plans: { slug: string; plan: Plan }[] }
@@ -53,20 +53,7 @@ export const SLUG = /^[a-z0-9-]+$/
 export function parseData<T>(file: string, data: unknown, schema: ZodType<T>): T {
   const r = schema.safeParse(data)
   if (r.success) return r.data
-  throw new ProjectFileError(
-    file,
-    r.error.issues.map((i) => {
-      const path = i.path.map(String)
-      const last = path[path.length - 1]
-      if (i.code === 'invalid_union' && (last === 'target' || last === 'within')) {
-        // Report the best-matching union branch (fewest issues) instead of the generic "Invalid input".
-        const best = [...i.errors].sort((a, b) => a.length - b.length)[0]?.[0]
-        if (best)
-          return { path: [...path, ...best.path.map(String)].join('.'), message: best.message }
-      }
-      return { path: path.join('.'), message: i.message }
-    }),
-  )
+  throw new ProjectFileError(file, zodIssues(r.error))
 }
 
 /** Parses and validates JSON `text` for `file`; a syntax error is a {@link ProjectFileError} too. */

@@ -91,7 +91,7 @@ describe('planIssueText', () => {
 
   it('never shows the raw message of an unknown field', () => {
     const text = planIssueText({ path: 'steps.0.extra', message: 'Unrecognized key' }, i18n('en'))
-    expect(text).toContain('Step 1')
-    expect(text).not.toContain('Unrecognized')
+    expect(text).toBe(`Step 1: ${en.plan.invalid.other}`)
+    expect(text).not.toMatch(/Unrecognized|steps|› 0/)
   })
 })
