@@ -52,9 +52,10 @@ pnpm install
 pnpm exec playwright install chromium firefox webkit   # on Linux, add --with-deps if needed
 pnpm typecheck
 pnpm lint
+pnpm format:check      # or pnpm format to fix
 pnpm test              # unit tests
+pnpm build             # the CLI integration tests run dist/
 pnpm test:browsers     # integration tests, in real browsers
-pnpm build
 ```
 
 Demo: start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.

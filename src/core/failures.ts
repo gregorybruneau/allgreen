@@ -20,7 +20,12 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   const text = stripVTControlCharacters(raw)
   const strict = /strict mode violation: .* resolved to (\d+) elements/.exec(text)
   if (strict) return { code: 'ambiguous', params: { count: Number(strict[1]) } }
-  if (/net::ERR_|NS_ERROR_|ECONNREFUSED|Could not connect to |Error resolving /.test(text)) {
+  // WebKit: 'Could not connect to'/'Error resolving' captured on Linux; the rest covers its other ports, uncaptured.
+  if (
+    /net::ERR_|NS_ERROR_|ECONNREFUSED|Could not connect|Could not resolve host|Connection refused|Error resolving /.test(
+      text,
+    )
+  ) {
     const url =
       /navigating to "([^"]+)"/.exec(text)?.[1] ?? / at (https?:\/\/\S+)/.exec(text)?.[1] ?? ''
     return { code: 'siteUnreachable', params: { url } }
