@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createI18n } from 'vue-i18n'
-import { ApiError } from './api.js'
+import { ApiError, NetworkError } from './api.js'
 import { errorText, issueText } from './errors.js'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
@@ -32,7 +32,11 @@ describe('errorText', () => {
   })
 
   it('says the server may have stopped when the request never got an answer', () => {
-    expect(errorText(new TypeError('Failed to fetch'), i18n('en'))).toContain('allgreen ui')
+    expect(errorText(new NetworkError(), i18n('en'))).toContain('allgreen ui')
+  })
+
+  it('does not blame the network for a programming error', () => {
+    expect(errorText(new TypeError('x is undefined'), i18n('en'))).toContain('x is undefined')
   })
 
   it('keeps the raw text only for an internal error', () => {
@@ -44,7 +48,7 @@ describe('errorText', () => {
     const fr = i18n('fr')
     expect(errorText(err('forbidden'), fr)).toContain('allgreen ui')
     expect(errorText(err('forbidden'), fr)).not.toBe(errorText(err('forbidden'), i18n('en')))
-    expect(errorText(new TypeError('Failed to fetch'), fr)).toMatch(/répond/)
+    expect(errorText(new NetworkError(), fr)).toMatch(/répond/)
     expect(errorText(err('missingSecrets', { names: ['A'] }), fr)).toContain('A')
   })
 })

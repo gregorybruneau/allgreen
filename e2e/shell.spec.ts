@@ -157,3 +157,18 @@ test('a page left open across a restart says how to get back in', async ({ page,
   await expect(alert).not.toContainText('Forbidden')
   await checkA11y(page)
 })
+
+test('a browser group left empty takes the keyboard to its first box and describes why', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project' }).click()
+  for (const name of ['Chromium', 'Firefox', 'WebKit'])
+    await page.getByRole('checkbox', { name }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  const first = page.getByRole('checkbox', { name: 'Chromium' })
+  await expect(first).toBeFocused()
+  await expect(first).toHaveAccessibleDescription(/Choose at least one browser/)
+  await checkA11y(page)
+})

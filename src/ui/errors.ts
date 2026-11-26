@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import { ApiError } from './api.js'
+import { ApiError, NetworkError } from './api.js'
 
 /** The translation functions errors need (vue-i18n's `useI18n()` or `i18n.global`). */
 export type Translate = {
@@ -21,7 +21,7 @@ const CODES: Record<string, string> = {
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */
 export function errorText(e: unknown, { t }: Translate): string {
-  if (e instanceof TypeError) return t('errors.network') // fetch never got an answer
+  if (e instanceof NetworkError) return t('errors.network')
   if (e instanceof ApiError) {
     if (e.code === 'missingSecrets')
       return t('errors.missingSecrets', { names: ((e.details.names as string[]) ?? []).join(', ') })
@@ -41,11 +41,16 @@ export function issueText(issue: { path: string; message: string }, { t, te }: T
   return te(key) ? t(key) : t('errors.field', { field: issue.path.split('.').join(' › ') })
 }
 
-/** After a failed save: moves the keyboard to the first wrong field, else to the failure alert (`data-failure`). */
+const CONTROL = ':is(input, button, select, textarea, [tabindex])'
+
+/**
+ * After a failed save: moves the keyboard to the first wrong control (a group marks its own boxes), else to the
+ * failure alert (`data-failure`).
+ */
 export async function focusFailure(): Promise<void> {
   await nextTick()
   const el =
-    document.querySelector<HTMLElement>('main [aria-invalid="true"]') ??
+    document.querySelector<HTMLElement>(`main [aria-invalid="true"]${CONTROL}`) ??
     document.querySelector<HTMLElement>('main [data-failure]')
   el?.focus()
 }

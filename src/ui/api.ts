@@ -14,6 +14,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The server never answered (stopped, or the connection dropped). */
+export class NetworkError extends Error {}
+
 /** What is wrong in one project file, as the API reports it. */
 export type FileIssues = { file: string; issues: { path: string; message: string }[] }
 
@@ -46,6 +49,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
       ...(body !== undefined && { 'content-type': 'application/json' }),
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
+  }).catch(() => {
+    throw new NetworkError()
   })
   const text = await res.text()
   let data: unknown

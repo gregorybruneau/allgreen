@@ -95,6 +95,15 @@ describe('api', () => {
     })
   })
 
+  it('throws a NetworkError when the server never answers', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
+    )
+    const { api, NetworkError } = await import('./api.js')
+    await expect(api('GET', '/api/project')).rejects.toBeInstanceOf(NetworkError)
+  })
+
   it('builds run file addresses with the token', async () => {
     const { captureToken, fileUrl } = await import('./api.js')
     captureToken()

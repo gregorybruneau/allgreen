@@ -72,6 +72,14 @@ onMounted(() =>
   ),
 )
 
+// A checkbox group's boxes carry the error themselves, so focus on the first one announces it.
+const browserItems = computed(() =>
+  BROWSERS.map((b) =>
+    errors.value.browsers
+      ? { ...b, 'aria-invalid': true, 'aria-describedby': 'browsers-error' }
+      : b,
+  ),
+)
 const deviceItems = computed(() =>
   devices.value.map((d) => ({
     label: d.name,
@@ -163,13 +171,16 @@ async function reload() {
     >
       <UInput v-model="form.baseUrl" class="w-full" inputmode="url" autocomplete="off" />
     </UFormField>
-    <UFormField :help="t('project.browsersHelp')" :error="errors.browsers">
+    <UFormField :help="t('project.browsersHelp')" :error="!!errors.browsers">
       <UCheckboxGroup
         v-model="form.browsers"
         :legend="t('project.browsers')"
-        :items="BROWSERS"
+        :items="browserItems"
         orientation="horizontal"
       />
+      <p v-if="errors.browsers" id="browsers-error" class="mt-2 text-sm text-error">
+        {{ errors.browsers }}
+      </p>
     </UFormField>
     <UFormField
       :label="t('project.devices')"
