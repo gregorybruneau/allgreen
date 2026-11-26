@@ -44,14 +44,23 @@ function runPlaywright(
   })
 }
 
+/** The shape of a run id: an ISO timestamp with `:` and `.` replaced by `-`. */
+export const RUN_ID = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/
+
+/** A fresh run id for the current instant. */
+export function newRunId(): string {
+  return new Date().toISOString().replace(/[:.]/g, '-')
+}
+
 /**
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
  * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
  */
 export async function runProject(
   dir: string,
-  opts: { plans?: string[]; locale?: Locale } = {},
+  opts: { plans?: string[]; locale?: Locale; id?: string } = {},
 ): Promise<RunResult> {
+  if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
   const loaded = await loadProject(dir)
   const { project } = loaded
   const plans = selectPlans(loaded, opts.plans)
@@ -65,8 +74,9 @@ export async function runProject(
   )
   if (missing.length) throw new MissingSecretsError(missing)
 
-  const startedAt = new Date().toISOString()
-  const id = startedAt.replace(/[:.]/g, '-')
+  const id = opts.id ?? newRunId()
+  // Inverse of the id encoding; a caller-given id keeps its own timestamp.
+  const startedAt = id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')
   const runDir = join(dir, '.allgreen', 'runs', id)
   const generated = join(runDir, 'generated')
   const reportFile = join(runDir, 'report.json')

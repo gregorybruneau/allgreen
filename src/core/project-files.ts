@@ -38,17 +38,11 @@ export function selectPlans(
   return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
 }
 
-const SLUG = /^[a-z0-9-]+$/
+/** Plan file names (without `.json`) must match this. */
+export const SLUG = /^[a-z0-9-]+$/
 
-async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
-  let data: unknown
-  try {
-    data = JSON.parse(await readFile(file, 'utf8'))
-  } catch (e) {
-    throw new ProjectFileError(file, [
-      { path: '', message: e instanceof Error ? e.message : String(e) },
-    ])
-  }
+/** Validates `data` for `file`; throws a {@link ProjectFileError} listing the offending fields. */
+export function parseData<T>(file: string, data: unknown, schema: ZodType<T>): T {
   const r = schema.safeParse(data)
   if (r.success) return r.data
   throw new ProjectFileError(
@@ -65,6 +59,37 @@ async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
       return { path: path.join('.'), message: i.message }
     }),
   )
+}
+
+/** Reads and validates one JSON file; a read or parse failure is a {@link ProjectFileError} too. */
+export async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+  let data: unknown
+  try {
+    data = JSON.parse(await readFile(file, 'utf8'))
+  } catch (e) {
+    throw new ProjectFileError(file, [
+      { path: '', message: e instanceof Error ? e.message : String(e) },
+    ])
+  }
+  return parseData(file, data, schema)
+}
+
+/** Cross-file checks on a valid project: the login plan exists and device names are known. */
+export function projectIssues(file: string, project: Project, slugs: string[]): ProjectFileError[] {
+  const errors: ProjectFileError[] = []
+  if (project.loginPlan && !slugs.includes(project.loginPlan))
+    errors.push(
+      new ProjectFileError(file, [
+        { path: 'loginPlan', message: `No plan named "${project.loginPlan}"` },
+      ]),
+    )
+  project.devices.forEach((d, i) => {
+    if (!isDeviceName(d))
+      errors.push(
+        new ProjectFileError(file, [{ path: `devices.${i}`, message: 'Unknown device name' }]),
+      )
+  })
+  return errors
 }
 
 /** Reads `<dir>/allgreen/project.json` and `plans/*.json`; throws one {@link ProjectLoadError} listing every invalid file. */
@@ -104,21 +129,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
     const plan = await collect(file, PlanSchema)
     if (plan) plans.push({ slug, plan })
   }
-  if (project?.loginPlan && !slugs.includes(project.loginPlan)) {
-    errors.push(
-      new ProjectFileError(join(root, 'project.json'), [
-        { path: 'loginPlan', message: `No plan named "${project.loginPlan}"` },
-      ]),
-    )
-  }
-  project?.devices.forEach((d, i) => {
-    if (!isDeviceName(d))
-      errors.push(
-        new ProjectFileError(join(root, 'project.json'), [
-          { path: `devices.${i}`, message: 'Unknown device name' },
-        ]),
-      )
-  })
+  if (project) errors.push(...projectIssues(join(root, 'project.json'), project, slugs))
   if (errors.length || !project) throw new ProjectLoadError(errors)
   return { dir, project, plans }
 }

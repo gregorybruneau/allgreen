@@ -1,0 +1,139 @@
+import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { writeFileAtomic } from './atomic.js'
+import { initProject, loadProject, ProjectFileError } from './project-files.js'
+import {
+  createPlan,
+  deletePlan,
+  inspectProject,
+  PlanConflictError,
+  saveProject,
+  savePlan,
+  secretStatus,
+  setSecret,
+} from './project-write.js'
+import { existsSync } from 'node:fs'
+
+let dir: string
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+  await initProject(dir, { name: 'Shop', baseUrl: 'https://example.com' })
+})
+const plansDir = () => join(dir, 'allgreen/plans')
+const read = (rel: string) => readFile(join(dir, 'allgreen', rel), 'utf8')
+const fail = async (p: Promise<unknown>) => (await p.catch((e: unknown) => e)) as ProjectFileError
+
+describe('writeFileAtomic', () => {
+  it('writes the file and leaves no temp file', async () => {
+    await writeFileAtomic(join(plansDir(), 'a.json'), 'x')
+    expect(await read('plans/a.json')).toBe('x')
+    expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
+  })
+  it('cleans up the temp file when the rename fails', async () => {
+    await mkdir(join(plansDir(), 'dir.json'))
+    await expect(writeFileAtomic(join(plansDir(), 'dir.json'), 'x')).rejects.toThrow()
+    expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
+  })
+})
+
+describe('inspectProject', () => {
+  it('keeps valid plans next to a broken one', async () => {
+    await writeFile(join(plansDir(), 'broken.json'), '{"version":1,"name":"B","steps":[]}')
+    const { project, plans } = await inspectProject(dir)
+    expect(project?.name).toBe('Shop')
+    expect(plans.map((p) => p.slug)).toEqual(['broken', 'example'])
+    expect('plan' in plans[1]!).toBe(true)
+    const broken = plans[0]!
+    expect('error' in broken && broken.error.issues[0]?.path).toBe('steps')
+  })
+  it('reports no project without a folder', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    expect(await inspectProject(empty)).toEqual({ project: null, plans: [] })
+  })
+})
+
+describe('plans', () => {
+  it('createPlan slugs the name and avoids collisions', async () => {
+    expect((await createPlan(dir, 'Checkout!')).slug).toBe('checkout')
+    expect((await createPlan(dir, 'Checkout!')).slug).toBe('checkout-2')
+    expect((await loadProject(dir)).plans.map((p) => p.slug)).toContain('checkout-2')
+  })
+  it('savePlan rejects a stale version', async () => {
+    const { plans } = await inspectProject(dir)
+    const version = plans[0]!.version
+    const before = await read('plans/example.json')
+    await writeFile(join(plansDir(), 'example.json'), before.replace('Home page', 'Hand edit'))
+    const edited = await read('plans/example.json')
+    const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
+    await expect(savePlan(dir, 'example', plan, version)).rejects.toBeInstanceOf(PlanConflictError)
+    expect(await read('plans/example.json')).toBe(edited)
+  })
+  it('savePlan writes valid plans and returns the new version', async () => {
+    const { plans } = await inspectProject(dir)
+    const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
+    const { version } = await savePlan(dir, 'example', plan, plans[0]!.version)
+    expect((await inspectProject(dir)).plans[0]!.version).toBe(version)
+    expect(await read('plans/example.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
+  })
+  it('savePlan rejects an invalid plan and bad slugs', async () => {
+    const { plans } = await inspectProject(dir)
+    const before = await read('plans/example.json')
+    const err = await fail(
+      savePlan(dir, 'example', { version: 1, name: 'X', steps: [] }, plans[0]!.version),
+    )
+    expect(err).toBeInstanceOf(ProjectFileError)
+    expect(err.issues[0]?.path).toBe('steps')
+    expect(await read('plans/example.json')).toBe(before)
+    await expect(savePlan(dir, '../x', {}, 'v')).rejects.toBeInstanceOf(ProjectFileError)
+  })
+  it('deletePlan refuses the login plan only', async () => {
+    const { project, projectVersion } = await inspectProject(dir)
+    await saveProject(dir, { ...project, loginPlan: 'example' }, projectVersion!)
+    const err = await fail(deletePlan(dir, 'example'))
+    expect(err).toBeInstanceOf(ProjectFileError)
+    expect(err.issues[0]?.path).toBe('loginPlan')
+    const { slug } = await createPlan(dir, 'Other')
+    await deletePlan(dir, slug)
+    expect(existsSync(join(plansDir(), `${slug}.json`))).toBe(false)
+  })
+})
+
+describe('saveProject', () => {
+  it('applies the device and login plan checks', async () => {
+    const { project, projectVersion } = await inspectProject(dir)
+    const devices = await fail(saveProject(dir, { ...project, devices: ['Nope'] }, projectVersion!))
+    expect(devices.issues[0]?.path).toBe('devices.0')
+    const login = await fail(saveProject(dir, { ...project, loginPlan: 'absent' }, projectVersion!))
+    expect(login.issues[0]?.path).toBe('loginPlan')
+  })
+  it('saves a valid project and rejects a stale version', async () => {
+    const { project, projectVersion } = await inspectProject(dir)
+    const { version } = await saveProject(dir, { ...project, name: 'Shop 2' }, projectVersion!)
+    expect((await inspectProject(dir)).projectVersion).toBe(version)
+    await expect(saveProject(dir, project, projectVersion!)).rejects.toBeInstanceOf(
+      PlanConflictError,
+    )
+  })
+})
+
+describe('secrets', () => {
+  it('sets, reports and removes a value without ever returning it', async () => {
+    await setSecret(dir, 'PASSWORD', 'hunter2')
+    const status = await secretStatus(dir)
+    expect(status).toEqual([{ name: 'PASSWORD', set: true }])
+    expect(JSON.stringify(status)).not.toContain('hunter2')
+    await setSecret(dir, 'PASSWORD', '')
+    expect(await secretStatus(dir)).toEqual([])
+  })
+  it('lists referenced names that have no value', async () => {
+    const { project, projectVersion } = await inspectProject(dir)
+    await saveProject(
+      dir,
+      { ...project, basicAuth: { username: 'u', passwordSecret: 'PASSWORD' } },
+      projectVersion!,
+    )
+    expect(await secretStatus(dir)).toEqual([{ name: 'PASSWORD', set: false }])
+  })
+})
