@@ -32,7 +32,7 @@ const tmp = async () => {
 /** Temp copy of the demo (chromium Desktop only, for speed) pointing at `baseUrl`. */
 async function demoCopy(opts: { baseUrl?: string; secrets?: boolean } = {}) {
   const dir = await tmp()
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true })
+  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
   const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: opts.baseUrl ?? server.url, browsers: ['chromium'], devices: ['Desktop'] }
   await writeFile(file, JSON.stringify(project))
@@ -104,3 +104,16 @@ test('init creates the project, then refuses to overwrite it; export writes Play
   await mkdir(join(out, 'again'), { recursive: true })
   expect((await allgreen(dir, ['export', out])).status).toBe(2)
 })
+
+test('usage errors exit 2, help exits 0', async () => {
+  const dir = await tmp()
+  expect((await allgreen(dir, ['run', '--lang', 'de'])).status).toBe(2)
+  expect((await allgreen(dir, ['bogus'])).status).toBe(2)
+  expect((await allgreen(dir, ['--help'])).status).toBe(0)
+})
+
+test('a failed browser download exits 2', async () => {
+  // Empty browsers dir and an unreachable host: nothing can land in the real cache.
+  const r = await allgreen(await tmp(), ['install-browsers'], { PLAYWRIGHT_BROWSERS_PATH: await tmp(), PLAYWRIGHT_DOWNLOAD_HOST: 'http://127.0.0.1:1' })
+  expect(r.status).toBe(2)
+}, 120_000)

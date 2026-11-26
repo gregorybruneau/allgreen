@@ -28,7 +28,7 @@ afterAll(async () => {
 async function demoCopy(opts: { project?: Partial<Project>; secrets?: Record<string, string> | null; plans?: Record<string, unknown> } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'allgreen-run-'))
   dirs.push(dir)
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true })
+  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
   const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url, ...opts.project }
   await writeFile(file, JSON.stringify(project))

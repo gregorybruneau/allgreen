@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import { basename } from 'node:path'
-import { Command, Option } from 'commander'
+import { Command, CommanderError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject, ProjectLoadError } from '../core/project-files.js'
@@ -23,6 +23,8 @@ function describe(e: unknown): string {
 
 const program = new Command('allgreen').description('No-code browser test plans, run with Playwright.')
 const dir = process.cwd()
+// Commander would exit 1 on usage errors; throw instead so the catch below maps them to 2.
+program.exitOverride().configureOutput({ writeErr: (t) => process.stderr.write(t) })
 
 program
   .command('init')
@@ -63,13 +65,15 @@ program
         const child = spawn(process.execPath, [playwrightPaths().cli, 'install', 'chromium', 'firefox', 'webkit'], { stdio: 'inherit' })
         child.on('error', reject)
         child.on('close', (code) => {
-          process.exitCode = code ?? 2
+          process.exitCode = code === 0 ? 0 : 2
           resolve()
         })
       }),
   )
 
 program.parseAsync().catch((e: unknown) => {
-  console.error(describe(e))
+  if (e instanceof CommanderError && e.exitCode === 0) return // --help, --version
+  // Commander already printed its own usage message.
+  if (!(e instanceof CommanderError)) console.error(describe(e))
   process.exitCode = 2
 })

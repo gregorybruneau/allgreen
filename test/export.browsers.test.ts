@@ -19,7 +19,7 @@ let dir: string
 beforeAll(async () => {
   server = await serveDemo()
   dir = await mkdtemp(join(tmpdir(), 'allgreen-export-'))
-  await cp(DEMO, join(dir, 'allgreen'), { recursive: true })
+  await cp(DEMO, join(dir, 'allgreen'), { recursive: true, filter: (src) => !src.endsWith('secrets.local.json') }) // a git-ignored local file must not leak in
   const file = join(dir, 'allgreen', 'project.json')
   await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url }))
   await rm(OUT, { recursive: true, force: true })
