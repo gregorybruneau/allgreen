@@ -4,7 +4,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
-import { api, ApiError } from '../api.js'
+import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
 import RunGrid from '../components/RunGrid.vue'
 import { errorText } from '../errors.js'
@@ -26,14 +26,24 @@ const now = ref(Date.now())
 let timer: ReturnType<typeof setTimeout> | undefined
 let clock: ReturnType<typeof setInterval> | undefined
 
-async function poll(id: string) {
+let alive = true // false once the page is left: an answer still on its way must not poll again
+
+/** Asks for the run; again every second while it runs. A dropped connection is tried 3 more times. */
+async function poll(id: string, tries = 3) {
   try {
     const r = await api<Status>('GET', `/api/runs/${encodeURIComponent(id)}`)
-    if (id !== props.id) return // the page moved to another run meanwhile
+    if (!alive || id !== props.id) return // left, or moved to another run meanwhile
     run.value = r
     if (r.status === 'running') timer = setTimeout(() => poll(id), 1000)
   } catch (e) {
-    if (id === props.id) failure.value = errorText(e, i18n)
+    if (!alive || id !== props.id) return
+    if (e instanceof NetworkError && tries > 0) {
+      timer = setTimeout(() => poll(id, tries - 1), 1000)
+      return
+    }
+    stop()
+    run.value = undefined // no longer known to be running: no spinner, no clock
+    failure.value = errorText(e, i18n)
   }
 }
 function stop() {
@@ -55,11 +65,19 @@ watch(
   () => run.value?.status,
   (s) => s && s !== 'running' && clearInterval(clock),
 )
-onUnmounted(stop)
+onUnmounted(() => {
+  alive = false
+  stop()
+})
 
-// the run id is its start instant (core's `runStartedAt`)
+// while running, the run id is all there is: it is the start instant (core's `runStartedAt`)
 const startedAt = computed(
-  () => new Date(props.id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')),
+  () =>
+    new Date(
+      run.value?.status === 'done'
+        ? run.value.startedAt
+        : props.id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z'),
+    ),
 )
 const elapsed = computed(() => {
   const s = Math.max(0, Math.floor((now.value - startedAt.value.getTime()) / 1000))
@@ -78,6 +96,7 @@ const grid = computed(() =>
     ? toGrid(
         done.value,
         Object.fromEntries(Object.entries(plans.value).map(([s, p]) => [s, p.name])),
+        inspection.value?.project ?? undefined,
       )
     : undefined,
 )
@@ -112,10 +131,14 @@ function openDetail(row: Grid['rows'][number], i: number) {
   picked.value = { cell, row, where: columnLabel(col) }
   detailOpen.value = true
 }
+// the step as it ran; older results lack it, then the plan as it is now
 const step = computed(() => {
-  const n = picked.value?.cell.failure?.stepIndex
-  const s = n == null ? undefined : plans.value[picked.value?.row.slug ?? '']?.steps[n]
-  return s && n != null ? { n: n + 1, phrase: stepPhrase(s, locale.value as Locale) } : undefined
+  const f = picked.value?.cell.failure
+  const n = f?.stepIndex
+  if (n == null) return undefined
+  const s = plans.value[picked.value?.row.slug ?? '']?.steps[n]
+  const phrase = f?.stepPhrase ?? (s && stepPhrase(s, locale.value as Locale))
+  return phrase ? { n: n + 1, phrase } : undefined
 })
 </script>
 
@@ -143,15 +166,26 @@ const step = computed(() => {
       </h1>
       <p class="mt-2 text-muted">{{ t('report.runningText') }}</p>
     </template>
-    <template v-else-if="run?.status === 'interrupted' || run?.status === 'failedToStart'">
+    <template v-else-if="run?.status === 'interrupted'">
       <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight">
         <UIcon name="i-lucide-circle-pause" class="size-7 shrink-0 text-muted" />{{
-          run.status === 'interrupted' ? t('report.interrupted') : t('report.failedToStart')
+          t('report.interrupted')
         }}
       </h1>
-      <p class="mt-2 text-muted">
-        {{ run.status === 'interrupted' ? t('report.interruptedText') : startError }}
-      </p>
+      <p class="mt-2 text-muted">{{ t('report.interruptedText') }}</p>
+    </template>
+    <template v-else-if="run?.status === 'failedToStart'">
+      <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight text-error">
+        <UIcon name="i-lucide-circle-x" class="size-7 shrink-0" />{{ t('report.failedToStart') }}
+      </h1>
+      <UAlert
+        class="mt-4"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        :title="startError"
+        role="alert"
+      />
     </template>
     <template v-else-if="done">
       <h1
@@ -180,7 +214,7 @@ const step = computed(() => {
     <ul :aria-label="t('report.counts')" class="mt-6 flex flex-wrap gap-2">
       <li v-for="s in STATUSES" :key="s">
         <UBadge color="neutral" variant="outline" size="lg">{{
-          t('report.count', { label: t(`report.status.${s}`), n: done.summary[s] })
+          t(`report.cells.${s}`, done.summary[s])
         }}</UBadge>
       </li>
     </ul>

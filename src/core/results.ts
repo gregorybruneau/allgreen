@@ -66,13 +66,17 @@ function failureOf(
     stripVTControlCharacters(result.errors.map((e) => e.message).join('\n\n')),
     secrets,
   )
-  const step = result.steps?.find((s) => s.error && /^\[\d+\] /.test(s.title))
+  const step = /^\[(\d+)\] (.*)$/s.exec(
+    result.steps?.find((s) => s.error && /^\[\d+\] /.test(s.title))?.title ?? '',
+  )
   const attachment = (name: string) => {
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
     return path ? { [name]: relative(runDir, path).split(sep).join('/') } : {} // POSIX in result.json on every OS
   }
   return {
-    stepIndex: step ? Number(/^\[(\d+)\]/.exec(step.title)?.[1]) : null,
+    stepIndex: step ? Number(step[1]) : null,
+    // already masked for secret references by stepPhrase; redacted again in case a value was typed in clear
+    ...(step && { stepPhrase: redactSecrets(step[2] ?? '', secrets) }),
     ...classifyFailure(raw),
     raw,
     ...attachment('screenshot'),

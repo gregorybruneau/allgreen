@@ -18,7 +18,28 @@ describe('toGrid', () => {
     cell('cart', 'firefox', 'iPhone 15', 'notApplicable'),
   ]
 
-  it('has one column per browser x device, in the order the run used', () => {
+  it('orders columns as the project does, rows by plan file name; what the project lost goes after', () => {
+    const grid = toGrid(
+      result([
+        cell('zeta', 'webkit', 'Desktop', 'passed'),
+        cell('zeta', 'chromium', 'Pixel 7', 'passed'), // a device since removed from the project
+        cell('zeta', 'chromium', 'Desktop', 'passed'),
+        cell('gone', 'chromium', 'Desktop', 'passed'), // a plan since deleted
+        cell('alpha', 'chromium', 'Desktop', 'failed'),
+      ]),
+      { zeta: 'Zeta', alpha: 'Alpha' },
+      { browsers: ['chromium', 'webkit'], devices: ['Desktop'] },
+    )
+    expect(grid.columns).toEqual([
+      { browser: 'chromium', device: 'Desktop' },
+      { browser: 'webkit', device: 'Desktop' },
+      { browser: 'chromium', device: 'Pixel 7' },
+    ])
+    expect(grid.rows.map((r) => r.slug)).toEqual(['alpha', 'zeta', 'gone'])
+    expect(grid.rows[0]?.cells.map((c) => c?.status)).toEqual(['failed', undefined, undefined])
+  })
+
+  it('without the project, keeps the order the run used', () => {
     expect(toGrid(result(cells), {}).columns).toEqual([
       { browser: 'chromium', device: 'Desktop' },
       { browser: 'firefox', device: 'Desktop' },

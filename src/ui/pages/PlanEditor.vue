@@ -139,7 +139,14 @@ async function save(): Promise<boolean> {
 const { launching, failure: launchFailure, launch } = useLaunch()
 // unsaved edits are saved first: never run an older version than the one on screen
 async function run() {
-  if (!dirty.value || (await save())) await launch([props.slug])
+  if (dirty.value) {
+    if (!(await save())) return
+  } else {
+    // a stale "not saved" alert would take the keyboard from a launch failure
+    failure.value = ''
+    issues.value = []
+  }
+  await launch([props.slug])
 }
 
 const focusIn = (id: number, sel: string) =>

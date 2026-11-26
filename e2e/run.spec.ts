@@ -37,6 +37,10 @@ test.describe('with the demo secrets', () => {
       const cells = row(page, plan).getByRole('cell')
       await expect(cells).toHaveText(['Passed', 'Passed', 'Passed', 'N/A', 'Passed', 'Passed'])
     }
+    // counters count results (plan x browser x device), never to be read as plans
+    await expect(page.getByRole('list', { name: 'Results by status' })).toContainText(
+      '15 results passed',
+    )
     await expect(page.getByText('Firefox does not emulate mobiles').first()).toBeAttached()
     await expect(page.getByText('iPhone = emulation')).toBeVisible()
     await checkA11y(page)
@@ -114,4 +118,59 @@ test('missing secret links to the secrets page', async ({ page, app }) => {
   await alert.getByRole('link', { name: 'Open Secrets' }).click()
   await expect(page).toHaveURL(/\/secrets$/)
   await expect(heading(page)).toHaveText('Secrets')
+})
+
+const RUN_ID = '2026-01-01T00-00-00-000Z'
+const runUrl = `**/api/runs/${RUN_ID}`
+
+test('leaving a running report stops asking about it, even with an answer on its way', async ({
+  page,
+  app,
+}) => {
+  await page.route(runUrl, async (route) => {
+    await new Promise((r) => setTimeout(r, 800)) // the answer arrives after the page is left
+    await route.fulfill({ json: { status: 'running' } })
+  })
+  await page.goto(`${app.url}`)
+  const first = page.waitForRequest((r) => r.url().includes(RUN_ID))
+  await page.goto(new URL(`/runs/${RUN_ID}`, app.url).href)
+  await first
+  await page.getByRole('link', { name: 'Runs', exact: true }).click()
+  await expect(heading(page)).toHaveText('Runs')
+  const asked: string[] = []
+  page.on('request', (r) => r.url().includes(RUN_ID) && asked.push(r.url()))
+  await page.waitForTimeout(3000)
+  expect(asked).toEqual([])
+})
+
+test('a report that loses the server says so and stops showing a run in progress', async ({
+  page,
+  app,
+}) => {
+  let calls = 0
+  await page.route(runUrl, (route) =>
+    ++calls === 1 ? route.fulfill({ json: { status: 'running' } }) : route.abort(),
+  )
+  await page.goto(app.url)
+  await page.goto(new URL(`/runs/${RUN_ID}`, app.url).href)
+  await expect(page.getByRole('alert')).toContainText('Allgreen is not answering', {
+    timeout: 10_000,
+  })
+  expect(calls).toBe(5) // the first answer, the failed ask, then three more tries before giving up
+  await expect(page.getByText('Running…')).toBeHidden()
+  await expect(page.getByText(/elapsed/)).toBeHidden()
+})
+
+test('a run that could not start reads as an error with the fix', async ({ page, app }) => {
+  await page.route(runUrl, (route) =>
+    route.fulfill({
+      json: { status: 'failedToStart', error: { error: 'browsersMissing', browsers: ['webkit'] } },
+    }),
+  )
+  await page.goto(app.url)
+  await page.goto(new URL(`/runs/${RUN_ID}`, app.url).href)
+  await expect(heading(page)).toHaveText('The run could not start')
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText('webkit')
+  await expect(alert).toContainText('npx allgreen install-browsers')
 })

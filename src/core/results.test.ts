@@ -52,3 +52,22 @@ it('maps a failed test to a cell with POSIX attachment paths relative to the run
   })
   expect(cell?.failure?.screenshot).toBe('artifacts/plan-chromium/test-failed-1.png')
 })
+
+it('keeps the failed step as it ran: its number and phrase from the step title, secrets redacted', () => {
+  const withStep = structuredClone(report) as unknown as {
+    suites: { specs: { tests: { results: { steps: unknown[] }[] }[] }[] }[]
+  }
+  withStep.suites[0]!.specs[0]!.tests[0]!.results[0]!.steps = [
+    { title: '[0] Go to /', duration: 1 },
+    { title: '[2] Fill the "Code" field with "s3cret"', duration: 1, error: { message: 'x' } },
+  ]
+  const [cell] = toCells({
+    report: withStep as unknown as JSONReport,
+    project,
+    slugs: ['plan'],
+    runDir,
+    secrets: { CODE: 's3cret' },
+  })
+  expect(cell?.failure?.stepIndex).toBe(2)
+  expect(cell?.failure?.stepPhrase).toBe('Fill the "Code" field with "••••"')
+})

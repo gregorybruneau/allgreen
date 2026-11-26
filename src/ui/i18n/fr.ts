@@ -71,8 +71,14 @@ export default {
     interruptedText:
       'Cette exécution s’est arrêtée avant la fin, peut-être parce qu’Allgreen a été fermé. Relancez-la depuis la page Plans.',
     failedToStart: 'L’exécution n’a pas pu démarrer',
-    count: '{label}\u00a0: {n}',
     counts: 'Résultats par statut',
+    cells: {
+      passed: '{n} résultat réussi | {n} résultats réussis',
+      failed: '{n} résultat en échec | {n} résultats en échec',
+      flaky: '{n} résultat réussi, instable | {n} résultats réussis, instables',
+      notRun: '{n} résultat non lancé | {n} résultats non lancés',
+      notApplicable: '{n} résultat N/A | {n} résultats N/A',
+    },
     grid: 'Résultats par plan, navigateur et appareil',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',

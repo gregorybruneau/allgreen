@@ -64,8 +64,14 @@ export default {
     interruptedText:
       'This run stopped before the end, perhaps because Allgreen was closed. Start it again from the Plans page.',
     failedToStart: 'The run could not start',
-    count: '{label}: {n}',
     counts: 'Results by status',
+    cells: {
+      passed: '{n} result passed | {n} results passed',
+      failed: '{n} result failed | {n} results failed',
+      flaky: '{n} result passed, unstable | {n} results passed, unstable',
+      notRun: '{n} result not run | {n} results not run',
+      notApplicable: '{n} result N/A | {n} results N/A',
+    },
     grid: 'Results by plan, browser and device',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',

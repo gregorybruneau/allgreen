@@ -8,15 +8,31 @@ export type Grid = {
 }
 
 /**
- * Lays a run's cells out as a table, columns and rows in the order the run produced them (the project may have
- * changed since). A plan is named from `planNames`, else by its file name; a missing cell is `undefined`.
+ * Lays a run's cells out as a table: columns in the project's browser x device order, rows by plan file name. A pair
+ * or plan the project no longer has (or every one, without `project`) comes after, in the order the run made it. A
+ * plan is named from `planNames`, else by its file name; a missing cell is `undefined`.
  */
-export function toGrid(result: RunResult, planNames: Record<string, string>): Grid {
+export function toGrid(
+  result: RunResult,
+  planNames: Record<string, string>,
+  project?: { browsers: BrowserName[]; devices: string[] },
+): Grid {
   const key = (c: { browser: string; device: string }) => `${c.browser}|${c.device}`
-  const columns = [...new Map(result.cells.map((c) => [key(c), c])).values()].map(
-    ({ browser, device }) => ({ browser, device }),
+  const wanted = (project?.browsers ?? []).flatMap((browser) =>
+    project?.devices.map((device) => key({ browser, device })),
   )
-  const slugs = [...new Set(result.cells.map((c) => c.plan))]
+  const rank = (list: (string | undefined)[], k: string) => {
+    const i = list.indexOf(k)
+    return i < 0 ? list.length : i
+  }
+  // a stable sort: what has no rank keeps the run's order
+  const columns = [...new Map(result.cells.map((c) => [key(c), c])).values()]
+    .sort((a, b) => rank(wanted, key(a)) - rank(wanted, key(b)))
+    .map(({ browser, device }) => ({ browser, device }))
+  const known = Object.keys(planNames).sort()
+  const slugs = [...new Set(result.cells.map((c) => c.plan))].sort(
+    (a, b) => rank(known, a) - rank(known, b),
+  )
   return {
     columns,
     rows: slugs.map((slug) => ({
