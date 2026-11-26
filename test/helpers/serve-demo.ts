@@ -12,8 +12,8 @@ const SITE = fileURLToPath(new URL('../../demo/site/', import.meta.url))
  */
 export const FLAKY_PATH = '/__test/flaky.html'
 
-/** Serves `demo/site/` (plus {@link FLAKY_PATH}) on a free port of 127.0.0.1. */
-export async function serveDemo(): Promise<{ url: string; close: () => Promise<void> }> {
+/** Serves `demo/site/` (plus {@link FLAKY_PATH}) on `port` of 127.0.0.1 (default: a free one). */
+export async function serveDemo(port = 0): Promise<{ url: string; close: () => Promise<void> }> {
   const flakyVisits = new Map<string, number>()
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x')
@@ -33,7 +33,13 @@ export async function serveDemo(): Promise<{ url: string; close: () => Promise<v
       () => res.writeHead(404).end(),
     )
   })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
-  return { url: `http://127.0.0.1:${port}`, close: () => new Promise((resolve) => server.close(() => resolve())) }
+  await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve))
+  const { port: bound } = server.address() as AddressInfo
+  return { url: `http://127.0.0.1:${bound}`, close: () => new Promise((resolve) => server.close(() => resolve())) }
+}
+
+// `pnpm demo:site`: serve the demo for manual runs.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { url } = await serveDemo(Number(process.argv[2]) || 0)
+  console.log(`Demo site on ${url}`)
 }
