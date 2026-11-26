@@ -1,0 +1,31 @@
+{
+  "name": "allgreen",
+  "version": "0.0.0",
+  "description": "Compile no-code JSON test plans into Playwright Test files and run them.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9",
+  "bin": { "allgreen": "dist/cli/main.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:browsers": "vitest run --config vitest.browsers.config.ts"
+  },
+  "dependencies": {
+    "@playwright/test": "1.65.1",
+    "commander": "^15.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.0.0"
+  }
+}
