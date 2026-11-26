@@ -1,0 +1,104 @@
+import { z } from 'zod'
+import { isDeviceName, type DeviceName } from './devices.js'
+import type { Page } from '@playwright/test'
+
+/** Browser engines Playwright can drive. */
+export const BrowserNameSchema = z.enum(['chromium', 'firefox', 'webkit'])
+/** A browser engine name. */
+export type BrowserName = z.infer<typeof BrowserNameSchema>
+
+/** Name of a secret: upper-case letters, digits and underscores, starting with a letter. */
+export const SecretNameSchema = z.string().regex(/^[A-Z][A-Z0-9_]*$/, 'Secret name must match [A-Z][A-Z0-9_]*')
+/** A secret name. */
+export type SecretName = z.infer<typeof SecretNameSchema>
+
+/** Device name: 'Desktop' or a key of Playwright's device catalog. */
+export const DeviceNameSchema = z.custom<DeviceName>(
+  (v) => typeof v === 'string' && isDeviceName(v),
+  'Unknown device name',
+)
+
+/** Closed list of ARIA roles accepted by Playwright's getByRole. */
+export const ARIA_ROLES = ['alert', 'alertdialog', 'application', 'article', 'banner', 'blockquote', 'button', 'caption', 'cell', 'checkbox', 'code', 'columnheader', 'combobox', 'complementary', 'contentinfo', 'definition', 'deletion', 'dialog', 'directory', 'document', 'emphasis', 'feed', 'figure', 'form', 'generic', 'grid', 'gridcell', 'group', 'heading', 'img', 'insertion', 'link', 'list', 'listbox', 'listitem', 'log', 'main', 'marquee', 'math', 'meter', 'menu', 'menubar', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'navigation', 'none', 'note', 'option', 'paragraph', 'presentation', 'progressbar', 'radio', 'radiogroup', 'region', 'row', 'rowgroup', 'rowheader', 'scrollbar', 'search', 'searchbox', 'separator', 'slider', 'spinbutton', 'status', 'strong', 'subscript', 'superscript', 'switch', 'tab', 'table', 'tablist', 'tabpanel', 'term', 'textbox', 'time', 'timer', 'toolbar', 'tooltip', 'tree', 'treegrid', 'treeitem'] as const satisfies readonly AriaRole[]
+/** An ARIA role as accepted by `page.getByRole`. */
+export const AriaRoleSchema = z.enum(ARIA_ROLES)
+/** An ARIA role. */
+export type AriaRole = Parameters<Page['getByRole']>[0]
+
+/** Max number of nested `within` levels on a target. */
+export const MAX_WITHIN_DEPTH = 3
+
+const common = { exact: z.boolean().optional(), nth: z.number().int().min(1).optional() }
+
+const withinDepth = (t: { within?: { within?: unknown } | undefined }): number =>
+  t.within ? 1 + withinDepth(t.within as typeof t) : 0
+
+/** How to find an element: by ARIA role or by visible text, optionally narrowed by `nth` and a parent `within`. */
+export const TargetSchema: z.ZodType<Target> = z.lazy(() =>
+  z
+    .union([
+      z.strictObject({
+        by: z.literal('role'),
+        role: AriaRoleSchema,
+        name: z.string().optional(),
+        ...common,
+        within: TargetSchema.optional(),
+      }),
+      z.strictObject({
+        by: z.enum(['label', 'text', 'placeholder']),
+        text: z.string().min(1),
+        ...common,
+        within: TargetSchema.optional(),
+      }),
+    ])
+    .refine((t) => withinDepth(t) <= MAX_WITHIN_DEPTH, `within nests at most ${MAX_WITHIN_DEPTH} levels`),
+)
+/** A target (see {@link TargetSchema}). */
+export type Target = (
+  | { by: 'role'; role: AriaRole; name?: string | undefined }
+  | { by: 'label' | 'text' | 'placeholder'; text: string }
+) & { exact?: boolean | undefined; nth?: number | undefined; within?: Target | undefined }
+
+const path = z.string().regex(/^\//, 'Path must start with /')
+
+/** One plan step, discriminated on `action`. */
+export const StepSchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('goto'), path }),
+  z.strictObject({ action: z.literal('click'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('fill'), target: TargetSchema, value: z.string() }),
+  z.strictObject({ action: z.literal('select'), target: TargetSchema, option: z.string() }),
+  z.strictObject({ action: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
+  z.strictObject({ action: z.literal('press'), key: z.string().min(1), target: TargetSchema.optional() }),
+  z.strictObject({ action: z.literal('wait'), ms: z.number().int().min(1).max(30_000) }),
+  z.strictObject({ action: z.literal('expectVisible'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('expectHidden'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('expectUrl'), path }),
+  z.strictObject({ action: z.literal('expectTitle'), text: z.string() }),
+  z.strictObject({ action: z.literal('expectValue'), target: TargetSchema, value: z.string() }),
+])
+/** A plan step. */
+export type Step = z.infer<typeof StepSchema>
+
+/** A test plan: a named, ordered list of steps. */
+export const PlanSchema = z.strictObject({
+  version: z.literal(1),
+  name: z.string().min(1).max(120),
+  steps: z.array(StepSchema).min(1),
+})
+/** A test plan. */
+export type Plan = z.infer<typeof PlanSchema>
+
+const unique = <T>(items: T[]): boolean => new Set(items).size === items.length
+
+/** A project: the site under test and its browser x device matrix. */
+export const ProjectSchema = z.strictObject({
+  version: z.literal(1),
+  name: z.string().min(1).max(120),
+  baseUrl: z.string().refine((u) => URL.canParse(u) && /^https?:$/.test(new URL(u).protocol), 'baseUrl must be an http(s) URL'),
+  browsers: z.array(BrowserNameSchema).min(1).refine(unique, 'Browsers must be unique'),
+  devices: z.array(DeviceNameSchema).min(1).refine(unique, 'Devices must be unique'),
+  basicAuth: z.strictObject({ username: z.string().min(1), passwordSecret: SecretNameSchema }).optional(),
+  loginPlan: z.string().regex(/^[a-z0-9-]+$/, 'Plan slug must match [a-z0-9-]+').optional(),
+})
+/** A project. */
+export type Project = z.infer<typeof ProjectSchema>
