@@ -1,0 +1,48 @@
+import './main.css'
+import ui from '@nuxt/ui/vue-plugin'
+import { createApp, watchEffect } from 'vue'
+import { createI18n } from 'vue-i18n'
+import { createRouter, createWebHistory } from 'vue-router'
+import { captureToken } from './api.js'
+import App from './App.vue'
+import en from './i18n/en.js'
+import fr from './i18n/fr.js'
+import LaterPage from './pages/LaterPage.vue'
+import ProjectPage from './pages/ProjectPage.vue'
+import SecretsPage from './pages/SecretsPage.vue'
+
+const LOCALE_KEY = 'allgreen.locale'
+const saved = (() => {
+  try {
+    return localStorage.getItem(LOCALE_KEY)
+  } catch {
+    return null // storage blocked: fall back to the browser language
+  }
+})()
+const locale =
+  saved === 'en' || saved === 'fr' ? saved : navigator.language.startsWith('fr') ? 'fr' : 'en'
+const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en, fr } })
+watchEffect(() => {
+  const l = i18n.global.locale.value
+  document.documentElement.lang = l
+  try {
+    localStorage.setItem(LOCALE_KEY, l)
+  } catch {
+    // not remembered: harmless
+  }
+})
+
+captureToken() // before the router reads the address
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: LaterPage, props: { page: 'plans' } },
+    { path: '/plans/:slug', component: LaterPage, props: { page: 'plans' } },
+    { path: '/project', component: ProjectPage },
+    { path: '/secrets', component: SecretsPage },
+    { path: '/runs', component: LaterPage, props: { page: 'runs' } },
+    { path: '/runs/:id', component: LaterPage, props: { page: 'runs' } },
+  ],
+})
+
+createApp(App).use(router).use(i18n).use(ui).mount('#app')

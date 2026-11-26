@@ -1,0 +1,100 @@
+import { existsSync } from 'node:fs'
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import AxeBuilder from '@axe-core/playwright'
+import { test as base, expect, type Page } from '@playwright/test'
+import { serveDemo } from '../test/helpers/serve-demo.js'
+
+// Ruling K: drive the built server and interface, as the installed CLI does.
+const DIST_SERVER = new URL('../dist/server/server.js', import.meta.url)
+const UI_DIR = fileURLToPath(new URL('../dist/ui/', import.meta.url))
+if (!existsSync(DIST_SERVER) || !existsSync(join(UI_DIR, 'index.html')))
+  throw new Error('Run `pnpm build` before `pnpm test:e2e`: the e2e tests use dist/.')
+const { startServer } = (await import(DIST_SERVER.href)) as typeof import('../src/server/server.js')
+
+const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost'])
+
+type App = { dir: string; url: string }
+
+/**
+ * `app`: an Allgreen server on a temp copy of the demo project (pointing at the demo site), or on an empty folder
+ * with `test.use({ demo: false })`. `page` fails the test on any request off this machine and on any page error.
+ */
+export const test = base.extend<
+  { demo: boolean; app: App },
+  { site: Awaited<ReturnType<typeof serveDemo>> }
+>({
+  site: [
+    async ({}, use) => {
+      const site = await serveDemo()
+      await use(site)
+      await site.close()
+    },
+    { scope: 'worker' },
+  ],
+  demo: [true, { option: true }],
+  app: async ({ site, demo }, use) => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-e2e-'))
+    if (demo) {
+      // a git-ignored local file must not leak in
+      await cp(DEMO, join(dir, 'allgreen'), {
+        recursive: true,
+        filter: (src) => !src.endsWith('secrets.local.json'),
+      })
+      const file = join(dir, 'allgreen', 'project.json')
+      const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: site.url }
+      await writeFile(file, JSON.stringify(project, null, 2))
+    }
+    const server = await startServer({ dir, port: 0, uiDir: UI_DIR })
+    await use({ dir, url: server.url })
+    await server.close()
+    await rm(dir, { recursive: true, force: true })
+  },
+  page: async ({ page }, use) => {
+    const offline: string[] = []
+    const errors: string[] = []
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url())
+      if (LOCAL_HOSTS.has(url.hostname)) return route.continue()
+      offline.push(url.href)
+      return route.abort()
+    })
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.text().includes('Content Security Policy')) errors.push(m.text())
+    })
+    await use(page)
+    expect(offline, 'requests off this machine').toEqual([])
+    expect(errors, 'page errors').toEqual([])
+  },
+})
+
+export { expect }
+
+/**
+ * Fails on any WCAG 2 A or AA violation axe finds in what the page shows now, under a light then a dark system
+ * theme (the interface follows it unless a theme was chosen).
+ */
+export async function checkA11y(page: Page): Promise<void> {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    // let transitions (theme, button states, toasts) settle: axe measures colors mid-fade otherwise
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    )
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+    const found = violations.flatMap((v) =>
+      v.nodes.map((n) => `${colorScheme} ${v.id} ${n.html}: ${n.failureSummary}`),
+    )
+    expect(found).toEqual([])
+  }
+  await page.emulateMedia({ colorScheme: null })
+}
