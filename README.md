@@ -34,7 +34,7 @@ Playwright traces are kept for failed runs, under `.allgreen/` (git-ignored). Th
 
 ## Development
 
-Requires Node 22 or later. Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
+Requires Node 22.18 or later (`pnpm demo:site` runs a `.ts` file directly). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
 
 ```sh
 pnpm install

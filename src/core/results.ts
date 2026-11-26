@@ -1,7 +1,7 @@
-import { relative } from 'node:path'
+import { relative, sep } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import type { JSONReport, JSONReportSuite, JSONReportTest, JSONReportTestResult } from '@playwright/test/reporter'
-import { deviceSlug, matrix } from './config.js'
+import { matrix, projectId, setupProjectId } from './config.js'
 import type { DeviceName } from './devices.js'
 import { classifyFailure, type Failure } from './failures.js'
 import type { BrowserName, Project } from './schema.js'
@@ -42,7 +42,7 @@ function failureOf(result: JSONReportTestResult, runDir: string, secrets: Record
   const step = result.steps?.find((s) => s.error && /^\[\d+\] /.test(s.title))
   const attachment = (name: string) => {
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
-    return path ? { [name]: relative(runDir, path) } : {}
+    return path ? { [name]: relative(runDir, path).split(sep).join('/') } : {} // POSIX in result.json on every OS
   }
   return {
     stepIndex: step ? Number(/^\[(\d+)\]/.exec(step.title)?.[1]) : null,
@@ -64,8 +64,8 @@ export function toCells(input: { report: JSONReport; project: Project; slugs: st
   const cells = slugs.flatMap((plan) =>
     matrix(project).map(({ browser, device, supported }): Cell => {
       if (!supported) return { plan, browser, device, status: 'notApplicable', durationMs: 0 }
-      const id = `${browser}__${deviceSlug(device)}`
-      const test = byKey.get(`${plan === project.loginPlan ? `setup__${id}` : id}|${plan}.spec.ts`)
+      const id = plan === project.loginPlan ? setupProjectId(browser, device) : projectId(browser, device)
+      const test = byKey.get(`${id}|${plan}.spec.ts`)
       const last = test?.results.at(-1)
       if (!test || !last) return { plan, browser, device, status: 'notRun', durationMs: 0 }
       const status = STATUS[test.status]

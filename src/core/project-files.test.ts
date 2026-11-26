@@ -42,7 +42,7 @@ describe('project files', () => {
     await write('plans/broken.json', '{"version":1,"name":"x","steps":[{"action":"click"}]}')
     const errors = await loadErrors()
     expect(errors).toHaveLength(1)
-    expect(errors[0]?.file.endsWith('plans/broken.json')).toBe(true)
+    expect(errors[0]?.file.replaceAll('\\', '/').endsWith('plans/broken.json')).toBe(true)
     expect(errors[0]?.issues[0]?.path).toBe('steps.0.target')
   })
 

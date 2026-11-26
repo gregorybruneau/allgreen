@@ -1,6 +1,6 @@
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { compileConfig, deviceSlug, matrix } from './config.js'
+import { compileConfig, deviceSlug, matrix, projectId, setupProjectId } from './config.js'
 import type { Project } from './schema.js'
 
 const base: Project = { version: 1, name: 'P', baseUrl: 'https://x.test', browsers: ['chromium', 'firefox'], devices: ['Desktop', 'iPhone 15'] }
@@ -11,6 +11,16 @@ describe('config', () => {
   it('slugs device names', () => {
     expect(deviceSlug('iPhone 15')).toBe('iphone-15')
     expect(deviceSlug('Desktop')).toBe('desktop')
+  })
+  it('names Playwright projects from browser and device', () => {
+    expect(projectId('chromium', 'iPhone 15')).toBe('chromium__iphone-15')
+    expect(setupProjectId('chromium', 'iPhone 15')).toBe('setup__chromium__iphone-15')
+  })
+  it('emits outputDir-based paths with / as written, on every OS', () => {
+    const src = compileConfig({ project: { ...base, loginPlan: 'login' }, testDir: './tests', outputDir: './test-results', importFrom: '@playwright/test' })
+    expect(src).toContain('outputDir: "./test-results/artifacts"')
+    expect(src).toContain('"./test-results/auth/chromium__desktop.json"')
+    expect(src).not.toContain('\\')
   })
   it('firefox with a mobile device is not applicable', () => {
     expect(matrix(base)).toContainEqual({ browser: 'firefox', device: 'iPhone 15', supported: false })

@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,8 +14,8 @@ const DEMO = join(ROOT, 'demo', 'allgreen')
 let server: Awaited<ReturnType<typeof serveDemo>>
 const dirs: string[] = []
 beforeAll(async () => {
-  // The CLI is exercised as shipped: build it first (a few seconds with tsc).
-  execFileSync('corepack', ['pnpm', 'build'], { cwd: ROOT, stdio: 'pipe' })
+  // The CLI is exercised as shipped, from dist/ (CI builds before this suite).
+  if (!existsSync(CLI)) throw new Error(`${CLI} is missing: run \`pnpm build\` first`)
   server = await serveDemo()
 })
 afterAll(async () => {

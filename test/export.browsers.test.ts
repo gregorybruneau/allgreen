@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { exportProject } from '../src/core/export.js'
+import { playwrightPaths } from '../src/core/run.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
@@ -13,6 +14,7 @@ const REPO = fileURLToPath(new URL('../', import.meta.url))
 const OUT = join(REPO, 'test-results', 'export-run')
 const run = promisify(execFile) // async: the demo server lives in this process
 const PASSWORD = 'allgreen-demo'
+const posix = (p: string) => p.replaceAll('\\', '/')
 
 let server: Awaited<ReturnType<typeof serveDemo>>
 let dir: string
@@ -31,7 +33,7 @@ afterAll(async () => {
 
 test('exports standard Playwright tests that pass in CI conditions', async () => {
   const files = await exportProject(dir, OUT)
-  expect(files.map((f) => f.slice(OUT.length + 1)).sort()).toEqual([
+  expect(files.map((f) => posix(f.slice(OUT.length + 1))).sort()).toEqual([
     'README.md',
     'playwright.config.ts',
     'tests/add-to-cart.spec.ts',
@@ -47,7 +49,8 @@ test('exports standard Playwright tests that pass in CI conditions', async () =>
   expect(readme).toContain('ALLGREEN_PASSWORD')
   expect(readme).toContain('npm i -D @playwright/test@1.65.1')
 
-  await run('npx', ['playwright', 'test', '-c', join(OUT, 'playwright.config.ts'), '--project', 'chromium__desktop'], {
+  // Node + Playwright's cli.js directly: a shell-less spawn of an npx/.cmd shim fails on Windows.
+  await run(process.execPath, [playwrightPaths().cli, 'test', '-c', join(OUT, 'playwright.config.ts'), '--project', 'chromium__desktop'], {
     cwd: REPO,
     env: { ...process.env, ALLGREEN_PASSWORD: PASSWORD },
   })
@@ -62,6 +65,6 @@ test('exports only the requested plans plus the login plan', async () => {
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
   const files = await exportProject(dir, out, { plans: ['checkout'] })
-  expect(files.map((f) => f.slice(out.length + 1)).filter((f) => f.endsWith('.spec.ts')).sort()).toEqual(['tests/checkout.spec.ts', 'tests/login.spec.ts'])
+  expect(files.map((f) => posix(f.slice(out.length + 1))).filter((f) => f.endsWith('.spec.ts')).sort()).toEqual(['tests/checkout.spec.ts', 'tests/login.spec.ts'])
   await rm(out, { recursive: true, force: true })
 })
