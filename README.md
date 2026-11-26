@@ -47,7 +47,7 @@ Reports (`result.json`) and terminal output never contain secret values. Other f
 
 ## Development
 
-Requires Node 22.18 or later (`pnpm demo:site` runs a `.ts` file directly). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
+Requires Node 22.18 or later (`pnpm demo:site` runs the built `dist/`, so run `pnpm build` first). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
 
 ```sh
 pnpm install
@@ -60,7 +60,7 @@ pnpm build             # the CLI integration tests run dist/
 pnpm test:browsers     # integration tests, in real browsers
 ```
 
-Demo: start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
+Demo: after `pnpm build`, start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
 
 ## License
 

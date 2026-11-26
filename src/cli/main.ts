@@ -111,18 +111,23 @@ program
   .action(async (o: { open: boolean }) => {
     const root = await mkdtemp(join(tmpdir(), 'allgreen-demo-'))
     const demo = fileURLToPath(new URL('../../demo/allgreen/', import.meta.url))
-    const site = await serveDemoSite()
+    let site: Awaited<ReturnType<typeof serveDemoSite>> | undefined
     let server: Awaited<ReturnType<typeof startServer>> | undefined
+    let stopping = false
     const stop = async (code: number) => {
-      await Promise.allSettled([site.close(), server?.close()])
+      if (stopping) return // a second Ctrl-C must not interrupt the cleanup
+      stopping = true
+      console.error('Stopping…')
+      await Promise.allSettled([site?.close(), server?.close()])
       await rm(root, { recursive: true, force: true }).catch(() =>
         console.error(`Could not delete the demo copy: remove ${root} yourself.`),
       )
       process.exit(code)
     }
-    process.once('SIGINT', () => void stop(0))
-    process.once('SIGTERM', () => void stop(0))
+    process.on('SIGINT', () => void stop(0))
+    process.on('SIGTERM', () => void stop(0))
     try {
+      site = await serveDemoSite()
       const copy = join(root, 'allgreen')
       await cp(demo, copy, { recursive: true, filter: (s) => !s.endsWith('secrets.local.json') })
       await writeFile(

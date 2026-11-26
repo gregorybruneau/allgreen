@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
-import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -202,4 +202,40 @@ test('demo serves a temporary demo project against its own site, and removes it 
   child.kill('SIGINT')
   expect(await new Promise((resolve) => child.on('exit', (c) => resolve(c)))).toBe(0)
   expect(existsSync(copy ?? '')).toBe(false)
+})
+
+test('demo removes its temp folder and exits 2 when startup fails', async () => {
+  const tmpRoot = await tmp()
+  const preload = join(tmpRoot, 'fail-listen.mjs')
+  // A real failure: the first listen() (the demo site) throws, after the temp folder exists.
+  await writeFile(
+    preload,
+    "import net from 'node:net'; net.Server.prototype.listen = () => { throw new Error('boom') }",
+  )
+  const r = await allgreen(await tmp(), ['demo', '--no-open'], {
+    TMPDIR: tmpRoot,
+    NODE_OPTIONS: `--import ${preload}`,
+  })
+  expect(r.status).toBe(2)
+  expect(
+    existsSync(tmpRoot) && (await readdir(tmpRoot)).filter((n) => n.startsWith('allgreen-demo-')),
+  ).toEqual([])
+})
+
+test('demo ignores a second Ctrl-C while it cleans up', async () => {
+  const child = spawn(process.execPath, [CLI, 'demo', '--no-open'], { cwd: await tmp() })
+  let out = ''
+  await new Promise<void>((resolve, reject) => {
+    child.stdout.on('data', (d: Buffer) => {
+      out += d.toString()
+      if (/deleted when you stop/.test(out)) resolve()
+    })
+    child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+  })
+  const copy = /in (\/[^;\s]*allgreen-demo-[^;\s]+);/.exec(out)?.[1] ?? ''
+  const exited = new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  child.kill('SIGINT')
+  child.kill('SIGINT')
+  expect(await exited).toBe(0)
+  expect(existsSync(copy)).toBe(false)
 })
