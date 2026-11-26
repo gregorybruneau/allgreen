@@ -7,27 +7,35 @@ export type Locale = 'en' | 'fr'
 const MASK = '••••'
 const quote: Record<Locale, (s: string) => string> = { en: (s) => `"${s}"`, fr: (s) => `«\u00a0${s}\u00a0»` }
 
-const roleFr: Record<string, [string, string]> = {
-  button: ['le ', 'bouton'], link: ['le ', 'lien'], textbox: ['le ', 'champ'], checkbox: ['la ', 'case à cocher'], heading: ['le ', 'titre'],
-  region: ['la ', 'région'], dialog: ['la ', 'boîte de dialogue'], navigation: ['la ', 'navigation'], list: ['la ', 'liste'],
-  listitem: ["l'", 'élément de liste'], img: ["l'", 'image'], combobox: ['la ', 'liste déroulante'], radio: ['le ', 'bouton radio'],
-  tab: ["l'", 'onglet'], main: ['la ', 'zone principale'], form: ['le ', 'formulaire'],
+type Gender = 'm' | 'f'
+const roleFr: Record<string, [Gender, string]> = {
+  button: ['m', 'bouton'], link: ['m', 'lien'], textbox: ['m', 'champ'], checkbox: ['f', 'case à cocher'], heading: ['m', 'titre'],
+  region: ['f', 'région'], dialog: ['f', 'boîte de dialogue'], navigation: ['f', 'navigation'], list: ['f', 'liste'],
+  listitem: ['m', 'élément de liste'], img: ['f', 'image'], combobox: ['f', 'liste déroulante'], radio: ['m', 'bouton radio'],
+  tab: ['m', 'onglet'], main: ['f', 'zone principale'], form: ['m', 'formulaire'],
 }
 
-const ordinal = (n: number, l: Locale): string =>
-  l === 'fr' ? (n === 1 ? '1er' : `${n}e`) : `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`
+/** French definite article: elided before a vowel, otherwise by gender. */
+const articleFr = (g: Gender, next: string): string => (/^[aeiouyéèê]/i.test(next) ? "l'" : g === 'f' ? 'la ' : 'le ')
+
+const ordinal = (n: number, l: Locale, g: Gender = 'm'): string =>
+  l === 'fr'
+    ? n === 1 ? (g === 'f' ? '1re' : '1er') : `${n}e`
+    : `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`
 
 /** Readable noun phrase for a target, e.g. `the 2nd "Add to cart" button in the "Product B" region`. */
 export function targetPhrase(target: Target, locale: Locale): string {
   const q = quote[locale]
   const fr = locale === 'fr'
   let article = ''
+  let gender: Gender = 'm'
   let body: string
   if (target.by === 'role') {
     const name = target.name === undefined ? '' : q(target.name)
     if (fr) {
-      const [det, noun] = (roleFr[target.role] ?? ["l'", `élément ${target.role}`])
-      article = det
+      const [g, noun] = roleFr[target.role] ?? ['m', `élément ${target.role}`]
+      gender = g
+      article = articleFr(g, noun)
       body = [noun, name].filter(Boolean).join(' ')
     } else {
       article = 'the '
@@ -39,7 +47,7 @@ export function targetPhrase(target: Target, locale: Locale): string {
   } else {
     body = q(target.text)
   }
-  if (target.nth !== undefined) article = `${fr ? 'le' : 'the'} ${ordinal(target.nth, locale)} `
+  if (target.nth !== undefined) article = `${fr ? articleFr(gender, '') : 'the '}${ordinal(target.nth, locale, gender)} `
   const base = article + body
   return target.within ? `${base} ${fr ? 'dans' : 'in'} ${targetPhrase(target.within, locale)}` : base
 }

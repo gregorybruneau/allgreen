@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { stepPhrase, targetPhrase } from './phrases.js'
-import type { Step, Target } from './schema.js'
+import type { AriaRole, Step, Target } from './schema.js'
 
 const shop: Target = { by: 'role', role: 'button', name: 'Shop' }
 const NB = ' '
@@ -17,6 +17,25 @@ describe('phrases', () => {
     const t: Target = { by: 'role', role: 'button', name: 'Add to cart', nth: 2, within: { by: 'role', role: 'region', name: 'Product B' } }
     expect(targetPhrase(t, 'en')).toBe('the 2nd "Add to cart" button in the "Product B" region')
     expect(targetPhrase(t, 'fr')).toBe(`le 2e bouton «${NB}Add to cart${NB}» dans la région «${NB}Product B${NB}»`)
+  })
+  it('French articles and ordinals agree with the role noun', () => {
+    const fr = (role: AriaRole, nth?: number) => targetPhrase({ by: 'role', role, nth }, 'fr')
+    expect(fr('region', 2)).toBe('la 2e région')
+    expect(fr('checkbox', 2)).toBe('la 2e case à cocher')
+    expect(fr('img', 1)).toBe('la 1re image')
+    expect(fr('img')).toBe("l'image")
+    expect(fr('tab')).toBe("l'onglet")
+    expect(fr('tab', 3)).toBe('le 3e onglet')
+    expect(fr('button', 1)).toBe('le 1er bouton')
+    expect(fr('button')).toBe('le bouton')
+    expect(fr('region')).toBe('la région')
+    expect(fr('alert', 2)).toBe('le 2e élément alert')
+  })
+  it('English ordinals', () => {
+    const en = (nth: number) => targetPhrase({ by: 'role', role: 'button', nth }, 'en')
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 111].map(en)).toEqual(
+      ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '111th'].map((o) => `the ${o} button`),
+    )
   })
   it('masks secrets and never shows the name', () => {
     const target: Target = { by: 'label', text: 'Password' }
