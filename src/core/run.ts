@@ -6,7 +6,7 @@ import type { JSONReport } from '@playwright/test/reporter'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
-import { loadProject } from './project-files.js'
+import { loadProject, selectPlans } from './project-files.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { loadSecrets, missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
 
@@ -42,10 +42,9 @@ function runPlaywright(cli: string, config: string, env: Record<string, string>)
  * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
  */
 export async function runProject(dir: string, opts: { plans?: string[]; locale?: Locale } = {}): Promise<RunResult> {
-  const { project, plans: all } = await loadProject(dir)
-  const unknown = (opts.plans ?? []).filter((p) => !all.some((a) => a.slug === p))
-  if (unknown.length) throw new Error(`Unknown plan: ${unknown.join(', ')}`)
-  const plans = all.filter((p) => !opts.plans || opts.plans.includes(p.slug) || p.slug === project.loginPlan)
+  const loaded = await loadProject(dir)
+  const { project } = loaded
+  const plans = selectPlans(loaded, opts.plans)
   const secrets = await loadSecrets(dir)
   const missing = missingSecrets(secretRefs(project, plans.map((p) => p.plan)), secrets)
   if (missing.length) throw new MissingSecretsError(missing)

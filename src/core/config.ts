@@ -23,7 +23,8 @@ export function compileConfig(input: {
   testDir: string
   outputDir: string
   importFrom: string
-  reportFile: string
+  /** JSON report path; omitted, Playwright's default reporter is kept (exported projects). */
+  reportFile?: string
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
@@ -61,7 +62,7 @@ export function compileConfig(input: {
     '  retries: 1,',
     `  timeout: ${TEST_TIMEOUT_MS},`,
     `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
-    `  reporter: [["json", { outputFile: ${J(reportFile)} }]],`,
+    ...(reportFile === undefined ? [] : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,

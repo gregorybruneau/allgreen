@@ -25,6 +25,13 @@ export class ProjectLoadError extends Error {
   }
 }
 
+/** The plans a run or export covers: all, or the `wanted` slugs plus the login plan; throws on an unknown slug. */
+export function selectPlans({ project, plans }: LoadedProject, wanted?: string[]): LoadedProject['plans'] {
+  const unknown = (wanted ?? []).filter((p) => !plans.some((a) => a.slug === p))
+  if (unknown.length) throw new Error(`Unknown plan: ${unknown.join(', ')}`)
+  return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
+}
+
 const SLUG = /^[a-z0-9-]+$/
 
 async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
