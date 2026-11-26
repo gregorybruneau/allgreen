@@ -13,7 +13,11 @@
   },
   "files": [
     "dist",
-    "demo"
+    "demo/site",
+    "demo/allgreen/project.json",
+    "demo/allgreen/plans",
+    "demo/allgreen/secrets.example.json",
+    "demo/allgreen/.gitignore"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",

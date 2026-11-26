@@ -119,6 +119,8 @@ export async function createPlan(
 ): Promise<{ slug: string; version: string }> {
   const base =
     name
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '') // "été" -> "ete", not a dropped letter
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+/, '')

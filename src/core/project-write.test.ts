@@ -73,6 +73,7 @@ describe('plans', () => {
   it('createPlan slugs the name and avoids collisions', async () => {
     expect((await createPlan(dir, 'Checkout!')).slug).toBe('checkout')
     expect((await createPlan(dir, 'Checkout!')).slug).toBe('checkout-2')
+    expect((await createPlan(dir, 'Paiement été')).slug).toBe('paiement-ete')
     expect((await loadProject(dir)).plans.map((p) => p.slug)).toContain('checkout-2')
   })
   it('savePlan rejects a stale version', async () => {
