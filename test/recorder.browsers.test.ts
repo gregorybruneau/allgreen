@@ -1,0 +1,199 @@
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
+import { createRecorder, RecordingInProgressError, type Recorder } from '../src/core/recorder.js'
+import { StepSchema } from '../src/core/schema.js'
+import { loadSecrets } from '../src/core/secrets.js'
+import { serveDemo } from './helpers/serve-demo.js'
+
+const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
+const PASSWORD = 'allgreen-demo'
+
+let site: Awaited<ReturnType<typeof serveDemo>>
+const dirs: string[] = []
+let recorder: Recorder
+
+beforeAll(async () => {
+  site = await serveDemo()
+})
+afterEach(async () => {
+  await recorder?.close()
+})
+afterAll(async () => {
+  await site.close()
+  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })))
+})
+
+/** Temp copy of the demo project (no secrets file unless given), pointing at the demo site. */
+async function demoCopy(opts: { secrets?: Record<string, string> } = {}) {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-recorder-'))
+  dirs.push(dir)
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: site.url }
+  await writeFile(file, JSON.stringify(project))
+  if (opts.secrets)
+    await writeFile(join(dir, 'allgreen', 'secrets.local.json'), JSON.stringify(opts.secrets))
+  return dir
+}
+
+const signIn = (r: Recorder) =>
+  r
+    .page()!
+    .context()
+    .addCookies([{ name: 'session', value: 'demo', url: site.url }])
+
+const stepCount = () => recorder.view()?.steps.length
+
+test('records clicks as plan steps', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/' })
+  await signIn(recorder)
+  const page = recorder.page()!
+  await page.getByRole('link', { name: 'Shop' }).click()
+  await page.waitForURL('**/shop.html')
+  await page.getByRole('region', { name: 'Product B' }).getByRole('button').click()
+  await expect.poll(stepCount).toBe(3)
+  const done = await recorder.finish(dir)
+  expect(done.status).toBe('finished')
+  expect(done.steps).toEqual([
+    { action: 'goto', path: '/' },
+    { action: 'click', target: { by: 'role', role: 'link', name: 'Shop' } },
+    {
+      action: 'click',
+      target: {
+        by: 'role',
+        role: 'button',
+        name: 'Add to cart',
+        within: { by: 'role', role: 'region', name: 'Product B' },
+      },
+    },
+  ])
+  for (const s of done.steps) expect(StepSchema.safeParse(s).success).toBe(true)
+  expect(done.newSecrets).toEqual([])
+  expect(recorder.view()).toBeNull()
+})
+
+test('password typed while recording becomes a secret', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  const views: string[] = []
+  const timer = setInterval(() => views.push(JSON.stringify(recorder.view())), 5)
+  await recorder.page()!.getByLabel('Password').pressSequentially(PASSWORD, { delay: 20 })
+  await expect.poll(stepCount).toBe(2)
+  clearInterval(timer)
+  views.push(JSON.stringify(recorder.view()))
+  for (const v of views) expect(v).not.toContain('allgreen')
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toEqual({
+    action: 'fill',
+    target: { by: 'role', role: 'textbox', name: 'Password' },
+    value: '{{PASSWORD}}',
+  })
+  expect(done.newSecrets).toEqual(['PASSWORD'])
+  expect(JSON.stringify(done)).not.toContain(PASSWORD)
+  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+})
+
+test('a fill then a click still masks the password, and an equal secret is reused', async () => {
+  const dir = await demoCopy({ secrets: { PASSWORD } })
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  const page = recorder.page()!
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.waitForURL('**/shop.html')
+  await expect.poll(stepCount).toBe(3)
+  expect(JSON.stringify(recorder.view())).not.toContain('allgreen')
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
+  expect(done.newSecrets).toEqual([])
+  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+})
+
+test('a password with another value gets a new numbered secret; an empty one stays plain', async () => {
+  const dir = await demoCopy({ secrets: { PASSWORD: 'other' } })
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  const field = recorder.page()!.getByLabel('Password')
+  await field.fill('x')
+  await field.fill('')
+  await field.press('Tab') // a new action, so the next fill is not an update of the empty one
+  await field.fill(PASSWORD)
+  await expect.poll(stepCount).toBe(4)
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toMatchObject({ action: 'fill', value: '' })
+  expect(done.steps[3]).toMatchObject({ action: 'fill', value: '{{PASSWORD_2}}' })
+  expect(done.newSecrets).toEqual(['PASSWORD_2'])
+  expect(await loadSecrets(dir)).toEqual({ PASSWORD: 'other', PASSWORD_2: PASSWORD })
+})
+
+test('closing the window keeps the result', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/' })
+  const page = recorder.page()!
+  const browser = page.context().browser()!
+  await page.getByRole('link', { name: 'Shop' }).click()
+  await expect.poll(stepCount).toBe(2)
+  await page.close()
+  expect(recorder.view()?.status).toBe('finished')
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toEqual({
+    action: 'click',
+    target: { by: 'role', role: 'link', name: 'Shop' },
+  })
+  expect(browser.isConnected()).toBe(false)
+})
+
+test('starts signed in from the last run', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  const out = await recorder.start(dir, { path: '/shop.html' })
+  expect(out.signedInFrom).toBeUndefined()
+  await expect.poll(() => recorder.page()!.url()).toMatch(/login\.html$/)
+  await recorder.close()
+
+  const id = '2026-11-27T10-00-00-000Z'
+  const auth = join(dir, '.allgreen', 'runs', id, 'auth')
+  await mkdir(auth, { recursive: true })
+  const cookie = { name: 'session', value: 'demo', domain: '127.0.0.1', path: '/' }
+  await writeFile(
+    join(auth, 'chromium__desktop.json'),
+    JSON.stringify({
+      cookies: [{ ...cookie, expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }],
+      origins: [],
+    }),
+  )
+  const signed = await recorder.start(dir, { path: '/shop.html' })
+  expect(signed.signedInFrom).toBe(id)
+  await recorder.page()!.getByRole('heading', { name: 'Shop' }).waitFor()
+  expect(recorder.page()!.url()).toMatch(/shop\.html$/)
+})
+
+test('a second start is refused while a session runs', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  const first = recorder.start(dir, { path: '/' })
+  await expect(recorder.start(dir, { path: '/' })).rejects.toBeInstanceOf(RecordingInProgressError)
+  await first
+  await expect(recorder.start(dir, { path: '/' })).rejects.toBeInstanceOf(RecordingInProgressError)
+})
+
+test('close() ends the session and closes the browser', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/' })
+  const browser = recorder.page()!.context().browser()!
+  await recorder.close()
+  expect(browser.isConnected()).toBe(false)
+  expect(recorder.view()).toBeNull()
+  expect(await loadSecrets(dir)).toEqual({})
+})

@@ -1,0 +1,233 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { chromium, type Browser, type Page } from '@playwright/test'
+import { projectId } from './config.js'
+import { resolveDevice } from './devices.js'
+import { loadProject } from './project-files.js'
+import { setSecret } from './project-write.js'
+import { convertAction, type SkipReason } from './recorded.js'
+import { startRecording } from './recorder-api.js'
+import { BrowsersMissingError } from './results.js'
+import { listRuns } from './runs-history.js'
+import { SecretNameSchema, type SecretName, type Step } from './schema.js'
+import { loadSecrets } from './secrets.js'
+
+export { BrowsersMissingError }
+
+/** What the recording session shows: steps so far (typed values masked) and actions that could not become steps. */
+export type RecordingView = {
+  status: 'recording' | 'finished'
+  startedAt: string
+  /** Id of the run whose saved sign-in the browser started with. */
+  signedInFrom?: string
+  steps: Step[]
+  skipped: { reason: SkipReason; action: string; hint?: string }[]
+}
+
+/** One browser recording session at a time. `page()` is for tests only (driving the page without a window). */
+export type Recorder = {
+  start(dir: string, opts: { path: string }): Promise<RecordingView>
+  view(): RecordingView | null
+  finish(dir: string): Promise<RecordingView & { newSecrets: SecretName[] }>
+  close(): Promise<void>
+  page(): Page | undefined
+}
+
+/** A recording session is already open. */
+export class RecordingInProgressError extends Error {
+  constructor() {
+    super('A recording is already in progress')
+    this.name = 'RecordingInProgressError'
+  }
+}
+
+/** There is no recording session to finish. */
+export class NoRecordingError extends Error {
+  constructor() {
+    super('No recording in progress')
+    this.name = 'NoRecordingError'
+  }
+}
+
+/** The browser could not be opened; Playwright's message is not relayed, as it may hold a typed value. */
+export class RecorderLaunchError extends Error {
+  constructor() {
+    super('could not open a browser window')
+    this.name = 'RecorderLaunchError'
+  }
+}
+
+const MASK = '••••'
+const AUTH_ID = projectId('chromium', 'Desktop')
+
+/** A converted action; `secret` marks a fill typed in a password field. */
+type Entry = { step: Step; secret?: boolean } | { skip: SkipReason; action: string; hint?: string }
+
+type Session = {
+  status: RecordingView['status']
+  startedAt: string
+  signedInFrom?: string
+  entries: Entry[]
+  browser?: Browser
+  page?: Page
+  closing?: Promise<void>
+}
+
+/** A secret name from the field's visible name: `'Card number'` gives `'CARD_NUMBER'`. */
+function secretNameFor(step: Step & { action: 'fill' }): SecretName {
+  const t = step.target
+  const name = (t.by === 'role' ? (t.name ?? '') : t.text)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+  if (!name) return 'PASSWORD'
+  return SecretNameSchema.parse(/^[A-Z]/.test(name) ? name : `FIELD_${name}`)
+}
+
+// Runs in every page: tells the recorder whether the focused element is a password field.
+const FOCUS_SCRIPT = `addEventListener('focusin', (e) => window.__allgreenField(
+  e.target instanceof HTMLInputElement && e.target.type === 'password'), true)`
+
+/** Creates the recorder; `headless` hides the browser window (tests). */
+export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
+  let session: Session | null = null
+
+  const closeBrowser = (s: Session) =>
+    s.browser ? (s.closing ??= s.browser.close().catch(() => {})) : Promise.resolve()
+  const end = (s: Session) => {
+    s.status = 'finished'
+    void closeBrowser(s)
+  }
+
+  const view = (s: Session): RecordingView => ({
+    status: s.status,
+    startedAt: s.startedAt,
+    ...(s.signedInFrom ? { signedInFrom: s.signedInFrom } : {}),
+    // every typed value is hidden until the session is finished: a keystroke may be part of a password
+    steps: s.entries.flatMap((e) =>
+      'step' in e ? [e.step.action === 'fill' ? { ...e.step, value: MASK } : e.step] : [],
+    ),
+    skipped: s.entries.flatMap((e) =>
+      'skip' in e
+        ? [{ reason: e.skip, action: e.action, ...(e.hint ? { hint: e.hint } : {}) }]
+        : [],
+    ),
+  })
+
+  return {
+    async start(dir, { path }) {
+      if (session) throw new RecordingInProgressError()
+      const s: Session = { status: 'recording', startedAt: new Date().toISOString(), entries: [] }
+      session = s
+      try {
+        const { project } = await loadProject(dir)
+        const secrets = await loadSecrets(dir)
+        let storageState: string | undefined
+        if (project.loginPlan)
+          for (const run of await listRuns(dir)) {
+            const file = join(dir, '.allgreen', 'runs', run.id, 'auth', `${AUTH_ID}.json`)
+            if (existsSync(file)) {
+              storageState = file
+              s.signedInFrom = run.id
+              break
+            }
+          }
+        try {
+          s.browser = await chromium.launch({ headless: opts.headless ?? false })
+          if (session !== s) throw new RecorderLaunchError() // closed while launching
+          s.browser.on('disconnected', () => end(s))
+          const context = await s.browser.newContext({
+            viewport: resolveDevice('Desktop').viewport,
+            ...(project.basicAuth && {
+              httpCredentials: {
+                username: project.basicAuth.username,
+                password: secrets[project.basicAuth.passwordSecret] ?? '',
+              },
+            }),
+            ...(storageState && { storageState }),
+          })
+          let passwordFocused = false
+          await context.exposeBinding('__allgreenField', (_src, isPassword: unknown) => {
+            passwordFocused = isPassword === true
+          })
+          await context.addInitScript(FOCUS_SCRIPT)
+          let mainPage = ''
+          let lastCounted = false
+          await startRecording(context, (kind, _page, action) => {
+            if (action.name === 'openPage' && !mainPage) mainPage = action.pageGuid
+            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage })
+            const prev = kind === 'updated' && lastCounted ? s.entries.pop() : undefined
+            lastCounted = c !== null
+            if (!c) return
+            const entry: Entry =
+              'step' in c && c.step.action === 'fill'
+                ? {
+                    step: c.step,
+                    secret: passwordFocused || (prev && 'step' in prev && prev.secret) || false,
+                  }
+                : c
+            s.entries.push(entry)
+          })
+          context.on('page', (p) =>
+            p.on('close', () => {
+              if (!context.pages().length) end(s)
+            }),
+          )
+          s.page = await context.newPage()
+          await s.page.goto(new URL(path, project.baseUrl).href)
+        } catch (e) {
+          if (e instanceof Error && e.message.includes("Executable doesn't exist"))
+            throw new BrowsersMissingError(['chromium'])
+          throw new RecorderLaunchError()
+        }
+        return view(s)
+      } catch (e) {
+        await closeBrowser(s)
+        if (session === s) session = null
+        throw e
+      }
+    },
+
+    view: () => (session ? view(session) : null),
+
+    async finish(dir) {
+      const s = session
+      if (!s) throw new NoRecordingError()
+      try {
+        await closeBrowser(s)
+        s.status = 'finished'
+        const values = await loadSecrets(dir)
+        const newSecrets: SecretName[] = []
+        for (const e of s.entries) {
+          if (!('step' in e) || e.step.action !== 'fill' || !e.step.value) continue
+          const step = e.step
+          let name = Object.keys(values)
+            .sort()
+            .find((k) => values[k] === step.value)
+          if (!name && e.secret) {
+            const base = secretNameFor(step)
+            name = base
+            for (let i = 2; Object.hasOwn(values, name); i++) name = `${base}_${i}`
+            await setSecret(dir, name, step.value)
+            values[name] = step.value
+            newSecrets.push(name)
+          }
+          if (name) step.value = `{{${name}}}`
+        }
+        const out = view(s)
+        const steps = s.entries.flatMap((e) => ('step' in e ? [e.step] : []))
+        return { ...out, steps, newSecrets }
+      } finally {
+        session = null
+      }
+    },
+
+    async close() {
+      const s = session
+      session = null
+      if (s) await closeBrowser(s)
+    },
+
+    page: () => session?.page,
+  }
+}
