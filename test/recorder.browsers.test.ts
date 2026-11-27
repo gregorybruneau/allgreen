@@ -251,3 +251,44 @@ test('a failed finish keeps the session so it can be retried', async () => {
   expect(await loadSecrets(dir)).toEqual({ PASSWORD })
   expect(recorder.view()).toBeNull()
 })
+
+test('a password field switched to text by "show password" stays a secret', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  const page = recorder.page()!
+  await page.locator('input[name=password]').evaluate((e: HTMLInputElement) => (e.type = 'text'))
+  await page.getByLabel('Password').fill(PASSWORD)
+  await expect.poll(stepCount).toBe(2)
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
+  expect(JSON.stringify(done)).not.toContain(PASSWORD)
+})
+
+test('a field marked as a password by autocomplete is a secret; a plain field after it stays plain', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/' })
+  const page = recorder.page()!
+  await page.context().route('**/signup.html', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>Sign up</title>
+<label>Code <input autocomplete="new-password" name="code"></label>
+<label>Password <input type="password" name="pw"></label>
+<label>Email <input name="email"></label>`,
+    }),
+  )
+  await page.goto(`${site.url}/signup.html`)
+  await page.getByLabel('Code').fill('s3cret-code')
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByLabel('Email').fill('me@example.com')
+  const fills = () => recorder.view()?.steps.filter((s) => s.action === 'fill').length
+  await expect.poll(fills).toBe(3)
+  const done = await recorder.finish(dir)
+  expect(done.steps.slice(-3)).toMatchObject([
+    { action: 'fill', value: '{{CODE}}' },
+    { action: 'fill', value: '{{PASSWORD}}' },
+    { action: 'fill', value: 'me@example.com' },
+  ])
+})

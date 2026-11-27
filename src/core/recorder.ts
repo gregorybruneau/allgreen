@@ -88,8 +88,18 @@ function secretNameFor(step: Step & { action: 'fill' }): SecretName {
 // Runs in every page: tells the recorder whether the focused element is a password field.
 // composedPath()[0] is the real element, also inside a shadow root (e.target is retargeted to the host there).
 // Typing in a password field reports it again, so a missed or stale focus flag cannot leave it unmarked.
+// A field once seen as a password stays one: "show password" switches it to type=text while it is typed in.
 const FOCUS_SCRIPT = `{
-  const isPassword = (e) => { const t = e.composedPath()[0]; return t instanceof HTMLInputElement && t.type === 'password' }
+  const seen = new WeakSet()
+  const isPassword = (e) => {
+    const t = e.composedPath()[0]
+    if (!(t instanceof HTMLInputElement)) return false
+    if (t.type === 'password' || /\\b(current|new)-password\\b/.test(t.autocomplete)) seen.add(t)
+    return seen.has(t)
+  }
+  new MutationObserver((records) => {
+    for (const r of records) if (r.oldValue?.toLowerCase() === 'password') seen.add(r.target)
+  }).observe(document, { subtree: true, attributeFilter: ['type'], attributeOldValue: true })
   addEventListener('focusin', (e) => window.__allgreenField(isPassword(e)), true)
   addEventListener('input', (e) => { if (isPassword(e)) window.__allgreenField(true) }, true)
 }`
