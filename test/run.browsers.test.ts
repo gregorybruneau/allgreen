@@ -1,4 +1,15 @@
-import { cp, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import {
+  cp,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  rmdir,
+  stat,
+  symlink,
+  unlink,
+  writeFile,
+} from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
@@ -217,19 +228,20 @@ test('a capture name never reaches a file name, and its secrets are redacted', a
   expect(pngs.map((e) => e.name)).toEqual([basename(c?.captures?.[0]?.path ?? '')]) // one file per capture
 })
 
-test('unreachable site yields siteUnreachable', async () => {
+test('unreachable site yields siteUnreachable, with a video in every browser', async () => {
   const baseUrl = `http://127.0.0.1:${await closedPort()}`
   const r = await runProject(
     await demoCopy({
-      project: { browsers: ['chromium', 'webkit'], devices: ['Desktop'], baseUrl },
+      project: { browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop'], baseUrl },
     }),
   )
-  for (const browser of ['chromium', 'webkit']) {
+  for (const browser of ['chromium', 'firefox', 'webkit']) {
     expect(cell(r, 'login', browser)?.status).toBe('failed')
     expect(cell(r, 'login', browser)?.failure).toMatchObject({
       code: 'siteUnreachable',
       params: { url: `${baseUrl}/login.html` },
       stepIndex: 0,
+      video: expect.stringMatching(/\.webm$/), // every browser records its failed try
     })
   }
 })
@@ -339,15 +351,18 @@ test('missing ffmpeg is reported like a missing browser', async () => {
     )
     .join(sep)
   const partial = await mkdtemp(join(tmpdir(), 'allgreen-noffmpeg-'))
-  dirs.push(partial)
-  // junction: no admin on Windows, but it only points to a folder (the loose files are not needed)
-  for (const e of await readdir(real, { withFileTypes: true }))
-    if (e.isDirectory() && !e.name.startsWith('ffmpeg'))
-      await symlink(join(real, e.name), join(partial, e.name), 'junction')
-  const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
+  const links: string[] = []
   const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
-  process.env.PLAYWRIGHT_BROWSERS_PATH = partial
   try {
+    // junction: no admin on Windows, but it only points to a folder (the loose files are not needed)
+    for (const e of await readdir(real, { withFileTypes: true }))
+      if (e.isDirectory() && !e.name.startsWith('ffmpeg')) {
+        const link = join(partial, e.name)
+        await symlink(join(real, e.name), link, 'junction')
+        links.push(link)
+      }
+    const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
+    process.env.PLAYWRIGHT_BROWSERS_PATH = partial
     await expect(runProject(dir, { plans: ['login'] })).rejects.toMatchObject({
       name: 'BrowsersMissingError',
       browsers: ['chromium'],
@@ -355,5 +370,8 @@ test('missing ffmpeg is reported like a missing browser', async () => {
   } finally {
     if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH
     else process.env.PLAYWRIGHT_BROWSERS_PATH = saved
+    // the links only, never a recursive delete through them into the real browsers folder
+    for (const link of links) await unlink(link)
+    await rmdir(partial)
   }
 })
