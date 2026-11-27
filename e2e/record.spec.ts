@@ -1,0 +1,128 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+import { checkA11y, expect, test } from './fixtures.js'
+
+const NB = ' '
+const PASSWORD = 'allgreen-demo'
+const step = (page: Page, n: number) => page.getByRole('group', { name: `Step ${n}`, exact: true })
+const panel = (page: Page) => page.getByRole('region', { name: /^(Recording|Création en cours)$/ })
+const readPlan = async (dir: string, slug: string) =>
+  JSON.parse(await readFile(join(dir, 'allgreen', 'plans', `${slug}.json`), 'utf8'))
+
+/** Creates a plan named `name` and opens it; returns its slug. */
+async function newPlan(page: Page, url: string, name: string): Promise<string> {
+  await page.goto(url)
+  await page.getByLabel('New plan name').fill(name)
+  await page.getByRole('button', { name: 'Create plan' }).click()
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  return new URL(page.url()).pathname.split('/').pop() ?? ''
+}
+
+/** Starts a recording from the editor; resolves to the page the session drives. */
+async function record(page: Page, app: { recordingPage(): Page | undefined }): Promise<Page> {
+  await page.getByRole('button', { name: 'Record in browser' }).click()
+  await expect(panel(page).getByRole('button', { name: 'Finish' })).toBeVisible()
+  const session = app.recordingPage()
+  if (!session) throw new Error('no recording page')
+  return session
+}
+
+test('a journey clicked in the browser becomes steps of the plan', async ({ page, app }) => {
+  const slug = await newPlan(page, app.url, 'Clicked')
+  const session = await record(page, app)
+  await expect(page.getByRole('button', { name: 'Record in browser' })).toBeDisabled()
+  await expect(panel(page)).toContainText('Do your journey in the window that just opened.')
+  await expect(panel(page)).toContainText('start a run first')
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(panel(page)).toContainText('1 step added')
+  await expect(step(page, 1)).toContainText('Go to /')
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
+  await expect(step(page, 3)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(async () => (await readPlan(app.dir, slug)).steps)
+    .toEqual([
+      { action: 'goto', path: '/' },
+      { action: 'click', target: { by: 'role', role: 'link', name: 'Shop' } },
+    ])
+  await expect(page.getByRole('button', { name: 'Record in browser' })).toBeEnabled()
+})
+
+test('recorded password never reaches the page or the plan', async ({ page, app }) => {
+  const bodies: Promise<string>[] = []
+  page.on('response', (r) => {
+    if (r.url().includes('/api/recording')) bodies.push(r.text().catch(() => ''))
+  })
+  const slug = await newPlan(page, app.url, 'Sign in again')
+  const session = await record(page, app)
+  await session.goto(`${app.site}/login.html`)
+  await session.getByLabel('Password').click()
+  await session.getByLabel('Password').pressSequentially(PASSWORD)
+  await expect(panel(page)).toContainText('Fill the "Password" textbox with')
+  expect(await page.locator('body').innerText()).not.toContain(PASSWORD)
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(panel(page)).toContainText('PASSWORD')
+  await expect(panel(page).getByRole('link', { name: 'Open Secrets' })).toHaveAttribute(
+    'href',
+    '/secrets',
+  )
+  expect(await page.locator('body').innerText()).not.toContain(PASSWORD)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(async () => JSON.stringify(await readPlan(app.dir, slug)))
+    .toContain('{{PASSWORD}}')
+  expect(JSON.stringify(await readPlan(app.dir, slug))).not.toContain(PASSWORD)
+  expect(bodies.length).toBeGreaterThan(2)
+  for (const b of await Promise.all(bodies)) expect(b).not.toContain(PASSWORD)
+})
+
+test('double click is reported, not lost', async ({ page, app }) => {
+  await newPlan(page, app.url, 'Twice')
+  const session = await record(page, app)
+  await session.getByRole('link', { name: 'Shop' }).dblclick()
+  const skipped = panel(page).getByRole('list', { name: 'Not added' })
+  await expect(skipped).toContainText('Double click')
+  await expect(skipped).toContainText('“Shop”')
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(skipped).toContainText('Double click') // kept until the panel is closed
+  await panel(page).getByRole('button', { name: 'Close' }).click()
+  await expect(panel(page)).toHaveCount(0)
+})
+
+test('reload during recording shows the session', async ({ page, app }) => {
+  await newPlan(page, app.url, 'Reloaded')
+  const session = await record(page, app)
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await page.reload()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await expect(page.getByRole('button', { name: 'Record in browser' })).toBeDisabled()
+  await session.close() // closing the window ends the session like "Finish"
+  await expect(panel(page)).toContainText('1 step added')
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
+})
+
+test('the recording panel speaks plain French and is accessible', async ({ page, app }) => {
+  await newPlan(page, app.url, 'Accessible')
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  await page.getByRole('button', { name: 'Créer en cliquant' }).click()
+  const p = panel(page)
+  await expect(p.getByRole('button', { name: 'Terminer' })).toBeVisible()
+  await expect(p).toContainText(
+    'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
+  )
+  const session = app.recordingPage()
+  await session?.getByRole('link', { name: 'Shop' }).dblclick()
+  await expect(p).toContainText(`«${NB}Shop${NB}»`)
+  await checkA11y(page)
+  const text = await p.innerText()
+  expect(text).not.toMatch(/enregistr|s[ée]lecteur|selector|locator|codegen/i)
+  await p.getByRole('button', { name: 'Terminer' }).click()
+  await expect(p).toContainText('étape')
+  expect(await p.innerText()).not.toMatch(/enregistr|s[ée]lecteur|selector|locator|codegen/i)
+  await checkA11y(page)
+})

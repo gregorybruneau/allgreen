@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ARIA_ROLES, PlanSchema, type Step } from '../../core/schema.js'
 import en from '../i18n/en.js'
 import {
+  appendRecorded,
   changeAction,
   changeBy,
   emptyStep,
@@ -127,5 +128,17 @@ describe('isShown', () => {
 describe('role labels', () => {
   it('every kind of element has a plain label', () => {
     expect(Object.keys(en.roles).sort()).toEqual([...ARIA_ROLES].sort())
+  })
+})
+
+describe('appendRecorded', () => {
+  const home: Step = { action: 'goto', path: '/' }
+  it('drops the recorded start when the plan already ends there', () => {
+    expect(appendRecorded([home], [{ action: 'goto', path: '/' }, button])).toEqual([home, button])
+  })
+  it('appends everything otherwise', () => {
+    const shop: Step = { action: 'goto', path: '/shop.html' }
+    expect(appendRecorded([home], [shop, button])).toEqual([home, shop, button])
+    expect(appendRecorded([button], [home])).toEqual([button, home])
   })
 })

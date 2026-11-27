@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, expect, test, vi } from 'vitest'
 import { SecretsFileError } from '../core/secrets.js'
-import { describeWithSecrets } from './routes.js'
+import { describeError, describeWithSecrets } from './routes.js'
 
 const dirs: string[] = []
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))))
@@ -86,5 +86,28 @@ test('an unreadable secrets file is typed and names no path', async () => {
   expect(r).toEqual({
     status: 422,
     body: { error: 'secretsUnreadable', message: 'The secrets file cannot be read' },
+  })
+})
+
+test('routes map recorder errors', async () => {
+  const { RecordingInProgressError, NoRecordingError, BrowsersMissingError, RecorderLaunchError } =
+    await import('../core/recorder.js')
+  expect(describeError(new RecordingInProgressError())).toMatchObject({
+    status: 409,
+    body: { error: 'recordingInProgress' },
+  })
+  expect(describeError(new NoRecordingError())).toMatchObject({
+    status: 404,
+    body: { error: 'noRecording' },
+  })
+  expect(describeError(new BrowsersMissingError(['chromium']))).toMatchObject({
+    status: 422,
+    body: { error: 'browsersMissing', browsers: ['chromium'] },
+  })
+  const launch = new RecorderLaunchError()
+  launch.message = 'Executable failed, typed hunter2' // whatever it carries is not relayed
+  expect(describeError(launch)).toEqual({
+    status: 500,
+    body: { error: 'recorderFailedToStart', message: 'Could not open a browser window' },
   })
 })
