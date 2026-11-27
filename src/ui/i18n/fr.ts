@@ -52,8 +52,8 @@ export default {
     title: 'Création en cours',
     intro:
       'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
-    signedIn: 'Connecté avec la session du run du {date}.',
-    noSession: 'Pas de session\u00a0: lancez d’abord un run pour démarrer connecté.',
+    signedIn: 'Connecté avec la session de l’exécution du {date}.',
+    noSession: 'Pas de session\u00a0: lancez d’abord une exécution pour démarrer connecté.',
     steps: 'Étapes créées',
     none: 'Rien pour l’instant.',
     skipped: 'Non ajoutées',
@@ -70,14 +70,13 @@ export default {
     finished: 'Création terminée',
     started: 'Création commencée dans une nouvelle fenêtre.',
     added: 'Étape ajoutée\u00a0: {phrase}',
-    done: 'Aucune étape ajoutée | {n} étape ajoutée | {n} étapes ajoutées',
+    done: 'Aucune étape ajoutée. | {n} étape ajoutée. | {n} étapes ajoutées.',
     review:
       'Relisez-les ci-dessous et ajoutez les vérifications\u00a0: seules les actions sont reprises.',
     newSecrets:
       'Ce que vous avez tapé dans des champs de mot de passe est rangé en secrets\u00a0: {names}.',
     close: 'Fermer',
-    otherPlan:
-      'Une création en cliquant est en cours pour le plan «\u00a0{name}\u00a0»\u00a0: ses étapes seront ajoutées à ce plan seulement.',
+    otherPlan: 'Une création en cliquant attend dans le plan «\u00a0{name}\u00a0».',
     openPlan: 'Ouvrir «\u00a0{name}\u00a0»',
   },
   conflict: {

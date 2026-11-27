@@ -61,6 +61,8 @@ describe('convertAction', () => {
 
   it('ignores the duplicate click of an Enter submit', () => {
     expect(at(6)).toBeNull()
+    // also on a button with no visible name: nothing to skip, it was never a click
+    expect(convertAction({ ...lines[6]!, locator: lines[11]!.locator }, ctx)).toBeNull()
   })
 
   it('skips with a reason', () => {

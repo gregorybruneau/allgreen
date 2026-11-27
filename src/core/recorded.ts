@@ -100,6 +100,7 @@ export function convertAction(
   if (action.pageGuid !== ctx.mainPage) return skip('otherTab')
 
   const build = (): Step | Converted => {
+    if (action.name === 'click' && action.clickCount === 0) return null // the duplicate click of an Enter submit
     const target = action.locator ? toTarget(action.locator) : undefined
     const needTarget = action.name !== 'navigate' && action.name !== 'press'
     if (action.locator && !target) return skip('unnamedElement')
@@ -114,7 +115,6 @@ export function convertAction(
         return { action: 'goto', path: u.pathname + u.search + u.hash }
       }
       case 'click':
-        if (action.clickCount === 0) return null
         if ((action.clickCount ?? 1) >= 2) return skip('doubleClick')
         if (action.button !== 'left' || action.modifiers) return skip('otherButton')
         return { action: 'click', target: target! }

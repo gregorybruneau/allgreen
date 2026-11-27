@@ -9,17 +9,16 @@ type RecordingContext = {
     params: { language: 'jsonl' },
     sink: { actionAdded: Sink; actionUpdated: Sink; signalAdded: Sink },
   ): Promise<void>
-  _stopRecording(): Promise<void>
 }
 
 /**
  * Starts Playwright's recorder on `context`, reporting each action (`added`, or `updated` when it replaces the
- * previous one) to `on`; resolves to the function that stops it. The only module that knows this internal API.
+ * previous one) to `on`; it stops with the context. The only module that knows this internal API.
  */
 export async function startRecording(
   context: BrowserContext,
   on: (kind: 'added' | 'updated', page: Page, action: RecordedAction) => void,
-): Promise<() => Promise<void>> {
+): Promise<void> {
   const ctx = context as unknown as RecordingContext
   const sink =
     (kind: 'added' | 'updated'): Sink =>
@@ -29,5 +28,4 @@ export async function startRecording(
     { language: 'jsonl' },
     { actionAdded: sink('added'), actionUpdated: sink('updated'), signalAdded: () => {} },
   )
-  return () => ctx._stopRecording()
 }

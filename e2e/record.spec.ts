@@ -37,7 +37,7 @@ test('a journey clicked in the browser becomes steps of the plan', async ({ page
   await session.getByRole('link', { name: 'Shop' }).click()
   await expect(panel(page)).toContainText('Click the "Shop" link')
   await panel(page).getByRole('button', { name: 'Finish' }).click()
-  await expect(panel(page)).toContainText('1 step added')
+  await expect(panel(page)).toContainText('1 step added. Check them below')
   await expect(step(page, 1)).toContainText('Go to /')
   await expect(step(page, 2)).toContainText('Click the "Shop" link')
   await expect(step(page, 3)).toHaveCount(0)
@@ -135,7 +135,7 @@ test('a recording belongs to the plan that started it', async ({ page, app }) =>
   await page.getByRole('link', { name: 'All plans' }).click()
   await session.close()
   await page.getByRole('link', { name: 'Place an order', exact: true }).click()
-  const other = page.getByText('A recording is in progress for the plan “Owner”')
+  const other = page.getByText('Steps recorded for the plan “Owner” are waiting there.')
   await expect(other).toBeVisible()
   await expect(page.getByRole('button', { name: 'Record in browser' })).toBeDisabled()
   await expect(page.getByRole('group', { name: /^Step \d+$/ })).toHaveCount(4) // nothing appended here
@@ -176,4 +176,23 @@ test('steps finished while the editor was away are appended when it comes back',
   await page.reload() // acknowledged: not appended a second time
   await expect(step(page, 1)).toContainText('Go to /')
   await expect(step(page, 2)).toHaveCount(0)
+})
+
+test('a failed finish of a session ended while away can be retried', async ({ page, app }) => {
+  await newPlan(page, app.url, 'Retry')
+  const session = await record(page, app)
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await page.getByRole('link', { name: 'All plans' }).click()
+  await session.close()
+  await page.route(
+    '**/api/recording/finish',
+    (route) => route.fulfill({ status: 500, json: { error: 'internal', message: 'boom' } }),
+    { times: 1 },
+  )
+  await page.getByRole('link', { name: 'Retry', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'boom' })).toBeVisible()
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(panel(page)).toContainText('1 step added')
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
 })

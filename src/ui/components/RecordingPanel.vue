@@ -14,9 +14,7 @@ import { inspection } from '../project.js'
 type Finished = RecordingView & { newSecrets: string[]; plan: string }
 /** `GET /api/recording`: the session (or its waiting result) with the plan that owns it, or nothing. */
 type Polled =
-  | (RecordingView & { status: 'recording'; plan: string })
-  | { status: 'finished'; plan: string }
-  | { status: 'idle' }
+  (RecordingView & { plan: string }) | { status: 'finished'; plan: string } | { status: 'idle' }
 const props = defineProps<{ slug: string; steps: Step[] }>()
 const emit = defineEmits<{ add: [steps: Step[], newSecrets: string[]] }>()
 const i18n = useI18n()
@@ -63,7 +61,11 @@ function show(v: Polled) {
     if (other.value) timer = setTimeout(poll, 1000)
     return
   }
-  if (v.status === 'finished') return finish() // the window was closed, or a result is waiting for this plan
+  if (v.status === 'finished') {
+    // the window was closed, or a result is waiting for this plan; shown, a failed finish keeps "Finish" to retry
+    if ('steps' in v) view.value = v
+    return finish()
+  }
   const added = known === undefined ? [] : v.steps.slice(known)
   if (added.length)
     said.value = added.map((s) => t('recording.added', { phrase: phrase(s) })).join(' ')

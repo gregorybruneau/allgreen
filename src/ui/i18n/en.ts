@@ -64,12 +64,11 @@ export default {
     finished: 'Recording finished',
     started: 'Recording started in a new window.',
     added: 'Step added: {phrase}',
-    done: 'No step added | {n} step added | {n} steps added',
+    done: 'No step added. | {n} step added. | {n} steps added.',
     review: 'Check them below and add the checks: only actions are recorded.',
     newSecrets: 'What you typed in password fields is kept as secrets: {names}.',
     close: 'Close',
-    otherPlan:
-      'A recording is in progress for the plan “{name}”: its steps will be added there only.',
+    otherPlan: 'Steps recorded for the plan “{name}” are waiting there.',
     openPlan: 'Open “{name}”',
   },
   conflict: {
