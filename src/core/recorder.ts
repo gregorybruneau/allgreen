@@ -57,6 +57,14 @@ export class RecorderLaunchError extends Error {
   }
 }
 
+/** The start path resolves to a page outside the project's site (`//host`, or `/\t/host` once the URL parser drops the tab). */
+export class OffSitePathError extends Error {
+  constructor() {
+    super("The page must be on the project's site")
+    this.name = 'OffSitePathError'
+  }
+}
+
 const MASK = '••••'
 const AUTH_ID = projectId('chromium', 'Desktop')
 
@@ -137,6 +145,9 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
       session = s
       try {
         const { project } = await loadProject(dir)
+        const origin = new URL(project.baseUrl).origin
+        const url = new URL(path, project.baseUrl)
+        if (url.origin !== origin) throw new OffSitePathError()
         const secrets = await loadSecrets(dir)
         let storageState: string | undefined
         if (project.loginPlan)
@@ -158,6 +169,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
               httpCredentials: {
                 username: project.basicAuth.username,
                 password: secrets[project.basicAuth.passwordSecret] ?? '',
+                origin, // never sent to another site the page links to
               },
             }),
             ...(storageState && { storageState }),
@@ -190,7 +202,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
             }),
           )
           s.page = await context.newPage()
-          await s.page.goto(new URL(path, project.baseUrl).href)
+          await s.page.goto(url.href)
         } catch (e) {
           if (e instanceof Error && e.message.includes("Executable doesn't exist"))
             throw new BrowsersMissingError(['chromium'])

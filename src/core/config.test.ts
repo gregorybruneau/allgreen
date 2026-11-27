@@ -70,7 +70,7 @@ describe('config', () => {
   it('reads basic auth password from the environment', () => {
     const src = cfg({ ...base, basicAuth: { username: 'u"x', passwordSecret: 'PW' } })
     expect(src).toContain(
-      'httpCredentials: { username: "u\\"x", password: process.env["ALLGREEN_PW"] ?? "" }',
+      'httpCredentials: { username: "u\\"x", password: process.env["ALLGREEN_PW"] ?? "", origin: "https://x.test" }',
     )
   })
   it('quotes the basic auth secret name even if a project bypassed the schema', () => {

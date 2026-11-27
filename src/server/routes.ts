@@ -16,6 +16,7 @@ import {
 import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
 import {
   NoRecordingError,
+  OffSitePathError,
   RecorderLaunchError,
   RecordingInProgressError,
   type Recorder,
@@ -58,6 +59,7 @@ export function describeError(e: unknown): {
   if (e instanceof RunInProgressError) return r(409, 'runInProgress', { runId: e.runId })
   if (e instanceof RecordingInProgressError) return r(409, 'recordingInProgress')
   if (e instanceof NoRecordingError) return r(404, 'noRecording')
+  if (e instanceof OffSitePathError) return r(422, 'offSitePath')
   if (e instanceof RecorderLaunchError)
     return {
       status: 500,

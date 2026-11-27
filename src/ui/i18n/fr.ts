@@ -42,6 +42,8 @@ export default {
     noRecording: 'Cette création en cliquant est déjà terminée. Rechargez la page.',
     recorderFailedToStart:
       'Allgreen n’a pas pu ouvrir de fenêtre de navigateur sur votre site. Vérifiez l’adresse du site dans la page Projet, puis réessayez.',
+    offSitePath:
+      'Cette page n’est pas sur le site du projet. Commencez le plan par une page de ce site, puis réessayez.',
     internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
     field: 'Ce réglage n’est pas valide\u00a0: {field}.',
   },

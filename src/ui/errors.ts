@@ -21,6 +21,7 @@ const CODES: Record<string, string> = {
   recordingInProgress: 'errors.recordingInProgress',
   noRecording: 'errors.noRecording',
   recorderFailedToStart: 'errors.recorderFailedToStart',
+  offSitePath: 'errors.offSitePath',
 }
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */

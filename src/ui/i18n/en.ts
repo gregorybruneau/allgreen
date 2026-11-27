@@ -37,6 +37,8 @@ export default {
     noRecording: 'This recording has already ended. Reload the page.',
     recorderFailedToStart:
       'Allgreen could not open a browser window on your site. Check the site address on the Project page, then try again.',
+    offSitePath:
+      'This page is not on the project’s site. Start the plan on a page of that site, then try again.',
     internal: 'Allgreen hit an unexpected problem: {message}',
     field: 'This setting is not valid: {field}.',
   },

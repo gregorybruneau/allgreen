@@ -95,7 +95,7 @@ export function compileConfig(input: {
   }
   const auth = project.basicAuth
     ? [
-        `    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "" },`,
+        `    httpCredentials: { username: ${J(project.basicAuth.username)}, password: process.env[${J(`ALLGREEN_${project.basicAuth.passwordSecret}`)}] ?? "", origin: ${J(new URL(project.baseUrl).origin)} },`,
       ]
     : []
   return [

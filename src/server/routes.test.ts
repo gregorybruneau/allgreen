@@ -90,8 +90,17 @@ test('an unreadable secrets file is typed and names no path', async () => {
 })
 
 test('routes map recorder errors', async () => {
-  const { RecordingInProgressError, NoRecordingError, BrowsersMissingError, RecorderLaunchError } =
-    await import('../core/recorder.js')
+  const {
+    RecordingInProgressError,
+    NoRecordingError,
+    BrowsersMissingError,
+    RecorderLaunchError,
+    OffSitePathError,
+  } = await import('../core/recorder.js')
+  expect(describeError(new OffSitePathError())).toEqual({
+    status: 422,
+    body: { error: 'offSitePath', message: "The page must be on the project's site" },
+  })
   expect(describeError(new RecordingInProgressError())).toMatchObject({
     status: 409,
     body: { error: 'recordingInProgress' },

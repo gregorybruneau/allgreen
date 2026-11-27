@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
-import { createRecorder, RecordingInProgressError, type Recorder } from '../src/core/recorder.js'
+import {
+  createRecorder,
+  OffSitePathError,
+  RecordingInProgressError,
+  type Recorder,
+} from '../src/core/recorder.js'
 import { StepSchema } from '../src/core/schema.js'
 import { loadSecrets, SecretsFileError } from '../src/core/secrets.js'
 import { serveDemo } from './helpers/serve-demo.js'
@@ -291,4 +296,12 @@ test('a field marked as a password by autocomplete is a secret; a plain field af
     { action: 'fill', value: '{{PASSWORD}}' },
     { action: 'fill', value: 'me@example.com' },
   ])
+})
+
+test('a path that resolves to another site is refused before any browser opens', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  for (const path of ['/\t/evil.example', '/\n/evil.example', '//evil.example'])
+    await expect(recorder.start(dir, { path })).rejects.toBeInstanceOf(OffSitePathError)
+  expect(recorder.view()).toBeNull()
 })
