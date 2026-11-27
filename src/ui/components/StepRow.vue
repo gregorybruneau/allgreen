@@ -43,7 +43,8 @@ const phrase = computed(() => stepPhrase(step.value, locale.value as Locale))
 const errors = computed(() =>
   Object.fromEntries(
     [...props.issues].reverse().map(({ field }) => {
-      const key = `plan.invalid.${field.split('.').pop()}`
+      // a step's own `name` is a screenshot's (a target's is `target.name`)
+      const key = `plan.invalid.${field === 'name' ? 'shotName' : field.split('.').pop()}`
       return [field, te(key) ? t(key) : t('errors.invalid')]
     }),
   ),
@@ -169,6 +170,14 @@ function pressIn(on: boolean) {
         :error="errors.text"
       >
         <UInput v-model="step.text" class="w-full" autocomplete="off" />
+      </UFormField>
+      <UFormField
+        v-if="step.action === 'screenshot'"
+        :label="t('plan.shotName')"
+        :help="t('plan.shotNameHelp')"
+        :error="errors.name"
+      >
+        <UInput v-model="step.name" class="w-full" maxlength="80" autocomplete="off" />
       </UFormField>
     </div>
   </fieldset>

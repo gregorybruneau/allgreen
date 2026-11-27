@@ -6,8 +6,10 @@ import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
+import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
 import { errorText } from '../errors.js'
+import { groupCaptures } from '../lib/captures.js'
 import { columnLabel, planCounts, toGrid, type Grid } from '../lib/grid.js'
 import { inspection } from '../project.js'
 
@@ -91,15 +93,15 @@ const plans = computed(() =>
   ),
 )
 const done = computed(() => (run.value?.status === 'done' ? run.value : undefined))
+const planNames = computed(() =>
+  Object.fromEntries(Object.entries(plans.value).map(([s, p]) => [s, p.name])),
+)
 const grid = computed(() =>
   done.value
-    ? toGrid(
-        done.value,
-        Object.fromEntries(Object.entries(plans.value).map(([s, p]) => [s, p.name])),
-        inspection.value?.project ?? undefined,
-      )
+    ? toGrid(done.value, planNames.value, inspection.value?.project ?? undefined)
     : undefined,
 )
+const captures = computed(() => (done.value ? groupCaptures(done.value, planNames.value) : []))
 const counts = computed(() => grid.value && planCounts(grid.value))
 const headline = computed(() => {
   if (!done.value || !counts.value) return ''
@@ -223,6 +225,7 @@ const step = computed(() => {
       <li v-if="done.summary.notApplicable">{{ t('report.na') }}</li>
       <li>{{ t('report.limits') }}</li>
     </ul>
+    <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
     <FailureDetail
       v-if="picked"
       v-model:open="detailOpen"

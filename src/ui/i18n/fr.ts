@@ -120,6 +120,8 @@ export default {
       notApplicable: '{n} résultat N/A | {n} résultats N/A',
     },
     grid: 'Résultats par plan, navigateur et appareil',
+    captures: 'Captures',
+    newTab: '(s’ouvre dans un nouvel onglet)',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
     na: 'N/A\u00a0: Firefox n’émule pas les mobiles.',
@@ -145,6 +147,8 @@ export default {
     traceWarning:
       'La trace contient tout ce qui a été saisi pendant l’exécution, mots de passe compris\u00a0: ne la partagez qu’avec une personne de confiance.',
     traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
+    video: 'Vidéo de l’essai en échec',
+    downloadVideo: 'Télécharger la vidéo',
   },
   plans: {
     title: 'Plans',
@@ -214,6 +218,8 @@ export default {
     ms: 'Millisecondes',
     msHelp: '1000 = 1 seconde, 30000 au plus',
     title: 'Titre de la page',
+    shotName: 'Nom de la capture',
+    shotNameHelp: 'Pour la retrouver dans le rapport, par exemple Panier rempli',
     leaveTitle: 'Quitter sans enregistrer\u00a0?',
     leaveText: 'Vos modifications de ce plan seront perdues.',
     stay: 'Rester',
@@ -231,6 +237,7 @@ export default {
       ms: 'Saisissez un nombre entier de 1 à 30000.',
       nth: 'Saisissez 1 ou plus, ou laissez vide.',
       option: 'Saisissez le choix à sélectionner.',
+      shotName: 'Saisissez un nom de 1 à 80 caractères.',
       secret: 'Choisissez un secret, ou désactivez «\u00a0Utiliser un secret\u00a0».',
       other: 'Ce réglage n’est pas valide.',
       badSecret:
@@ -245,6 +252,7 @@ export default {
     check: 'Cocher / décocher',
     press: 'Appuyer sur une touche',
     wait: 'Attendre',
+    screenshot: 'Prendre une capture',
     expectVisible: 'Vérifier que … est visible',
     expectHidden: 'Vérifier que … n’est pas visible',
     expectUrl: 'Vérifier l’adresse',

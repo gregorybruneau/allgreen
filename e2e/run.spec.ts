@@ -20,6 +20,10 @@ test.describe('with the demo secrets', () => {
 
   test('running everything on the full demo matrix answers all green', async ({ page, app }) => {
     test.setTimeout(RUN + 60_000)
+    const file = join(app.dir, 'allgreen', 'plans', 'add-to-cart.json')
+    const plan = JSON.parse(await readFile(file, 'utf8'))
+    plan.steps.push({ action: 'screenshot', name: 'Full cart' })
+    await writeFile(file, JSON.stringify(plan))
     await page.goto(app.url)
     await page.getByRole('button', { name: 'Run all' }).click()
     await expect(page).toHaveURL(/\/runs\/[^/]+$/)
@@ -43,6 +47,17 @@ test.describe('with the demo secrets', () => {
     )
     await expect(page.getByText('Firefox does not emulate mobiles').first()).toBeAttached()
     await expect(page.getByText('iPhone = emulation')).toBeVisible()
+    // one image per column where the plan ran (Firefox · iPhone 15 is N/A)
+    const captures = page.getByRole('region', { name: 'Captures' })
+    await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
+    const shots = captures.getByRole('img')
+    await expect(shots).toHaveCount(5)
+    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Desktop')
+    await expect(captures.getByRole('link').first()).toHaveAttribute('target', '_blank')
+    for (const shot of await shots.all())
+      await expect
+        .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+        .toBeGreaterThan(0)
     await checkA11y(page)
   })
 
@@ -60,6 +75,7 @@ test.describe('with the demo secrets', () => {
     const file = join(app.dir, 'allgreen', 'plans', 'add-to-cart.json')
     const plan = JSON.parse(await readFile(file, 'utf8'))
     delete plan.steps[2].target.within
+    plan.steps.splice(2, 0, { action: 'screenshot', name: 'Boutique' }) // taken before the failure
     await writeFile(file, JSON.stringify(plan))
 
     await page.getByRole('combobox', { name: 'Language' }).click()
@@ -89,10 +105,19 @@ test.describe('with the demo secrets', () => {
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
     await expect(detail).toContainText('npx playwright show-trace')
     await expect(detail).toContainText('mots de passe compris')
+    const video = detail.getByLabel('Vidéo de l’essai en échec')
+    await expect(video).toHaveAttribute('controls')
+    await expect(video).toHaveAttribute('preload', 'metadata')
+    await expect(detail.getByRole('link', { name: 'Télécharger la vidéo' })).toHaveAttribute(
+      'download',
+      /.webm$/,
+    )
     await checkA11y(page)
     await page.keyboard.press('Escape')
     await expect(detail).toBeHidden()
     await expect(failed).toBeFocused()
+    const captures = page.getByRole('region', { name: 'Captures' })
+    await expect(captures.getByRole('img', { name: 'Boutique — Chromium · Desktop' })).toBeVisible()
 
     await page.setViewportSize({ width: 390, height: 844 })
     const overflow = await page.evaluate(

@@ -372,6 +372,44 @@ test('a full run goes from running to done, and serves failure screenshots', asy
   })
 })
 
+test('serves captures and videos named by the report only', async () => {
+  const dir = await demoCopy({
+    plans: {
+      shot: {
+        steps: [
+          { action: 'goto', path: '/shop.html' },
+          { action: 'screenshot', name: 'Shop' },
+          { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+        ],
+      },
+    },
+  })
+  const { call } = await serve(dir)
+  const good = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['add-to-cart'] } })
+  await settle(call, good.body.id)
+  const bad = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['shot'] } })
+  const failed = (await settle(call, bad.body.id)).body
+  const cell = failed.cells.find((c: { plan: string }) => c.plan === 'shot')
+  const capture: string = cell.captures[0].path
+  const video: string = cell.failure.video
+  const files = `/api/runs/${bad.body.id}/files`
+  const png = await call('GET', `${files}/${capture}`)
+  expect(png.status).toBe(200)
+  expect(png.headers['content-type']).toBe('image/png')
+  const webm = await call('GET', `${files}/${video}`)
+  expect(webm.status).toBe(200)
+  expect(webm.headers['content-type']).toBe('video/webm')
+  const auth = await readdir(join(dir, '.allgreen', 'runs', bad.body.id, 'auth'))
+  for (const path of [
+    `${files}/auth/${auth[0]}`,
+    `${files}/${capture.replace(/[^/]+$/, 'other.png')}`, // a file the report does not name
+    `${files}/../${bad.body.id}/${capture}`,
+    `${files}/${capture.split('/')[0]}/../../${bad.body.id}/${capture}`,
+    `/api/runs/${good.body.id}/files/${capture}`, // named by another run's report only
+  ])
+    expect((await call('GET', path)).status, path).toBe(404)
+})
+
 test('a finished recording is kept for its plan until that plan acknowledges it', async () => {
   const dir = await demoCopy()
   const { call, recordingPage } = await serve(dir)

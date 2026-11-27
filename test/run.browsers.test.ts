@@ -314,8 +314,10 @@ test('missing ffmpeg is reported like a missing browser', async () => {
     .join(sep)
   const partial = await mkdtemp(join(tmpdir(), 'allgreen-noffmpeg-'))
   dirs.push(partial)
-  for (const e of await readdir(real))
-    if (!e.startsWith('ffmpeg')) await symlink(join(real, e), join(partial, e), 'junction') // junction: no admin on Windows
+  // junction: no admin on Windows, but it only points to a folder (the loose files are not needed)
+  for (const e of await readdir(real, { withFileTypes: true }))
+    if (e.isDirectory() && !e.name.startsWith('ffmpeg'))
+      await symlink(join(real, e.name), join(partial, e.name), 'junction')
   const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
   const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
   process.env.PLAYWRIGHT_BROWSERS_PATH = partial

@@ -110,6 +110,8 @@ export default {
       notApplicable: '{n} result N/A | {n} results N/A',
     },
     grid: 'Results by plan, browser and device',
+    captures: 'Captures',
+    newTab: '(opens in a new tab)',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
     na: 'N/A: Firefox does not emulate mobiles.',
@@ -135,6 +137,8 @@ export default {
     traceWarning:
       'The trace holds everything typed during the run, passwords included: share it only with someone you trust.',
     traceHelp: 'For a developer, to replay the run step by step:',
+    video: 'Video of the failed try',
+    downloadVideo: 'Download the video',
   },
   plans: {
     title: 'Plans',
@@ -201,6 +205,8 @@ export default {
     ms: 'Milliseconds',
     msHelp: '1000 = 1 second, at most 30000',
     title: 'Page title',
+    shotName: 'Screenshot name',
+    shotNameHelp: 'To find it in the report, for example Full cart',
     leaveTitle: 'Leave without saving?',
     leaveText: 'Your changes to this plan will be lost.',
     stay: 'Stay',
@@ -218,6 +224,7 @@ export default {
       ms: 'Enter a whole number from 1 to 30000.',
       nth: 'Enter 1 or more, or leave empty.',
       option: 'Enter the choice to pick.',
+      shotName: 'Enter a name of 1 to 80 characters.',
       secret: 'Choose a secret, or turn off “Use a secret”.',
       other: 'This setting is not valid.',
       badSecret:
@@ -232,6 +239,7 @@ export default {
     check: 'Tick / untick',
     press: 'Press a key',
     wait: 'Wait',
+    screenshot: 'Take a screenshot',
     expectVisible: 'Check that … is visible',
     expectHidden: 'Check that … is not visible',
     expectUrl: 'Check the address',
