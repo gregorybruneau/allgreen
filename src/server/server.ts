@@ -1,6 +1,8 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { describeWithSecrets, handleApi } from './routes.js'
+import type { Page } from '@playwright/test'
+import { createRecorder } from '../core/recorder.js'
+import { describeWithSecrets, handleApi, type Recording } from './routes.js'
 import { runRegistry } from './runs.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -16,14 +18,23 @@ const listen = (server: Server, port: number) =>
 
 /**
  * Serves the JSON API over the project in `dir` and the built UI in `uiDir`, on 127.0.0.1 only. Port 4747 by default,
- * any free port if taken. `url` carries the session token the UI needs.
+ * any free port if taken. `url` carries the session token the UI needs. `recorder.headless` hides the recording
+ * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser.
  */
 export async function startServer(opts: {
   dir: string
   port?: number
   uiDir: string
-}): Promise<{ url: string; token: string; close(): Promise<void> }> {
+  recorder?: { headless: boolean }
+}): Promise<{
+  url: string
+  token: string
+  recordingPage(): Page | undefined
+  close(): Promise<void>
+}> {
   const token = newToken()
+  const recorder = createRecorder(opts.recorder)
+  const recording: Recording = { recorder }
   const runs = runRegistry(opts.dir, async (e) => (await describeWithSecrets(opts.dir, e)).body)
   let port = 0
   const server = createServer((req, res) => {
@@ -43,7 +54,7 @@ export async function startServer(opts: {
         return
       }
       const handled = pathname.startsWith('/api/')
-        ? handleApi({ dir: opts.dir, runs }, req, res, pathname)
+        ? handleApi({ dir: opts.dir, runs, recording }, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)
       handled.then(() => done(), done)
     } catch (e) {
@@ -60,10 +71,13 @@ export async function startServer(opts: {
   return {
     url: `http://127.0.0.1:${port}/?token=${token}`,
     token,
-    close: () =>
-      new Promise<void>((resolve, reject) => {
+    recordingPage: () => recorder.page(),
+    close: async () => {
+      await recorder.close()
+      await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))
         server.closeAllConnections()
-      }),
+      })
+    },
   }
 }

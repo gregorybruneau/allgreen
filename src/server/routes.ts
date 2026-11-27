@@ -14,6 +14,13 @@ import {
   VersionConflictError,
 } from '../core/project-write.js'
 import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
+import {
+  NoRecordingError,
+  OffSitePathError,
+  RecorderLaunchError,
+  RecordingInProgressError,
+  type Recorder,
+} from '../core/recorder.js'
 import { BrowsersMissingError, MissingSecretsError, RUN_ID } from '../core/run.js'
 import { readRun } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
@@ -50,6 +57,14 @@ export function describeError(e: unknown): {
   if (e instanceof HttpError) return r(e.status, e.code)
   if (e instanceof VersionConflictError) return r(409, 'conflict', { file: e.file })
   if (e instanceof RunInProgressError) return r(409, 'runInProgress', { runId: e.runId })
+  if (e instanceof RecordingInProgressError) return r(409, 'recordingInProgress')
+  if (e instanceof NoRecordingError) return r(404, 'noRecording')
+  if (e instanceof OffSitePathError) return r(422, 'offSitePath')
+  if (e instanceof RecorderLaunchError)
+    return {
+      status: 500,
+      body: { error: 'recorderFailedToStart', message: 'Could not open a browser window' },
+    }
   if (e instanceof ProjectFileError) return r(422, 'invalid', fileError(e))
   if (e instanceof ProjectLoadError) return r(422, 'invalid', { errors: e.errors.map(fileError) })
   if (e instanceof ZodError)
@@ -57,7 +72,7 @@ export function describeError(e: unknown): {
       issues: e.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     })
   if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
-  if (e instanceof BrowsersMissingError) return r(500, 'browsersMissing', { browsers: e.browsers })
+  if (e instanceof BrowsersMissingError) return r(422, 'browsersMissing', { browsers: e.browsers })
   if (e instanceof SecretsFileError)
     return {
       status: 422,
@@ -121,7 +136,17 @@ function str(body: Record<string, unknown>, key: string): string {
   return v
 }
 
-type Ctx = { dir: string; runs: ReturnType<typeof runRegistry> }
+/**
+ * The server's recording: the recorder, the plan (slug) that owns its session, and the last finished result, kept
+ * until that plan's editor acknowledges it has appended the steps (or the next start).
+ */
+export type Recording = {
+  recorder: Recorder
+  plan?: string
+  result?: Awaited<ReturnType<Recorder['finish']>> & { plan: string }
+}
+
+type Ctx = { dir: string; runs: ReturnType<typeof runRegistry>; recording: Recording }
 type Reply = { status?: number; body?: unknown } | 'sent'
 type Route = [
   method: string,
@@ -197,8 +222,11 @@ const routes: Route[] = [
   [
     'DELETE',
     /^\/api\/plans\/([^/]+)$/,
-    async ({ dir }, [slug]) => {
+    async ({ dir, recording }, [slug]) => {
       await deletePlan(dir, slug ?? '')
+      // a recording for a deleted plan has no editor left to collect it: it would block every other plan
+      if (recording.result?.plan === slug) recording.result = undefined
+      if (recording.plan === slug && recording.recorder.view()) await recording.recorder.close()
       return { status: 204 }
     },
   ],
@@ -225,6 +253,56 @@ const routes: Route[] = [
       )
         throw new HttpError(400, 'badRequest', '"plans" must be a list of plan names')
       return { body: { id: await runs.start({ plans, locale }) } }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/recording$/,
+    async ({ dir, recording }, _, body) => {
+      const b = await body()
+      const path = str(b, 'path')
+      const plan = str(b, 'plan')
+      // a page of the project's site only: `//host` or `\\host` would leave it
+      if (!/^\/(?![/\\])/.test(path))
+        throw new HttpError(400, 'badRequest', '"path" must start with a single /')
+      if (recording.recorder.view()) throw new RecordingInProgressError()
+      const before = { plan: recording.plan, result: recording.result }
+      Object.assign(recording, { plan, result: undefined }) // set before the launch: a poll meanwhile names its plan
+      try {
+        return { body: { ...(await recording.recorder.start(dir, { path })), plan } }
+      } catch (e) {
+        Object.assign(recording, before)
+        throw e
+      }
+    },
+  ],
+  [
+    'GET',
+    /^\/api\/recording$/,
+    async ({ recording: { recorder, plan, result } }) => {
+      const view = recorder.view()
+      if (view) return { body: { ...view, plan } }
+      // values only come from "finish": here just whose result is waiting
+      return { body: result ? { status: 'finished', plan: result.plan } : { status: 'idle' } }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/recording\/finish$/,
+    async ({ dir, recording }) => {
+      // a repeated finish (lost answer, page left meanwhile) gets the same result
+      if (!recording.recorder.view() && recording.result) return { body: recording.result }
+      const r = await recording.recorder.finish(dir)
+      recording.result = { ...r, plan: recording.plan ?? '' }
+      return { body: recording.result }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/recording\/ack$/,
+    async ({ recording }, _, body) => {
+      if (recording.result?.plan === str(await body(), 'plan')) recording.result = undefined
+      return { status: 204 }
     },
   ],
   ['GET', /^\/api\/runs$/, async ({ runs }) => ({ body: await runs.list() })],

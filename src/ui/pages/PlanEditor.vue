@@ -7,6 +7,7 @@ import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.j
 import { api, ApiError } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
+import RecordingPanel from '../components/RecordingPanel.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
 import StepRow from '../components/StepRow.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
@@ -173,6 +174,19 @@ function add() {
   return focusIn(id, 'button[role="combobox"]')
 }
 
+/** Steps from a recording, appended unsaved; their new secrets join the pickers. */
+function addRecorded(steps: Step[], newSecrets: string[]) {
+  rows.value.push(
+    ...steps.map((step) => ({
+      id: nextId++,
+      step,
+      secret: secretRefName(stepValue(step) ?? '') !== undefined,
+    })),
+  )
+  issues.value = []
+  secretNames.value = [...new Set([...secretNames.value, ...newSecrets])].sort()
+}
+
 const { asking, answer } = useLeaveGuard(dirty)
 </script>
 
@@ -226,6 +240,13 @@ const { asking, answer } = useLeaveGuard(dirty)
       >
         {{ t('plan.add') }}
       </UButton>
+      <RecordingPanel
+        :key="slug"
+        class="mt-4"
+        :slug="slug"
+        :steps="plan.steps"
+        @add="addRecorded"
+      />
     </section>
     <UAlert
       v-if="failure || others.length"

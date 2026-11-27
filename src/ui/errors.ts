@@ -18,6 +18,10 @@ const CODES: Record<string, string> = {
   conflict: 'conflict.text',
   invalid: 'errors.invalid',
   secretsUnreadable: 'errors.secretsUnreadable',
+  recordingInProgress: 'errors.recordingInProgress',
+  noRecording: 'errors.noRecording',
+  recorderFailedToStart: 'errors.recorderFailedToStart',
+  offSitePath: 'errors.offSitePath',
 }
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */

@@ -39,6 +39,12 @@ A plan is a JSON file in `allgreen/plans/`, for example:
 }
 ```
 
+### Record in browser
+
+In the plan editor, "Record in browser" (French: « Créer en cliquant ») opens a Chromium window on your site, at the page where the plan last went. Each click, typed text, choice in a list, ticked box or key press becomes a step, listed live in the editor; "Finish" (or closing the window) adds them to the open plan, unsaved, for you to review. If the project has a login plan, the window starts signed in with the session of the last run that saved one.
+
+Limits: Chromium only, at the Desktop size. It records actions, not checks: add the checks in the editor afterwards. An action it cannot turn into a step (a double click, another tab, another site, an element with no visible name) is listed with the reason, never dropped silently. Text typed in a password field is stored as a secret (on the Secrets page) and the plan only references it as `{{NAME}}`. One recording at a time.
+
 ## Secrets
 
 Secret values live in `allgreen/secrets.local.json`, which is git-ignored and created by `init`. Plans reference them as `{{NAME}}`. Exported tests read `ALLGREEN_<NAME>` environment variables instead.

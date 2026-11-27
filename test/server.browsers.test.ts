@@ -62,7 +62,7 @@ type Res = { status: number; headers: Record<string, string | string[] | undefin
 
 /** Starts a server on a free port; `call` sends a raw request (no client-side URL normalisation, any Host). */
 async function serve(dir: string, port = 0) {
-  const s = await startServer({ dir, port, uiDir })
+  const s = await startServer({ dir, port, uiDir, recorder: { headless: true } })
   closers.push(s.close)
   const { port: bound } = new URL(s.url)
   const call = (
@@ -370,4 +370,48 @@ test('a full run goes from running to done, and serves failure screenshots', asy
   expect((await call('GET', '/api/runs/2020-01-01T00-00-00-000Z')).body).toEqual({
     status: 'interrupted',
   })
+})
+
+test('a finished recording is kept for its plan until that plan acknowledges it', async () => {
+  const dir = await demoCopy()
+  const { call, recordingPage } = await serve(dir)
+  const start = await call('POST', '/api/recording', { body: { path: '/', plan: 'checkout' } })
+  expect(start.body).toMatchObject({ status: 'recording', plan: 'checkout' })
+  expect((await call('POST', '/api/recording', { body: { path: '/', plan: 'x' } })).status).toBe(
+    409,
+  )
+  expect((await call('GET', '/api/recording')).body.plan).toBe('checkout')
+  await recordingPage()?.getByRole('link', { name: 'Shop' }).click()
+  await expect.poll(async () => (await call('GET', '/api/recording')).body.steps?.length).toBe(2)
+  const first = await call('POST', '/api/recording/finish')
+  expect(first.body).toMatchObject({
+    plan: 'checkout',
+    steps: [{ action: 'goto' }, { action: 'click' }],
+  })
+  // the answer may never reach the editor: the result waits, and a second finish gets it again
+  expect((await call('GET', '/api/recording')).body).toEqual({
+    status: 'finished',
+    plan: 'checkout',
+  })
+  expect((await call('POST', '/api/recording/finish')).body).toEqual(first.body)
+  expect((await call('POST', '/api/recording/ack', { body: { plan: 'other' } })).status).toBe(204)
+  expect((await call('GET', '/api/recording')).body.status).toBe('finished')
+  await call('POST', '/api/recording/ack', { body: { plan: 'checkout' } })
+  expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
+  expect((await call('POST', '/api/recording/finish')).body.error).toBe('noRecording')
+})
+
+test('deleting a plan drops its recording, so another plan can record', async () => {
+  const dir = await demoCopy()
+  const { call } = await serve(dir)
+  await call('POST', '/api/recording', { body: { path: '/', plan: 'add-to-cart' } })
+  expect((await call('POST', '/api/recording/finish')).body.plan).toBe('add-to-cart')
+  expect((await call('DELETE', '/api/plans/add-to-cart')).status).toBe(204)
+  expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
+  // a session still open for a deleted plan is closed too
+  await call('POST', '/api/recording', { body: { path: '/', plan: 'checkout' } })
+  expect((await call('DELETE', '/api/plans/checkout')).status).toBe(204)
+  expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
+  const next = await call('POST', '/api/recording', { body: { path: '/', plan: 'login' } })
+  expect(next.body).toMatchObject({ status: 'recording', plan: 'login' })
 })

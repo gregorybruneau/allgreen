@@ -19,6 +19,7 @@ describe('errorText', () => {
     ['unsupportedMediaType', 'could not understand'],
     ['runInProgress', 'already in progress'],
     ['invalid', 'not valid'],
+    ['offSitePath', 'not on the project’s site'],
   ])('translates %s without the raw server text', (code, text) => {
     const message = errorText(err(code), i18n('en'))
     expect(message).toContain(text)

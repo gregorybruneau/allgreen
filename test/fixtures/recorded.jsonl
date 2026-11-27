@@ -1,0 +1,14 @@
+{"name":"openPage","url":"about:blank","pageGuid":"p1","signals":[]}
+{"name":"navigate","url":"http://127.0.0.1:4000/login.html","pageGuid":"p1","signals":[]}
+{"name":"fill","selector":"internal:role=textbox[name=\"Password\"i]","text":"allgreen-demo","pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"textbox","options":{"attrs":[],"exact":false,"name":"Password"}}}
+{"name":"click","selector":"internal:role=button[name=\"Sign in\"i]","button":"left","modifiers":0,"clickCount":1,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"button","options":{"attrs":[],"exact":false,"name":"Sign in"}}}
+{"name":"click","selector":"internal:role=region[name=\"Product B\"i] >> internal:role=button[name=\"Add to cart\"i]","button":"left","modifiers":0,"clickCount":1,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"region","options":{"attrs":[],"exact":false,"name":"Product B"},"next":{"kind":"role","body":"button","options":{"attrs":[],"exact":false,"name":"Add to cart"}}}}
+{"name":"press","selector":"internal:role=textbox[name=\"Email\"i]","key":"Enter","modifiers":0,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"textbox","options":{"attrs":[],"exact":false,"name":"Email"}}}
+{"name":"click","selector":"internal:role=button[name=\"Order\"i]","button":"left","modifiers":0,"clickCount":0,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"button","options":{"attrs":[],"exact":false,"name":"Order"}}}
+{"name":"select","selector":"internal:label=\"Size SM\"i","options":["M"],"pageGuid":"p1","signals":[],"locator":{"kind":"label","body":"Size SM","options":{"exact":false}}}
+{"name":"check","selector":"internal:role=checkbox[name=\"Gift wrap\"i]","pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"checkbox","options":{"attrs":[],"exact":false,"name":"Gift wrap"}}}
+{"name":"uncheck","selector":"internal:role=checkbox[name=\"Wrap\"i]","pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"checkbox","options":{"attrs":[],"exact":false,"name":"Wrap"}}}
+{"name":"press","selector":"internal:role=textbox[name=\"Q\"i]","key":"a","modifiers":2,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"textbox","options":{"attrs":[],"exact":false,"name":"Q"}}}
+{"name":"click","selector":"div","button":"left","modifiers":0,"clickCount":1,"pageGuid":"p1","signals":[],"locator":{"kind":"default","body":"div","options":{}}}
+{"name":"click","selector":"internal:role=button[name=\"Twice\"i]","button":"left","modifiers":0,"clickCount":2,"pageGuid":"p1","signals":[],"locator":{"kind":"role","body":"button","options":{"attrs":[],"exact":false,"name":"Twice"}}}
+{"name":"click","selector":"internal:role=link[name=\"New\"i]","button":"left","modifiers":0,"clickCount":1,"pageGuid":"p1","signals":[{"name":"popup","popupPageGuid":"p2"}],"locator":{"kind":"role","body":"link","options":{"attrs":[],"exact":false,"name":"New"}}}

@@ -37,8 +37,47 @@ export default {
     invalid: 'Certaines valeurs ne sont pas valides.',
     secretsUnreadable:
       'Le fichier des secrets de ce projet est illisible\u00a0: il a sans doute été modifié à la main. Demandez à un développeur de le corriger, ou supprimez-le et saisissez à nouveau les secrets sur la page Secrets.',
+    recordingInProgress:
+      'Une création en cliquant est déjà en cours, peut-être dans un autre onglet. Terminez-la, puis réessayez.',
+    noRecording: 'Cette création en cliquant est déjà terminée. Rechargez la page.',
+    recorderFailedToStart:
+      'Allgreen n’a pas pu ouvrir de fenêtre de navigateur sur votre site. Vérifiez l’adresse du site dans la page Projet, puis réessayez.',
+    offSitePath:
+      'Cette page n’est pas sur le site du projet. Commencez le plan par une page de ce site, puis réessayez.',
     internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
     field: 'Ce réglage n’est pas valide\u00a0: {field}.',
+  },
+  recording: {
+    start: 'Créer en cliquant',
+    title: 'Création en cours',
+    intro:
+      'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
+    signedIn: 'Connecté avec la session de l’exécution du {date}.',
+    noSession: 'Pas de session\u00a0: lancez d’abord une exécution pour démarrer connecté.',
+    steps: 'Étapes créées',
+    none: 'Rien pour l’instant.',
+    skipped: 'Non ajoutées',
+    element: '«\u00a0{name}\u00a0»',
+    skip: {
+      doubleClick: 'Double-clic\u00a0: non pris en charge, ajoutez un clic à la main si besoin.',
+      otherButton: 'Clic avec un autre bouton de la souris\u00a0: non pris en charge.',
+      unnamedElement: 'Élément sans nom visible\u00a0: ajoutez cette étape à la main.',
+      otherTab: 'Fait dans un autre onglet\u00a0: seul le premier onglet est suivi.',
+      otherSite: 'Page d’un autre site\u00a0: un plan reste sur le site du projet.',
+      unsupported: 'Action non prise en charge\u00a0: ajoutez cette étape à la main.',
+    },
+    finish: 'Terminer',
+    finished: 'Création terminée',
+    started: 'Création commencée dans une nouvelle fenêtre.',
+    added: 'Étape ajoutée\u00a0: {phrase}',
+    done: 'Aucune étape ajoutée. | {n} étape ajoutée. | {n} étapes ajoutées.',
+    review:
+      'Relisez-les ci-dessous et ajoutez les vérifications\u00a0: seules les actions sont reprises.',
+    newSecrets:
+      'Ce que vous avez tapé dans des champs de mot de passe est rangé en secrets\u00a0: {names}.',
+    close: 'Fermer',
+    otherPlan: 'Une création en cliquant attend dans le plan «\u00a0{name}\u00a0».',
+    openPlan: 'Ouvrir «\u00a0{name}\u00a0»',
   },
   conflict: {
     title: 'Modifié ailleurs',

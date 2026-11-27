@@ -17,10 +17,10 @@ const { startServer } = (await import(DIST_SERVER.href)) as typeof import('../sr
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost'])
 
-type App = { dir: string; url: string }
+type App = { dir: string; url: string; site: string; recordingPage(): Page | undefined }
 
 /**
- * `app`: an Allgreen server on a temp copy of the demo project (pointing at the demo site), or on an empty folder
+ * `app`: an Allgreen server (its recording browser without a window, its page from `recordingPage()`) on a temp copy of the demo project (pointing at the demo site), or on an empty folder
  * with `test.use({ demo: false })`; `test.use({ secrets: true })` gives the demo's secrets their values. `page` fails the test on any request off this machine and on any page error.
  */
 export const test = base.extend<
@@ -51,8 +51,8 @@ export const test = base.extend<
       if (secrets)
         await cp(join(DEMO, 'secrets.example.json'), join(dir, 'allgreen', 'secrets.local.json'))
     }
-    const server = await startServer({ dir, port: 0, uiDir: UI_DIR })
-    await use({ dir, url: server.url })
+    const server = await startServer({ dir, port: 0, uiDir: UI_DIR, recorder: { headless: true } })
+    await use({ dir, url: server.url, site: site.url, recordingPage: server.recordingPage })
     await server.close()
     await rm(dir, { recursive: true, force: true })
   },

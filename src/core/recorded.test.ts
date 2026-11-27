@@ -1,0 +1,116 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { compileTarget } from './compile.js'
+import { convertAction, type RecordedAction } from './recorded.js'
+
+const lines = readFileSync(new URL('../../test/fixtures/recorded.jsonl', import.meta.url), 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => JSON.parse(l) as RecordedAction)
+const ctx = { baseUrl: 'http://127.0.0.1:4000', mainPage: 'p1' }
+const at = (i: number) => convertAction(lines[i]!, ctx)
+
+describe('convertAction', () => {
+  it('ignores openPage and turns navigate into goto', () => {
+    expect(at(0)).toBeNull()
+    expect(at(1)).toEqual({ step: { action: 'goto', path: '/login.html' } })
+    const nav = (url: string) => convertAction({ ...lines[1]!, url }, ctx)
+    expect(nav('http://127.0.0.1:4000/a?q=1#x')).toEqual({
+      step: { action: 'goto', path: '/a?q=1#x' },
+    })
+    expect(nav('https://other.example/')).toMatchObject({ skip: 'otherSite' })
+    expect(nav('about:blank')).toBeNull()
+    expect(nav('about:srcdoc')).toMatchObject({ skip: 'otherSite' })
+  })
+
+  it('converts a nested click', () => {
+    expect(at(4)).toEqual({
+      step: {
+        action: 'click',
+        target: {
+          by: 'role',
+          role: 'button',
+          name: 'Add to cart',
+          within: { by: 'role', role: 'region', name: 'Product B' },
+        },
+      },
+    })
+  })
+
+  it('converts fill, select, check, uncheck and press', () => {
+    expect(at(2)).toEqual({
+      step: {
+        action: 'fill',
+        value: 'allgreen-demo',
+        target: { by: 'role', role: 'textbox', name: 'Password' },
+      },
+    })
+    expect(at(5)).toMatchObject({ step: { action: 'press', key: 'Enter' } })
+    expect(at(7)).toMatchObject({ step: { action: 'select', option: 'M' } })
+    expect(at(7)).toMatchObject({ step: { target: { by: 'label', text: 'Size SM' } } })
+    expect(at(8)).toMatchObject({ step: { action: 'check', checked: true } })
+    expect(at(9)).toMatchObject({ step: { action: 'check', checked: false } })
+    expect(at(10)).toMatchObject({ step: { action: 'press', key: 'Control+a' } })
+  })
+
+  it('prefixes every modifier in order', () => {
+    expect(convertAction({ ...lines[10]!, modifiers: 15 }, ctx)).toMatchObject({
+      step: { key: 'Control+Alt+Shift+Meta+a' },
+    })
+  })
+
+  it('ignores the duplicate click of an Enter submit', () => {
+    expect(at(6)).toBeNull()
+    // also on a button with no visible name: nothing to skip, it was never a click
+    expect(convertAction({ ...lines[6]!, locator: lines[11]!.locator }, ctx)).toBeNull()
+  })
+
+  it('skips with a reason', () => {
+    expect(at(12)).toEqual({ skip: 'doubleClick', action: 'click', hint: 'Twice' })
+    expect(at(11)).toMatchObject({ skip: 'unnamedElement', action: 'click' })
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
+      skip: 'otherTab',
+      hint: 'Sign in',
+    })
+    expect(convertAction({ ...lines[3]!, button: 'right' }, ctx)).toMatchObject({
+      skip: 'otherButton',
+    })
+    expect(convertAction({ ...lines[7]!, options: ['M', 'L'] }, ctx)).toMatchObject({
+      skip: 'unsupported',
+    })
+    expect(convertAction({ ...lines[3]!, name: 'drag' }, ctx)).toMatchObject({
+      skip: 'unsupported',
+    })
+  })
+
+  it('handles nth, first, exact and unsupported chains', () => {
+    const loc = (l: object) => convertAction({ ...lines[3]!, locator: l as never }, ctx)
+    const btn = { kind: 'role', body: 'button', options: { attrs: [], exact: true, name: 'Go' } }
+    expect(loc({ ...btn, next: { kind: 'nth', body: 2 } })).toMatchObject({
+      step: { target: { by: 'role', role: 'button', name: 'Go', exact: true, nth: 3 } },
+    })
+    expect(loc({ ...btn, next: { kind: 'first', body: '' } })).toMatchObject({
+      step: { target: { nth: 1 } },
+    })
+    expect(loc({ kind: 'text', body: 'Hi', options: { exact: false } })).toEqual({
+      step: { action: 'click', target: { by: 'text', text: 'Hi' } },
+    })
+    expect(loc({ kind: 'test-id', body: 'x' })).toMatchObject({ skip: 'unnamedElement' })
+    expect(loc({ ...btn, options: { attrs: [['pressed', true]], name: 'Go' } })).toMatchObject({
+      skip: 'unnamedElement',
+    })
+    expect(loc({ kind: 'nth', body: 0 })).toMatchObject({ skip: 'unnamedElement' })
+    const deep = [1, 2, 3, 4, 5].reduceRight<object | undefined>(
+      (next, i) => ({ kind: 'text', body: `t${i}`, next }),
+      undefined,
+    )
+    expect(loc(deep as object)).toMatchObject({ skip: 'unnamedElement' })
+  })
+
+  it('round-trips targets to Playwright expressions', () => {
+    const step = (at(4) as { step: { target: Parameters<typeof compileTarget>[0] } }).step
+    expect(compileTarget(step.target)).toBe(
+      'page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" })',
+    )
+  })
+})
