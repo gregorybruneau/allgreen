@@ -57,15 +57,17 @@ const traceName = computed(() => `${baseName.value}.zip`)
           />
           <figcaption class="text-sm text-muted">{{ t('detail.screenshot') }}</figcaption>
         </figure>
-        <figure v-if="failure.video" class="grid gap-2">
-          <video
-            :src="fileUrl(runId, failure.video)"
-            controls
-            preload="metadata"
-            :aria-label="t('detail.video')"
-            class="w-full rounded-md border border-default"
-          />
-          <figcaption class="text-sm text-muted">{{ t('detail.video') }}</figcaption>
+        <div v-if="failure.video" class="grid gap-2">
+          <figure class="grid gap-2">
+            <video
+              :src="fileUrl(runId, failure.video)"
+              controls
+              preload="metadata"
+              :aria-label="t('detail.video')"
+              class="w-full rounded-md border border-default"
+            />
+            <figcaption class="text-sm text-muted">{{ t('detail.video') }}</figcaption>
+          </figure>
           <a
             :href="fileUrl(runId, failure.video)"
             :download="`${baseName}.webm`"
@@ -73,7 +75,7 @@ const traceName = computed(() => `${baseName.value}.zip`)
           >
             <UIcon name="i-lucide-download" class="size-4" />{{ t('detail.downloadVideo') }}
           </a>
-        </figure>
+        </div>
         <div v-if="failure.trace" class="grid gap-2">
           <!-- a plain link: the router must not catch a file download -->
           <a

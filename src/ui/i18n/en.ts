@@ -110,7 +110,7 @@ export default {
       notApplicable: '{n} result N/A | {n} results N/A',
     },
     grid: 'Results by plan, browser and device',
-    captures: 'Captures',
+    captures: 'Screenshots',
     newTab: '(opens in a new tab)',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',

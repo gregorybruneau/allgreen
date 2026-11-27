@@ -48,11 +48,18 @@ test.describe('with the demo secrets', () => {
     await expect(page.getByText('Firefox does not emulate mobiles').first()).toBeAttached()
     await expect(page.getByText('iPhone = emulation')).toBeVisible()
     // one image per column where the plan ran (Firefox · iPhone 15 is N/A)
-    const captures = page.getByRole('region', { name: 'Captures' })
+    const captures = page.getByRole('region', { name: 'Screenshots' })
     await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
     const shots = captures.getByRole('img')
     await expect(shots).toHaveCount(5)
     await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Desktop')
+    // large enough to judge a rendering, several per row on a desktop
+    const [first, second] = await Promise.all([
+      shots.nth(0).boundingBox(),
+      shots.nth(1).boundingBox(),
+    ])
+    expect(first?.width).toBeGreaterThanOrEqual(320)
+    expect(second?.y).toBe(first?.y)
     await expect(captures.getByRole('link').first()).toHaveAttribute('target', '_blank')
     for (const shot of await shots.all())
       await expect
@@ -108,6 +115,11 @@ test.describe('with the demo secrets', () => {
     const video = detail.getByLabel('Vidéo de l’essai en échec')
     await expect(video).toHaveAttribute('controls')
     await expect(video).toHaveAttribute('preload', 'metadata')
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState))
+      .toBeGreaterThanOrEqual(1) // metadata loaded
+    const [videoBox, shotBox] = await Promise.all([video.boundingBox(), shot.boundingBox()])
+    expect(videoBox?.width, 'the player spans the detail').toBeCloseTo(shotBox?.width ?? 0, 0)
     await expect(detail.getByRole('link', { name: 'Télécharger la vidéo' })).toHaveAttribute(
       'download',
       /.webm$/,
@@ -124,6 +136,8 @@ test.describe('with the demo secrets', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, 'the page itself never scrolls sideways').toBe(0)
+    const phoneShot = await captures.getByRole('img').first().boundingBox()
+    expect(phoneShot?.width, 'one screenshot per row on a phone').toBeGreaterThan(300)
 
     await page.getByRole('link', { name: 'Exécutions', exact: true }).click()
     const runs = page.getByRole('main').getByRole('listitem')

@@ -1,5 +1,4 @@
-import type { RunResult } from '../../core/results.js'
-import { toGrid, type Grid } from './grid.js'
+import type { Grid } from './grid.js'
 
 /** One screenshot step of a plan, with the image each grid column took. */
 export type Shot = {
@@ -9,14 +8,11 @@ export type Shot = {
 }
 
 /**
- * A run's captures for the report: plans in the grid's row order, then by step, images in the grid's column order.
+ * A run's captures for the report, from its grid (so they follow it): plans in row order, then by step, images in
+ * column order.
  * A column without the image (N/A, not run, failed before it) is left out; a plan without captures too.
  */
-export function groupCaptures(
-  result: RunResult,
-  planNames: Record<string, string>,
-): { slug: string; plan: string; shots: Shot[] }[] {
-  const grid = toGrid(result, planNames)
+export function groupCaptures(grid: Grid): { slug: string; plan: string; shots: Shot[] }[] {
   return grid.rows.flatMap(({ slug, name, cells }) => {
     // by step, never by name: two captures may share one
     const shots = new Map<number, Shot>()

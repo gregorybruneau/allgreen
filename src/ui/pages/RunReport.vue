@@ -93,15 +93,16 @@ const plans = computed(() =>
   ),
 )
 const done = computed(() => (run.value?.status === 'done' ? run.value : undefined))
-const planNames = computed(() =>
-  Object.fromEntries(Object.entries(plans.value).map(([s, p]) => [s, p.name])),
-)
 const grid = computed(() =>
   done.value
-    ? toGrid(done.value, planNames.value, inspection.value?.project ?? undefined)
+    ? toGrid(
+        done.value,
+        Object.fromEntries(Object.entries(plans.value).map(([s, p]) => [s, p.name])),
+        inspection.value?.project ?? undefined,
+      )
     : undefined,
 )
-const captures = computed(() => (done.value ? groupCaptures(done.value, planNames.value) : []))
+const captures = computed(() => (grid.value ? groupCaptures(grid.value) : []))
 const counts = computed(() => grid.value && planCounts(grid.value))
 const headline = computed(() => {
   if (!done.value || !counts.value) return ''

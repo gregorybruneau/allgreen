@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The run's screenshot steps: per plan and step, one thumbnail per browser x device, each opening the full image.
+// The run's screenshot steps: per plan and step, one image per browser x device (a grid), each opening the full one.
 import { useI18n } from 'vue-i18n'
 import { fileUrl } from '../api.js'
 import type { groupCaptures } from '../lib/captures.js'
@@ -18,9 +18,9 @@ const { t } = useI18n()
       <h3 class="text-lg font-medium text-highlighted">{{ group.plan }}</h3>
       <div v-for="shot in group.shots" :key="shot.stepIndex" class="grid gap-2">
         <h4 class="font-medium">{{ shot.name }}</h4>
-        <ul class="flex flex-wrap gap-4">
+        <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-4">
           <li v-for="image in shot.images" :key="image.path">
-            <figure class="grid w-44 gap-1">
+            <figure class="grid w-full gap-1">
               <!-- a plain link: the router must not catch the image file -->
               <a
                 :href="fileUrl(runId, image.path)"
@@ -31,7 +31,7 @@ const { t } = useI18n()
                 <img
                   :src="fileUrl(runId, image.path)"
                   :alt="`${shot.name} — ${columnLabel(image.column)}`"
-                  class="aspect-video w-full rounded-md border border-default object-cover object-top"
+                  class="aspect-4/3 w-full rounded-md border border-default object-cover object-top"
                 />
                 <span class="sr-only">{{ t('report.newTab') }}</span>
               </a>
