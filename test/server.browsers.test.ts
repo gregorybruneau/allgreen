@@ -399,6 +399,17 @@ test('serves captures and videos named by the report only', async () => {
   const webm = await call('GET', `${files}/${video}`)
   expect(webm.status).toBe(200)
   expect(webm.headers['content-type']).toBe('video/webm')
+  expect(webm.headers['accept-ranges']).toBe('bytes')
+  // players (Safari) fetch videos by byte range
+  const part = await call('GET', `${files}/${video}`, { headers: { range: 'bytes=0-99' } })
+  expect(part.status).toBe(206)
+  expect(part.headers).toMatchObject({
+    'content-range': expect.stringMatching(/^bytes 0-99\/\d+$/),
+    'content-length': '100',
+    'content-type': 'video/webm',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  })
   const auth = await readdir(join(dir, '.allgreen', 'runs', bad.body.id, 'auth'))
   for (const path of [
     `${files}/auth/${auth[0]}`,
