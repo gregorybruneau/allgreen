@@ -101,6 +101,28 @@ describe('compilePlan', () => {
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
+  it('names capture files by step index and keeps capture names in JSON literals', () => {
+    const name = 'He said "hi" / à l\'œil'
+    const source = compile(
+      plan([
+        { action: 'goto', path: '/' },
+        { action: 'screenshot', name },
+        { action: 'screenshot', name },
+      ]),
+    )
+    expect(source).toContain('outputPath("capture-1.png")')
+    expect(source).toContain('outputPath("capture-2.png")')
+    expect(source).toContain(`attach(${JSON.stringify(`allgreen-capture:1:${name}`)}`)
+    expect(source).toContain(`attach(${JSON.stringify(`allgreen-capture:2:${name}`)}`)
+    expect(source.split(name)).toHaveLength(1) // never raw, only escaped
+    expect(callNames(source)).toContain('page.screenshot')
+    const out = ts.transpileModule(source, {
+      reportDiagnostics: true,
+      compilerOptions: { module: ts.ModuleKind.ESNext },
+    })
+    expect(out.diagnostics).toEqual([])
+  })
+
   it('saves the session only in the login plan spec', () => {
     const p = plan([{ action: 'goto', path: '/' }])
     const plain = compile(p)

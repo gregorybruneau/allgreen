@@ -46,6 +46,8 @@ export function emptyStep(action: Step['action']): Step {
       return { action, ms: 1000 }
     case 'expectTitle':
       return { action, text: '' }
+    case 'screenshot':
+      return { action, name: '' }
   }
 }
 

@@ -1,10 +1,11 @@
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { chromium } from '@playwright/test'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { BrowsersMissingError, MissingSecretsError, runProject } from '../src/core/run.js'
 import type { Project } from '../src/core/schema.js'
@@ -110,6 +111,84 @@ test('ambiguous target yields readable failure', async () => {
   expect(existsSync(join(dir, '.allgreen', 'runs', r.id, c?.failure?.screenshot ?? ''))).toBe(true)
   expect(existsSync(join(dir, '.allgreen', 'runs', r.id, c?.failure?.trace ?? ''))).toBe(true)
   expect(r.summary.ok).toBe(false)
+})
+
+const ADD_TO_CART = JSON.parse(await readFile(join(DEMO, 'plans', 'add-to-cart.json'), 'utf8')) as {
+  steps: unknown[]
+}
+
+test('a screenshot step adds a capture to the passed cell', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    plans: { cart: { steps: [...ADD_TO_CART.steps, { action: 'screenshot', name: 'Cart' }] } },
+  })
+  const r = await runProject(dir, { plans: ['cart'] })
+  const c = cell(r, 'cart')
+  expect(c?.status, JSON.stringify(c)).toBe('passed')
+  expect(c?.captures).toEqual([{ stepIndex: 4, name: 'Cart', path: expect.any(String) }])
+  const png = await readFile(join(dir, '.allgreen', 'runs', r.id, c?.captures?.[0]?.path ?? ''))
+  expect(png.subarray(1, 4).toString()).toBe('PNG')
+})
+
+test('captures taken before a failure are kept', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    plans: {
+      shot: {
+        steps: [
+          { action: 'goto', path: '/shop.html' },
+          { action: 'screenshot', name: 'Shop' },
+          { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+          { action: 'screenshot', name: 'Never' },
+        ],
+      },
+    },
+  })
+  const r = await runProject(dir, { plans: ['shot'] })
+  const c = cell(r, 'shot')
+  expect(c?.status).toBe('failed')
+  expect(c?.failure?.stepIndex).toBe(2)
+  expect(c?.captures?.map((x) => x.name)).toEqual(['Shop'])
+  expect(c?.failure?.video).toMatch(/\.webm$/)
+  expect(
+    (await stat(join(dir, '.allgreen', 'runs', r.id, c?.failure?.video ?? ''))).size,
+  ).toBeGreaterThan(0)
+})
+
+test('capture names are data, not code or paths', async () => {
+  const name = '../x "hi" `${process.exit(1)}` à l\'œil'
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    plans: {
+      names: {
+        steps: [
+          { action: 'goto', path: '/' },
+          { action: 'screenshot', name },
+          { action: 'screenshot', name },
+        ],
+      },
+    },
+  })
+  const r = await runProject(dir, { plans: ['names'] })
+  const c = cell(r, 'names')
+  expect(c?.status, JSON.stringify(c)).toBe('passed')
+  expect(c?.captures?.map((x) => [x.stepIndex, x.name])).toEqual([
+    [1, name],
+    [2, name],
+  ])
+  const artifacts = join(dir, '.allgreen', 'runs', r.id, 'artifacts')
+  for (const x of c?.captures ?? []) {
+    const file = resolve(dir, '.allgreen', 'runs', r.id, x.path)
+    expect(file.startsWith(artifacts)).toBe(true)
+    expect(existsSync(file)).toBe(true)
+  }
+  const pngs = (await readdir(dir, { recursive: true, withFileTypes: true }))
+    .filter((e) => e.isFile() && e.name.endsWith('.png'))
+    .map((e) => join(e.parentPath, e.name))
+  expect(
+    pngs.every((f) => f.startsWith(artifacts)),
+    pngs.join('\n'),
+  ).toBe(true)
 })
 
 test('unreachable site yields siteUnreachable', async () => {
@@ -218,6 +297,33 @@ test('missing browser executables throw BrowsersMissingError naming the browser'
       browsers: ['firefox'],
     })
     await expect(runProject(dir)).rejects.toThrow(BrowsersMissingError)
+  } finally {
+    if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH
+    else process.env.PLAYWRIGHT_BROWSERS_PATH = saved
+  }
+})
+
+test('missing ffmpeg is reported like a missing browser', async () => {
+  // Playwright's browsers folder with everything but ffmpeg (video needs it in every browser).
+  const exe = chromium.executablePath().split(sep)
+  const real = exe
+    .slice(
+      0,
+      exe.findIndex((s) => s.startsWith('chromium')),
+    )
+    .join(sep)
+  const partial = await mkdtemp(join(tmpdir(), 'allgreen-noffmpeg-'))
+  dirs.push(partial)
+  for (const e of await readdir(real))
+    if (!e.startsWith('ffmpeg')) await symlink(join(real, e), join(partial, e), 'junction') // junction: no admin on Windows
+  const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
+  const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
+  process.env.PLAYWRIGHT_BROWSERS_PATH = partial
+  try {
+    await expect(runProject(dir, { plans: ['login'] })).rejects.toMatchObject({
+      name: 'BrowsersMissingError',
+      browsers: ['chromium'],
+    })
   } finally {
     if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH
     else process.env.PLAYWRIGHT_BROWSERS_PATH = saved

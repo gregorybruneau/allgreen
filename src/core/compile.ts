@@ -33,7 +33,7 @@ function value(v: string): string {
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const regex = (s: string): string => `new RegExp(${J(escapeRegExp(s))})`
 
-function compileStep(step: Step): string[] {
+function compileStep(step: Step, i: number): string[] {
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
@@ -70,6 +70,13 @@ function compileStep(step: Step): string[] {
         ]
       return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
     }
+    case 'screenshot':
+      // The file is named by step index: the free-text name never reaches the file system.
+      return [
+        `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
+        'await page.screenshot({ path })',
+        `await test.info().attach(${J(`allgreen-capture:${i}:${step.name}`)}, { path, contentType: "image/png" })`,
+      ]
   }
 }
 
@@ -91,7 +98,7 @@ export function compilePlan(input: {
   ]
   plan.steps.forEach((step, i) => {
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
-    for (const l of compileStep(step)) lines.push(`    ${l}`)
+    for (const l of compileStep(step, i)) lines.push(`    ${l}`)
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)

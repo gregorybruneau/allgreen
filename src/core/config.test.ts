@@ -60,6 +60,7 @@ describe('config', () => {
       'navigationTimeout: 30000',
       'screenshot: "only-on-failure"',
       'trace: "retain-on-failure"',
+      'video: "retain-on-failure"',
       '"/t/out/r.json"',
     ])
       expect(src).toContain(s)

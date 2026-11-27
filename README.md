@@ -49,7 +49,7 @@ Limits: Chromium only, at the Desktop size. It records actions, not checks: add 
 
 Secret values live in `allgreen/secrets.local.json`, which is git-ignored and created by `init`. Plans reference them as `{{NAME}}`. Exported tests read `ALLGREEN_<NAME>` environment variables instead.
 
-Reports (`result.json`) and terminal output never contain secret values. Other files under `.allgreen/` (git-ignored) may hold them in clear: Playwright traces and failure screenshots, `error-context.md` files, the saved login sessions in `auth/*.json`, and Playwright's raw report if a run is interrupted. Do not share `.allgreen/`.
+Reports (`result.json`) and terminal output never contain secret values. Other files under `.allgreen/` (git-ignored) may hold them in clear: Playwright traces and failure screenshots, `error-context.md` files, the saved login sessions in `auth/*.json`, and Playwright's raw report if a run is interrupted. Do not share `.allgreen/`. Captures (screenshot steps) and failure videos show what the page displays, like the trace: a password field shows dots, but a secret typed into an ordinary field is readable.
 
 ## Development
 

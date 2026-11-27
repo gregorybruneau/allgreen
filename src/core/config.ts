@@ -117,6 +117,7 @@ export function compileConfig(input: {
     `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
     '    screenshot: "only-on-failure",',
     '    trace: "retain-on-failure",',
+    '    video: "retain-on-failure",',
     '  },',
     '  projects: [',
     projects.join('\n'),

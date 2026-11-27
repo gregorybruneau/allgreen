@@ -115,5 +115,7 @@ export function stepPhrase(step: Step, locale: Locale): string {
         : `Verify that the title is ${q(step.text)}`
     case 'expectValue':
       return fr ? `Vérifier que ${t} a la valeur ${v}` : `Verify that ${t} has the value ${v}`
+    case 'screenshot':
+      return fr ? `Prendre une capture ${q(step.name)}` : `Take a screenshot ${q(step.name)}`
   }
 }

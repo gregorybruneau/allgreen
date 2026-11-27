@@ -30,6 +30,11 @@ beforeAll(async () => {
     file,
     JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), baseUrl: server.url }),
   )
+  // An exported screenshot step must run as is in plain Playwright.
+  const cart = join(dir, 'allgreen', 'plans', 'add-to-cart.json')
+  const plan = JSON.parse(await readFile(cart, 'utf8'))
+  plan.steps.push({ action: 'screenshot', name: 'Cart' })
+  await writeFile(cart, JSON.stringify(plan))
   await rm(OUT, { recursive: true, force: true })
 })
 afterAll(async () => {

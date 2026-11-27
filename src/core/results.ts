@@ -23,7 +23,12 @@ export type Cell = {
   status: CellStatus
   durationMs: number
   failure?: Failure
+  /** Screenshot steps of the last attempt, by step index; paths relative to the run directory (absent in older results). */
+  captures?: Capture[]
 }
+
+/** A screenshot taken by a plan step. */
+export type Capture = { stepIndex: number; name: string; path: string }
 
 /** What `result.json` holds. `summary.ok` is true when no cell is `failed` or `notRun` (`flaky` keeps it true). */
 export type RunResult = {
@@ -57,6 +62,30 @@ const testsOf = (suites: JSONReportSuite[] = []): { file: string; test: JSONRepo
     ...testsOf(s.suites),
   ])
 
+/** POSIX in result.json on every OS. */
+const runPath = (runDir: string, path: string): string =>
+  relative(runDir, path).split(sep).join('/')
+
+function capturesOf(
+  result: JSONReportTestResult,
+  runDir: string,
+  secrets: Record<string, string>,
+): { captures?: Capture[] } {
+  const captures = result.attachments.flatMap((a) => {
+    const m = /^allgreen-capture:(\d+):(.*)$/s.exec(a.name)
+    return m && a.path
+      ? [
+          {
+            stepIndex: Number(m[1]),
+            name: redactSecrets(m[2] ?? '', secrets),
+            path: runPath(runDir, a.path),
+          },
+        ]
+      : []
+  })
+  return captures.length ? { captures: captures.sort((a, b) => a.stepIndex - b.stepIndex) } : {}
+}
+
 function failureOf(
   result: JSONReportTestResult,
   runDir: string,
@@ -71,7 +100,7 @@ function failureOf(
   )
   const attachment = (name: string) => {
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
-    return path ? { [name]: relative(runDir, path).split(sep).join('/') } : {} // POSIX in result.json on every OS
+    return path ? { [name]: runPath(runDir, path) } : {}
   }
   return {
     stepIndex: step ? Number(step[1]) : null,
@@ -81,6 +110,7 @@ function failureOf(
     raw,
     ...attachment('screenshot'),
     ...attachment('trace'),
+    ...attachment('video'),
   }
 }
 
@@ -119,6 +149,7 @@ export function toCells(input: {
         status,
         durationMs,
         ...(status === 'failed' ? { failure: failureOf(last, runDir, secrets) } : {}),
+        ...(status === 'notRun' ? {} : capturesOf(last, runDir, secrets)),
       }
     }),
   )
