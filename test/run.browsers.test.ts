@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve, sep } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -189,6 +189,32 @@ test('capture names are data, not code or paths', async () => {
     pngs.every((f) => f.startsWith(artifacts)),
     pngs.join('\n'),
   ).toBe(true)
+})
+
+test('a capture name never reaches a file name, and its secrets are redacted', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    secrets: { PASSWORD, TOKEN: 's3cret' },
+    plans: {
+      secret: {
+        steps: [
+          { action: 'goto', path: '/' },
+          { action: 'screenshot', name: 'x s3cret' },
+        ],
+      },
+    },
+  })
+  const r = await runProject(dir, { plans: ['secret'] })
+  const c = cell(r, 'secret')
+  expect(c?.status, JSON.stringify(c)).toBe('passed')
+  expect(c?.captures).toEqual([{ stepIndex: 1, name: 'x ••••', path: expect.any(String) }])
+  expect(basename(c?.captures?.[0]?.path ?? '')).not.toMatch(/x|s3cret/)
+  expect(JSON.stringify(c)).not.toContain('s3cret')
+  const runDir = join(dir, '.allgreen', 'runs', r.id)
+  const pngs = (await readdir(runDir, { recursive: true, withFileTypes: true })).filter(
+    (e) => e.isFile() && e.name.endsWith('.png'),
+  )
+  expect(pngs.map((e) => e.name)).toEqual([basename(c?.captures?.[0]?.path ?? '')]) // one file per capture
 })
 
 test('unreachable site yields siteUnreachable', async () => {

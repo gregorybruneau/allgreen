@@ -71,11 +71,12 @@ function compileStep(step: Step, i: number): string[] {
       return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
     }
     case 'screenshot':
-      // The file is named by step index: the free-text name never reaches the file system.
+      // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
         `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
         'await page.screenshot({ path })',
-        `await test.info().attach(${J(`allgreen-capture:${i}:${step.name}`)}, { path, contentType: "image/png" })`,
+        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/png" })`,
+        "await rm(path) // the report keeps Playwright's copy",
       ]
   }
 }
@@ -93,6 +94,9 @@ export function compilePlan(input: {
   const { plan, locale, importFrom } = input
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
+    ...(plan.steps.some((s) => s.action === 'screenshot')
+      ? ['import { rm } from "node:fs/promises"']
+      : []),
     '',
     `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
   ]

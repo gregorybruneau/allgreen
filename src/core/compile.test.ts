@@ -101,7 +101,7 @@ describe('compilePlan', () => {
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
-  it('names capture files by step index and keeps capture names in JSON literals', () => {
+  it('names capture files and attachments by step index only', () => {
     const name = 'He said "hi" / à l\'œil'
     const source = compile(
       plan([
@@ -112,9 +112,11 @@ describe('compilePlan', () => {
     )
     expect(source).toContain('outputPath("capture-1.png")')
     expect(source).toContain('outputPath("capture-2.png")')
-    expect(source).toContain(`attach(${JSON.stringify(`allgreen-capture:1:${name}`)}`)
-    expect(source).toContain(`attach(${JSON.stringify(`allgreen-capture:2:${name}`)}`)
-    expect(source.split(name)).toHaveLength(1) // never raw, only escaped
+    expect(source).toContain('attach("allgreen-capture:1", { path')
+    expect(source).toContain('attach("allgreen-capture:2", { path')
+    expect(source).toContain('import { rm } from "node:fs/promises"')
+    expect(source.split(name)).toHaveLength(1) // never raw: only the step title carries it, escaped
+    expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('node:fs')
     expect(callNames(source)).toContain('page.screenshot')
     const out = ts.transpileModule(source, {
       reportDiagnostics: true,

@@ -135,7 +135,14 @@ export async function runProject(
   const { expected, unexpected, flaky, skipped } = report.stats
   if (report.errors.length && expected + unexpected + flaky + skipped === 0)
     throw new Error(redactSecrets(report.errors.map((e) => e.message).join('\n'), secrets))
-  const cells = toCells({ report, project, slugs: plans.map((p) => p.slug), runDir, secrets })
+  const cells = toCells({
+    report,
+    project,
+    slugs: plans.map((p) => p.slug),
+    steps: Object.fromEntries(plans.map((p) => [p.slug, p.plan.steps])),
+    runDir,
+    secrets,
+  })
   const result: RunResult = {
     version: 1,
     id,
