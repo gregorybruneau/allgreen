@@ -126,3 +126,54 @@ test('the recording panel speaks plain French and is accessible', async ({ page,
   expect(await p.innerText()).not.toMatch(/enregistr|s[ée]lecteur|selector|locator|codegen/i)
   await checkA11y(page)
 })
+
+test('a recording belongs to the plan that started it', async ({ page, app }) => {
+  const slug = await newPlan(page, app.url, 'Owner')
+  const session = await record(page, app)
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await page.getByRole('link', { name: 'All plans' }).click()
+  await session.close()
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  const other = page.getByText('A recording is in progress for the plan “Owner”')
+  await expect(other).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Record in browser' })).toBeDisabled()
+  await expect(page.getByRole('group', { name: /^Step \d+$/ })).toHaveCount(4) // nothing appended here
+  await checkA11y(page)
+  await page.getByRole('link', { name: 'Open “Owner”' }).click()
+  await expect(page.getByRole('heading', { name: 'Owner', level: 1 })).toBeVisible()
+  await expect(panel(page)).toContainText('1 step added')
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(async () => (await readPlan(app.dir, slug)).steps.length).toBe(2)
+  await page.reload()
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
+  await expect(step(page, 3)).toHaveCount(0) // appended once
+})
+
+test('steps finished while the editor was away are appended when it comes back', async ({
+  page,
+  app,
+}) => {
+  await newPlan(page, app.url, 'Away')
+  const session = await record(page, app)
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  // the finish answer never reaches this page
+  await page.route('**/api/recording/finish', async (route) => {
+    await route.fetch()
+    await route.abort()
+  })
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Allgreen is not answering' }),
+  ).toBeVisible()
+  await page.unroute('**/api/recording/finish')
+  await page.reload()
+  await expect(panel(page)).toContainText('1 step added')
+  await expect(step(page, 2)).toContainText('Click the "Shop" link')
+  page.on('dialog', (d) => d.accept()) // unsaved: the browser asks before reloading
+  await page.reload() // acknowledged: not appended a second time
+  await expect(step(page, 1)).toContainText('Go to /')
+  await expect(step(page, 2)).toHaveCount(0)
+})

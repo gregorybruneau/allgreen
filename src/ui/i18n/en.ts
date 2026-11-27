@@ -66,6 +66,9 @@ export default {
     review: 'Check them below and add the checks: only actions are recorded.',
     newSecrets: 'What you typed in password fields is kept as secrets: {names}.',
     close: 'Close',
+    otherPlan:
+      'A recording is in progress for the plan “{name}”: its steps will be added there only.',
+    openPlan: 'Open “{name}”',
   },
   conflict: {
     title: 'Changed elsewhere',

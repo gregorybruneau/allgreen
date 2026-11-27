@@ -240,7 +240,13 @@ const { asking, answer } = useLeaveGuard(dirty)
       >
         {{ t('plan.add') }}
       </UButton>
-      <RecordingPanel class="mt-4" :steps="plan.steps" @add="addRecorded" />
+      <RecordingPanel
+        :key="slug"
+        class="mt-4"
+        :slug="slug"
+        :steps="plan.steps"
+        @add="addRecorded"
+      />
     </section>
     <UAlert
       v-if="failure || others.length"

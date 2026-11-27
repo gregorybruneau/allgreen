@@ -134,7 +134,17 @@ function str(body: Record<string, unknown>, key: string): string {
   return v
 }
 
-type Ctx = { dir: string; runs: ReturnType<typeof runRegistry>; recorder: Recorder }
+/**
+ * The server's recording: the recorder, the plan (slug) that owns its session, and the last finished result, kept
+ * until that plan's editor acknowledges it has appended the steps (or the next start).
+ */
+export type Recording = {
+  recorder: Recorder
+  plan?: string
+  result?: Awaited<ReturnType<Recorder['finish']>> & { plan: string }
+}
+
+type Ctx = { dir: string; runs: ReturnType<typeof runRegistry>; recording: Recording }
 type Reply = { status?: number; body?: unknown } | 'sent'
 type Route = [
   method: string,
@@ -243,23 +253,52 @@ const routes: Route[] = [
   [
     'POST',
     /^\/api\/recording$/,
-    async ({ dir, recorder }, _, body) => {
-      const path = str(await body(), 'path')
+    async ({ dir, recording }, _, body) => {
+      const b = await body()
+      const path = str(b, 'path')
+      const plan = str(b, 'plan')
       // a page of the project's site only: `//host` or `\\host` would leave it
       if (!/^\/(?![/\\])/.test(path))
         throw new HttpError(400, 'badRequest', '"path" must start with a single /')
-      return { body: await recorder.start(dir, { path }) }
+      if (recording.recorder.view()) throw new RecordingInProgressError()
+      const before = { plan: recording.plan, result: recording.result }
+      Object.assign(recording, { plan, result: undefined }) // set before the launch: a poll meanwhile names its plan
+      try {
+        return { body: { ...(await recording.recorder.start(dir, { path })), plan } }
+      } catch (e) {
+        Object.assign(recording, before)
+        throw e
+      }
     },
   ],
   [
     'GET',
     /^\/api\/recording$/,
-    async ({ recorder }) => ({ body: recorder.view() ?? { status: 'idle' } }),
+    async ({ recording: { recorder, plan, result } }) => {
+      const view = recorder.view()
+      if (view) return { body: { ...view, plan } }
+      // values only come from "finish": here just whose result is waiting
+      return { body: result ? { status: 'finished', plan: result.plan } : { status: 'idle' } }
+    },
   ],
   [
     'POST',
     /^\/api\/recording\/finish$/,
-    async ({ dir, recorder }) => ({ body: await recorder.finish(dir) }),
+    async ({ dir, recording }) => {
+      // a repeated finish (lost answer, page left meanwhile) gets the same result
+      if (!recording.recorder.view() && recording.result) return { body: recording.result }
+      const r = await recording.recorder.finish(dir)
+      recording.result = { ...r, plan: recording.plan ?? '' }
+      return { body: recording.result }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/recording\/ack$/,
+    async ({ recording }, _, body) => {
+      if (recording.result?.plan === str(await body(), 'plan')) recording.result = undefined
+      return { status: 204 }
+    },
   ],
   ['GET', /^\/api\/runs$/, async ({ runs }) => ({ body: await runs.list() })],
   [

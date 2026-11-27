@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
-import { describeWithSecrets, handleApi } from './routes.js'
+import { describeWithSecrets, handleApi, type Recording } from './routes.js'
 import { runRegistry } from './runs.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -34,6 +34,7 @@ export async function startServer(opts: {
 }> {
   const token = newToken()
   const recorder = createRecorder(opts.recorder)
+  const recording: Recording = { recorder }
   const runs = runRegistry(opts.dir, async (e) => (await describeWithSecrets(opts.dir, e)).body)
   let port = 0
   const server = createServer((req, res) => {
@@ -53,7 +54,7 @@ export async function startServer(opts: {
         return
       }
       const handled = pathname.startsWith('/api/')
-        ? handleApi({ dir: opts.dir, runs, recorder }, req, res, pathname)
+        ? handleApi({ dir: opts.dir, runs, recording }, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)
       handled.then(() => done(), done)
     } catch (e) {

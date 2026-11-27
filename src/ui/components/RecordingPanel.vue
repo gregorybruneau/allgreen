@@ -11,8 +11,13 @@ import { errorText } from '../errors.js'
 import { appendRecorded } from '../lib/step-form.js'
 import { inspection } from '../project.js'
 
-type Finished = RecordingView & { newSecrets: string[] }
-const props = defineProps<{ steps: Step[] }>()
+type Finished = RecordingView & { newSecrets: string[]; plan: string }
+/** `GET /api/recording`: the session (or its waiting result) with the plan that owns it, or nothing. */
+type Polled =
+  | (RecordingView & { status: 'recording'; plan: string })
+  | { status: 'finished'; plan: string }
+  | { status: 'idle' }
+const props = defineProps<{ slug: string; steps: Step[] }>()
 const emit = defineEmits<{ add: [steps: Step[], newSecrets: string[]] }>()
 const i18n = useI18n()
 const { t, locale } = i18n
@@ -20,6 +25,7 @@ const { t, locale } = i18n
 const view = ref<RecordingView | null>(null)
 const done = ref<{ count: number; newSecrets: string[]; skipped: RecordingView['skipped'] }>()
 const failure = ref('')
+const other = ref<string>() // slug of the plan whose recording is open, when not this one
 const said = ref('')
 const starting = ref(false)
 const finishing = ref(false)
@@ -29,6 +35,10 @@ let timer: ReturnType<typeof setTimeout> | undefined
 let alive = true
 
 const phrase = (s: Step) => stepPhrase(s, locale.value as Locale)
+const otherName = computed(() => {
+  const p = inspection.value?.plans.find((x) => x.slug === other.value)
+  return p && 'plan' in p ? p.plan.name : other.value
+})
 const skipped = computed(() => view.value?.skipped ?? done.value?.skipped ?? [])
 const signedIn = computed(() => {
   const id = view.value?.signedInFrom
@@ -45,9 +55,15 @@ const startPath = computed(() => props.steps.findLast((s) => s.action === 'goto'
 
 const focus = (sel: string) => nextTick(() => root.value?.querySelector<HTMLElement>(sel)?.focus())
 
-function show(v: RecordingView | { status: 'idle' }) {
-  if (v.status === 'idle') return void (view.value = null) // finished elsewhere
-  if (v.status === 'finished') return finish() // the window was closed
+function show(v: Polled) {
+  other.value = v.status !== 'idle' && v.plan !== props.slug ? v.plan : undefined
+  if (v.status === 'idle' || other.value) {
+    view.value = null
+    // another plan's session: never finished from here, followed until it ends
+    if (other.value) timer = setTimeout(poll, 1000)
+    return
+  }
+  if (v.status === 'finished') return finish() // the window was closed, or a result is waiting for this plan
   const added = known === undefined ? [] : v.steps.slice(known)
   if (added.length)
     said.value = added.map((s) => t('recording.added', { phrase: phrase(s) })).join(' ')
@@ -58,14 +74,14 @@ function show(v: RecordingView | { status: 'idle' }) {
 
 async function poll() {
   try {
-    const v = await api<RecordingView | { status: 'idle' }>('GET', '/api/recording')
+    const v = await api<Polled>('GET', '/api/recording')
     if (!alive || finishing.value) return
     failure.value = ''
     await show(v)
   } catch (e) {
     if (!alive) return
     failure.value = errorText(e, i18n)
-    if (view.value) timer = setTimeout(poll, 1000) // keep trying while a session is shown
+    if (view.value || other.value) timer = setTimeout(poll, 1000) // keep trying while a session is shown
   }
 }
 
@@ -74,7 +90,10 @@ async function start() {
   done.value = undefined
   starting.value = true
   try {
-    const v = await api<RecordingView>('POST', '/api/recording', { path: startPath.value })
+    const v = await api<Polled & { status: 'recording' }>('POST', '/api/recording', {
+      path: startPath.value,
+      plan: props.slug,
+    })
     if (!alive) return
     known = v.steps.length
     said.value = t('recording.started')
@@ -94,9 +113,12 @@ async function finish() {
   failure.value = ''
   try {
     const r = await api<Finished>('POST', '/api/recording/finish')
-    if (!alive) return
+    // left meanwhile: the server keeps the result until this plan's editor comes back for it
+    if (!alive || r.plan !== props.slug) return
     const added = appendRecorded(props.steps, r.steps).slice(props.steps.length)
     emit('add', added, r.newSecrets)
+    // appended: the server may drop it (if this fails, a reload appends it again to the reloaded plan)
+    api('POST', '/api/recording/ack', { plan: props.slug }).catch(() => undefined)
     view.value = null
     done.value = { count: added.length, newSecrets: r.newSecrets, skipped: r.skipped }
     said.value = t('recording.done', added.length)
@@ -132,7 +154,7 @@ onUnmounted(() => {
         icon="i-lucide-mouse-pointer-click"
         data-record
         :loading="starting"
-        :disabled="!!view"
+        :disabled="!!view || !!other"
         @click="start"
         >{{ t('recording.start') }}</UButton
       >
@@ -145,6 +167,14 @@ onUnmounted(() => {
       :description="failure"
       role="alert"
     />
+    <p v-if="other">
+      {{ t('recording.otherPlan', { name: otherName }) }}
+      <ULink
+        :to="`/plans/${encodeURIComponent(other)}`"
+        class="font-medium text-primary underline"
+        >{{ t('recording.openPlan', { name: otherName }) }}</ULink
+      >
+    </p>
     <section
       v-if="view || done"
       :aria-label="t('recording.title')"

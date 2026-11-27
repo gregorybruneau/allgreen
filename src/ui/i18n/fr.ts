@@ -74,6 +74,9 @@ export default {
     newSecrets:
       'Ce que vous avez tapé dans des champs de mot de passe est rangé en secrets\u00a0: {names}.',
     close: 'Fermer',
+    otherPlan:
+      'Une création en cliquant est en cours pour le plan «\u00a0{name}\u00a0»\u00a0: ses étapes seront ajoutées à ce plan seulement.',
+    openPlan: 'Ouvrir «\u00a0{name}\u00a0»',
   },
   conflict: {
     title: 'Modifié ailleurs',
