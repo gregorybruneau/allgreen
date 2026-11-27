@@ -1,7 +1,8 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
-import { PlanSchema, ProjectSchema, type Plan, type Project } from './schema.js'
+import { isDeviceName } from './devices.js'
+import { PlanSchema, ProjectSchema, zodIssues, type Plan, type Project } from './schema.js'
 
 /** A project loaded from disk. Plans are sorted by slug. */
 export type LoadedProject = { dir: string; project: Project; plans: { slug: string; plan: Plan }[] }
@@ -19,6 +20,14 @@ export class ProjectFileError extends Error {
   }
 }
 
+/** No plan has these slugs. */
+export class PlanNotFoundError extends Error {
+  constructor(public readonly slugs: string[]) {
+    super(`No plan${slugs.length > 1 ? 's' : ''} named ${slugs.map((s) => `"${s}"`).join(', ')}`)
+    this.name = 'PlanNotFoundError'
+  }
+}
+
 /** Every invalid file of a project, collected in one error. */
 export class ProjectLoadError extends Error {
   constructor(public readonly errors: ProjectFileError[]) {
@@ -33,37 +42,74 @@ export function selectPlans(
   wanted?: string[],
 ): LoadedProject['plans'] {
   const unknown = (wanted ?? []).filter((p) => !plans.some((a) => a.slug === p))
-  if (unknown.length) throw new Error(`Unknown plan: ${unknown.join(', ')}`)
+  if (unknown.length) throw new PlanNotFoundError(unknown)
   return plans.filter((p) => !wanted || wanted.includes(p.slug) || p.slug === project.loginPlan)
 }
 
-const SLUG = /^[a-z0-9-]+$/
+/** Plan file names (without `.json`) must match this. */
+export const SLUG = /^[a-z0-9-]+$/
 
-async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+/** Validates `data` for `file`; throws a {@link ProjectFileError} listing the offending fields. */
+export function parseData<T>(file: string, data: unknown, schema: ZodType<T>): T {
+  const r = schema.safeParse(data)
+  if (r.success) return r.data
+  throw new ProjectFileError(file, zodIssues(r.error))
+}
+
+/** Parses and validates JSON `text` for `file`; a syntax error is a {@link ProjectFileError} too. */
+export function parseText<T>(file: string, text: string, schema: ZodType<T>): T {
   let data: unknown
   try {
-    data = JSON.parse(await readFile(file, 'utf8'))
+    data = JSON.parse(text)
   } catch (e) {
     throw new ProjectFileError(file, [
       { path: '', message: e instanceof Error ? e.message : String(e) },
     ])
   }
-  const r = schema.safeParse(data)
-  if (r.success) return r.data
-  throw new ProjectFileError(
-    file,
-    r.error.issues.map((i) => {
-      const path = i.path.map(String)
-      const last = path[path.length - 1]
-      if (i.code === 'invalid_union' && (last === 'target' || last === 'within')) {
-        // Report the best-matching union branch (fewest issues) instead of the generic "Invalid input".
-        const best = [...i.errors].sort((a, b) => a.length - b.length)[0]?.[0]
-        if (best)
-          return { path: [...path, ...best.path.map(String)].join('.'), message: best.message }
-      }
-      return { path: path.join('.'), message: i.message }
-    }),
-  )
+  return parseData(file, data, schema)
+}
+
+/** Reads and validates one JSON file. */
+export async function readJson<T>(file: string, schema: ZodType<T>): Promise<T> {
+  let text: string
+  try {
+    text = await readFile(file, 'utf8')
+  } catch (e) {
+    throw new ProjectFileError(file, [
+      { path: '', message: e instanceof Error ? e.message : String(e) },
+    ])
+  }
+  return parseText(file, text, schema)
+}
+
+/** Sorted plan slugs (file names without `.json`) under `<dir>/allgreen/plans`; none when the folder is missing. */
+export async function planSlugs(dir: string): Promise<string[]> {
+  const names = await readdir(join(dir, 'allgreen', 'plans')).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === 'ENOENT') return [] as string[]
+    throw e
+  })
+  return names
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => n.slice(0, -'.json'.length))
+    .sort()
+}
+
+/** Cross-file checks on a valid project: the login plan exists and device names are known. */
+export function projectIssues(file: string, project: Project, slugs: string[]): ProjectFileError[] {
+  const errors: ProjectFileError[] = []
+  if (project.loginPlan && !slugs.includes(project.loginPlan))
+    errors.push(
+      new ProjectFileError(file, [
+        { path: 'loginPlan', message: `No plan named "${project.loginPlan}"` },
+      ]),
+    )
+  project.devices.forEach((d, i) => {
+    if (!isDeviceName(d))
+      errors.push(
+        new ProjectFileError(file, [{ path: `devices.${i}`, message: 'Unknown device name' }]),
+      )
+  })
+  return errors
 }
 
 /** Reads `<dir>/allgreen/project.json` and `plans/*.json`; throws one {@link ProjectLoadError} listing every invalid file. */
@@ -80,15 +126,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   }
 
   const project = await collect(join(root, 'project.json'), ProjectSchema)
-  const slugs = (
-    await readdir(join(root, 'plans')).catch((e: NodeJS.ErrnoException) => {
-      if (e.code === 'ENOENT') return [] as string[]
-      throw e
-    })
-  )
-    .filter((n) => n.endsWith('.json'))
-    .map((n) => n.slice(0, -'.json'.length))
-    .sort()
+  const slugs = await planSlugs(dir)
   const plans: LoadedProject['plans'] = []
   for (const slug of slugs) {
     const file = join(root, 'plans', `${slug}.json`)
@@ -103,13 +141,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
     const plan = await collect(file, PlanSchema)
     if (plan) plans.push({ slug, plan })
   }
-  if (project?.loginPlan && !slugs.includes(project.loginPlan)) {
-    errors.push(
-      new ProjectFileError(join(root, 'project.json'), [
-        { path: 'loginPlan', message: `No plan named "${project.loginPlan}"` },
-      ]),
-    )
-  }
+  if (project) errors.push(...projectIssues(join(root, 'project.json'), project, slugs))
   if (errors.length || !project) throw new ProjectLoadError(errors)
   return { dir, project, plans }
 }
@@ -127,8 +159,9 @@ export async function initProject(
     devices: ['Desktop', 'iPhone 15'],
   })
   if (!parsed.success)
-    throw new Error(
-      `Invalid project: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+    throw new ProjectFileError(
+      join(dir, 'allgreen', 'project.json'),
+      parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     )
   const project = parsed.data
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.
@@ -147,6 +180,6 @@ export async function initProject(
   const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
   await writeFile(join(root, 'project.json'), json(project))
   await writeFile(join(root, 'plans', 'example.json'), json(plan))
-  await writeFile(join(root, 'secrets.local.json'), '{}')
+  await writeFile(join(root, 'secrets.local.json'), '{}', { mode: 0o600 })
   await writeFile(join(root, '.gitignore'), 'secrets.local.json\n')
 }

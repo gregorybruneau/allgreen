@@ -3,7 +3,13 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { initProject, loadProject, ProjectLoadError } from './project-files.js'
+import {
+  initProject,
+  loadProject,
+  PlanNotFoundError,
+  ProjectLoadError,
+  selectPlans,
+} from './project-files.js'
 
 let dir: string
 beforeEach(async () => {
@@ -68,6 +74,22 @@ describe('project files', () => {
     expect(issue?.message).toContain('oops')
   })
 
+  it('names the empty text of a nested area, as the interface does', async () => {
+    await init()
+    const target = {
+      by: 'role',
+      role: 'button',
+      within: { by: 'role', role: 'region', within: { by: 'text', text: '' } },
+    }
+    await write(
+      'plans/bad.json',
+      JSON.stringify({ version: 1, name: 'x', steps: [{ action: 'click', target }] }),
+    )
+    expect((await loadErrors())[0]?.issues.map((i) => i.path)).toEqual([
+      'steps.0.target.within.within.text',
+    ])
+  })
+
   it('names what is wrong when a target has a bad role', async () => {
     await init()
     await write(
@@ -111,5 +133,28 @@ describe('project files', () => {
     const errors = await loadErrors()
     expect(errors[0]?.file.endsWith('project.json')).toBe(true)
     expect(errors[0]?.issues[0]?.path).toBe('loginPlan')
+  })
+
+  it('flags a device unknown to Playwright at devices.<i>', async () => {
+    await init()
+    const p = JSON.parse(await readFile(join(dir, 'allgreen/project.json'), 'utf8')) as object
+    await write('project.json', JSON.stringify({ ...p, devices: ['Desktop', 'Nope'] }))
+    const errors = await loadErrors()
+    expect(errors[0]?.file.endsWith('project.json')).toBe(true)
+    expect(errors[0]?.issues).toEqual([{ path: 'devices.1', message: 'Unknown device name' }])
+  })
+})
+
+describe('selectPlans', () => {
+  it('names every unknown plan in one PlanNotFoundError', async () => {
+    await init()
+    const loaded = await loadProject(dir)
+    expect(() => selectPlans(loaded, ['a', 'b'])).toThrow('No plans named "a", "b"')
+    expect(() => selectPlans(loaded, ['a', 'b'])).toThrow(PlanNotFoundError)
+    try {
+      selectPlans(loaded, ['a'])
+    } catch (e) {
+      expect(e).toMatchObject({ slugs: ['a'], message: 'No plan named "a"' })
+    }
   })
 })

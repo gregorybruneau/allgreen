@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PlanSchema, ProjectSchema, TargetSchema } from './schema.js'
+import { PlanSchema, ProjectSchema, TargetSchema, zodIssues } from './schema.js'
 
 const btn = { by: 'role', role: 'button', name: 'Sign in' } as const
 const plan = {
@@ -34,6 +34,13 @@ describe('PlanSchema', () => {
     expect(step({ action: 'wait', ms: 30_001 })).toBe(false)
     expect(step({ action: 'click', target: { by: 'role', role: 'nope' } })).toBe(false)
     expect(PlanSchema.safeParse({ ...plan, steps: [] }).success).toBe(false)
+  })
+  it('rejects an empty page title or choice; a value to type may be empty', () => {
+    const step = (s: unknown) => PlanSchema.safeParse({ ...plan, steps: [s] }).success
+    expect(step({ action: 'expectTitle', text: '' })).toBe(false)
+    expect(step({ action: 'select', target: btn, option: '' })).toBe(false)
+    expect(step({ action: 'fill', target: btn, value: '' })).toBe(true)
+    expect(step({ action: 'expectValue', target: btn, value: '' })).toBe(true)
   })
   it('reports nested issue paths', () => {
     const r = PlanSchema.safeParse({
@@ -72,12 +79,30 @@ describe('ProjectSchema', () => {
     ['credentials in the url', { baseUrl: 'https://user:pw@example.com' }],
     ['a username in the url', { baseUrl: 'https://user@example.com' }],
     ['duplicate browsers', { browsers: ['chromium', 'chromium'] }],
-    ['unknown device', { devices: ['Nope'] }],
     ['empty devices', { devices: [] }],
     ['bad secret', { basicAuth: { username: 'u', passwordSecret: 'pass' } }],
     ['bad slug', { loginPlan: 'Login Plan' }],
     ['unknown field', { foo: 1 }],
   ])('rejects %s', (_n, patch) => {
     expect(ProjectSchema.safeParse({ ...project, ...patch }).success).toBe(false)
+  })
+})
+
+describe('zodIssues', () => {
+  const issues = (target: unknown) => {
+    const r = PlanSchema.safeParse({ ...plan, steps: [{ action: 'click', target }] })
+    return r.success ? [] : zodIssues(r.error)
+  }
+  it('points at the empty text of a target, not at the whole target', () => {
+    expect(issues({ by: 'text', text: '' })).toEqual([
+      { path: 'steps.0.target.text', message: expect.any(String) },
+    ])
+  })
+  it('points inside a nested area at any depth', () => {
+    const target = {
+      ...btn,
+      within: { by: 'role', role: 'region', within: { by: 'label', text: '' } },
+    }
+    expect(issues(target).map((i) => i.path)).toEqual(['steps.0.target.within.within.text'])
   })
 })

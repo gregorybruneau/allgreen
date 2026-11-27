@@ -17,6 +17,8 @@ node dist/cli/main.js --help   # this is the `allgreen` command used below
 
 ## Usage (CLI)
 
+- `npx allgreen demo [--no-open]`: the one-command trial. It copies a demo project to a temporary folder, serves a small demo shop on a free local port, and opens the editor on it. Both addresses are printed; `Ctrl-C` stops everything and deletes the copy. Run `npx allgreen` in your own project folder to open the editor on your own plans.
+- `allgreen ui [--port <n>] [--no-open]` (or just `allgreen`): start the visual editor on `http://127.0.0.1:4747` (another free port if taken) and open it in the browser. The printed address carries a session token: the server only answers requests from that page, on this machine. `Ctrl-C` stops it.
 - `allgreen init [--name <name>] [--url <url>]`: create `allgreen/` with a project file, an example plan and an empty secrets file. The example plan only checks that the home page shows a heading: it is meant to be edited.
 - `allgreen run [plans...] [--lang en|fr]`: run all plans, or only the named ones (plan file names without `.json`, e.g. `checkout`), on the browser and device matrix. The project's login plan always runs too, first. Exit code `0` if every plan passed, `1` if a plan failed or could not run (for example after a failed login), `2` for a project, secret or browser error.
 - `allgreen export <outDir> [plans...] [--lang en|fr]`: write the plans as standard Playwright tests.
@@ -45,7 +47,7 @@ Reports (`result.json`) and terminal output never contain secret values. Other f
 
 ## Development
 
-Requires Node 22.18 or later (`pnpm demo:site` runs a `.ts` file directly). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
+Requires Node 22.18 or later (`pnpm demo:site` runs the built `dist/`, so run `pnpm build` first). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).
 
 ```sh
 pnpm install
@@ -58,7 +60,7 @@ pnpm build             # the CLI integration tests run dist/
 pnpm test:browsers     # integration tests, in real browsers
 ```
 
-Demo: start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
+Demo: after `pnpm build`, start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.
 
 ## License
 

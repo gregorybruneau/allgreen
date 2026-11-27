@@ -1,7 +1,7 @@
 import type { Locale } from './phrases.js'
 import { stepPhrase } from './phrases.js'
 import type { Plan, Step, Target } from './schema.js'
-import { secretRefName } from './secrets.js'
+import { secretRefName } from './refs.js'
 
 const J = JSON.stringify
 

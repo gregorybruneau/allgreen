@@ -3,10 +3,12 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
+import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
-import { loadProject, selectPlans } from './project-files.js'
+import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
+import type { Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { loadSecrets, missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
 
@@ -44,29 +46,51 @@ function runPlaywright(
   })
 }
 
+/** The shape of a run id: an ISO timestamp with `:` and `.` replaced by `-`. */
+export const RUN_ID = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/
+
+/** The ISO start time an id was made from. */
+export function runStartedAt(id: string): string {
+  return id.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z')
+}
+
+/** A fresh run id for the current instant. */
+export function newRunId(): string {
+  return new Date().toISOString().replace(/[:.]/g, '-')
+}
+
+/** What {@link runProject} checks before running anything: valid project, known plans, defined secrets; throws like it. */
+export async function prepareRun(
+  dir: string,
+  wanted?: string[],
+): Promise<{ project: Project; plans: LoadedProject['plans']; secrets: Record<string, string> }> {
+  const loaded = await loadProject(dir)
+  const plans = selectPlans(loaded, wanted)
+  const secrets = await loadSecrets(dir)
+  const missing = missingSecrets(
+    secretRefs(
+      loaded.project,
+      plans.map((p) => p.plan),
+    ),
+    secrets,
+  )
+  if (missing.length) throw new MissingSecretsError(missing)
+  return { project: loaded.project, plans, secrets }
+}
+
 /**
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
  * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
  */
 export async function runProject(
   dir: string,
-  opts: { plans?: string[]; locale?: Locale } = {},
+  opts: { plans?: string[]; locale?: Locale; id?: string } = {},
 ): Promise<RunResult> {
-  const loaded = await loadProject(dir)
-  const { project } = loaded
-  const plans = selectPlans(loaded, opts.plans)
-  const secrets = await loadSecrets(dir)
-  const missing = missingSecrets(
-    secretRefs(
-      project,
-      plans.map((p) => p.plan),
-    ),
-    secrets,
-  )
-  if (missing.length) throw new MissingSecretsError(missing)
+  if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
+  const { project, plans, secrets } = await prepareRun(dir, opts.plans)
 
-  const startedAt = new Date().toISOString()
-  const id = startedAt.replace(/[:.]/g, '-')
+  const id = opts.id ?? newRunId()
+  const startedAt = runStartedAt(id)
   const runDir = join(dir, '.allgreen', 'runs', id)
   const generated = join(runDir, 'generated')
   const reportFile = join(runDir, 'report.json')
@@ -121,6 +145,6 @@ export async function runProject(
     cells,
     summary: summarize(cells),
   }
-  await writeFile(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
+  await writeFileAtomic(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
   return result
 }

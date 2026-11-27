@@ -5,3 +5,5 @@ dist/
 **/allgreen/secrets.local.json
 test-results/
 .superpowers/
+src/ui/auto-imports.d.ts
+src/ui/components.d.ts
