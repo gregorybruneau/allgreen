@@ -400,3 +400,18 @@ test('a finished recording is kept for its plan until that plan acknowledges it'
   expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
   expect((await call('POST', '/api/recording/finish')).body.error).toBe('noRecording')
 })
+
+test('deleting a plan drops its recording, so another plan can record', async () => {
+  const dir = await demoCopy()
+  const { call } = await serve(dir)
+  await call('POST', '/api/recording', { body: { path: '/', plan: 'add-to-cart' } })
+  expect((await call('POST', '/api/recording/finish')).body.plan).toBe('add-to-cart')
+  expect((await call('DELETE', '/api/plans/add-to-cart')).status).toBe(204)
+  expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
+  // a session still open for a deleted plan is closed too
+  await call('POST', '/api/recording', { body: { path: '/', plan: 'checkout' } })
+  expect((await call('DELETE', '/api/plans/checkout')).status).toBe(204)
+  expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
+  const next = await call('POST', '/api/recording', { body: { path: '/', plan: 'login' } })
+  expect(next.body).toMatchObject({ status: 'recording', plan: 'login' })
+})

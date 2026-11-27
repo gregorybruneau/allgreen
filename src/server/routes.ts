@@ -220,8 +220,11 @@ const routes: Route[] = [
   [
     'DELETE',
     /^\/api\/plans\/([^/]+)$/,
-    async ({ dir }, [slug]) => {
+    async ({ dir, recording }, [slug]) => {
       await deletePlan(dir, slug ?? '')
+      // a recording for a deleted plan has no editor left to collect it: it would block every other plan
+      if (recording.result?.plan === slug) recording.result = undefined
+      if (recording.plan === slug && recording.recorder.view()) await recording.recorder.close()
       return { status: 204 }
     },
   ],
