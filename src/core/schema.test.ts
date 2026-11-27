@@ -42,6 +42,13 @@ describe('PlanSchema', () => {
     expect(step({ action: 'fill', target: btn, value: '' })).toBe(true)
     expect(step({ action: 'expectValue', target: btn, value: '' })).toBe(true)
   })
+  it('accepts a screenshot named 1 to 80 characters', () => {
+    const step = (s: unknown) => PlanSchema.safeParse({ ...plan, steps: [s] }).success
+    expect(step({ action: 'screenshot', name: 'Cart' })).toBe(true)
+    expect(step({ action: 'screenshot', name: 'x'.repeat(80) })).toBe(true)
+    expect(step({ action: 'screenshot', name: '' })).toBe(false)
+    expect(step({ action: 'screenshot', name: 'x'.repeat(81) })).toBe(false)
+  })
   it('reports nested issue paths', () => {
     const r = PlanSchema.safeParse({
       ...plan,

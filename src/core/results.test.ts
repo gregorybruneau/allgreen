@@ -43,7 +43,7 @@ const report = {
 } as unknown as JSONReport
 
 it('maps a failed test to a cell with POSIX attachment paths relative to the run directory', () => {
-  const [cell] = toCells({ report, project, slugs: ['plan'], runDir, secrets: {} })
+  const [cell] = toCells({ report, project, slugs: ['plan'], steps: {}, runDir, secrets: {} })
   expect(cell).toMatchObject({
     plan: 'plan',
     browser: 'chromium',
@@ -65,9 +65,98 @@ it('keeps the failed step as it ran: its number and phrase from the step title, 
     report: withStep as unknown as JSONReport,
     project,
     slugs: ['plan'],
+    steps: {},
     runDir,
     secrets: { CODE: 's3cret' },
   })
   expect(cell?.failure?.stepIndex).toBe(2)
   expect(cell?.failure?.stepPhrase).toBe('Fill the "Code" field with "••••"')
+})
+
+const capture = (stepIndex: number, attempt: number) => ({
+  name: `allgreen-capture:${stepIndex}`,
+  path: join(
+    runDir,
+    'artifacts',
+    `plan-chromium${attempt ? `-retry${attempt}` : ''}`,
+    `capture-${stepIndex}.png`,
+  ),
+  contentType: 'image/png',
+})
+const screenshot = (name: string) => ({ action: 'screenshot' as const, name })
+const goto = { action: 'goto' as const, path: '/' }
+const withResults = (status: string, results: unknown[]) =>
+  ({
+    suites: [
+      {
+        specs: [
+          {
+            file: 'plan.spec.ts',
+            tests: [{ projectName: 'chromium__iphone-15', status, results }],
+          },
+        ],
+        suites: [],
+      },
+    ],
+  }) as unknown as JSONReport
+
+it("flaky cell keeps the last attempt's captures", () => {
+  const report = withResults('flaky', [
+    {
+      duration: 5,
+      errors: [{ message: 'Error: boom' }],
+      steps: [],
+      attachments: [capture(1, 0)],
+    },
+    {
+      duration: 5,
+      errors: [],
+      steps: [],
+      attachments: [capture(3, 1), capture(1, 1), capture(0, 1)],
+    },
+  ])
+  const [cell] = toCells({
+    report,
+    project,
+    slugs: ['plan'],
+    // step 0 is no screenshot: an attachment named like a capture is not one
+    steps: { plan: [goto, screenshot('First s3cret'), goto, screenshot('Done: "ok" / ../x')] },
+    runDir,
+    secrets: { X: 's3cret' },
+  })
+  expect(cell?.status).toBe('flaky')
+  expect(cell?.failure).toBeUndefined()
+  expect(cell?.captures).toEqual([
+    { stepIndex: 1, name: 'First ••••', path: 'artifacts/plan-chromium-retry1/capture-1.png' },
+    {
+      stepIndex: 3,
+      name: 'Done: "ok" / ../x',
+      path: 'artifacts/plan-chromium-retry1/capture-3.png',
+    },
+  ])
+})
+
+it('a failed cell carries its video and captures; a cell without captures has none', () => {
+  const video = join(runDir, 'artifacts', 'plan-chromium', 'video.webm')
+  const [failed] = toCells({
+    report: withResults('unexpected', [
+      {
+        duration: 5,
+        errors: [{ message: 'Error: boom' }],
+        steps: [],
+        attachments: [capture(0, 0), { name: 'video', path: video, contentType: 'video/webm' }],
+      },
+    ]),
+    project,
+    slugs: ['plan'],
+    steps: { plan: [screenshot('Home')] },
+    runDir,
+    secrets: {},
+  })
+  expect(failed?.failure?.video).toBe('artifacts/plan-chromium/video.webm')
+  expect(failed?.captures).toEqual([
+    { stepIndex: 0, name: 'Home', path: 'artifacts/plan-chromium/capture-0.png' },
+  ])
+  const [plain] = toCells({ report, project, slugs: ['plan'], steps: {}, runDir, secrets: {} })
+  expect(plain).not.toHaveProperty('captures')
 })

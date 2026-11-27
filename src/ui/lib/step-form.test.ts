@@ -26,6 +26,14 @@ describe('emptyStep', () => {
   })
 })
 
+describe('screenshot step', () => {
+  it('starts with an empty name and is offered after the actions, before the checks', () => {
+    expect(emptyStep('screenshot')).toEqual({ action: 'screenshot', name: '' })
+    expect(STEP_ACTIONS.indexOf('screenshot')).toBe(STEP_ACTIONS.indexOf('wait') + 1)
+    expect(STEP_ACTIONS.indexOf('expectVisible')).toBe(STEP_ACTIONS.indexOf('screenshot') + 1)
+  })
+})
+
 describe('changeAction', () => {
   it('keeps the target from click to fill and starts an empty value', () => {
     expect(changeAction(button, 'fill')).toEqual({
@@ -118,6 +126,7 @@ describe('isShown', () => {
     ['target.within.within.text', true],
     ['target.nth', true],
     ['target.exact', false],
+    ['name', true],
     ['', false],
     ['extra', false],
   ])('%s -> %s', (field, shown) => {

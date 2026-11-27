@@ -6,7 +6,7 @@ export type FailureCode =
 
 /**
  * A failed cell's diagnosis. `stepPhrase` is the failed step as it ran, in the run's language (absent in older
- * results). `screenshot` and `trace` are paths relative to the run directory.
+ * results). `screenshot`, `trace` and `video` are paths relative to the run directory.
  */
 export type Failure = {
   stepIndex: number | null
@@ -16,6 +16,7 @@ export type Failure = {
   raw: string
   screenshot?: string
   trace?: string
+  video?: string
 }
 
 // Local ANSI-escape stripper: keeps this module free of node:util so the browser can import it.

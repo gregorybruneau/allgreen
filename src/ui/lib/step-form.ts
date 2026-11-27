@@ -11,6 +11,7 @@ export const STEP_ACTIONS = [
   'check',
   'press',
   'wait',
+  'screenshot',
   'expectVisible',
   'expectHidden',
   'expectUrl',
@@ -46,6 +47,8 @@ export function emptyStep(action: Step['action']): Step {
       return { action, ms: 1000 }
     case 'expectTitle':
       return { action, text: '' }
+    case 'screenshot':
+      return { action, name: '' }
   }
 }
 
@@ -109,7 +112,7 @@ export function unnamedSecrets(
 
 /** Whether a step's form shows the field at this path (`target.within.name`); other issues go to the summary. */
 export function isShown(field: string): boolean {
-  return /^(path|key|ms|text|value|option|secret|target(\.within)*(\.(role|name|text|nth))?)$/.test(
+  return /^(path|key|ms|text|name|value|option|secret|target(\.within)*(\.(role|name|text|nth))?)$/.test(
     field,
   )
 }

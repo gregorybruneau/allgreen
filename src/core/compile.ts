@@ -33,7 +33,7 @@ function value(v: string): string {
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const regex = (s: string): string => `new RegExp(${J(escapeRegExp(s))})`
 
-function compileStep(step: Step): string[] {
+function compileStep(step: Step, i: number): string[] {
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
@@ -70,6 +70,14 @@ function compileStep(step: Step): string[] {
         ]
       return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
     }
+    case 'screenshot':
+      // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
+      return [
+        `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
+        'await page.screenshot({ path })',
+        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/png" })`,
+        "await rm(path) // the report keeps Playwright's copy",
+      ]
   }
 }
 
@@ -86,12 +94,15 @@ export function compilePlan(input: {
   const { plan, locale, importFrom } = input
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
+    ...(plan.steps.some((s) => s.action === 'screenshot')
+      ? ['import { rm } from "node:fs/promises"']
+      : []),
     '',
     `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
   ]
   plan.steps.forEach((step, i) => {
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
-    for (const l of compileStep(step)) lines.push(`    ${l}`)
+    for (const l of compileStep(step, i)) lines.push(`    ${l}`)
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)

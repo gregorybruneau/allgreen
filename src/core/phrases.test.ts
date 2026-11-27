@@ -68,7 +68,7 @@ describe('phrases', () => {
       'Fill "Password" with ••••',
     )
   })
-  it('covers all 12 actions in both locales', () => {
+  it('covers all 13 actions in both locales', () => {
     const steps: Step[] = [
       { action: 'goto', path: '/a' },
       { action: 'click', target: shop },
@@ -84,12 +84,19 @@ describe('phrases', () => {
       { action: 'expectUrl', path: '/a' },
       { action: 'expectTitle', text: 'T' },
       { action: 'expectValue', target: shop, value: 'v' },
+      { action: 'screenshot', name: 'Cart' },
     ]
     for (const s of steps) {
       expect(stepPhrase(s, 'en')).toMatch(/\S/)
       expect(stepPhrase(s, 'fr')).toMatch(/\S/)
     }
     expect(stepPhrase({ action: 'wait', ms: 500 }, 'fr')).toBe('Attendre 500 ms')
+    expect(stepPhrase({ action: 'screenshot', name: 'Cart' }, 'en')).toBe(
+      'Take a screenshot "Cart"',
+    )
+    expect(stepPhrase({ action: 'screenshot', name: 'Cart' }, 'fr')).toBe(
+      `Prendre une capture «${NB}Cart${NB}»`,
+    )
     expect(stepPhrase({ action: 'check', target: shop, checked: false }, 'en')).toBe(
       'Uncheck the "Shop" button',
     )

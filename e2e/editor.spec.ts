@@ -99,6 +99,31 @@ test('a plan written without code is saved, reloaded and read back in English an
     )
 })
 
+test('a screenshot step is named, saved and read back', async ({ page, app }) => {
+  await open(page, app.url, 'Add a product to the cart')
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  await page.getByRole('button', { name: 'Ajouter une étape' }).click()
+  const fifth = page.getByRole('group', { name: 'Étape 5', exact: true })
+  await choose(fifth, 'Que faire', 'Prendre une capture')
+  await expect(fifth).toContainText('Pour la retrouver dans le rapport, par exemple Panier rempli')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(fifth.getByLabel('Nom de la capture')).toBeFocused()
+  await expect(fifth.getByText('Saisissez un nom de 1 à 80 caractères.')).toBeVisible()
+  await fifth.getByLabel('Nom de la capture').fill('Panier')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(toast(page).getByText('Plan enregistré')).toBeVisible()
+  expect((await readPlan(app.dir, 'add-to-cart')).steps[4]).toEqual({
+    action: 'screenshot',
+    name: 'Panier',
+  })
+  await page.reload()
+  await expect(page.getByRole('group', { name: 'Étape 5', exact: true })).toContainText(
+    `Prendre une capture «${NB}Panier${NB}»`,
+  )
+  expect(await page.locator('main').innerText()).not.toMatch(/screenshot/i)
+})
+
 test('broken plan is listed with its error', async ({ page, app }) => {
   await writeFile(planFile(app.dir, 'broken'), '{ "version": 1, "name": "Broken", "steps": [] }')
   await page.goto(app.url)

@@ -163,6 +163,7 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('expectUrl'), path }),
   z.strictObject({ action: z.literal('expectTitle'), text: z.string().min(1) }),
   z.strictObject({ action: z.literal('expectValue'), target: TargetSchema, value: z.string() }),
+  z.strictObject({ action: z.literal('screenshot'), name: z.string().min(1).max(80) }),
 ])
 /** A plan step. */
 export type Step = z.infer<typeof StepSchema>

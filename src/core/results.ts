@@ -9,7 +9,7 @@ import type {
 import { matrix, projectId, setupProjectId } from './config.js'
 import type { DeviceName } from './devices.js'
 import { classifyFailure, type Failure } from './failures.js'
-import type { BrowserName, Project } from './schema.js'
+import type { BrowserName, Project, Step } from './schema.js'
 import { redactSecrets } from './secrets.js'
 
 /** Outcome of one plan on one browser x device pair. */
@@ -23,7 +23,12 @@ export type Cell = {
   status: CellStatus
   durationMs: number
   failure?: Failure
+  /** Screenshot steps of the last attempt, by step index; paths relative to the run directory (absent in older results). */
+  captures?: Capture[]
 }
+
+/** A screenshot taken by a plan step. */
+export type Capture = { stepIndex: number; name: string; path: string }
 
 /** What `result.json` holds. `summary.ok` is true when no cell is `failed` or `notRun` (`flaky` keeps it true). */
 export type RunResult = {
@@ -57,6 +62,27 @@ const testsOf = (suites: JSONReportSuite[] = []): { file: string; test: JSONRepo
     ...testsOf(s.suites),
   ])
 
+/** POSIX in result.json on every OS. */
+const runPath = (runDir: string, path: string): string =>
+  relative(runDir, path).split(sep).join('/')
+
+/** The attachment is named by step index only; the display name comes from the plan step. */
+function capturesOf(
+  result: JSONReportTestResult,
+  steps: Step[],
+  runDir: string,
+  secrets: Record<string, string>,
+): { captures?: Capture[] } {
+  const captures = result.attachments.flatMap((a) => {
+    const stepIndex = Number(/^allgreen-capture:(\d+)$/.exec(a.name)?.[1] ?? NaN)
+    const step = steps[stepIndex]
+    return step?.action === 'screenshot' && a.path
+      ? [{ stepIndex, name: redactSecrets(step.name, secrets), path: runPath(runDir, a.path) }]
+      : []
+  })
+  return captures.length ? { captures: captures.sort((a, b) => a.stepIndex - b.stepIndex) } : {}
+}
+
 function failureOf(
   result: JSONReportTestResult,
   runDir: string,
@@ -71,7 +97,7 @@ function failureOf(
   )
   const attachment = (name: string) => {
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
-    return path ? { [name]: relative(runDir, path).split(sep).join('/') } : {} // POSIX in result.json on every OS
+    return path ? { [name]: runPath(runDir, path) } : {}
   }
   return {
     stepIndex: step ? Number(step[1]) : null,
@@ -81,6 +107,7 @@ function failureOf(
     raw,
     ...attachment('screenshot'),
     ...attachment('trace'),
+    ...attachment('video'),
   }
 }
 
@@ -92,10 +119,12 @@ export function toCells(input: {
   report: JSONReport
   project: Project
   slugs: string[]
+  /** Each plan's steps by slug: capture names come from them. */
+  steps: Record<string, Step[]>
   runDir: string
   secrets: Record<string, string>
 }): Cell[] {
-  const { report, project, slugs, runDir, secrets } = input
+  const { report, project, slugs, steps, runDir, secrets } = input
   const byKey = new Map(
     testsOf(report.suites).map(({ file, test }) => [`${test.projectName}|${file}`, test]),
   )
@@ -119,6 +148,7 @@ export function toCells(input: {
         status,
         durationMs,
         ...(status === 'failed' ? { failure: failureOf(last, runDir, secrets) } : {}),
+        ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
       }
     }),
   )

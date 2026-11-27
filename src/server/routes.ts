@@ -321,7 +321,13 @@ const routes: Route[] = [
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
       // only what the report links to: the run folder also holds signed-in session state
       const named = await readRun(dir, id ?? '').then(
-        (r) => r.cells.flatMap((c) => [c.failure?.screenshot, c.failure?.trace]),
+        (r) =>
+          r.cells.flatMap((c) => [
+            c.failure?.screenshot,
+            c.failure?.trace,
+            c.failure?.video,
+            ...(c.captures ?? []).map((x) => x.path),
+          ]),
         (): (string | undefined)[] => [],
       )
       const runDir = join(dir, '.allgreen', 'runs', id ?? '')
