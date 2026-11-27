@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
 import { createRecorder, RecordingInProgressError, type Recorder } from '../src/core/recorder.js'
 import { StepSchema } from '../src/core/schema.js'
-import { loadSecrets } from '../src/core/secrets.js'
+import { loadSecrets, SecretsFileError } from '../src/core/secrets.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
@@ -196,4 +196,58 @@ test('close() ends the session and closes the browser', async () => {
   expect(browser.isConnected()).toBe(false)
   expect(recorder.view()).toBeNull()
   expect(await loadSecrets(dir)).toEqual({})
+})
+
+test('a password field inside a shadow root is detected', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/' })
+  const page = recorder.page()!
+  await page.context().route('**/shadow.html', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>Shadow</title><pin-field></pin-field><script>
+customElements.define('pin-field', class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = '<input type="password" aria-label="Pin code">' }
+})</script>`,
+    }),
+  )
+  await page.goto(`${site.url}/shadow.html`)
+  await page.getByLabel('Pin code').fill(PASSWORD)
+  await expect.poll(() => recorder.view()?.steps.at(-1)?.action).toBe('fill')
+  const done = await recorder.finish(dir)
+  expect(done.steps.at(-1)).toMatchObject({ action: 'fill', value: '{{PIN_CODE}}' })
+  expect(done.newSecrets).toEqual(['PIN_CODE'])
+  expect(JSON.stringify(done)).not.toContain(PASSWORD)
+})
+
+test('two concurrent finish calls give one result and write one secret', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  await recorder.page()!.getByLabel('Password').fill(PASSWORD)
+  await expect.poll(stepCount).toBe(2)
+  const [a, b] = await Promise.all([recorder.finish(dir), recorder.finish(dir)])
+  expect(b).toBe(a) // the very same result, not a second pass
+  expect(a.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
+  expect(a.newSecrets).toEqual(['PASSWORD'])
+  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+})
+
+test('a failed finish keeps the session so it can be retried', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(dir, { path: '/login.html' })
+  await recorder.page()!.getByLabel('Password').fill(PASSWORD)
+  await expect.poll(stepCount).toBe(2)
+  const file = join(dir, 'allgreen', 'secrets.local.json')
+  await writeFile(file, '{ not json')
+  await expect(recorder.finish(dir)).rejects.toBeInstanceOf(SecretsFileError)
+  expect(recorder.view()?.status).toBe('finished')
+  expect(JSON.stringify(recorder.view())).not.toContain('allgreen')
+  await writeFile(file, '{}')
+  const done = await recorder.finish(dir)
+  expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
+  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+  expect(recorder.view()).toBeNull()
 })

@@ -71,6 +71,7 @@ type Session = {
   browser?: Browser
   page?: Page
   closing?: Promise<void>
+  finishing?: Promise<RecordingView & { newSecrets: SecretName[] }>
 }
 
 /** A secret name from the field's visible name: `'Card number'` gives `'CARD_NUMBER'`. */
@@ -85,8 +86,13 @@ function secretNameFor(step: Step & { action: 'fill' }): SecretName {
 }
 
 // Runs in every page: tells the recorder whether the focused element is a password field.
-const FOCUS_SCRIPT = `addEventListener('focusin', (e) => window.__allgreenField(
-  e.target instanceof HTMLInputElement && e.target.type === 'password'), true)`
+// composedPath()[0] is the real element, also inside a shadow root (e.target is retargeted to the host there).
+// Typing in a password field reports it again, so a missed or stale focus flag cannot leave it unmarked.
+const FOCUS_SCRIPT = `{
+  const isPassword = (e) => { const t = e.composedPath()[0]; return t instanceof HTMLInputElement && t.type === 'password' }
+  addEventListener('focusin', (e) => window.__allgreenField(isPassword(e)), true)
+  addEventListener('input', (e) => { if (isPassword(e)) window.__allgreenField(true) }, true)
+}`
 
 /** Creates the recorder; `headless` hides the browser window (tests). */
 export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
@@ -190,36 +196,47 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
 
     view: () => (session ? view(session) : null),
 
-    async finish(dir) {
+    finish(dir) {
       const s = session
-      if (!s) throw new NoRecordingError()
-      try {
+      if (!s) return Promise.reject(new NoRecordingError())
+      // a second "Finish" gets the same result instead of writing secrets twice
+      s.finishing ??= (async () => {
         await closeBrowser(s)
         s.status = 'finished'
         const values = await loadSecrets(dir)
         const newSecrets: SecretName[] = []
+        const steps: Step[] = []
         for (const e of s.entries) {
-          if (!('step' in e) || e.step.action !== 'fill' || !e.step.value) continue
-          const step = e.step
+          if (!('step' in e)) continue
+          const step = { ...e.step } // entries keep raw values, so a failed finish can be retried
+          steps.push(step)
+          if (step.action !== 'fill' || !step.value) continue
+          const value = step.value
           let name = Object.keys(values)
             .sort()
-            .find((k) => values[k] === step.value)
+            .find((k) => values[k] === value)
           if (!name && e.secret) {
             const base = secretNameFor(step)
             name = base
             for (let i = 2; Object.hasOwn(values, name); i++) name = `${base}_${i}`
-            await setSecret(dir, name, step.value)
-            values[name] = step.value
+            await setSecret(dir, name, value)
+            values[name] = value
             newSecrets.push(name)
           }
           if (name) step.value = `{{${name}}}`
         }
-        const out = view(s)
-        const steps = s.entries.flatMap((e) => ('step' in e ? [e.step] : []))
-        return { ...out, steps, newSecrets }
-      } finally {
-        session = null
-      }
+        return { ...view(s), steps, newSecrets }
+      })().then(
+        (out) => {
+          if (session === s) session = null
+          return out
+        },
+        (e: unknown) => {
+          s.finishing = undefined // the session stays, to retry or close()
+          throw e
+        },
+      )
+      return s.finishing
     },
 
     async close() {
