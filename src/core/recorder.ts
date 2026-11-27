@@ -160,7 +160,10 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
             }
           }
         try {
-          s.browser = await chromium.launch({ headless: opts.headless ?? false })
+          s.browser = await chromium.launch({
+            headless: opts.headless ?? false,
+            handleSIGINT: false, // Ctrl-C is the CLI's: it cleans up (e.g. the demo's temp copy) before exiting
+          })
           if (session !== s) throw new RecorderLaunchError() // closed while launching
           s.browser.on('disconnected', () => end(s))
           const context = await s.browser.newContext({

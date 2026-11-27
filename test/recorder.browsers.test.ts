@@ -298,6 +298,14 @@ test('a field marked as a password by autocomplete is a secret; a plain field af
   ])
 })
 
+test('the recording browser leaves Ctrl-C to the CLI', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  const before = process.listenerCount('SIGINT')
+  await recorder.start(dir, { path: '/' })
+  expect(process.listenerCount('SIGINT')).toBe(before)
+})
+
 test('a path that resolves to another site is refused before any browser opens', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
