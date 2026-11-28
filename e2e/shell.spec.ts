@@ -260,9 +260,15 @@ test('a secrets file that cannot be read is explained in plain words', async ({ 
   await checkA11y(page)
 })
 
-/** Fails when the page scrolls sideways. */
-const fitsWidth = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+/** Fails when the page scrolls sideways, under a light then a dark system theme. */
+async function fitsWidth(page: Page) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width, `${colorScheme} page width`).toBeLessThanOrEqual(390)
+  }
+  await page.emulateMedia({ colorScheme: null })
+}
 
 test.describe('a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, secrets: true })
@@ -303,6 +309,24 @@ test.describe('a phone', () => {
       timeout: 200_000,
     })
     await fitsWidth(page)
+    await checkA11y(page)
+  })
+
+  test('a report of the full demo matrix scrolls inside its grid on a phone', async ({
+    page,
+    app,
+  }) => {
+    test.setTimeout(240_000)
+    await page.goto(app.url)
+    await page.getByRole('button', { name: 'Run all' }).tap()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All green', {
+      timeout: 200_000,
+    })
+    const grid = page.getByRole('region', { name: 'Results by plan, browser and device' })
+    await expect(grid.getByRole('columnheader')).toHaveCount(7) // the plan, then 3 browsers x 2 devices
+    await fitsWidth(page)
+    // the six columns do not fit: the grid scrolls inside its own box, not the page
+    expect(await grid.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
     await checkA11y(page)
   })
 })
