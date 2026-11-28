@@ -25,7 +25,11 @@ export type ProjectInspection = {
   project: Project | null
   projectError?: FileIssues
   projectVersion?: string
-  plans: ({ slug: string; version: string } & ({ plan: Plan } | { error: FileIssues }))[]
+  plans: (
+    | ({ slug: string; version: string } & ({ plan: Plan } | { error: FileIssues }))
+    // a copy or placeholder a sync service left in plans/, not a plan
+    | { slug: string; leftover: 'conflictCopy' | 'notDownloaded'; of: string }
+  )[]
 }
 
 /** Moves the session token from the address (`?token=`, first load) to `sessionStorage`. Call before the router starts. */

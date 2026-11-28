@@ -25,7 +25,10 @@ const asking = ref(false)
 const newInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
-const plans = computed(() => inspection.value?.plans ?? [])
+// shortcut: sync leftovers are hidden here, not yet shown as such
+const plans = computed(() =>
+  (inspection.value?.plans ?? []).flatMap((p) => ('leftover' in p ? [] : [p])),
+)
 const loginPlan = computed(() => inspection.value?.project?.loginPlan)
 
 async function create() {

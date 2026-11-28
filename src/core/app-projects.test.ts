@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -66,7 +66,7 @@ describe('app projects', () => {
     const old = await project('old')
     await use(old, entries)
     const moved = join(base, 'moved')
-    await (await import('node:fs/promises')).rename(old, moved)
+    await rename(old, moved)
     await relocateProject(dataDir, old, moved, k)
     const real = await realpath(moved)
     expect(
@@ -85,6 +85,30 @@ describe('app projects', () => {
     await use(b, entries)
     await expect(relocateProject(dataDir, a, b, k)).rejects.toThrow()
     expect(entries.has(projectKey(a))).toBe(true)
+  })
+  it('a failing keyring leaves the old state usable', async () => {
+    for (const fail of ['set', 'delete'] as const) {
+      const { entries, k } = keyring()
+      const old = await project(`old-${fail}`)
+      await use(old, entries)
+      const moved = join(base, `moved-${fail}`)
+      await rename(old, moved)
+      const failing: Keyring = { ...k, [fail]: async () => Promise.reject(new Error('locked')) }
+      const attempt = relocateProject(dataDir, old, moved, failing)
+      const real = await realpath(moved)
+      if (fail === 'set') {
+        await expect(attempt).rejects.toThrow('locked')
+        expect(entries.get(projectKey(old))).toBe('{"TOKEN":"abc"}')
+        expect(await exists(join(dataDir, 'projects', projectKey(old)))).toBe(true)
+        expect((await listProjects(dataDir)).map((p) => p.dir)).toContain(old)
+        await relocateProject(dataDir, old, moved, k) // a retry works
+      } else {
+        await attempt // the stale old entry is harmless
+        expect(entries.get(projectKey(real))).toBe('{"TOKEN":"abc"}')
+        expect((await listProjects(dataDir)).map((p) => p.dir)).toContain(real)
+      }
+      expect((await listProjects(dataDir)).map((p) => p.dir)).toContain(real)
+    }
   })
   it('remove keeps data unless asked', async () => {
     const { entries, k } = keyring()

@@ -127,20 +127,29 @@ export async function relocateProject(
       (await keyring.get(to)) !== undefined)
   )
     throw new Error(`${real} already has runs or secrets of its own`)
-  if (from !== to) {
+  const entries = projects.filter((p) => p !== entry)
+  const moved = { ...entry, dir: real, lastOpenedAt: new Date().toISOString() }
+  if (from === to) return writeList(dataDir, [...entries, moved])
+  // Any failure before the list is written leaves the old state whole: copy the secret, move the data, list, then
+  // drop the old secret last (a failure there only leaves a harmless stale entry).
+  if (secret !== undefined) await keyring.set(to, secret)
+  try {
     await mkdir(dirname(target), { recursive: true })
     await rename(source, target).catch((e: NodeJS.ErrnoException) => {
       if (e.code !== 'ENOENT') throw e // no runs yet
     })
-    if (secret !== undefined) {
-      await keyring.set(to, secret)
-      await keyring.delete(from)
-    }
+  } catch (e) {
+    if (secret !== undefined) await keyring.delete(to).catch(() => {})
+    throw e
   }
-  await writeList(dataDir, [
-    ...projects.filter((p) => p !== entry),
-    { ...entry, dir: real, lastOpenedAt: new Date().toISOString() },
-  ])
+  try {
+    await writeList(dataDir, [...entries, moved])
+  } catch (e) {
+    await rename(target, source).catch(() => {})
+    if (secret !== undefined) await keyring.delete(to).catch(() => {})
+    throw e
+  }
+  if (secret !== undefined) await keyring.delete(from).catch(() => {})
 }
 
 /** Takes `dir` off the list; its runs, sessions and keychain entry go too only with `deleteData`. */
