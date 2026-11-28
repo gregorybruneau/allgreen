@@ -20,9 +20,12 @@ const lang = () =>
     .choices(['en', 'fr'])
     .default('en')
 
-const program = new Command('allgreen').description(
-  'No-code browser test plans, run with Playwright.',
-)
+const { version } = JSON.parse(
+  await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
+) as { version: string }
+const program = new Command('allgreen')
+  .description('No-code browser test plans, run with Playwright.')
+  .version(version)
 const dir = process.cwd()
 // Commander would exit 1 on usage errors; throw instead so the catch below maps them to 2.
 program.exitOverride().configureOutput({ writeErr: (t) => process.stderr.write(t) })
