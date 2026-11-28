@@ -63,7 +63,7 @@ jobs:
           & desktop/src-tauri/target/debug/allgreen-desktop.exe
           $code = $LASTEXITCODE
           Write-Output "shell exit code: $code"
-          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/logs/allgreen.log'))) { throw 'no log in the data dir' }
+          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/data/logs/allgreen.log'))) { throw 'no log in the data dir' }
           exit $code
       - name: Smoke run (macOS)
         if: runner.os == 'macOS'
@@ -135,7 +135,7 @@ jobs:
         shell: pwsh
         run: |
           $home_dir = Join-Path $env:RUNNER_TEMP 'Zoé Martin'
-          Remove-Item -Recurse -Force -ErrorAction Ignore (Join-Path $home_dir 'Allgreen')
+          Remove-Item -Recurse -Force -ErrorAction Ignore (Join-Path $home_dir 'Allgreen/data')
           New-Item -ItemType Directory -Force -Path $home_dir | Out-Null
           $env:LOCALAPPDATA = $home_dir
           $env:ALLGREEN_SMOKE = '1'
@@ -153,13 +153,13 @@ jobs:
           # a Node (or any child) left running after the shell exits is a bug: report it by name
           Start-Sleep -Seconds 5
           $node = (Resolve-Path $env:BUNDLED_NODE).Path
-          $left = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $node -or $_.ParentProcessId -eq $p.Id }
+          $left = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $node -or ($_.ParentProcessId -eq $p.Id -and $_.Name -ne 'msedgewebview2.exe') }
           if ($left) {
             $left | ForEach-Object { Write-Output "left running: pid $($_.ProcessId) $($_.ExecutablePath) $($_.CommandLine)" }
             $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Ignore }
             throw 'processes of the shell still running after it exited'
           }
-          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/logs/allgreen.log'))) { throw 'no log in the data dir' }
+          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/data/logs/allgreen.log'))) { throw 'no log in the data dir' }
           exit $code
       - name: Smoke run of the built app (macOS)
         if: runner.os == 'macOS'

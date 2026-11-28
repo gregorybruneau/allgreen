@@ -58,15 +58,15 @@ fn is_local_page(url: &Url) -> bool {
 }
 
 fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    // Windows' known folder ignores the variable; reading it first keeps `%LOCALAPPDATA%\Allgreen` literal
-    #[cfg(windows)]
-    {
-        if let Some(dir) = std::env::var_os("LOCALAPPDATA").filter(|dir| !dir.is_empty()) {
-            return Ok(PathBuf::from(dir).join("Allgreen"));
-        }
-    }
-    let dir = app.path().local_data_dir().map_err(|e| e.to_string())?;
-    Ok(dir.join("Allgreen"))
+    // Windows' known folder ignores the variable; reading it first keeps `%LOCALAPPDATA%\Allgreen\data` literal
+    let local =
+        match std::env::var_os("LOCALAPPDATA").filter(|dir| cfg!(windows) && !dir.is_empty()) {
+            Some(dir) => PathBuf::from(dir),
+            None => app.path().local_data_dir().map_err(|e| e.to_string())?,
+        };
+    let dir = local.join("Allgreen");
+    // the Windows installer puts the app itself in `%LOCALAPPDATA%\Allgreen`
+    Ok(if cfg!(windows) { dir.join("data") } else { dir })
 }
 
 fn node_and_main(app: &AppHandle) -> Result<(PathBuf, PathBuf), String> {
@@ -198,7 +198,11 @@ fn stop_server(shell: &Shell) {
     let deadline = Instant::now() + QUIT_TIMEOUT;
     while Instant::now() < deadline {
         match child.try_wait() {
-            Ok(Some(_)) => return,
+            Ok(Some(_)) => {
+                // its group may outlive it (a worker it did not stop): harmless when empty
+                kill_group(&child);
+                return;
+            }
             Ok(None) => thread::sleep(Duration::from_millis(100)),
             Err(_) => break,
         }
@@ -215,15 +219,20 @@ fn kill_tree(child: &mut Child) {
             .creation_flags(0x0800_0000)
             .status();
     }
+    kill_group(child);
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// Kills the server's process group on Unix (it leads its own, see node_command); nothing on Windows.
+#[cfg_attr(not(unix), allow(unused_variables))]
+fn kill_group(child: &Child) {
     #[cfg(unix)]
     {
-        // the server leads its own process group (see node_command)
         if let Ok(pid) = libc::pid_t::try_from(child.id()) {
             unsafe { libc::killpg(pid, libc::SIGKILL) };
         }
     }
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 fn open_in_browser(app: &AppHandle, url: &str) -> Result<(), String> {

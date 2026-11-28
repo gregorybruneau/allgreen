@@ -7,7 +7,7 @@ A [Tauri 2](https://v2.tauri.app/) shell that runs the Allgreen server (`allgree
 - `src-tauri/resources/`: Node and the Allgreen package for the built app; filled by `scripts/prepare-sidecar.mjs`, empty in development.
 - `payload/package.json`: the private root of the npm install in `resources/app/`.
 
-The app keeps its data in `~/Library/Application Support/Allgreen` (macOS) or `%LOCALAPPDATA%\Allgreen` (Windows): projects list, runs, `browsers/` and `logs/allgreen.log` (the server's stderr, rewritten at each launch).
+The app keeps its data in `~/Library/Application Support/Allgreen` (macOS) or `%LOCALAPPDATA%\Allgreen\data` (Windows; the installer puts the app itself in `%LOCALAPPDATA%\Allgreen`): projects list, runs, `browsers/` and `logs/allgreen.log` (the server's stderr, rewritten at each launch).
 
 ## Run in development
 
