@@ -124,4 +124,31 @@ describe('app projects', () => {
     expect(entries.has(projectKey(b))).toBe(false)
     expect(await listProjects(dataDir)).toEqual([])
   })
+  // case-insensitive file systems (Windows, macOS APFS): realpath gives the folder's own case, so one key
+  it.runIf(process.platform === 'win32' || process.platform === 'darwin')(
+    'the same folder typed in another case is the same project',
+    async () => {
+      const a = await project('Shop')
+      const swap = (s: string) => (s === s.toUpperCase() ? s.toLowerCase() : s.toUpperCase())
+      const typed = a.replace(/Shop$/, 'sHOP').replace(/^[a-z]:/i, swap) // folder and drive letter
+      expect(typed).not.toBe(a)
+      await addProject(dataDir, typed)
+      const listed = await listProjects(dataDir)
+      expect(listed.map((p) => [p.dir, p.key])).toEqual([[a, projectKey(a)]])
+    },
+  )
+  it('a failed remove with its data leaves the project listed, and a retry works', async () => {
+    const { entries, k } = keyring()
+    const a = await project('a')
+    await use(a, entries)
+    const failing: Keyring = { ...k, delete: async () => Promise.reject(new Error('locked')) }
+    await expect(removeProject(dataDir, a, { deleteData: true }, failing)).rejects.toThrow(
+      SecretsUnavailableError,
+    )
+    expect((await listProjects(dataDir)).map((p) => p.dir)).toEqual([a])
+    await removeProject(dataDir, a, { deleteData: true }, k)
+    expect(await exists(join(dataDir, 'projects', projectKey(a)))).toBe(false)
+    expect(entries.has(projectKey(a))).toBe(false)
+    expect(await listProjects(dataDir)).toEqual([])
+  })
 })

@@ -192,12 +192,13 @@ export async function removeProject(
   keyring: Keyring,
 ): Promise<void> {
   const projects = await readList(dataDir)
+  // the data first, the list last: a failure leaves the project listed, so removing it again retries
+  if (opts.deleteData) {
+    await keychain(() => keyring.delete(projectKey(dir)), "refused to delete the project's secrets")
+    await rm(dataFolder(dataDir, dir), { recursive: true, force: true })
+  }
   await writeList(
     dataDir,
     projects.filter((p) => p.dir !== dir),
   )
-  if (opts.deleteData) {
-    await rm(dataFolder(dataDir, dir), { recursive: true, force: true })
-    await keychain(() => keyring.delete(projectKey(dir)), "refused to delete the project's secrets")
-  }
 }
