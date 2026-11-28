@@ -58,13 +58,15 @@ Reports (`result.json`) and terminal output never contain secret values. Other f
 In Claude Code, run this in your project folder (the one that holds `allgreen/`):
 
 ```sh
-claude mcp add --transport stdio allgreen -- npx allgreen mcp
+claude mcp add --transport stdio allgreen -- npx -y allgreen mcp
 ```
+
+On native Windows (not WSL), Claude Code needs `cmd /c` to start `npx`: `claude mcp add --transport stdio allgreen -- cmd /c npx -y allgreen mcp`.
 
 To share it with your team, the equivalent `.mcp.json` at the project root:
 
 ```json
-{ "mcpServers": { "allgreen": { "command": "npx", "args": ["allgreen", "mcp"] } } }
+{ "mcpServers": { "allgreen": { "command": "npx", "args": ["-y", "allgreen", "mcp"] } } }
 ```
 
 Claude Desktop does not start servers in your project folder: name it in `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`, Linux `~/.config/Claude/`):
