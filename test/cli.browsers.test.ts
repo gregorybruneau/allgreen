@@ -256,8 +256,11 @@ async function startApp(dataDir: string) {
 test('app exits when stdin closes, stopping the run', async () => {
   const app = await startApp(join(await tmp(), 'data'))
   try {
-    const dir = await demoCopy()
-    await app.call('POST', '/api/app/open', { dir })
+    // the server's own (real) path: the temp dir is a symlink on macOS, and the header must match the open project
+    const { open } = (await app.call('POST', '/api/app/open', { dir: await demoCopy() })) as {
+      open: { dir: string }
+    }
+    const dir = open.dir
     await app.call('PUT', '/api/secrets/PASSWORD', { value: 'allgreen-demo' }, dir)
     const { id } = (await app.call('POST', '/api/runs', { locale: 'en' }, dir)) as { id: string }
     expect(id).toBeTruthy()

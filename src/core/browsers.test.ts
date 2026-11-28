@@ -16,12 +16,16 @@ const temp = async () => {
   return d
 }
 
-test('an empty browsers folder lists five packages, none installed', async () => {
+test('an empty browsers folder lists every package, none installed', async () => {
   const PLAYWRIGHT_BROWSERS_PATH = await temp()
   const status = await browserStatus({ env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH } })
-  expect(status).toHaveLength(5)
+  // Windows lists one more package (winldd) than the other systems
+  for (const name of ['Chrome for Testing', 'FFmpeg', 'Chrome Headless Shell', 'Firefox', 'WebKit'])
+    expect(
+      status.some((p) => p.name.startsWith(name)),
+      name,
+    ).toBe(true)
   expect(status.every((p) => !p.installed && p.dir.startsWith(PLAYWRIGHT_BROWSERS_PATH))).toBe(true)
-  expect(status.some((p) => p.name.startsWith('FFmpeg'))).toBe(true)
 })
 
 async function failure(word: string) {
