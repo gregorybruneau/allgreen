@@ -95,6 +95,22 @@ describe('plans', () => {
     expect((await inspectProject(dir)).plans[0]!.version).toBe(version)
     expect(await read('plans/example.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
   })
+  it('savePlan with null refuses an existing plan', async () => {
+    const before = await read('plans/example.json')
+    const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
+    await expect(savePlan(dir, 'example', plan, null)).rejects.toBeInstanceOf(VersionConflictError)
+    expect(await read('plans/example.json')).toBe(before)
+  })
+  it('savePlan with null creates the plan', async () => {
+    const plan = { version: 1, name: 'New', steps: [{ action: 'goto', path: '/' }] }
+    const { version } = await savePlan(dir, 'new-one', plan, null)
+    expect(await read('plans/new-one.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
+    expect((await inspectProject(dir)).plans.find((p) => p.slug === 'new-one')?.version).toBe(
+      version,
+    )
+    expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
+    await expect(savePlan(dir, '../x', plan, null)).rejects.toBeInstanceOf(ProjectFileError)
+  })
   it('savePlan rejects an invalid plan and bad slugs', async () => {
     const { plans } = await inspectProject(dir)
     const before = await read('plans/example.json')

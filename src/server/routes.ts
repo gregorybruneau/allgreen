@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { devices } from '@playwright/test'
-import { ZodError } from 'zod'
+import { describeWithSecrets } from '../core/describe.js'
 import {
   createPlan,
   deletePlan,
@@ -11,21 +11,13 @@ import {
   saveProject,
   secretStatus,
   setSecret,
-  VersionConflictError,
 } from '../core/project-write.js'
-import { initProject, ProjectFileError, ProjectLoadError } from '../core/project-files.js'
-import {
-  NoRecordingError,
-  OffSitePathError,
-  RecorderLaunchError,
-  RecordingInProgressError,
-  type Recorder,
-} from '../core/recorder.js'
-import { BrowsersMissingError, MissingSecretsError, RUN_ID } from '../core/run.js'
-import { readRun } from '../core/runs-history.js'
+import { initProject, type ProjectFileError } from '../core/project-files.js'
+import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
+import { RUN_ID } from '../core/run.js'
+import type { runRegistry } from '../core/run-registry.js'
+import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
-import { loadSecrets, redactSecrets, SecretsFileError } from '../core/secrets.js'
-import { RunInProgressError, type runRegistry } from './runs.js'
 import { decodePath, sendFile } from './static.js'
 
 const MAX_BODY = 1024 * 1024
@@ -42,62 +34,19 @@ class HttpError extends Error {
 }
 
 const fileError = (e: ProjectFileError) => ({ file: e.file, issues: e.issues })
-const errno = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 
-/** Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body; never a stack. Logs nothing. An internal message is whole: {@link describeWithSecrets} redacts then cuts it. */
-export function describeError(e: unknown): {
-  status: number
-  body: { error: string; message: string }
-} {
-  const message = e instanceof Error ? e.message : String(e)
-  const r = (status: number, error: string, details: object = {}) => ({
-    status,
-    body: { error, message, ...details },
-  })
-  if (e instanceof HttpError) return r(e.status, e.code)
-  if (e instanceof VersionConflictError) return r(409, 'conflict', { file: e.file })
-  if (e instanceof RunInProgressError) return r(409, 'runInProgress', { runId: e.runId })
-  if (e instanceof RecordingInProgressError) return r(409, 'recordingInProgress')
-  if (e instanceof NoRecordingError) return r(404, 'noRecording')
-  if (e instanceof OffSitePathError) return r(422, 'offSitePath')
-  if (e instanceof RecorderLaunchError)
-    return {
-      status: 500,
-      body: { error: 'recorderFailedToStart', message: 'Could not open a browser window' },
-    }
-  if (e instanceof ProjectFileError) return r(422, 'invalid', fileError(e))
-  if (e instanceof ProjectLoadError) return r(422, 'invalid', { errors: e.errors.map(fileError) })
-  if (e instanceof ZodError)
-    return r(422, 'invalid', {
-      issues: e.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-    })
-  if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
-  if (e instanceof BrowsersMissingError) return r(422, 'browsersMissing', { browsers: e.browsers })
-  if (e instanceof SecretsFileError)
-    return {
-      status: 422,
-      body: { error: 'secretsUnreadable', message: 'The secrets file cannot be read' },
-    }
-  if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
-  if (errno(e) === 'EEXIST') return r(409, 'exists')
-  return { status: 500, body: { error: 'internal', message } } // cut to one line once redacted
-}
-
-/** {@link describeError} with an internal message redacted of the project's secret values, then cut to its first line (generic if they cannot be read). */
-export async function describeWithSecrets(
+/**
+ * Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body: the server's own refusals, then
+ * the core's {@link describeWithSecrets} (secret values redacted, paths relative to `dir`).
+ */
+export async function describeHttp(
   dir: string,
   e: unknown,
-): Promise<ReturnType<typeof describeError>> {
-  const d = describeError(e)
-  if (d.body.error !== 'internal') return d
-  const secrets = await loadSecrets(dir).catch(() => undefined)
-  // redacted before the cut: a value spanning lines would otherwise leave its first fragment unmatched
-  const message = secrets
-    ? (redactSecrets(d.body.message, secrets).split('\n')[0] ?? '')
-    : 'Internal error'
-  // Only the redacted line: the raw error or its stack could carry a secret value to the terminal.
-  console.error(`Allgreen server error (${e instanceof Error ? e.name : typeof e}): ${message}`)
-  return { ...d, body: { ...d.body, message } }
+): Promise<{ status: number; body: { error: string; message: string } }> {
+  if (e instanceof HttpError)
+    return { status: e.status, body: { error: e.code, message: e.message } }
+  const { status, code, message, details } = await describeWithSecrets(dir, e)
+  return { status, body: { error: code, message, ...details } }
 }
 
 const tooLarge = () => new HttpError(413, 'tooLarge', 'The request body is over 1 MB')
@@ -319,20 +268,10 @@ const routes: Route[] = [
     /^\/api\/runs\/([^/]+)\/files\/(.+)$/,
     async ({ dir }, [id, rel], _, res) => {
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
-      // only what the report links to: the run folder also holds signed-in session state
-      const named = await readRun(dir, id ?? '').then(
-        (r) =>
-          r.cells.flatMap((c) => [
-            c.failure?.screenshot,
-            c.failure?.trace,
-            c.failure?.video,
-            ...(c.captures ?? []).map((x) => x.path),
-          ]),
-        (): (string | undefined)[] => [],
-      )
+      const named = await readRun(dir, id ?? '').then(runFiles, (): string[] => [])
       const runDir = join(dir, '.allgreen', 'runs', id ?? '')
       if (
-        named.includes(rel) &&
+        named.includes(rel ?? '') &&
         (await sendFile(res, runDir, rel, { 'cache-control': 'no-store' }))
       )
         return 'sent'
@@ -366,7 +305,7 @@ export async function handleApi(
     }
     throw new HttpError(404, 'notFound', 'No such API route')
   } catch (e) {
-    const { status, body } = await describeWithSecrets(ctx.dir, e)
+    const { status, body } = await describeHttp(ctx.dir, e)
     send(res, status, body)
   }
 }

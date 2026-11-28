@@ -22,6 +22,14 @@ export class MissingSecretsError extends Error {
   }
 }
 
+/** The run was aborted through its signal: Playwright and its browsers were stopped, no result was written. */
+export class RunAbortedError extends Error {
+  constructor() {
+    super('The run was stopped')
+    this.name = 'RunAbortedError'
+  }
+}
+
 /** Allgreen's own `@playwright/test`: the `file://` URL generated code imports and the CLI that runs it. */
 export function playwrightPaths(): { importFrom: string; cli: string } {
   const entry = fileURLToPath(import.meta.resolve('@playwright/test'))
@@ -32,17 +40,38 @@ function runPlaywright(
   cli: string,
   config: string,
   env: Record<string, string>,
+  abort?: AbortSignal,
 ): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, 'test', '-c', config], {
       cwd: dirname(config),
       env: { ...process.env, ...env },
+      // its own process group, to kill it with its workers; only when abortable: Ctrl-C must still reach it otherwise
+      detached: abort !== undefined && process.platform !== 'win32',
     })
+    const kill = () => {
+      if (child.pid === undefined) return
+      if (process.platform === 'win32')
+        spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+          stdio: 'ignore',
+          windowsHide: true,
+        }).on('error', () => {}) // if it cannot run, the run ends on its own and is still reported aborted
+      else
+        try {
+          process.kill(-child.pid, 'SIGKILL') // the browsers, in their own groups, exit when their pipe closes
+        } catch {
+          // already gone: it exited before its output closed
+        }
+    }
+    abort?.addEventListener('abort', kill, { once: true })
     let output = ''
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))
     child.stderr.on('data', (d: Buffer) => (output += d.toString()))
     child.on('error', reject)
-    child.on('close', (_code, signal) => resolve({ output, signal }))
+    child.on('close', (_code, signal) => {
+      abort?.removeEventListener('abort', kill)
+      resolve({ output, signal })
+    })
   })
 }
 
@@ -80,11 +109,12 @@ export async function prepareRun(
 
 /**
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
- * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it.
+ * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it. Aborting `opts.signal` kills Playwright and its
+ * browsers and rejects with {@link RunAbortedError}, without a `result.json`: the run lists as interrupted.
  */
 export async function runProject(
   dir: string,
-  opts: { plans?: string[]; locale?: Locale; id?: string } = {},
+  opts: { plans?: string[]; locale?: Locale; id?: string; signal?: AbortSignal } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
   const { project, plans, secrets } = await prepareRun(dir, opts.plans)
@@ -113,7 +143,8 @@ export async function runProject(
     compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }),
   )
 
-  const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets))
+  if (opts.signal?.aborted) throw new RunAbortedError() // after the run folder exists: it lists as interrupted
+  const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets), opts.signal)
   let text: string | undefined
   try {
     text = await readFile(reportFile, 'utf8')
@@ -122,6 +153,7 @@ export async function runProject(
   } finally {
     await rm(reportFile, { force: true }) // Playwright's report holds unredacted call logs (typed secret values)
   }
+  if (opts.signal?.aborted) throw new RunAbortedError()
   if (signal)
     throw new Error(`Playwright was stopped by ${signal}:\n${redactSecrets(output, secrets)}`)
   if (text === undefined)

@@ -55,3 +55,15 @@ export async function listRuns(dir: string): Promise<RunSummary[]> {
     }),
   )
 }
+
+/** The files of a run that may be served: what its report links to (the run folder also holds signed-in session state). */
+export function runFiles(result: RunResult): string[] {
+  return result.cells.flatMap((c) =>
+    [
+      c.failure?.screenshot,
+      c.failure?.trace,
+      c.failure?.video,
+      ...(c.captures ?? []).map((x) => x.path),
+    ].filter((f) => f !== undefined),
+  )
+}

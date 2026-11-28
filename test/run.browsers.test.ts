@@ -10,15 +10,24 @@ import {
   unlink,
   writeFile,
 } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { chromium } from '@playwright/test'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { BrowsersMissingError, MissingSecretsError, runProject } from '../src/core/run.js'
+import {
+  BrowsersMissingError,
+  MissingSecretsError,
+  newRunId,
+  RunAbortedError,
+  runProject,
+} from '../src/core/run.js'
+import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
 import { FLAKY_PATH, serveDemo } from './helpers/serve-demo.js'
 
@@ -374,4 +383,73 @@ test('missing ffmpeg is reported like a missing browser', async () => {
     for (const link of links) await unlink(link)
     await rmdir(partial)
   }
+})
+
+/** This process's descendants (pid and command line), from the system's process table. */
+async function descendants(): Promise<{ pid: number; cmd: string }[]> {
+  const [file, args] =
+    process.platform === 'win32'
+      ? [
+          'powershell',
+          [
+            '-NoProfile',
+            '-Command',
+            'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }',
+          ],
+        ]
+      : ['ps', ['-A', '-o', 'pid=,ppid=,args=']]
+  const { stdout } = await promisify(execFile)(file, args, { maxBuffer: 16 * 1024 * 1024 })
+  const all = stdout.split(/\r?\n/).flatMap((line) => {
+    const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(line)
+    return m ? [{ pid: Number(m[1]), ppid: Number(m[2]), cmd: m[3] ?? '' }] : []
+  })
+  const found: { pid: number; cmd: string }[] = []
+  for (let parents = [process.pid]; parents.length;) {
+    const children = all.filter((p) => parents.includes(p.ppid) && p.pid !== process.pid)
+    found.push(...children)
+    parents = children.map((c) => c.pid)
+  }
+  return found
+}
+
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+test('runProject stops Playwright on abort', async () => {
+  const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
+  const id = newRunId()
+  const abort = new AbortController()
+  const run = runProject(dir, { id, signal: abort.signal })
+  run.catch(() => {}) // awaited below; not an unhandled rejection meanwhile
+  let tree: { pid: number; cmd: string }[] = []
+  // aborted once a browser is up: Playwright, its workers and the browser all exist
+  while (!tree.some((p) => /chrom|headless_shell/i.test(p.cmd))) {
+    await new Promise((r) => setTimeout(r, 100))
+    tree = await descendants()
+  }
+  abort.abort()
+  await expect(run).rejects.toBeInstanceOf(RunAbortedError)
+  const deadline = Date.now() + 5000
+  while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)
+    await new Promise((r) => setTimeout(r, 100))
+  expect(tree.filter((p) => alive(p.pid))).toEqual([])
+  expect(existsSync(join(dir, '.allgreen', 'runs', id))).toBe(true)
+  expect(existsSync(join(dir, '.allgreen', 'runs', id, 'result.json'))).toBe(false)
+})
+
+test('a run aborted through the registry reads as interrupted', async () => {
+  const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
+  const runs = runRegistry(dir, async (e) => e)
+  const id = await runs.start({ locale: 'en' })
+  while (!existsSync(join(dir, '.allgreen', 'runs', id, 'generated', 'playwright.config.ts')))
+    await new Promise((r) => setTimeout(r, 50))
+  runs.abort()
+  while ((await runs.status(id)).status === 'running') await new Promise((r) => setTimeout(r, 50))
+  expect(await runs.status(id)).toEqual({ status: 'interrupted' })
 })

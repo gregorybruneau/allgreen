@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { newRunId, RUN_ID } from './run.js'
-import { listRuns, readRun } from './runs-history.js'
+import type { RunResult } from './results.js'
+import { listRuns, readRun, runFiles } from './runs-history.js'
 
 describe('runs history', () => {
   it('lists runs most recent first, marking one without a result as interrupted', async () => {
@@ -61,6 +62,44 @@ describe('runs history', () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await listRuns(dir)).toEqual([])
     await expect(readRun(dir, '../x')).rejects.toThrow('Invalid run id')
+  })
+  it('runFiles lists the failure files and captures a result links to', () => {
+    const base = { browser: 'chromium', device: 'Desktop', durationMs: 1 } as const
+    const result = {
+      cells: [
+        {
+          ...base,
+          plan: 'a',
+          status: 'failed',
+          failure: {
+            stepIndex: 1,
+            code: 'timeout',
+            params: {},
+            raw: 'x',
+            screenshot: 'a/fail.png',
+            trace: 'a/trace.zip',
+            video: 'a/video.webm',
+          },
+        },
+        {
+          ...base,
+          plan: 'b',
+          status: 'passed',
+          captures: [
+            { stepIndex: 0, name: 'one', path: 'b/one.png' },
+            { stepIndex: 2, name: 'two', path: 'b/two.png' },
+          ],
+        },
+        { ...base, plan: 'c', status: 'passed' },
+      ],
+    } as Partial<RunResult> as RunResult
+    expect(runFiles(result)).toEqual([
+      'a/fail.png',
+      'a/trace.zip',
+      'a/video.webm',
+      'b/one.png',
+      'b/two.png',
+    ])
   })
   it('newRunId matches the run id shape', () => {
     expect(newRunId()).toMatch(RUN_ID)

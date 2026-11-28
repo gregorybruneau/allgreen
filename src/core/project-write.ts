@@ -161,15 +161,30 @@ async function writeVersioned(
   return { version: planVersion(text) }
 }
 
-/** Validates then overwrites an existing plan if its on-disk version is still `expectedVersion`. */
+/**
+ * Validates then overwrites an existing plan if its on-disk version is still `expectedVersion`; with `null`, creates it
+ * and refuses ({@link VersionConflictError}) if it exists.
+ */
 export async function savePlan(
   dir: string,
   slug: string,
   plan: unknown,
-  expectedVersion: string,
+  expectedVersion: string | null,
 ): Promise<{ version: string }> {
   const file = checkSlug(dir, slug)
   const text = json(parseData(file, plan, PlanSchema))
+  if (expectedVersion === null) {
+    const tmp = join(root(dir), 'plans', `.${slug}.${randomBytes(6).toString('hex')}.tmp`)
+    await writeFile(tmp, text)
+    try {
+      await link(tmp, file) // all-or-nothing and fails if taken, even under a race
+    } catch (e) {
+      throw (e as NodeJS.ErrnoException).code === 'EEXIST' ? new VersionConflictError(file) : e
+    } finally {
+      await rm(tmp, { force: true })
+    }
+    return { version: planVersion(text) }
+  }
   return writeVersioned(file, text, expectedVersion).catch((e) => {
     throw missing(e) ? new PlanNotFoundError([slug]) : e
   })

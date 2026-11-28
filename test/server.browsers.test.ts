@@ -215,7 +215,7 @@ test('API round trip: project, plans, secrets, devices', async () => {
   })
   expect(invalid.status).toBe(422)
   expect(invalid.body).toMatchObject({ error: 'invalid', issues: expect.any(Array) })
-  expect(invalid.body.file).toContain('my-plan.json')
+  expect(invalid.body.file).toBe('allgreen/plans/my-plan.json')
   expect((await call('DELETE', '/api/plans/my-plan')).status).toBe(204)
   expect((await call('GET', '/api/plans/my-plan')).status).toBe(404)
   expect((await call('DELETE', '/api/plans/my-plan')).body.error).toBe('notFound')
