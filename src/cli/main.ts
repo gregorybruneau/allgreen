@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import { fileKeyring } from '../core/file-keyring.js'
+import { systemKeyring } from '../core/system-keyring.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
@@ -130,18 +131,36 @@ program
   .addOption(port())
   .option('--open', 'also open the browser')
   .option('--no-open', 'do not open the browser (the default)')
+  .addOption(
+    new Option(
+      '--dev-keyring',
+      'keep secrets in a plain file instead of the system keychain',
+    ).hideHelp(),
+  )
   // stdout carries the one JSON line only: help and usage errors go to stderr
   .configureOutput({
     writeOut: (t) => process.stderr.write(t),
     writeErr: (t) => process.stderr.write(t),
   })
-  .action(async (o: { dataDir: string; port?: number; open?: boolean }) => {
+  .action(async (o: { dataDir: string; port?: number; open?: boolean; devKeyring?: boolean }) => {
     const dataDir = resolve(o.dataDir)
     await mkdir(dataDir, { recursive: true })
-    // shortcut: secrets in a plain file until the desktop app brings the system keychain (plan 7)
-    console.error('Allgreen development keyring: secrets are stored in a file')
+    let keyring
+    if (o.devKeyring === true) {
+      console.error('Allgreen development keyring: secrets are stored in a file')
+      keyring = fileKeyring(dataDir)
+    } else {
+      try {
+        keyring = await systemKeyring()
+      } catch {
+        console.error(
+          'The system keychain is only available in the desktop app; use --dev-keyring for development.',
+        )
+        process.exit(2)
+      }
+    }
     const server = await startServer({
-      app: { dataDir, keyring: fileKeyring(dataDir) },
+      app: { dataDir, keyring },
       port: o.port,
       uiDir,
     })

@@ -184,9 +184,13 @@ posixOnly('allgreen with no command serves the UI until Ctrl-C', async () => {
 
 test('allgreen app --data-dir prints one JSON line on stdout and nothing else', async () => {
   const dataDir = join(await tmp(), 'data')
-  const child = spawn(process.execPath, [CLI, 'app', '--data-dir', dataDir, '--port', '0'], {
-    cwd: await tmp(),
-  })
+  const child = spawn(
+    process.execPath,
+    [CLI, 'app', '--dev-keyring', '--data-dir', dataDir, '--port', '0'],
+    {
+      cwd: await tmp(),
+    },
+  )
   let out = ''
   let err = ''
   child.stderr.on('data', (d: Buffer) => (err += d.toString()))
