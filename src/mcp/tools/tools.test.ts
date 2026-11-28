@@ -268,9 +268,7 @@ test('get_run gives the first lines of an unexpected error, without the project 
   const { body: capped } = await call('get_run', { runId: RUN })
   const detail = (capped as { cells: { failure: { detail: string } }[] }).cells[0]!.failure.detail
   expect(detail).toHaveLength(1000)
-  expect(detail.startsWith(`at ${join('~', '.cache', 'ms-playwright')}`.replace(/\\/g, '/'))).toBe(
-    true,
-  )
+  expect(detail.startsWith(`at ${join('~', '.cache', 'ms-playwright')}`)).toBe(true)
   expect(detail).not.toContain(homedir())
 })
 

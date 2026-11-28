@@ -51,7 +51,7 @@ export const getRun = ({ onProject }: McpContext): Tool =>
               // the "details below" of an unexpected error: raw is already redacted of secret values
               ...(c.failure.code === 'unknown' && {
                 detail: withoutDir(c.failure.raw, dir)
-                  .split(homedir())
+                  .split(homedir().length > 1 ? homedir() : '\0') // never '/' or empty
                   .join('~')
                   .split('\n')
                   .slice(0, 5)
