@@ -18,6 +18,7 @@ import {
   setSecret,
 } from './project-write.js'
 import { existsSync } from 'node:fs'
+import { prepareRun } from './run.js'
 import { fileStore } from './store.js'
 
 const ver = (p?: PlanEntry) => (p && 'version' in p ? p.version : undefined)
@@ -73,22 +74,37 @@ describe('inspectProject', () => {
     await writeFile(join(plansDir(), "checkout (Greg's conflicted copy 2026-11-28).json"), valid)
     await writeFile(join(plansDir(), '.login.json.icloud'), 'x')
     await writeFile(join(plansDir(), 'checkout-2.json'), valid) // a plan's own name, not a copy
+    await writeFile(join(plansDir(), 'checkout-GREGPC.json'), valid) // OneDrive
+    await writeFile(join(plansDir(), 'add-to-cart.json'), valid)
+    await writeFile(join(plansDir(), 'add-to-cart-GREG-PC.json'), valid) // OneDrive, hyphens on both sides
     const { plans } = await inspectProject(dir)
     expect(plans.filter((p) => 'leftover' in p)).toEqual([
       { slug: '.login.json.icloud', leftover: 'notDownloaded', of: 'login' },
+      { slug: 'add-to-cart-GREG-PC', leftover: 'conflictCopy', of: 'add-to-cart' },
       {
         slug: "checkout (Greg's conflicted copy 2026-11-28)",
         leftover: 'conflictCopy',
         of: 'checkout',
       },
       { slug: 'checkout 2', leftover: 'conflictCopy', of: 'checkout' },
+      { slug: 'checkout-GREGPC', leftover: 'conflictCopy', of: 'checkout' },
     ])
     expect(plans.filter((p) => 'error' in p)).toEqual([])
     expect(plans.filter((p) => 'plan' in p).map((p) => p.slug)).toEqual([
+      'add-to-cart',
       'checkout',
       'checkout-2',
       'example',
     ])
+  })
+  it('a run ignores sync leftovers', async () => {
+    const valid = await read('plans/example.json')
+    await writeFile(join(plansDir(), 'checkout.json'), valid)
+    await writeFile(join(plansDir(), 'checkout 2.json'), valid)
+    await writeFile(join(plansDir(), 'checkout-GREGPC.json'), valid)
+    await writeFile(join(plansDir(), '.checkout.json.icloud'), 'x')
+    const { plans } = await prepareRun(fileStore(dir))
+    expect(plans.map((p) => p.slug)).toEqual(['checkout', 'example'])
   })
   it('saveProject refuses a sync copy as the login plan', async () => {
     await writeFile(join(plansDir(), 'example 2.json'), await read('plans/example.json'))

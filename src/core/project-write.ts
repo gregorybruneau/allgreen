@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { writeFileAtomic } from './atomic.js'
 import {
+  copyOf,
   parseData,
   parseText,
   PlanNotFoundError,
@@ -75,17 +76,6 @@ function checkSlug(dir: string, slug: string): string {
       { path: 'slug', message: `Plan name "${slug}" must match [a-z0-9-]+` },
     ])
   return planFile(dir, slug)
-}
-
-// iCloud " 2", Dropbox " (… conflicted copy …)", OneDrive "-COMPUTER-NAME"
-const COPY_SUFFIXES = [/ \d+$/, / \(.*conflicted copy.*\)$/, /-[A-Za-z0-9-]+$/]
-
-/** The plan `name` is a sync copy of, if `name` is not itself a valid plan name and minus a suffix is one of `slugs`. */
-function copyOf(name: string, slugs: string[]): string | undefined {
-  if (SLUG.test(name)) return undefined // a plan's own name, e.g. "checkout-2"
-  return COPY_SUFFIXES.map((re) => name.replace(re, '')).find(
-    (s) => s !== name && slugs.includes(s),
-  )
 }
 
 /** Reads the project and every plan without failing on an invalid file: each carries its own error. */
