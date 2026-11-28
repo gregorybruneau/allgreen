@@ -64,11 +64,13 @@ export function planVersion(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 16)
 }
 
+/** The file of plan `slug`, given by a front end; a bad slug names itself, never a path it would resolve to. */
 function checkSlug(dir: string, slug: string): string {
-  const file = planFile(dir, slug)
   if (!SLUG.test(slug))
-    throw new ProjectFileError(file, [{ path: '', message: 'Plan name must match [a-z0-9-]+' }])
-  return file
+    throw new ProjectFileError(join(root(dir), 'plans'), [
+      { path: 'slug', message: `Plan name "${slug}" must match [a-z0-9-]+` },
+    ])
+  return planFile(dir, slug)
 }
 
 /** Reads the project and every plan without failing on an invalid file: each carries its own error. */
@@ -80,7 +82,10 @@ export async function inspectProject(dir: string): Promise<ProjectInspection> {
     const text = await readFile(file, 'utf8')
     const version = planVersion(text)
     try {
-      checkSlug(dir, slug)
+      if (!SLUG.test(slug))
+        throw new ProjectFileError(file, [
+          { path: '', message: 'Plan file name must match [a-z0-9-]+.json' },
+        ])
       plans.push({ slug, version, plan: parseText(file, text, PlanSchema) })
     } catch (e) {
       if (!(e instanceof ProjectFileError)) throw e

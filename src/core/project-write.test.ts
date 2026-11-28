@@ -120,7 +120,12 @@ describe('plans', () => {
     expect(err).toBeInstanceOf(ProjectFileError)
     expect(err.issues[0]?.path).toBe('steps')
     expect(await read('plans/example.json')).toBe(before)
-    await expect(savePlan(dir, '../x', {}, 'v')).rejects.toBeInstanceOf(ProjectFileError)
+    const bad = await fail(savePlan(dir, '../x', {}, 'v'))
+    expect(bad).toBeInstanceOf(ProjectFileError)
+    expect(bad.issues).toEqual([
+      { path: 'slug', message: 'Plan name "../x" must match [a-z0-9-]+' },
+    ])
+    expect(bad.message).not.toContain('x.json')
   })
   it('deletePlan refuses the login plan only', async () => {
     const { project, projectVersion } = await inspectProject(dir)
