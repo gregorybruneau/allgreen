@@ -237,7 +237,8 @@ fn open_in_browser(app: &AppHandle, url: &str) -> Result<(), String> {
 }
 
 fn is_app_url(app: &AppHandle, url: &Url) -> bool {
-    let server = app.state::<Shell>().server.lock().unwrap();
+    let shell = app.state::<Shell>();
+    let server = shell.server.lock().unwrap();
     server
         .origin
         .as_deref()
