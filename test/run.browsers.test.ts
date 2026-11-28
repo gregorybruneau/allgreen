@@ -331,6 +331,15 @@ test('selecting plans still runs the login plan first', async () => {
   expect(cell(r, 'add-to-cart')).toBeUndefined()
 })
 
+test('a project reached through a symlink still maps its results (macOS temp dirs)', async () => {
+  const real = await demoCopy({ project: CHROMIUM_DESKTOP })
+  const link = `${real}-link`
+  await symlink(real, link, 'junction')
+  dirs.push(link)
+  const r = await runProject(link, { plans: ['login'] })
+  expect(cell(r, 'login')?.status).toBe('passed')
+})
+
 test('missing browser executables throw BrowsersMissingError naming the browser', async () => {
   const empty = await mkdtemp(join(tmpdir(), 'allgreen-nobrowsers-'))
   dirs.push(empty)
