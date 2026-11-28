@@ -79,6 +79,111 @@ jobs:
           echo "shell exit code: $code"
           test -f "$home_dir/Library/Application Support/Allgreen/logs/allgreen.log"
           exit $code
+      # The built app: official Node and the packed Allgreen package in its resources, no ALLGREEN_NODE/ALLGREEN_MAIN.
+      - name: prepare-sidecar checksum test
+        run: node --test desktop/scripts/prepare-sidecar.test.mjs
+      - name: Prepare the sidecar
+        run: node desktop/scripts/prepare-sidecar.mjs --target ${{ runner.os == 'Windows' && 'win-x64' || 'darwin-arm64' }}
+      - name: Build the app (release bundle)
+        working-directory: desktop/src-tauri
+        shell: bash
+        run: |
+          start=$(date +%s)
+          pnpm exec tauri build --bundles ${{ runner.os == 'Windows' && 'nsis' || 'app' }}
+          echo "BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+      - name: Locate the built app
+        shell: bash
+        run: |
+          release=desktop/src-tauri/target/release
+          if [ "$RUNNER_OS" = Windows ]; then
+            res="$release"
+            exe="$release/allgreen-desktop.exe"
+            installer=$(ls "$release"/bundle/nsis/*-setup.exe)
+            size_kb=$(( $(stat -c %s "$installer") / 1024 ))
+            node="$res/node/node.exe"
+          else
+            app="$release/bundle/macos/Allgreen.app"
+            ls -la "$app/Contents/MacOS"
+            res="$app/Contents/Resources"
+            exe=$(ls "$app"/Contents/MacOS/*)
+            installer="$app"
+            size_kb=$(du -sk "$app" | cut -f1)
+            node="$res/node/node"
+          fi
+          test -f "$exe"
+          test -f "$node"
+          test -f "$res/app/node_modules/allgreen/dist/cli/main.js"
+          { echo "RES=$res"; echo "EXE=$exe"; echo "INSTALLER=$installer"; echo "SIZE_KB=$size_kb"; echo "BUNDLED_NODE=$node"; } >> "$GITHUB_ENV"
+          echo "resource files: $(find "$res/app" -type f | wc -l)"
+      - name: The bundled Node loads the keyring addon
+        shell: bash
+        run: |
+          "$BUNDLED_NODE" --version
+          "$BUNDLED_NODE" -e "const k = require(require('path').resolve(process.argv[1])); console.log('keyring ok:', typeof k.Entry)" \
+            "$RES/app/node_modules/@napi-rs/keyring"
+      - name: Code signatures (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          codesign -dv "$EXE" 2>&1 || true
+          codesign -dv "$BUNDLED_NODE" 2>&1 || true
+          codesign -dv "$RES/app/node_modules/@napi-rs/keyring-darwin-arm64/keyring.darwin-arm64.node" 2>&1 || true
+          codesign --verify --deep --strict --verbose=2 "$INSTALLER" 2>&1 || true
+      - name: Smoke run of the built app (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $home_dir = Join-Path $env:RUNNER_TEMP 'Zoé Martin'
+          Remove-Item -Recurse -Force -ErrorAction Ignore (Join-Path $home_dir 'Allgreen')
+          New-Item -ItemType Directory -Force -Path $home_dir | Out-Null
+          $env:LOCALAPPDATA = $home_dir
+          $env:ALLGREEN_SMOKE = '1'
+          $err = Join-Path $env:RUNNER_TEMP 'smoke-stderr.txt'
+          # a release build is a GUI-subsystem exe: wait for it explicitly
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          $p = Start-Process -FilePath (Resolve-Path $env:EXE) -Wait -PassThru -NoNewWindow -RedirectStandardError $err
+          $seconds = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+          Get-Content $err
+          Write-Output "shell exit code: $($p.ExitCode), $seconds s"
+          "SMOKE_SECONDS=$seconds" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/logs/allgreen.log'))) { throw 'no log in the data dir' }
+          exit $p.ExitCode
+      - name: Smoke run of the built app (macOS)
+        if: runner.os == 'macOS'
+        timeout-minutes: 3
+        run: |
+          home_dir="$RUNNER_TEMP/Zoé Martin"
+          rm -rf "$home_dir/Library/Application Support/Allgreen"
+          mkdir -p "$home_dir"
+          start=$(perl -MTime::HiRes=time -e 'printf "%.1f", time')
+          set +e
+          HOME="$home_dir" ALLGREEN_SMOKE=1 "$EXE"
+          code=$?
+          set -e
+          seconds=$(perl -MTime::HiRes=time -e "printf '%.1f', time - $start")
+          echo "shell exit code: $code, $seconds s"
+          echo "SMOKE_SECONDS=$seconds" >> "$GITHUB_ENV"
+          test -f "$home_dir/Library/Application Support/Allgreen/logs/allgreen.log"
+          exit $code
+      - name: Job summary
+        shell: bash
+        run: |
+          {
+            echo "### Built app, $RUNNER_OS"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Bundle | \`$(basename "$INSTALLER")\` |"
+            echo "| Size | $(( SIZE_KB / 1024 )) MiB ($SIZE_KB KiB) |"
+            echo "| tauri build | ${BUILD_SECONDS} s |"
+            echo "| Launch to smoke verdict | ${SMOKE_SECONDS} s |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: allgreen-windows-installer
+          path: ${{ env.INSTALLER }}
+          retention-days: 14
+          if-no-files-found: error
       - name: Server log
         if: failure()
         shell: bash

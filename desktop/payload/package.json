@@ -1,0 +1,5 @@
+{
+  "name": "allgreen-desktop-payload",
+  "private": true,
+  "description": "Root of the Allgreen package installed inside the desktop app, filled by desktop/scripts/prepare-sidecar.mjs"
+}
