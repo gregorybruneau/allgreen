@@ -124,10 +124,11 @@ jobs:
       - name: Code signatures (macOS)
         if: runner.os == 'macOS'
         run: |
+          # the -dv prints are informational; the bundle verification is a gate
           codesign -dv "$EXE" 2>&1 || true
           codesign -dv "$BUNDLED_NODE" 2>&1 || true
           codesign -dv "$RES/app/node_modules/@napi-rs/keyring-darwin-arm64/keyring.darwin-arm64.node" 2>&1 || true
-          codesign --verify --deep --strict --verbose=2 "$INSTALLER" 2>&1 || true
+          codesign --verify --deep --strict --verbose=2 "$INSTALLER"
       - name: Smoke run of the built app (Windows)
         if: runner.os == 'Windows'
         timeout-minutes: 3
@@ -139,15 +140,27 @@ jobs:
           $env:LOCALAPPDATA = $home_dir
           $env:ALLGREEN_SMOKE = '1'
           $err = Join-Path $env:RUNNER_TEMP 'smoke-stderr.txt'
-          # a release build is a GUI-subsystem exe: wait for it explicitly
+          # a release build is a GUI-subsystem exe. Wait for the shell process only: -Wait would also wait for its children.
           $watch = [Diagnostics.Stopwatch]::StartNew()
-          $p = Start-Process -FilePath (Resolve-Path $env:EXE) -Wait -PassThru -NoNewWindow -RedirectStandardError $err
+          $p = Start-Process -FilePath (Resolve-Path $env:EXE) -PassThru -NoNewWindow -RedirectStandardError $err
+          $null = $p.Handle # keeps ExitCode readable after the process ends
+          if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'the shell did not exit within 150 s' }
           $seconds = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+          $code = $p.ExitCode
           Get-Content $err
-          Write-Output "shell exit code: $($p.ExitCode), $seconds s"
+          Write-Output "shell exit code: $code, $seconds s"
           "SMOKE_SECONDS=$seconds" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          # a Node (or any child) left running after the shell exits is a bug: report it by name
+          Start-Sleep -Seconds 5
+          $node = (Resolve-Path $env:BUNDLED_NODE).Path
+          $left = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $node -or $_.ParentProcessId -eq $p.Id }
+          if ($left) {
+            $left | ForEach-Object { Write-Output "left running: pid $($_.ProcessId) $($_.ExecutablePath) $($_.CommandLine)" }
+            $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Ignore }
+            throw 'processes of the shell still running after it exited'
+          }
           if (-not (Test-Path (Join-Path $home_dir 'Allgreen/logs/allgreen.log'))) { throw 'no log in the data dir' }
-          exit $p.ExitCode
+          exit $code
       - name: Smoke run of the built app (macOS)
         if: runner.os == 'macOS'
         timeout-minutes: 3
