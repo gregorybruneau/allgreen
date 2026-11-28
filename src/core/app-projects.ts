@@ -110,7 +110,7 @@ export async function addProject(
   dir: string,
   opts: { create?: { name: string; baseUrl: string } } = {},
 ): Promise<AppProject> {
-  if (opts.create) await initProject(dir, opts.create)
+  if (opts.create) await initProject(dir, { ...opts.create, secretsFile: false })
   else if (!(await hasProject(dir)))
     throw new AppProjectError(
       'notAProject',

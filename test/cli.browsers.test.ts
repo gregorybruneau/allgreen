@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { alive, descendants } from './helpers/processes.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -217,6 +218,92 @@ test('allgreen app --data-dir prints one JSON line on stdout and nothing else', 
   expect(out.endsWith('\n')).toBe(true)
   const help = await allgreen(await tmp(), ['--help'])
   expect(help.stdout).not.toMatch(/^\s+app\b/m)
+})
+
+/** Starts `allgreen app` on `dataDir` with stdin piped; `post` calls its API with the token. */
+async function startApp(dataDir: string) {
+  const child = spawn(
+    process.execPath,
+    [CLI, 'app', '--dev-keyring', '--data-dir', dataDir, '--port', '0'],
+    { cwd: await tmp() },
+  )
+  const exited = new Promise<number | null>((resolve) => child.on('exit', (c) => resolve(c)))
+  const line = await new Promise<string>((resolve, reject) => {
+    let out = ''
+    child.stdout.on('data', (d: Buffer) => {
+      out += d.toString()
+      if (out.includes('\n')) resolve(out.split('\n')[0] ?? '')
+    })
+    child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+  })
+  const { url, token } = JSON.parse(line) as { url: string; token: string }
+  const call = async (method: string, path: string, body?: unknown, project?: string) => {
+    const res = await fetch(new URL(path, url), {
+      method,
+      headers: {
+        'x-allgreen-token': token,
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+        ...(project !== undefined && { 'x-allgreen-project': encodeURIComponent(project) }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    expect(res.ok, `${method} ${path}: ${res.status}`).toBe(true)
+    return res.status === 204 ? undefined : ((await res.json()) as unknown)
+  }
+  return { child, exited, url, call }
+}
+
+test('app exits when stdin closes, stopping the run', async () => {
+  const app = await startApp(join(await tmp(), 'data'))
+  try {
+    const dir = await demoCopy()
+    await app.call('POST', '/api/app/open', { dir })
+    await app.call('PUT', '/api/secrets/PASSWORD', { value: 'allgreen-demo' }, dir)
+    const { id } = (await app.call('POST', '/api/runs', { locale: 'en' }, dir)) as { id: string }
+    expect(id).toBeTruthy()
+    // a browser is up (Windows and macOS: where leftovers are checked), else just give the run a moment
+    let tree: { pid: number; cmd: string }[] = []
+    const check = process.platform !== 'linux'
+    for (
+      let i = 0;
+      i < 100 && check && !tree.some((p) => /chrom|headless_shell/i.test(p.cmd));
+      i++
+    ) {
+      await new Promise((r) => setTimeout(r, 100))
+      tree = await descendants(app.child.pid)
+    }
+    app.child.stdin.end()
+    const started = Date.now()
+    expect(await app.exited).toBe(0)
+    expect(Date.now() - started).toBeLessThan(15_000)
+    await expect(fetch(app.url)).rejects.toThrow()
+    if (check) {
+      const deadline = Date.now() + 5000
+      while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)
+        await new Promise((r) => setTimeout(r, 100))
+      expect(tree.filter((p) => alive(p.pid))).toEqual([])
+    }
+  } finally {
+    app.child.kill('SIGKILL')
+  }
+})
+
+test('app runs from a data dir with spaces and accents', async () => {
+  const root = await tmp()
+  const app = await startApp(join(root, 'Zoé Martin', 'données'))
+  try {
+    const dir = join(root, 'Mes sites', 'boutique é')
+    await app.call('POST', '/api/app/projects', {
+      dir,
+      create: { name: 'Boutique', baseUrl: 'http://localhost:3000' },
+    })
+    const list = (await app.call('GET', '/api/app/projects')) as { name?: string; dir: string }[]
+    expect(list.map((p) => p.name)).toEqual(['Boutique'])
+    expect(list[0]?.dir).toMatch(/boutique é$/)
+  } finally {
+    app.child.stdin.end()
+    await app.exited
+  }
 })
 
 test('ui rejects a bad port as a usage error', async () => {

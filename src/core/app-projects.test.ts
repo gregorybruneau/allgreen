@@ -32,6 +32,13 @@ beforeEach(async () => {
   dataDir = join(base, 'data')
 })
 
+it('a project created by the app has no secrets file', async () => {
+  const dir = await project('shop')
+  expect(await exists(join(dir, 'allgreen', 'project.json'))).toBe(true)
+  expect(await exists(join(dir, 'allgreen', 'secrets.local.json'))).toBe(false)
+  expect(await exists(join(dir, 'allgreen', '.gitignore'))).toBe(false)
+})
+
 /** Gives `dir` a run folder and a secret, as a project used in the app has. */
 async function use(dir: string, entries: Map<string, string>) {
   const run = join(dataDir, 'projects', projectKey(dir), 'runs', '2026-11-28T10-00-00')

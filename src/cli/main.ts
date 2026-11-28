@@ -80,7 +80,7 @@ program
         const child = spawn(
           process.execPath,
           [playwrightPaths().cli, 'install', 'chromium', 'firefox', 'webkit'],
-          { stdio: 'inherit' },
+          { stdio: 'inherit', windowsHide: true },
         )
         child.on('error', reject)
         child.on('close', (code) => {
@@ -97,8 +97,11 @@ const port = () =>
   })
 const uiDir = fileURLToPath(new URL('../ui/', import.meta.url))
 
-/** Closes `server` and exits on Ctrl-C, kill or a closed terminal; a second signal does not interrupt the close. */
-function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>) {
+/**
+ * Closes `server` and exits on Ctrl-C, kill or a closed terminal (and, with `stdin`, when standard input ends: the
+ * desktop shell that owns it is gone); a second trigger does not interrupt the close.
+ */
+function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>, stdin = false) {
   let stopping = false
   const stop = () => {
     if (stopping) return
@@ -107,6 +110,10 @@ function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>) {
   }
   // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
+  if (stdin) {
+    process.stdin.on('end', stop).on('close', stop)
+    process.stdin.resume()
+  }
 }
 
 program
@@ -166,7 +173,7 @@ program
     })
     process.stdout.write(`${JSON.stringify({ url: server.url, token: server.token })}\n`)
     if (o.open === true) openBrowser(server.url)
-    stopOnSignals(server)
+    stopOnSignals(server, true)
   })
 
 program

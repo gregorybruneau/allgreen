@@ -50,6 +50,7 @@ function runPlaywright(
     const child = spawn(process.execPath, [cli, 'test', '-c', config], {
       cwd: dirname(config),
       env: { ...process.env, ...env },
+      windowsHide: true,
       // its own process group, to kill it with its workers; only when abortable: Ctrl-C must still reach it otherwise
       detached: abort !== undefined && process.platform !== 'win32',
     })
