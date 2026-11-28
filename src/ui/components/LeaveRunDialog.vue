@@ -9,6 +9,7 @@ import ConfirmModal from './ConfirmModal.vue'
 
 const { t } = useI18n()
 const asking = ref(false)
+const stopping = ref(false)
 let answer: ((stop: boolean) => void) | undefined
 
 const remove = useRouter().beforeEach(async (to, from) => {
@@ -18,10 +19,17 @@ const remove = useRouter().beforeEach(async (to, from) => {
   if (!id) return
   asking.value = true
   const stop = await new Promise<boolean>((r) => (answer = r))
-  asking.value = false
-  if (!stop) return false
+  if (!stop) {
+    asking.value = false
+    return false
+  }
   // answered once the run has ended: another project can then be opened
-  await api('POST', `/api/runs/${encodeURIComponent(id)}/stop`)
+  stopping.value = true
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(id)}/stop`)
+  } finally {
+    asking.value = stopping.value = false
+  }
 })
 onUnmounted(remove)
 </script>
@@ -33,6 +41,9 @@ onUnmounted(remove)
     :description="t('leave.text')"
     :cancel="t('leave.wait')"
     :confirm="t('leave.stop')"
+    :busy="stopping"
     @answer="(stop) => answer?.(stop)"
-  />
+  >
+    <p role="status">{{ stopping ? t('leave.stopping') : '' }}</p>
+  </ConfirmModal>
 </template>

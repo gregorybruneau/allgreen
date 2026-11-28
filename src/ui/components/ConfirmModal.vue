@@ -6,6 +6,8 @@ defineProps<{
   description: string
   cancel: string
   confirm: string
+  /** An answer is being carried out: the buttons are off and the box stays. */
+  busy?: boolean
 }>()
 const emit = defineEmits<{ answer: [ok: boolean] }>()
 </script>
@@ -15,15 +17,21 @@ const emit = defineEmits<{ answer: [ok: boolean] }>()
     :open="open"
     :title="title"
     :description="description"
-    @update:open="(o: boolean) => !o && emit('answer', false)"
+    @update:open="(o: boolean) => !o && !busy && emit('answer', false)"
   >
     <template v-if="$slots.default" #body><slot /></template>
     <template #footer>
       <div class="flex w-full justify-end gap-2">
-        <UButton color="neutral" variant="outline" @click="emit('answer', false)">{{
-          cancel
+        <UButton
+          color="neutral"
+          variant="outline"
+          :disabled="busy"
+          @click="emit('answer', false)"
+          >{{ cancel }}</UButton
+        >
+        <UButton color="error" :disabled="busy" @click="emit('answer', true)">{{
+          confirm
         }}</UButton>
-        <UButton color="error" @click="emit('answer', true)">{{ confirm }}</UButton>
       </div>
     </template>
   </UModal>

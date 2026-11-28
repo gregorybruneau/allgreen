@@ -202,3 +202,32 @@ test('a failed finish of a session ended while away can be retried', async ({ pa
   await expect(panel(page)).toContainText('1 step added')
   await expect(step(page, 2)).toContainText('Click the "Shop" link')
 })
+
+test('recording works in the app', async ({ page, desktop }) => {
+  const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
+  await page.goto(desktop.url)
+  await page.getByRole('button', { name: 'Open…' }).click()
+  await page.getByRole('textbox', { name: 'Folder path' }).fill(dir)
+  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  await page.getByLabel('New plan name').fill('From the app')
+  await page.getByRole('button', { name: 'Create plan' }).click()
+  await expect(page.getByRole('heading', { name: 'From the app', level: 1 })).toBeVisible()
+  const slug = new URL(page.url()).pathname.split('/').pop() ?? ''
+
+  await page.getByRole('button', { name: 'Record in browser' }).click()
+  await expect(panel(page).getByRole('button', { name: 'Finish' })).toBeVisible(LAUNCH)
+  const session = desktop.recordingPage()
+  if (!session) throw new Error('no recording page')
+  await session.getByRole('link', { name: 'Shop' }).click()
+  await expect(panel(page)).toContainText('Click the "Shop" link')
+  await panel(page).getByRole('button', { name: 'Finish' }).click()
+  await expect(panel(page)).toContainText('1 step added')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(async () => (await readPlan(dir, slug)).steps)
+    .toEqual([
+      { action: 'goto', path: '/' },
+      { action: 'click', target: { by: 'role', role: 'link', name: 'Shop' } },
+    ])
+})

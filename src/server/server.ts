@@ -1,3 +1,4 @@
+import type { ChildProcess } from 'node:child_process'
 import { realpath } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -43,8 +44,10 @@ export async function startServer(
   recordingPage(): Page | undefined
   close(): Promise<void>
 }> {
+  const viewers = new Set<ChildProcess>()
   const context = (store: ProjectStore, name?: string, app?: true): Ctx => ({
     dir: store.dir,
+    viewers,
     ...(app && { app }),
     ...(name && { name }),
     store,
@@ -112,6 +115,7 @@ export async function startServer(
     token,
     recordingPage: () => state.project?.recording.recorder.page(),
     close: async () => {
+      for (const v of viewers) v.kill()
       void state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {

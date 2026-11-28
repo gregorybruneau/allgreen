@@ -646,6 +646,49 @@ test("a run's files are no longer served once another project is open", async ()
   expect((await call('GET', file)).status).toBe(200)
 })
 
+test('trace route refuses paths outside the run and is app-only', async () => {
+  const plans = {
+    ambiguous: {
+      steps: [
+        { action: 'goto', path: '/shop.html' },
+        { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+      ],
+    },
+  }
+  const failedRun = async (call: Awaited<ReturnType<typeof serve>>['call']) => {
+    const run = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['ambiguous'] } })
+    const done = (await settle(call, run.body.id)).body
+    const { trace, screenshot } = done.cells.find(
+      (c: { plan: string }) => c.plan === 'ambiguous',
+    ).failure
+    return { id: run.body.id as string, trace: trace as string, screenshot: screenshot as string }
+  }
+  // outside the app there is no such route, even for a file the report names
+  const cli = await serve(await demoCopy({ plans }))
+  const own = await failedRun(cli.call)
+  const refusedHere = await cli.call('POST', `/api/runs/${own.id}/trace`, {
+    body: { file: own.trace },
+  })
+  expect(refusedHere.status).toBe(404)
+
+  const { call } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: await demoCopy({ plans }) } })
+  await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })
+  const run = await failedRun(call)
+  const trace = (file: unknown, id = run.id) =>
+    call('POST', `/api/runs/${id}/trace`, { body: { file } })
+  for (const file of [
+    run.screenshot, // named by the report, but not a trace
+    'result.json',
+    '../../allgreen/project.json',
+    `../${run.id}/${run.trace}`,
+    run.trace.replace(/[^/]+$/, 'other.zip'),
+  ])
+    expect((await trace(file)).status, file).toBe(404)
+  expect((await trace(run.trace, 'nope')).status).toBe(404)
+  expect((await trace(7)).status).toBe(400)
+})
+
 test('a run asked for just before a switch does not start in the closed project', async () => {
   const [a, b] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
   const { call, port, token, dataDir } = await serveApp()

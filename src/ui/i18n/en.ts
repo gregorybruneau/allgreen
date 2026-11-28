@@ -29,6 +29,9 @@ export default {
     missingSecrets: 'Some secrets have no value yet: {names}. Give them one on the Secrets page.',
     browsersMissing:
       'Some browsers are not installed on this computer: {browsers}. Install them with npx allgreen install-browsers in a terminal, then run again.',
+    appForbidden: 'This window lost its link to Allgreen. Quit Allgreen and open it again.',
+    appNetwork: 'Allgreen stopped answering. Quit it and open it again.',
+    appBrowsersMissing: 'Some browsers are missing: {browsers}. Get them from the Browsers screen.',
     secretsLink: 'Open Secrets',
     runLink: 'See the run in progress',
     invalid: 'Some values are not valid.',
@@ -138,6 +141,8 @@ export default {
     raw: 'First lines of the error',
     screenshot: 'The page when the step failed',
     trace: 'Download the trace',
+    openTrace: 'Open the trace',
+    traceFailed: 'The trace could not be opened.',
     traceWarning:
       'The trace holds everything typed during the run, passwords included: share it only with someone you trust.',
     traceHelp: 'For a developer, to replay the run step by step:',
@@ -472,5 +477,6 @@ export default {
     text: 'Stop it to go to My projects, or wait here until it ends.',
     stop: 'Stop the run',
     wait: 'Wait',
+    stopping: 'Stopping the run…',
   },
 }

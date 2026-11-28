@@ -34,6 +34,10 @@ export default {
       'Des secrets n’ont pas encore de valeur\u00a0: {names}. Donnez-leur une valeur dans la page Secrets.',
     browsersMissing:
       'Des navigateurs ne sont pas installés sur cet ordinateur\u00a0: {browsers}. Installez-les avec npx allgreen install-browsers dans un terminal, puis relancez.',
+    appForbidden: 'Cette fenêtre a perdu son lien avec Allgreen. Quittez Allgreen et rouvrez-le.',
+    appNetwork: 'Allgreen ne répond plus. Quittez-le et rouvrez-le.',
+    appBrowsersMissing:
+      'Des navigateurs manquent : {browsers}. Récupérez-les depuis l’écran Navigateurs.',
     secretsLink: 'Ouvrir Secrets',
     runLink: 'Voir l’exécution en cours',
     invalid: 'Certaines valeurs ne sont pas valides.',
@@ -148,6 +152,8 @@ export default {
     raw: 'Premières lignes de l’erreur',
     screenshot: 'La page au moment de l’échec',
     trace: 'Télécharger la trace',
+    openTrace: 'Ouvrir la trace',
+    traceFailed: 'La trace n’a pas pu être ouverte.',
     traceWarning:
       'La trace contient tout ce qui a été saisi pendant l’exécution, mots de passe compris\u00a0: ne la partagez qu’avec une personne de confiance.',
     traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
@@ -493,5 +499,6 @@ export default {
     text: 'Arrêtez-le pour aller à Mes projets, ou attendez ici qu’il se termine.',
     stop: 'Arrêter le run',
     wait: 'Attendre',
+    stopping: 'Arrêt du run…',
   },
 } satisfies typeof en

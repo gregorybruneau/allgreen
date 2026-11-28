@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createI18n } from 'vue-i18n'
 import { ApiError, NetworkError } from './api.js'
+import { appState } from './app-mode.js'
 import { errorText, issueText, planIssueText } from './errors.js'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
@@ -57,6 +58,23 @@ describe('errorText', () => {
     expect(text).toContain('webkit')
     expect(text).toContain('npx allgreen install-browsers')
     expect(text).not.toContain('raw server text')
+  })
+
+  it.each(['en', 'fr'] as const)('never points to the terminal in the app (%s)', (locale) => {
+    appState.value = { open: null }
+    try {
+      for (const e of [
+        new NetworkError(),
+        err('forbidden'),
+        err('browsersMissing', { browsers: ['webkit'] }),
+      ])
+        expect(errorText(e, i18n(locale))).not.toMatch(/npx|terminal/i)
+      expect(errorText(err('browsersMissing', { browsers: ['webkit'] }), i18n('en'))).toBe(
+        'Some browsers are missing: webkit. Get them from the Browsers screen.',
+      )
+    } finally {
+      appState.value = undefined
+    }
   })
 
   it('says the server may have stopped when the request never got an answer', () => {

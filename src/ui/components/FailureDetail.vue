@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // One failed (or unstable) cell: the step, why in plain words, the screenshot, the video and the trace to download.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { failureText } from '../../core/failures.js'
 import type { Locale } from '../../core/phrases.js'
 import type { Cell } from '../../core/results.js'
-import { fileUrl } from '../api.js'
+import { api, fileUrl } from '../api.js'
+import { appState } from '../app-mode.js'
 
 const props = defineProps<{
   runId: string
@@ -25,6 +26,18 @@ const raw = computed(() => failure.value?.raw.split('\n').slice(0, 8).join('\n')
 const baseName = computed(() =>
   `${props.cell.plan}-${props.cell.browser}-${props.cell.device}`.replace(/[^\w-]+/g, '-'),
 )
+const traceFailed = ref(false)
+// the desktop app has no terminal: the trace opens in Playwright's own viewer, started by the server
+async function openTrace() {
+  traceFailed.value = false
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(props.runId)}/trace`, {
+      file: failure.value?.trace,
+    })
+  } catch {
+    traceFailed.value = true
+  }
+}
 const traceName = computed(() => `${baseName.value}.zip`)
 </script>
 
@@ -77,8 +90,18 @@ const traceName = computed(() => `${baseName.value}.zip`)
           </a>
         </div>
         <div v-if="failure.trace" class="grid gap-2">
+          <UButton
+            v-if="appState"
+            icon="i-lucide-external-link"
+            color="neutral"
+            variant="outline"
+            class="w-fit"
+            @click="openTrace"
+            >{{ t('detail.openTrace') }}</UButton
+          >
           <!-- a plain link: the router must not catch a file download -->
           <a
+            v-else
             :href="fileUrl(runId, failure.trace)"
             :download="traceName"
             class="inline-flex w-fit items-center gap-2 rounded-md border border-default px-3 py-2 text-sm font-medium hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
@@ -89,10 +112,15 @@ const traceName = computed(() => `${baseName.value}.zip`)
             <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
             {{ t('detail.traceWarning') }}
           </p>
-          <p class="text-sm text-muted">{{ t('detail.traceHelp') }}</p>
-          <code class="rounded-md bg-muted p-2 text-xs break-all"
-            >npx playwright show-trace {{ traceName }}</code
-          >
+          <p v-if="traceFailed" role="alert" class="text-sm text-error">
+            {{ t('detail.traceFailed') }}
+          </p>
+          <template v-if="!appState">
+            <p class="text-sm text-muted">{{ t('detail.traceHelp') }}</p>
+            <code class="rounded-md bg-muted p-2 text-xs break-all"
+              >npx playwright show-trace {{ traceName }}</code
+            >
+          </template>
         </div>
       </div>
     </template>

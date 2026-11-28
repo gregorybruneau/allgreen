@@ -48,7 +48,11 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(heading(page)).toHaveText('Plans')
 })
 
-test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
+/** Opens the demo project in the app, gives it its secret and starts a run; resolves to the report's address. */
+async function startRun(
+  page: Page,
+  desktop: { url: string; home: string; demo(d: string): Promise<string> },
+) {
   const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
   await page.goto(desktop.url)
   await openByPath(page, dir)
@@ -61,8 +65,11 @@ test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   await nav(page).getByRole('link', { name: 'Plans' }).click()
   await page.getByRole('button', { name: 'Run all' }).click()
   await expect(page).toHaveURL(/\/runs\/[^/]+$/)
-  const report = page.url()
+  return page.url()
+}
 
+test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
+  const report = await startRun(page, desktop)
   const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
   await nav(page).getByRole('link', { name: 'My projects' }).click()
   await expect(dialog).toBeVisible()
@@ -85,6 +92,62 @@ test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   // stopped, not just left: another project may be opened at once
   const other = await desktop.demo(join(desktop.home, 'Sites', 'other'))
   await openByPath(page, other)
+})
+
+test('stopping a run shows progress', async ({ page, desktop }) => {
+  await startRun(page, desktop)
+  // the stop is held back, to see what the page shows while it waits
+  let release!: () => void
+  const held = new Promise<void>((r) => (release = r))
+  await page.route('**/api/runs/*/stop', async (route) => {
+    await held
+    await route.continue()
+  })
+  const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
+  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await dialog.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(dialog.getByRole('status')).toHaveText('Stopping the run…')
+  await expect(dialog.getByRole('button', { name: 'Wait' })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'Stop the run' })).toBeDisabled()
+  await checkA11y(page)
+  await expect(heading(page)).not.toHaveText('My projects')
+  release()
+  await expect(heading(page)).toHaveText('My projects')
+  await expect(dialog).toBeHidden()
+})
+
+test('app wording never mentions the terminal', async ({ page, desktop }) => {
+  await page.goto(desktop.url)
+  await openByPath(page, await desktop.demo(join(desktop.home, 'Sites', 'shop')))
+  const noTerminal = async () =>
+    expect(await page.locator('body').innerText()).not.toMatch(/npx|terminal/i)
+
+  await page.route('**/api/runs', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({
+          status: 409,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'browsersMissing', message: 'x', browsers: ['webkit'] }),
+        })
+      : route.continue(),
+  )
+  await page.getByRole('button', { name: 'Run all' }).click()
+  await expect(
+    page.getByText('Some browsers are missing: webkit. Get them from the Browsers screen.'),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Browsers', exact: true }).last()).toHaveAttribute(
+    'href',
+    '/browsers',
+  )
+  await noTerminal()
+  await page.unroute('**/api/runs')
+
+  await desktop.close()
+  await page.getByRole('button', { name: 'Run all' }).click()
+  await expect(
+    page.getByText('Allgreen stopped answering. Quit it and open it again.'),
+  ).toBeVisible()
+  await noTerminal()
 })
 
 test('a project whose folder is gone can be removed, keeping its data unless asked', async ({

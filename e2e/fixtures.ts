@@ -37,6 +37,10 @@ type Desktop = {
   home: string
   dataDir: string
   demo(dir: string): Promise<string>
+  /** The recording browser's page, while a recording goes. */
+  recordingPage(): Page | undefined
+  /** Stops the server now (the fixture's own end then does nothing). */
+  close(): Promise<void>
 }
 
 /** Copies the demo project into `dir`, pointing at `site`; `secrets` gives its secrets their values. */
@@ -106,8 +110,18 @@ export const test = base.extend<
       await mkdir(dir, { recursive: true })
       return copyDemo(dir, site.url)
     }
-    await use({ url: server.url, token: server.token, home, dataDir, demo })
-    await server.close()
+    let closing: Promise<void> | undefined
+    const close = () => (closing ??= server.close())
+    await use({
+      url: server.url,
+      token: server.token,
+      home,
+      dataDir,
+      demo,
+      recordingPage: server.recordingPage,
+      close,
+    })
+    await close()
     await rm(home, { recursive: true, force: true })
   },
   page: async ({ page }, use) => {

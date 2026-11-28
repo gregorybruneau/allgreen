@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, ApiError } from '../api.js'
+import { appState } from '../app-mode.js'
 import { errorText, focusFailure } from '../errors.js'
 
 /** Why a run did not start, with a link to where it can be fixed (secrets) or seen (the run in progress). */
@@ -27,9 +28,11 @@ export function useLaunch() {
       const link =
         code === 'missingSecrets'
           ? { to: '/secrets', label: i18n.t('errors.secretsLink') }
-          : code === 'runInProgress' && e instanceof ApiError
-            ? { to: `/runs/${String(e.details.runId)}`, label: i18n.t('errors.runLink') }
-            : undefined
+          : code === 'browsersMissing' && appState.value
+            ? { to: '/browsers', label: i18n.t('projects.browsersLink') }
+            : code === 'runInProgress' && e instanceof ApiError
+              ? { to: `/runs/${String(e.details.runId)}`, label: i18n.t('errors.runLink') }
+              : undefined
       failure.value = { text: errorText(e, i18n), link }
       await focusFailure()
     } finally {

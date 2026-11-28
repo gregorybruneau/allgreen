@@ -1,3 +1,4 @@
+import { spawn, type ChildProcess } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { realpath } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
@@ -18,7 +19,7 @@ import {
 } from '../core/project-write.js'
 import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
-import { RUN_ID } from '../core/run.js'
+import { playwrightPaths, RUN_ID } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
@@ -116,6 +117,8 @@ export type Ctx = {
   closed?: boolean
   /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
   app?: true
+  /** The trace viewers opened from this server (shared by its projects): closed with it. */
+  viewers: Set<ChildProcess>
   dir: string
   name?: string
   store: ProjectStore
@@ -327,6 +330,27 @@ const routes: Route<Ctx>[] = [
     async ({ runs }, [id]) => {
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
       return { body: await runs.status(id ?? '') }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/trace$/,
+    async ({ app, store, viewers }, [id], body) => {
+      // the desktop app has no terminal to run `show-trace` in
+      if (!app || !RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const file = str(await body(), 'file')
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      if (!named.includes(file) || !file.endsWith('.zip'))
+        throw new HttpError(404, 'notFound', 'No such file')
+      const child = spawn(
+        process.execPath,
+        [playwrightPaths().cli, 'show-trace', join(store.runsDir, id ?? '', file)],
+        { stdio: 'ignore', windowsHide: true },
+      )
+      viewers.add(child)
+      child.on('error', () => {}) // no viewer is no reason to fail the server
+      child.on('close', () => viewers.delete(child))
+      return { status: 202, body: {} }
     },
   ],
   [

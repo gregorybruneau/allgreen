@@ -1,5 +1,6 @@
 import { nextTick } from 'vue'
 import { ApiError, NetworkError } from './api.js'
+import { appState } from './app-mode.js'
 
 /** The translation functions errors need (vue-i18n's `useI18n()` or `i18n.global`). */
 export type Translate = {
@@ -29,12 +30,13 @@ const CODES: Record<string, string> = {
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */
 export function errorText(e: unknown, { t, te }: Translate): string {
-  if (e instanceof NetworkError) return t('errors.network')
+  const app = appState.value !== undefined // the desktop app has no terminal to point to
+  if (e instanceof NetworkError) return t(app ? 'errors.appNetwork' : 'errors.network')
   if (e instanceof ApiError) {
     if (e.code === 'missingSecrets')
       return t('errors.missingSecrets', { names: ((e.details.names as string[]) ?? []).join(', ') })
     if (e.code === 'browsersMissing')
-      return t('errors.browsersMissing', {
+      return t(app ? 'errors.appBrowsersMissing' : 'errors.browsersMissing', {
         browsers: ((e.details.browsers as string[]) ?? []).join(', '),
       })
     if (e.code === 'projectRefused') {
@@ -42,7 +44,7 @@ export function errorText(e: unknown, { t, te }: Translate): string {
       return te(key) ? t(key, { path: String(e.details.path) }) : e.message
     }
     const key = CODES[e.code]
-    if (key) return t(key)
+    if (key) return t(app && e.code === 'forbidden' ? 'errors.appForbidden' : key)
   }
   return t('errors.internal', { message: e instanceof Error ? e.message : String(e) })
 }
