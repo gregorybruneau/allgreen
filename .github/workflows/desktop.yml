@@ -2,7 +2,7 @@ name: Desktop
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   desktop:
+    # on demand, for pull requests to main, or for a pull request labelled full-ci
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     timeout-minutes: 60
     strategy:
       fail-fast: false
