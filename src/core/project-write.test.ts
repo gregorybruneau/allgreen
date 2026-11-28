@@ -90,6 +90,13 @@ describe('inspectProject', () => {
       'example',
     ])
   })
+  it('saveProject refuses a sync copy as the login plan', async () => {
+    await writeFile(join(plansDir(), 'example 2.json'), await read('plans/example.json'))
+    const { project, projectVersion } = await inspectProject(dir)
+    await expect(
+      saveProject(dir, { ...project, loginPlan: 'example 2' }, projectVersion!),
+    ).rejects.toMatchObject({ issues: [{ path: 'loginPlan' }] })
+  })
   it('reports no project without a folder', async () => {
     const empty = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await inspectProject(empty)).toEqual({ project: null, plans: [] })

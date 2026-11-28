@@ -101,10 +101,9 @@ const deviceItems = computed(() => [
 ])
 const planItems = computed(() => [
   { label: t('project.none'), value: NONE },
-  ...(inspection.value?.plans ?? []).map((p) => ({
-    label: 'plan' in p ? p.plan.name : p.slug,
-    value: p.slug,
-  })),
+  ...(inspection.value?.plans ?? []).flatMap((p) =>
+    'leftover' in p ? [] : [{ label: 'plan' in p ? p.plan.name : p.slug, value: p.slug }],
+  ),
 ])
 
 async function save() {

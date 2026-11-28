@@ -254,7 +254,13 @@ export async function saveProject(
 ): Promise<{ version: string }> {
   const file = projectFile(dir)
   const parsed = parseData(file, project, ProjectSchema)
-  const errors = projectIssues(file, parsed, await planSlugs(dir))
+  const files = await planSlugs(dir)
+  // a sync copy ("checkout 2") is not a plan the login can point at
+  const errors = projectIssues(
+    file,
+    parsed,
+    files.filter((s) => !copyOf(s, files)),
+  )
   if (errors.length) throw merge(file, errors)
   return writeVersioned(file, json(parsed), expectedVersion)
 }
