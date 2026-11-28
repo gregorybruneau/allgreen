@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { request } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import type { BrowserTools } from '../src/core/browsers.js'
@@ -818,6 +818,43 @@ test('app mode: browsers go missing, installing, ready, or failed with a cause',
   await vi.waitFor(async () =>
     expect((await call('GET', '/api/app/browsers')).body).toEqual({ state: 'ready', missing: [] }),
   )
+})
+
+test('app mode: closing the server stops a browsers install and its workers', async () => {
+  const { browserStatus, installBrowsers } = await import('../src/core/browsers.js')
+  const cli = fileURLToPath(new URL('fixtures/fake-install.mjs', import.meta.url))
+  const pidFile = join(await mkdtemp(join(tmpdir(), 'allgreen-install-')), 'pids')
+  dirs.push(dirname(pidFile))
+  const env = {
+    ...process.env,
+    PLAYWRIGHT_BROWSERS_PATH: dirname(pidFile),
+    FAKE_INSTALL_HANG: pidFile,
+  }
+  const s = await serveApp(undefined, {
+    status: browserStatus,
+    install: (o) => installBrowsers({ ...o, cli, env }),
+  })
+  expect((await s.call('POST', '/api/app/browsers/install')).status).toBe(202)
+  const pids = await vi.waitFor(
+    async () => {
+      const read = (await readFile(pidFile, 'utf8')).split(' ').map(Number)
+      expect(read).toHaveLength(2)
+      return read
+    },
+    { timeout: 10_000 },
+  )
+  const alive = (pid: number) => {
+    try {
+      process.kill(pid, 0)
+      return true
+    } catch {
+      return false
+    }
+  }
+  expect(pids.map(alive)).toEqual([true, true])
+  closers.splice(closers.indexOf(s.close), 1)
+  await s.close()
+  await vi.waitFor(() => expect(pids.map(alive)).toEqual([false, false]), { timeout: 10_000 })
 })
 
 test('the default browsers cache is fully installed', async () => {

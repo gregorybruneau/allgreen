@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -40,6 +40,26 @@ export function playwrightPaths(): { importFrom: string; cli: string } {
   return { importFrom: pathToFileURL(entry).href, cli: join(dirname(entry), 'cli.js') }
 }
 
+/**
+ * Kills `child` and the processes it started: `taskkill /T /F` on Windows, its process group on other systems (so it
+ * must have been spawned `detached` there). A child already gone is no error.
+ */
+export function killTree(child: ChildProcess): void {
+  if (child.pid === undefined) return
+  if (process.platform === 'win32')
+    spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    }).on('error', () => {}) // if it cannot run, the child ends on its own
+  else
+    try {
+      // shortcut: browsers in their own process groups rely on their pipe closing to exit; kill them by pid if one lingers
+      process.kill(-child.pid, 'SIGKILL')
+    } catch {
+      // already gone: it exited before its output closed
+    }
+}
+
 function runPlaywright(
   cli: string,
   config: string,
@@ -54,21 +74,7 @@ function runPlaywright(
       // its own process group, to kill it with its workers; only when abortable: Ctrl-C must still reach it otherwise
       detached: abort !== undefined && process.platform !== 'win32',
     })
-    const kill = () => {
-      if (child.pid === undefined) return
-      if (process.platform === 'win32')
-        spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-          stdio: 'ignore',
-          windowsHide: true,
-        }).on('error', () => {}) // if it cannot run, the run ends on its own and is still reported aborted
-      else
-        try {
-          // shortcut: browsers in their own process groups rely on their pipe closing to exit; kill them by pid if one lingers
-          process.kill(-child.pid, 'SIGKILL')
-        } catch {
-          // already gone: it exited before its output closed
-        }
-    }
+    const kill = () => killTree(child)
     abort?.addEventListener('abort', kill, { once: true })
     let output = ''
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))

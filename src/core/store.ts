@@ -30,9 +30,26 @@ export type Keyring = {
   delete(account: string): Promise<void>
 }
 
-/** The keychain cannot be used for this project's secrets; the message never holds a value. */
-export class SecretsUnavailableError extends Error {
+/**
+ * A {@link Keyring} reached the keychain, but the entry there cannot be read back (malformed, or missing a part).
+ * Its message never holds a value.
+ */
+export class UnreadableEntryError extends Error {
   constructor(reason: string) {
+    super(`The keychain entry ${reason}`)
+    this.name = 'UnreadableEntryError'
+  }
+}
+
+/**
+ * The keychain cannot be used for this project's secrets; the message never holds a value. `unreadable`: the
+ * keychain answered, but its entry for the project cannot be read (saving a secret then starts over).
+ */
+export class SecretsUnavailableError extends Error {
+  constructor(
+    reason: string,
+    readonly unreadable = false,
+  ) {
     super(`The system keychain ${reason}`)
     this.name = 'SecretsUnavailableError'
   }
@@ -119,22 +136,24 @@ export function projectKey(realDir: string): string {
 /**
  * The app's store for the project at `dir` (its real path): runs in `<dataDir>/projects/<key>/runs`, secrets in one
  * keychain entry (account `<key>`, a JSON object). Nothing is written in the project folder; a keychain that fails
- * or holds an unreadable entry throws a {@link SecretsUnavailableError}.
+ * or holds an unreadable entry throws a {@link SecretsUnavailableError}, except that `set` replaces an unreadable
+ * entry.
  */
 export function appStore(dir: string, dataDir: string, keyring: Keyring): ProjectStore {
   // a relative path would hash to a second key for the same project
   if (!isAbsolute(dir)) throw new Error(`The project folder must be an absolute path: ${dir}`)
   const key = projectKey(dir)
   const label = 'the system keychain'
+  const unreadable = () =>
+    new SecretsUnavailableError("holds an unreadable entry for this project's secrets", true)
   const load = async () => {
-    const text = await keyring.get(key).catch(() => {
-      throw new SecretsUnavailableError('cannot be read')
+    const text = await keyring.get(key).catch((e: unknown) => {
+      throw e instanceof UnreadableEntryError
+        ? unreadable()
+        : new SecretsUnavailableError('cannot be read')
     })
     if (text === undefined) return {}
-    return parseSecrets(
-      text,
-      () => new SecretsUnavailableError("holds an unreadable entry for this project's secrets"),
-    )
+    return parseSecrets(text, unreadable)
   }
   let queue: Promise<unknown> = Promise.resolve() // set() reads then rewrites the one entry: one at a time
   return {
@@ -146,7 +165,12 @@ export function appStore(dir: string, dataDir: string, keyring: Keyring): Projec
       async set(name, value) {
         checkSecret(name, value, label)
         const run = queue.then(async () => {
-          const values = withSecret(await load(), name, value)
+          // an unreadable entry is lost anyway: overwriting it is the way out
+          const current = await load().catch((e: unknown) => {
+            if (e instanceof SecretsUnavailableError && e.unreadable) return {}
+            throw e
+          })
+          const values = withSecret(current, name, value)
           const write =
             Object.keys(values).length === 0
               ? keyring.delete(key)

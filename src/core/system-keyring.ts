@@ -1,4 +1,4 @@
-import type { Keyring } from './store.js'
+import { UnreadableEntryError, type Keyring } from './store.js'
 
 /** The part of a keychain entry that {@link systemKeyring} uses (`Entry` of `@napi-rs/keyring`). */
 export type KeyringEntry = {
@@ -24,7 +24,8 @@ const split = (value: string): string[] => {
 /**
  * The system keychain (Windows Credential Manager, macOS Keychain, Secret Service), one service for all accounts.
  * A value is stored in parts of at most 1000 UTF-16 units: account `<account>` holds `<n>:<part 0>`, accounts
- * `<account>.1` to `<account>.<n-1>` hold the rest. A malformed head or a missing part throws, never with the value.
+ * `<account>.1` to `<account>.<n-1>` hold the rest. Reading a malformed head or a missing part throws an
+ * {@link UnreadableEntryError}, never with the value; `set` and `delete` replace or remove such an entry.
  * shortcut: a crash between part writes can leave a mixed value, read as unreadable; the user re-enters the secrets
  */
 export async function systemKeyring(
@@ -42,8 +43,19 @@ export async function systemKeyring(
   const count = (head: string | null): number => {
     if (head === null) return 0
     const m = /^(\d{1,6}):/.exec(head)
-    if (!m || Number(m[1]) < 1) throw new Error('the keychain entry is malformed')
+    if (!m || Number(m[1]) < 1) throw new UnreadableEntryError('is malformed')
     return Number(m[1])
+  }
+  /** How many accounts the entry spans; for a malformed head, the parts found one after the other. */
+  const span = (account: string): number => {
+    try {
+      return count(at(account, 0).getPassword())
+    } catch (e) {
+      if (!(e instanceof UnreadableEntryError)) throw e
+      let n = 1
+      while (at(account, n).getPassword() !== null) n++
+      return n
+    }
   }
   const dropFrom = (account: string, from: number, to: number) => {
     for (let i = from; i < to; i++) at(account, i).deletePassword()
@@ -56,25 +68,20 @@ export async function systemKeyring(
       let value = head.slice(head.indexOf(':') + 1)
       for (let i = 1; i < n; i++) {
         const part = at(account, i).getPassword()
-        if (part === null) throw new Error('the keychain entry is missing a part')
+        if (part === null) throw new UnreadableEntryError('is missing a part')
         value += part
       }
       return value
     },
     set: async (account, value) => {
       const parts = split(value)
-      let old = 0
-      try {
-        old = count(at(account, 0).getPassword())
-      } catch {
-        // a malformed old head: its extra parts, if any, stay behind unreferenced
-      }
+      const old = span(account)
       parts.forEach((p, i) => i > 0 && at(account, i).setPassword(p))
       at(account, 0).setPassword(`${parts.length}:${parts[0] ?? ''}`)
       dropFrom(account, parts.length, old)
     },
     delete: async (account) => {
-      const n = count(at(account, 0).getPassword())
+      const n = span(account)
       if (n === 0) return
       dropFrom(account, 1, n)
       at(account, 0).deletePassword()

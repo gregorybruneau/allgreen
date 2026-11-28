@@ -1,5 +1,7 @@
 // Stands in for the Playwright CLI in install tests. FAKE_INSTALL_FAIL: an error word to print, then exit 1.
-import { existsSync } from 'node:fs'
+// FAKE_INSTALL_HANG: a file to write its pid and its worker's in, then never end (a download in progress).
+import { spawn } from 'node:child_process'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const lock = join(process.env.PLAYWRIGHT_BROWSERS_PATH ?? '', '__dirlock')
@@ -16,4 +18,13 @@ const fail = process.env.FAKE_INSTALL_FAIL
 if (fail) {
   console.error(`Error: ${fail} at ${process.env.HOME}/x`)
   process.exit(1)
+}
+const hang = process.env.FAKE_INSTALL_HANG
+if (hang) {
+  const worker = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+    stdio: 'ignore',
+    windowsHide: true,
+  })
+  writeFileSync(hang, `${process.pid} ${worker.pid}`)
+  setInterval(() => {}, 1000)
 }

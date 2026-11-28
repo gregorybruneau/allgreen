@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SecretsFileError } from './secrets.js'
-import { appStore, fileStore, projectKey, SecretsUnavailableError, type Keyring } from './store.js'
+import {
+  appStore,
+  fileStore,
+  projectKey,
+  SecretsUnavailableError,
+  UnreadableEntryError,
+  type Keyring,
+} from './store.js'
 
 const tmp = async (secrets?: string) => {
   const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
@@ -151,5 +158,24 @@ describe('appStore', () => {
       .catch((x: unknown) => x)
     expect(e).toBeInstanceOf(SecretsUnavailableError)
     expect((e as Error).message).not.toContain(value)
+  })
+  it('saving over an unreadable entry starts over; a keychain that cannot be read still fails', async () => {
+    for (const get of [
+      () => Promise.reject(new UnreadableEntryError('is malformed')),
+      async () => '{"A":',
+    ]) {
+      const { entries, keyring } = memoryKeyring()
+      const store = appStore('/p', '/data', { ...keyring, get })
+      await expect(store.secrets.load()).rejects.toBeInstanceOf(SecretsUnavailableError)
+      await store.secrets.set('B', '2')
+      expect([...entries.values()]).toEqual(['{"B":"2"}'])
+    }
+    const { entries, keyring } = memoryKeyring()
+    const locked = appStore('/p', '/data', {
+      ...keyring,
+      get: () => Promise.reject(new Error('locked')),
+    })
+    await expect(locked.secrets.set('B', '2')).rejects.toBeInstanceOf(SecretsUnavailableError)
+    expect(entries.size).toBe(0)
   })
 })

@@ -37,7 +37,7 @@ export default {
     appForbidden: 'Cette fenêtre a perdu son lien avec Allgreen. Quittez Allgreen et rouvrez-le.',
     appNetwork: 'Allgreen ne répond plus. Quittez-le et rouvrez-le.',
     appBrowsersMissing:
-      'Des navigateurs manquent : {browsers}. Récupérez-les depuis l’écran Navigateurs.',
+      'Des navigateurs manquent : {browsers}. Récupérez-les depuis l’écran Navigateurs.',
     secretsLink: 'Ouvrir Secrets',
     runLink: 'Voir l’exécution en cours',
     invalid: 'Certaines valeurs ne sont pas valides.',

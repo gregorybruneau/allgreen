@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { playwrightPaths } from './run.js'
+import { killTree, playwrightPaths } from './run.js'
 
 /** One browser package Playwright needs (a browser, FFmpeg for videos…) and whether it is in the browsers folder. */
 export type BrowserPackage = { name: string; dir: string; installed: boolean }
@@ -22,18 +22,29 @@ export class BrowserInstallError extends Error {
   }
 }
 
-type Opts = { env?: NodeJS.ProcessEnv; cli?: string }
+type Opts = { env?: NodeJS.ProcessEnv; cli?: string; signal?: AbortSignal }
 const PACKAGES = ['chromium', 'firefox', 'webkit']
 const HEADER = /^(?:Downloading )?(.+?) \(playwright [^)]*\)/
 
-/** Runs the Playwright CLI and gives its output lines; `onLine` sees each as it comes. */
-function runCli(args: string[], { env = process.env, cli }: Opts, onLine?: (l: string) => void) {
+/**
+ * Runs the Playwright CLI and gives its output lines; `onLine` sees each as it comes. Aborting `signal` kills it
+ * with the processes it started (its download workers).
+ */
+function runCli(
+  args: string[],
+  { env = process.env, cli, signal }: Opts,
+  onLine?: (l: string) => void,
+) {
   return new Promise<{ code: number | null; lines: string[] }>((resolve, reject) => {
     const child = spawn(process.execPath, [cli ?? playwrightPaths().cli, ...args], {
       env,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
+      detached: signal !== undefined && process.platform !== 'win32', // its own group, for killTree
     })
+    const kill = () => killTree(child)
+    if (signal?.aborted) kill()
+    signal?.addEventListener('abort', kill, { once: true })
     const lines: string[] = []
     let rest = ''
     const feed = (chunk: string) => {
@@ -47,6 +58,7 @@ function runCli(args: string[], { env = process.env, cli }: Opts, onLine?: (l: s
     for (const s of [child.stdout, child.stderr]) s.setEncoding('utf8').on('data', feed)
     child.on('error', reject)
     child.on('close', (code) => {
+      signal?.removeEventListener('abort', kill)
       if (rest) feed('\n')
       resolve({ code, lines })
     })
@@ -86,7 +98,8 @@ function causeOf(text: string): BrowserInstallCause {
 
 /**
  * Installs the browsers into `PLAYWRIGHT_BROWSERS_PATH` (from `env`; the desktop shell sets it). The app is that folder's
- * only user, so a lock left there is orphaned and removed first. Throws {@link BrowserInstallError} on failure.
+ * only user, so a lock left there is orphaned and removed first. Aborting `signal` stops it. Throws
+ * {@link BrowserInstallError} on failure.
  */
 export async function installBrowsers(
   opts: Opts & { onProgress(p: { name: string; percent: number }): void },

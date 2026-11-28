@@ -160,9 +160,14 @@ program
     } else {
       try {
         keyring = await systemKeyring()
-      } catch {
+      } catch (e) {
+        const { name, code } =
+          e instanceof Error ? (e as NodeJS.ErrnoException) : { name: typeof e, code: undefined }
+        // the message is left out: a keychain's own could quote a value
         console.error(
-          'The system keychain is only available in the desktop app; use --dev-keyring for development.',
+          code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND'
+            ? 'The system keychain is only available in the desktop app; use --dev-keyring for development.'
+            : `Allgreen could not load the system keychain (${name}${code ? ` ${code}` : ''})`,
         )
         process.exit(2)
       }

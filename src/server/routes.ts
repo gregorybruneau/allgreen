@@ -139,6 +139,8 @@ export type State = {
     /** The browsers install: running now, its last progress, or how the last one failed. */
     install: {
       running: boolean
+      /** Stops the install running now (the server closes). */
+      stop?: AbortController
       progress?: { name: string; percent: number }
       failure?: { cause: string; tail: string[] }
     }
@@ -345,7 +347,8 @@ const routes: Route<Ctx>[] = [
       const child = spawn(
         process.execPath,
         [playwrightPaths().cli, 'show-trace', join(store.runsDir, id ?? '', file)],
-        { stdio: 'ignore', windowsHide: true },
+        // its own group on Unix, for killTree
+        { stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' },
       )
       viewers.add(child)
       child.on('error', () => {}) // no viewer is no reason to fail the server
@@ -433,9 +436,10 @@ const appRoutes: Route<State & { app: App }>[] = [
     async ({ app }) => {
       const { install } = app
       if (install.running) throw new HttpError(409, 'installInProgress', INSTALLING)
-      Object.assign(install, { running: true, progress: undefined, failure: undefined })
+      const stop = new AbortController()
+      Object.assign(install, { running: true, stop, progress: undefined, failure: undefined })
       app.browsers
-        .install({ onProgress: (p) => (install.progress = p) })
+        .install({ signal: stop.signal, onProgress: (p) => (install.progress = p) })
         .catch((e) => {
           // a failure with no cause (the tool itself broke) still says so, without its message
           install.failure =

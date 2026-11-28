@@ -4,6 +4,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
+import { killTree } from '../core/run.js'
 import { runRegistry } from '../core/run-registry.js'
 import { browserStatus, installBrowsers, type BrowserTools } from '../core/browsers.js'
 import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
@@ -24,7 +25,7 @@ const listen = (server: Server, port: number) =>
 /**
  * Serves the JSON API over the project in `dir` and the built UI in `uiDir`, on 127.0.0.1 only. Port 4747 by default,
  * any free port if taken. Runs and secrets go through `store` (default: the CLI's files in `dir`). `url` carries the session token the UI needs. `recorder.headless` hides the recording
- * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser and stops a run in progress.
+ * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser, stops a run in progress and a browsers install, and kills the trace viewers.
  *
  * With `app` instead of `dir`, the server starts with no project open and serves `/api/app…` to list and open
  * projects, one at a time, each with its {@link appStore} in `app.dataDir` and `app.keyring`.
@@ -115,7 +116,8 @@ export async function startServer(
     token,
     recordingPage: () => state.project?.recording.recorder.page(),
     close: async () => {
-      for (const v of viewers) v.kill()
+      for (const v of viewers) killTree(v)
+      state.app?.install.stop?.abort()
       void state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
+import { UnreadableEntryError } from './store.js'
 import { systemKeyring, type KeyringEntry } from './system-keyring.js'
 
 function fake() {
@@ -74,6 +75,45 @@ describe('systemKeyring', () => {
     const error = await k.get('a').catch((e: Error) => e)
     expect(error).toBeInstanceOf(Error)
     expect((error as Error).message).not.toContain('SECRET')
+  })
+
+  test('a malformed head is unreadable, yet deleted with its parts and overwritten', async () => {
+    const { map, entry } = fake()
+    const k = await systemKeyring({ entry })
+    for (const a of ['a', 'a.1', 'a.2']) map.set(`Allgreen\0${a}`, 'SECRET')
+    const error = await k.get('a').catch((e: Error) => e)
+    expect(error).toBeInstanceOf(UnreadableEntryError)
+    expect((error as Error).message).not.toContain('SECRET')
+    await k.delete('a')
+    expect(map.size).toBe(0)
+    for (const a of ['a', 'a.1']) map.set(`Allgreen\0${a}`, 'SECRET')
+    await k.set('a', 'new')
+    expect([...map.keys()]).toEqual(['Allgreen\0a'])
+    expect(await k.get('a')).toBe('new')
+  })
+
+  test('an entry missing a part is deleted whole', async () => {
+    const { map, entry } = fake()
+    const k = await systemKeyring({ entry })
+    await k.set('a', 'SECRET'.repeat(500))
+    map.delete('Allgreen\0a.1')
+    await k.delete('a')
+    expect(map.size).toBe(0)
+  })
+
+  test('an unreachable keychain is not an unreadable entry', async () => {
+    const entry = (): KeyringEntry => {
+      const locked = () => {
+        throw new Error('locked')
+      }
+      return { getPassword: locked, setPassword: locked, deletePassword: locked }
+    }
+    const k = await systemKeyring({ entry })
+    for (const call of [k.get('a'), k.set('a', 'x'), k.delete('a')]) {
+      const e = await call.catch((x: unknown) => x)
+      expect(e).toBeInstanceOf(Error)
+      expect(e).not.toBeInstanceOf(UnreadableEntryError)
+    }
   })
 })
 
