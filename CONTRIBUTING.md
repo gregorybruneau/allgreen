@@ -25,6 +25,10 @@ pnpm test:browsers
 pnpm test:e2e
 ```
 
+## CI
+
+Ubuntu runs on every push and pull request. Windows and macOS (billed at 2x and 10x) run only from the "Run workflow" button (Actions tab) or on pull requests to `main`; the Desktop workflow follows the same rule.
+
 ## Commits and pull requests
 
 - Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, with an optional scope (`fix(mcp): ...`).
