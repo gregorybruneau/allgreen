@@ -9,6 +9,7 @@ import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
+import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
 import { describeError, formatRun } from './format.js'
@@ -103,6 +104,22 @@ program
     process.once('SIGINT', stop)
     process.once('SIGTERM', stop)
   })
+
+program
+  .command('mcp')
+  .description('serve the project to an AI assistant over MCP (stdio)')
+  .option(
+    '--project <dir>',
+    'project folder the assistant may use (repeatable; default: the current folder)',
+    (v: string, all: string[]) => [...all, v],
+    [] as string[],
+  )
+  // stdout carries JSON-RPC only: help goes to stderr
+  .configureOutput({
+    writeOut: (t) => process.stderr.write(t),
+    writeErr: (t) => process.stderr.write(t),
+  })
+  .action((o: { project: string[] }) => startMcp({ projects: o.project }))
 
 program
   .command('demo')

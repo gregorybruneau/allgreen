@@ -10,14 +10,12 @@ import {
   unlink,
   writeFile,
 } from 'node:fs/promises'
-import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 import { chromium } from '@playwright/test'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import {
@@ -29,6 +27,7 @@ import {
 } from '../src/core/run.js'
 import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
+import { alive, descendants } from './helpers/processes.js'
 import { FLAKY_PATH, serveDemo } from './helpers/serve-demo.js'
 
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
@@ -384,42 +383,6 @@ test('missing ffmpeg is reported like a missing browser', async () => {
     await rmdir(partial)
   }
 })
-
-/** This process's descendants (pid and command line), from the system's process table. */
-async function descendants(): Promise<{ pid: number; cmd: string }[]> {
-  const [file, args] =
-    process.platform === 'win32'
-      ? [
-          'powershell',
-          [
-            '-NoProfile',
-            '-Command',
-            'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }',
-          ],
-        ]
-      : ['ps', ['-A', '-o', 'pid=,ppid=,args=']]
-  const { stdout } = await promisify(execFile)(file, args, { maxBuffer: 16 * 1024 * 1024 })
-  const all = stdout.split(/\r?\n/).flatMap((line) => {
-    const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(line)
-    return m ? [{ pid: Number(m[1]), ppid: Number(m[2]), cmd: m[3] ?? '' }] : []
-  })
-  const found: { pid: number; cmd: string }[] = []
-  for (let parents = [process.pid]; parents.length;) {
-    const children = all.filter((p) => parents.includes(p.ppid) && p.pid !== process.pid)
-    found.push(...children)
-    parents = children.map((c) => c.pid)
-  }
-  return found
-}
-
-const alive = (pid: number) => {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch {
-    return false
-  }
-}
 
 test('runProject stops Playwright on abort', async () => {
   const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
