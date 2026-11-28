@@ -182,6 +182,38 @@ posixOnly('allgreen with no command serves the UI until Ctrl-C', async () => {
   expect(code).toBe(0)
 })
 
+posixOnly('allgreen app --data-dir prints one JSON line on stdout and nothing else', async () => {
+  const dataDir = join(await tmp(), 'data')
+  const child = spawn(process.execPath, [CLI, 'app', '--data-dir', dataDir, '--port', '0'], {
+    cwd: await tmp(),
+  })
+  let out = ''
+  let err = ''
+  child.stderr.on('data', (d: Buffer) => (err += d.toString()))
+  const exited = new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  try {
+    const line = await new Promise<string>((resolve, reject) => {
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString()
+        if (out.includes('\n')) resolve(out.split('\n')[0] ?? '')
+      })
+      child.on('exit', () => reject(new Error(`exited early: ${out}${err}`)))
+    })
+    const { url, token } = JSON.parse(line) as { url: string; token: string }
+    expect(Object.keys(JSON.parse(line))).toEqual(['url', 'token'])
+    const res = await fetch(new URL('/api/app', url), { headers: { 'x-allgreen-token': token } })
+    expect(await res.json()).toEqual({ open: null })
+    expect(err).toContain('development keyring: secrets are stored in a file')
+  } finally {
+    child.kill('SIGINT')
+  }
+  expect(await exited).toBe(0)
+  expect(out.split('\n')).toHaveLength(2) // one line, then nothing
+  expect(out.endsWith('\n')).toBe(true)
+  const help = await allgreen(await tmp(), ['--help'])
+  expect(help.stdout).not.toMatch(/^\s+app\b/m)
+})
+
 test('ui rejects a bad port as a usage error', async () => {
   expect((await allgreen(await tmp(), ['ui', '--port', 'abc', '--no-open'])).status).toBe(2)
 })

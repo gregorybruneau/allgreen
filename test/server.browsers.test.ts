@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { request } from 'node:http'
 import { createServer } from 'node:net'
@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import type { Keyring } from '../src/core/store.js'
 import { startServer } from '../src/server/server.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
@@ -61,8 +62,13 @@ async function demoCopy(opts: { secrets?: boolean; plans?: Record<string, unknow
 type Res = { status: number; headers: Record<string, string | string[] | undefined>; body: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- test responses are checked field by field
 
 /** Starts a server on a free port; `call` sends a raw request (no client-side URL normalisation, any Host). */
-async function serve(dir: string, port = 0) {
-  const s = await startServer({ dir, port, uiDir, recorder: { headless: true } })
+async function serve(dir: string | { app: { dataDir: string; keyring: Keyring } }, port = 0) {
+  const s = await startServer({
+    ...(typeof dir === 'string' ? { dir } : dir),
+    port,
+    uiDir,
+    recorder: { headless: true },
+  })
   closers.push(s.close)
   const { port: bound } = new URL(s.url)
   const call = (
@@ -473,4 +479,126 @@ test('deleting a plan drops its recording, so another plan can record', async ()
   expect((await call('GET', '/api/recording')).body).toEqual({ status: 'idle' })
   const next = await call('POST', '/api/recording', { body: { path: '/', plan: 'login' } })
   expect(next.body).toMatchObject({ status: 'recording', plan: 'login' })
+})
+
+/** A server in app mode on a temp data folder, with a keyring in memory. */
+async function serveApp() {
+  const dataDir = await mkdtemp(join(tmpdir(), 'allgreen-data-'))
+  dirs.push(dataDir)
+  const entries = new Map<string, string>()
+  const keyring: Keyring = {
+    get: async (a) => entries.get(a),
+    set: async (a, v) => void entries.set(a, v),
+    delete: async (a) => void entries.delete(a),
+  }
+  return { ...(await serve({ app: { dataDir, keyring } })), dataDir }
+}
+
+test('app mode: add then open a project, without writing in its folder', async () => {
+  const a = await realpath(await demoCopy({ secrets: false }))
+  const { call } = await serveApp()
+  expect((await call('GET', '/api/app')).body).toEqual({ open: null })
+  const relative = await call('POST', '/api/app/projects', { body: { dir: 'shop' } })
+  expect(relative.status).toBe(422)
+  expect(relative.body).toMatchObject({ error: 'invalid', issues: [{ path: 'dir' }] })
+  const empty = await mkdtemp(join(tmpdir(), 'allgreen-empty-'))
+  dirs.push(empty)
+  const refused = await call('POST', '/api/app/projects', { body: { dir: empty } })
+  expect(refused.status).toBe(422)
+  expect(refused.body).toMatchObject({ error: 'projectRefused' })
+  expect(refused.body.message).toContain('not an Allgreen project')
+
+  const added = await call('POST', '/api/app/projects', { body: { dir: a } })
+  expect(added.status, JSON.stringify(added.body)).toBe(200)
+  expect(added.body).toEqual({ open: { dir: a, name: 'Demo shop' } })
+  expect((await call('GET', '/api/app')).body).toEqual({ open: { dir: a, name: 'Demo shop' } })
+  expect((await call('GET', '/api/project')).body.project.name).toBe('Demo shop')
+  expect((await call('GET', '/api/app/projects')).body).toMatchObject([{ dir: a, status: 'ok' }])
+  expect((await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })).status).toBe(
+    204,
+  )
+  expect((await call('GET', '/api/secrets')).body).toMatchObject([{ name: 'PASSWORD', set: true }])
+
+  const created = join(empty, 'new')
+  const made = await call('POST', '/api/app/projects', {
+    body: { dir: created, create: { name: 'New', baseUrl: site.url } },
+  })
+  expect(made.body).toEqual({ open: { dir: await realpath(created), name: 'New' } })
+  expect((await call('POST', '/api/app/open', { body: { dir: a } })).body.open.dir).toBe(a)
+  expect(existsSync(join(a, '.allgreen'))).toBe(false)
+  expect(existsSync(join(a, 'allgreen', 'secrets.local.json'))).toBe(false)
+})
+
+test('app routes are not served outside app mode', async () => {
+  const { call } = await serve(await demoCopy())
+  expect((await call('GET', '/api/app')).status).toBe(404)
+  expect((await call('POST', '/api/app/open', { body: { dir: '/x' } })).status).toBe(404)
+})
+
+test('without a project open, project routes answer 409 noProjectOpen', async () => {
+  const { call } = await serveApp()
+  for (const [method, path] of [
+    ['GET', '/api/project'],
+    ['POST', '/api/plans'],
+    ['GET', '/api/runs'],
+    ['GET', '/api/runs/x/files/a.png'],
+  ] as const) {
+    const r = await call(method, path, method === 'POST' ? { body: {} } : {})
+    expect(r.status, path).toBe(409)
+    expect(r.body.error, path).toBe('noProjectOpen')
+  }
+  expect((await call('GET', '/api/nope')).status).toBe(404)
+})
+
+test('open is refused while a run is going', async () => {
+  const [a, b] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
+  const { call } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: b } })
+  await call('POST', '/api/app/projects', { body: { dir: a } })
+  await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })
+  const run = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['login'] } })
+  expect(run.status, JSON.stringify(run.body)).toBe(200)
+  for (const [path, body] of [
+    ['/api/app/open', { dir: b }],
+    ['/api/app/relocate', { from: a, to: b }],
+    ['/api/app/remove', { dir: a, deleteData: false }],
+  ] as const) {
+    const r = await call('POST', path, { body })
+    expect(r.status, path).toBe(409)
+    expect(r.body, path).toMatchObject({ error: 'runInProgress', runId: run.body.id })
+  }
+  expect((await call('GET', '/api/app')).body.open.dir).toBe(a)
+  expect((await settle(call, run.body.id)).body).toMatchObject({
+    status: 'done',
+    summary: { ok: true },
+  })
+  // removing the open project closes it
+  expect(
+    (await call('POST', '/api/app/remove', { body: { dir: a, deleteData: false } })).body,
+  ).toEqual({ open: null })
+  expect((await call('GET', '/api/project')).body.error).toBe('noProjectOpen')
+})
+
+test("a run's files are no longer served once another project is open", async () => {
+  const plans = {
+    ambiguous: {
+      steps: [
+        { action: 'goto', path: '/shop.html' },
+        { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+      ],
+    },
+  }
+  const [a, b] = [await demoCopy({ plans }), await demoCopy()]
+  const { call } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: a } })
+  await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })
+  const bad = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['ambiguous'] } })
+  const failed = (await settle(call, bad.body.id)).body
+  const shot = failed.cells.find((c: { plan: string }) => c.plan === 'ambiguous').failure.screenshot
+  const file = `/api/runs/${bad.body.id}/files/${shot}`
+  expect((await call('GET', file)).status).toBe(200)
+  await call('POST', '/api/app/open', { body: { dir: b } })
+  expect((await call('GET', file)).status).toBe(404)
+  await call('POST', '/api/app/open', { body: { dir: a } })
+  expect((await call('GET', file)).status).toBe(200)
 })

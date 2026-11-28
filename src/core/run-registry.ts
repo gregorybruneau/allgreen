@@ -50,6 +50,8 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
         .finally(() => (running = abort = undefined))
       return id
     },
+    /** The id of the run going, if any. */
+    running: () => running,
     /** Stops the current run, if any: it ends `interrupted`. */
     abort(): void {
       abort?.abort()

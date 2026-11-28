@@ -1,6 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { join } from 'node:path'
+import { realpath } from 'node:fs/promises'
+import { isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
+import { z } from 'zod'
+import { addProject, listProjects, relocateProject, removeProject } from '../core/app-projects.js'
 import { describeFileError, describeWithSecrets } from '../core/describe.js'
 import {
   createPlan,
@@ -15,10 +18,10 @@ import {
 import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
 import { RUN_ID } from '../core/run.js'
-import type { runRegistry } from '../core/run-registry.js'
+import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
-import type { ProjectStore } from '../core/store.js'
+import type { Keyring, ProjectStore } from '../core/store.js'
 import { decodePath, sendFile } from './static.js'
 
 const MAX_BODY = 1024 * 1024
@@ -34,14 +37,24 @@ class HttpError extends Error {
   }
 }
 
+/** A project route was called in app mode with no project open. */
+export class NoProjectOpenError extends Error {
+  constructor() {
+    super('No project is open')
+    this.name = 'NoProjectOpenError'
+  }
+}
+
 /**
  * Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body: the server's own refusals, then
- * the core's {@link describeWithSecrets} (secret values redacted, paths relative to the project's folder).
+ * the core's {@link describeWithSecrets} (secret values redacted, paths relative to the project's folder, if any).
  */
 export async function describeHttp(
-  store: ProjectStore,
+  store: ProjectStore | undefined,
   e: unknown,
 ): Promise<{ status: number; body: { error: string; message: string } }> {
+  if (e instanceof NoProjectOpenError)
+    return { status: 409, body: { error: 'noProjectOpen', message: e.message } }
   if (e instanceof HttpError)
     return { status: e.status, body: { error: e.code, message: e.message } }
   const { status, code, message, details } = await describeWithSecrets(store, e)
@@ -94,18 +107,36 @@ export type Recording = {
   result?: Awaited<ReturnType<Recorder['finish']>> & { plan: string }
 }
 
-type Ctx = {
+/** An open project: its folder, store, runs and recording (`name` from the app's list, in app mode). */
+export type Ctx = {
   dir: string
+  name?: string
   store: ProjectStore
   runs: ReturnType<typeof runRegistry>
   recording: Recording
 }
+
+/**
+ * The server's state: the open project (always one, outside app mode), and in app mode the app's data folder,
+ * keyring, a way to make a project's context, and the queue its changes go through one at a time.
+ */
+export type State = {
+  project?: Ctx
+  app?: {
+    dataDir: string
+    keyring: Keyring
+    context(dir: string, name?: string): Ctx
+    queue: Promise<unknown>
+  }
+}
+type App = NonNullable<State['app']>
+
 type Reply = { status?: number; body?: unknown } | 'sent'
-type Route = [
+type Route<C = Ctx> = [
   method: string,
   path: RegExp,
   handle: (
-    ctx: Ctx,
+    ctx: C,
     params: string[],
     body: () => Promise<Record<string, unknown>>,
     res: ServerResponse,
@@ -117,7 +148,7 @@ const DEVICES = [
   ...Object.entries(devices).map(([name, d]) => ({ name, mobile: d.isMobile })),
 ]
 
-const routes: Route[] = [
+const routes: Route<Ctx>[] = [
   [
     'GET',
     /^\/api\/project$/,
@@ -286,32 +317,156 @@ const routes: Route[] = [
   ],
 ]
 
+const absolute = z.string().refine(isAbsolute, 'Must be an absolute path')
+const AddBody = z.object({
+  dir: absolute,
+  create: z.object({ name: z.string().min(1), baseUrl: z.string().min(1) }).optional(),
+})
+const RelocateBody = z.object({ from: absolute, to: absolute })
+const RemoveBody = z.object({ dir: absolute, deleteData: z.boolean() })
+
+/** Refuses while the open project has a run going. */
+const idle = (project: Ctx | undefined) => {
+  const id = project?.runs.running()
+  if (id) throw new RunInProgressError(id)
+}
+
+/** Makes `next` the open project, then stops the previous one's recording. Synchronous up to that stop: call right after {@link idle}. */
+async function replace(state: State, next: Ctx | undefined) {
+  const old = state.project
+  state.project = next
+  await old?.recording.recorder.close()
+}
+
+const opened = ({ project }: State) => ({
+  open: project ? { dir: project.dir, ...(project.name && { name: project.name }) } : null,
+})
+
+/** Runs one change to the open project or the list after the previous one has finished. */
+function serial(app: App, change: () => Promise<void>): Promise<void> {
+  const run = app.queue.then(change)
+  app.queue = run.catch(() => {})
+  return run
+}
+
+/** Lists (or creates) the project in `dir` and opens it; the project already open stays as it is. */
+async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
+  idle(state.project) // before anything is written
+  const entry = await addProject(app.dataDir, b.dir, { create: b.create })
+  if (entry.dir === state.project?.dir) return void (state.project.name = entry.name)
+  idle(state.project)
+  await replace(state, app.context(entry.dir, entry.name))
+}
+
+const appRoutes: Route<State & { app: App }>[] = [
+  ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  ['GET', /^\/api\/app\/projects$/, async ({ app }) => ({ body: await listProjects(app.dataDir) })],
+  [
+    'POST',
+    /^\/api\/app\/projects$/,
+    async (state, _, body) => {
+      const b = AddBody.parse(await body())
+      await serial(state.app, () => open(state, state.app, b))
+      return { body: opened(state) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/open$/,
+    async (state, _, body) => {
+      const { dir } = AddBody.pick({ dir: true }).parse(await body())
+      await serial(state.app, () => open(state, state.app, { dir }))
+      return { body: opened(state) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/relocate$/,
+    async (state, _, body) => {
+      const { from, to } = RelocateBody.parse(await body())
+      const { app } = state
+      await serial(app, async () => {
+        // the open project is closed while its data moves: no run may start in the old place meanwhile
+        const was = state.project?.dir === from ? state.project : undefined
+        if (was) {
+          idle(was)
+          await replace(state, undefined)
+        }
+        let dir = from
+        try {
+          await relocateProject(app.dataDir, from, to, app.keyring)
+          dir = await realpath(to)
+        } finally {
+          if (was) state.project = app.context(dir, was.name)
+        }
+      })
+      return { body: opened(state) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/remove$/,
+    async (state, _, body) => {
+      const { dir, deleteData } = RemoveBody.parse(await body())
+      const { app } = state
+      await serial(app, async () => {
+        if (state.project?.dir === dir) {
+          idle(state.project)
+          await replace(state, undefined)
+        }
+        await removeProject(app.dataDir, dir, { deleteData }, app.keyring)
+      })
+      return { body: opened(state) }
+    },
+  ],
+]
+
+/** The route matching the request, with its decoded path parameters. */
+function find<C>(list: Route<C>[], req: IncomingMessage, pathname: string) {
+  for (const [method, path, handle] of list) {
+    const m = path.exec(pathname)
+    if (!m || method !== req.method) continue
+    const params = m.slice(1).map(decodePath)
+    if (params.includes(undefined)) throw new HttpError(404, 'notFound', 'Bad path encoding')
+    return { handle, params: params as string[] }
+  }
+}
+
 const send = (res: ServerResponse, status: number, body?: unknown) => {
   if (body === undefined) return void res.writeHead(status).end()
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
   res.end(JSON.stringify(body))
 }
 
-/** Answers one `/api/*` request (already authorised) with the matching core call. */
+/**
+ * Answers one `/api/*` request (already authorised) with the matching core call: the app's routes in app mode
+ * (`/api/app…`), else the open project's (`409 noProjectOpen` when none is).
+ */
 export async function handleApi(
-  ctx: Ctx,
+  state: State,
   req: IncomingMessage,
   res: ServerResponse,
   pathname: string,
 ): Promise<void> {
+  const { app, project } = state
+  let store = project?.store // app routes: messages keep the paths they name
   try {
-    for (const [method, path, handle] of routes) {
-      const m = path.exec(pathname)
-      if (!m || method !== req.method) continue
-      const params = m.slice(1).map(decodePath)
-      if (params.includes(undefined)) throw new HttpError(404, 'notFound', 'Bad path encoding')
-      const reply = await handle(ctx, params as string[], () => readBody(req), res)
-      if (reply !== 'sent') send(res, reply.status ?? 200, reply.body)
-      return
+    const body = () => readBody(req)
+    const appRoute = app && find(appRoutes, req, pathname)
+    let reply: Reply
+    if (app && appRoute) {
+      store = undefined
+      // the state itself, not a copy: app routes replace its open project
+      reply = await appRoute.handle(state as State & { app: App }, appRoute.params, body, res)
+    } else {
+      const route = find(routes, req, pathname)
+      if (!route) throw new HttpError(404, 'notFound', 'No such API route')
+      if (!project) throw new NoProjectOpenError()
+      reply = await route.handle(project, route.params, body, res)
     }
-    throw new HttpError(404, 'notFound', 'No such API route')
+    if (reply !== 'sent') send(res, reply.status ?? 200, reply.body)
   } catch (e) {
-    const { status, body } = await describeHttp(ctx.store, e)
+    const { status, body } = await describeHttp(store, e)
     send(res, status, body)
   }
 }

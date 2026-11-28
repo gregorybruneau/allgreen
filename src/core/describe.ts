@@ -1,5 +1,6 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { ZodError } from 'zod'
+import { AppProjectError } from './app-projects.js'
 import { PlanNotFoundError, VersionConflictError } from './project-write.js'
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
 import {
@@ -79,6 +80,7 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
   if (e instanceof RecordingInProgressError) return r(409, 'recordingInProgress')
   if (e instanceof NoRecordingError) return r(404, 'noRecording')
   if (e instanceof OffSitePathError) return r(422, 'offSitePath')
+  if (e instanceof AppProjectError) return r(422, 'projectRefused')
   if (e instanceof RecorderLaunchError)
     return {
       status: 500,
@@ -112,12 +114,12 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
  * (generic if they cannot be read); that line is logged to stderr.
  */
 export async function describeWithSecrets(
-  store: ProjectStore,
+  store: ProjectStore | undefined,
   e: unknown,
 ): Promise<ErrorDescription> {
-  const d = describeError(e, store.dir)
+  const d = describeError(e, store?.dir)
   if (d.code !== 'internal') return d
-  const secrets = await store.secrets.load().catch(() => undefined)
+  const secrets = store ? await store.secrets.load().catch(() => undefined) : {} // no project: no secrets
   // redacted before the cut: a value spanning lines would otherwise leave its first fragment unmatched
   const message = secrets
     ? (redactSecrets(d.message, secrets).split('\n')[0] ?? '')

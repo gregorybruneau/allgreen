@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
 import { runRegistry } from '../core/run-registry.js'
-import { fileStore, type ProjectStore } from '../core/store.js'
-import { describeHttp, handleApi, type Recording } from './routes.js'
+import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
+import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
 
@@ -22,26 +22,45 @@ const listen = (server: Server, port: number) =>
  * Serves the JSON API over the project in `dir` and the built UI in `uiDir`, on 127.0.0.1 only. Port 4747 by default,
  * any free port if taken. Runs and secrets go through `store` (default: the CLI's files in `dir`). `url` carries the session token the UI needs. `recorder.headless` hides the recording
  * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser and stops a run in progress.
+ *
+ * With `app` instead of `dir`, the server starts with no project open and serves `/api/app…` to list and open
+ * projects, one at a time, each with its {@link appStore} in `app.dataDir` and `app.keyring`.
  */
-export async function startServer(opts: {
-  dir: string
-  port?: number
-  uiDir: string
-  recorder?: { headless: boolean }
-  store?: ProjectStore
-}): Promise<{
+export async function startServer(
+  opts: {
+    port?: number
+    uiDir: string
+    recorder?: { headless: boolean }
+  } & ({ dir: string; store?: ProjectStore } | { app: { dataDir: string; keyring: Keyring } }),
+): Promise<{
   url: string
   token: string
   recordingPage(): Page | undefined
   close(): Promise<void>
 }> {
-  // Real path once: Playwright reports real paths, so a symlinked dir (macOS /var) would leave them unstripped in errors
-  const store = opts.store ?? fileStore(await realpath(opts.dir))
-  const dir = store.dir
+  const context = (store: ProjectStore, name?: string): Ctx => ({
+    dir: store.dir,
+    ...(name && { name }),
+    store,
+    runs: runRegistry(store, async (e) => (await describeHttp(store, e)).body),
+    recording: { recorder: createRecorder(opts.recorder) },
+  })
+  let state: State
+  if ('app' in opts) {
+    const { dataDir, keyring } = opts.app
+    state = {
+      app: {
+        dataDir,
+        keyring,
+        context: (dir, name) => context(appStore(dir, dataDir, keyring), name),
+        queue: Promise.resolve(),
+      },
+    }
+  } else {
+    // Real path once: Playwright reports real paths, so a symlinked dir (macOS /var) would leave them unstripped in errors
+    state = { project: context(opts.store ?? fileStore(await realpath(opts.dir))) }
+  }
   const token = newToken()
-  const recorder = createRecorder(opts.recorder)
-  const recording: Recording = { recorder }
-  const runs = runRegistry(store, async (e) => (await describeHttp(store, e)).body)
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
@@ -60,7 +79,7 @@ export async function startServer(opts: {
         return
       }
       const handled = pathname.startsWith('/api/')
-        ? handleApi({ dir, store, runs, recording }, req, res, pathname)
+        ? handleApi(state, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)
       handled.then(() => done(), done)
     } catch (e) {
@@ -77,10 +96,10 @@ export async function startServer(opts: {
   return {
     url: `http://127.0.0.1:${port}/?token=${token}`,
     token,
-    recordingPage: () => recorder.page(),
+    recordingPage: () => state.project?.recording.recorder.page(),
     close: async () => {
-      runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
-      await recorder.close()
+      state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
+      await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))
         server.closeAllConnections()

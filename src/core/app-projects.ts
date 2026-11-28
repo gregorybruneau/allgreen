@@ -7,6 +7,14 @@ import { listRuns } from './runs-history.js'
 import { projectKey, type Keyring } from './store.js'
 import { syncedFolder } from './synced.js'
 
+/** The project list refuses a change (not a project, already listed…); the message says why in plain words. */
+export class AppProjectError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'AppProjectError'
+  }
+}
+
 /** A project the app knows: `dir` is its real path. */
 export type AppProject = { dir: string; name?: string; lastOpenedAt?: string }
 
@@ -42,7 +50,7 @@ async function readList(dataDir: string): Promise<AppProject[]> {
     }
   })()
   if (!Array.isArray(data?.projects))
-    throw new Error(`${listFile(dataDir)} is not a project list; fix or delete it`)
+    throw new AppProjectError(`${listFile(dataDir)} is not a project list; fix or delete it`)
   return (data.projects as AppProject[]).filter((p) => typeof p?.dir === 'string')
 }
 
@@ -89,7 +97,7 @@ export async function addProject(
 ): Promise<AppProject> {
   if (opts.create) await initProject(dir, opts.create)
   else if (!(await hasProject(dir)))
-    throw new Error(`${dir} is not an Allgreen project: it has no allgreen/project.json`)
+    throw new AppProjectError(`${dir} is not an Allgreen project: it has no allgreen/project.json`)
   const real = await realpath(dir)
   const projects = await readList(dataDir)
   const lastOpenedAt = new Date().toISOString()
@@ -108,14 +116,16 @@ export async function relocateProject(
   keyring: Keyring,
 ): Promise<void> {
   if (!(await hasProject(newDir)))
-    throw new Error(`${newDir} is not an Allgreen project: it has no allgreen/project.json`)
+    throw new AppProjectError(
+      `${newDir} is not an Allgreen project: it has no allgreen/project.json`,
+    )
   const real = await realpath(newDir)
   const [from, to] = [projectKey(oldDir), projectKey(real)]
   const projects = await readList(dataDir)
   const entry = projects.find((p) => p.dir === oldDir)
-  if (!entry) throw new Error(`${oldDir} is not in the project list`)
+  if (!entry) throw new AppProjectError(`${oldDir} is not in the project list`)
   if (projects.some((p) => p.dir === real && p !== entry))
-    throw new Error(`${real} is already in the project list`)
+    throw new AppProjectError(`${real} is already in the project list`)
   const [target, source] = [dataFolder(dataDir, real), dataFolder(dataDir, oldDir)]
   const secret = from === to ? undefined : await keyring.get(from)
   if (
@@ -126,7 +136,7 @@ export async function relocateProject(
     )) ||
       (await keyring.get(to)) !== undefined)
   )
-    throw new Error(`${real} already has runs or secrets of its own`)
+    throw new AppProjectError(`${real} already has runs or secrets of its own`)
   const entries = projects.filter((p) => p !== entry)
   const moved = { ...entry, dir: real, lastOpenedAt: new Date().toISOString() }
   if (from === to) return writeList(dataDir, [...entries, moved])

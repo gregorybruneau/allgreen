@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
+import { fileKeyring } from '../core/file-keyring.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
@@ -88,30 +89,65 @@ program
       }),
   )
 
-program
-  .command('ui', { isDefault: true })
-  .description('open the visual editor in the browser (the default command)')
-  .option('--port <n>', 'port to listen on (another free one if taken)', (v) => {
+const port = () =>
+  new Option('--port <n>', 'port to listen on (another free one if taken)').argParser((v) => {
     if (!/^\d+$/.test(v) || Number(v) > 65535) throw new InvalidArgumentError('Not a port number.')
     return Number(v)
   })
+const uiDir = fileURLToPath(new URL('../ui/', import.meta.url))
+
+/** Closes `server` and exits on Ctrl-C, kill or a closed terminal; a second signal does not interrupt the close. */
+function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>) {
+  let stopping = false
+  const stop = () => {
+    if (stopping) return
+    stopping = true
+    void server.close().finally(() => process.exit(0))
+  }
+  // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
+}
+
+program
+  .command('ui', { isDefault: true })
+  .description('open the visual editor in the browser (the default command)')
+  .addOption(port())
   .option('--no-open', 'do not open the browser')
   .action(async (o: { port?: number; open: boolean }) => {
-    const server = await startServer({
-      dir,
-      port: o.port,
-      uiDir: fileURLToPath(new URL('../ui/', import.meta.url)),
-    })
+    const server = await startServer({ dir, port: o.port, uiDir })
     console.log(`Allgreen is running at ${server.url}\nPress Ctrl-C to stop it.`)
     if (o.open) openBrowser(server.url)
-    let stopping = false
-    const stop = () => {
-      if (stopping) return
-      stopping = true
-      void server.close().finally(() => process.exit(0))
-    }
-    // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
-    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
+    stopOnSignals(server)
+  })
+
+program
+  .command('app', { hidden: true })
+  .description(
+    'serve the editor for the desktop app, with its project list in --data-dir; prints {"url","token"} as one ' +
+      'JSON line on stdout; opens no browser unless --open (the app opens its own window)',
+  )
+  .requiredOption('--data-dir <dir>', "folder for the app's project list, runs and sessions")
+  .addOption(port())
+  .option('--open', 'also open the browser')
+  .option('--no-open', 'do not open the browser (the default)')
+  // stdout carries the one JSON line only: help and usage errors go to stderr
+  .configureOutput({
+    writeOut: (t) => process.stderr.write(t),
+    writeErr: (t) => process.stderr.write(t),
+  })
+  .action(async (o: { dataDir: string; port?: number; open?: boolean }) => {
+    const dataDir = resolve(o.dataDir)
+    await mkdir(dataDir, { recursive: true })
+    // shortcut: secrets in a plain file until the desktop app brings the system keychain (plan 7)
+    console.error('Allgreen development keyring: secrets are stored in a file')
+    const server = await startServer({
+      app: { dataDir, keyring: fileKeyring(dataDir) },
+      port: o.port,
+      uiDir,
+    })
+    process.stdout.write(`${JSON.stringify({ url: server.url, token: server.token })}\n`)
+    if (o.open === true) openBrowser(server.url)
+    stopOnSignals(server)
   })
 
 program
@@ -166,7 +202,7 @@ program
       await writeFile(file, JSON.stringify({ ...project, baseUrl: site.url }, null, 2))
       server = await startServer({
         dir: root,
-        uiDir: fileURLToPath(new URL('../ui/', import.meta.url)),
+        uiDir,
       })
     } catch (e) {
       console.error(describeError(e))
