@@ -12,7 +12,7 @@ import {
   statSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(fileURLToPath(import.meta.url), '../..')
@@ -73,7 +73,8 @@ try {
     packDir,
     readdirSync(packDir).find((f) => f.endsWith('.tgz')),
   )
-  const files = run('tar', ['-tzf', tgz])
+  // cwd + bare name: a `C:\\` path makes GNU tar read "C" as a remote host.
+  const files = run('tar', ['-tzf', basename(tgz)], { cwd: packDir })
     .split(/\r?\n/)
     .filter((f) => f && !f.endsWith('/'))
 
@@ -139,10 +140,22 @@ function mcpInitialize(cwd, env, project) {
     }, 30_000)
     child.stdout.on('data', (d) => {
       buf += d
-      const line = buf.split('\n').find((l) => l.trim().startsWith('{'))
-      if (line && !reply) {
+      if (reply) return
+      // Only complete lines: a chunk may end mid-JSON.
+      const line = buf
+        .slice(0, buf.lastIndexOf('\n') + 1)
+        .split('\n')
+        .find((l) => l.trim().startsWith('{'))
+      if (!line) return
+      try {
         reply = JSON.parse(line)
         child.stdin.end()
+      } catch (e) {
+        clearTimeout(timer)
+        child.kill()
+        reject(
+          new Error(`MCP server sent an unparsable line: ${line.slice(0, 200)} (${e.message})`),
+        )
       }
     })
     child.on('close', (code) => {
