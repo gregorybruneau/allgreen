@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
@@ -32,10 +33,12 @@ export async function startServer(opts: {
   recordingPage(): Page | undefined
   close(): Promise<void>
 }> {
+  // Real path once: Playwright reports real paths, so a symlinked dir (macOS /var) would leave them unstripped in errors
+  const dir = await realpath(opts.dir)
   const token = newToken()
   const recorder = createRecorder(opts.recorder)
   const recording: Recording = { recorder }
-  const runs = runRegistry(opts.dir, async (e) => (await describeHttp(opts.dir, e)).body)
+  const runs = runRegistry(dir, async (e) => (await describeHttp(dir, e)).body)
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
@@ -54,7 +57,7 @@ export async function startServer(opts: {
         return
       }
       const handled = pathname.startsWith('/api/')
-        ? handleApi({ dir: opts.dir, runs, recording }, req, res, pathname)
+        ? handleApi({ dir: dir, runs, recording }, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)
       handled.then(() => done(), done)
     } catch (e) {

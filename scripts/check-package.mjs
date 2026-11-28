@@ -65,7 +65,7 @@ const required = [
 
 /**
  * The release workflow may only trigger on `push: tags: ['v*']`. Text check, no YAML parser:
- * assumes the `on:` block is the first top-level key line, 2-space indented, in the form
+ * assumes a top-level `on:` line followed by an `on:` block that is 2-space indented, in the form
  * `on:\n  push:\n    tags: ['v*']`; any other shape fails and must be adapted here.
  */
 function releaseTriggerProblem() {
