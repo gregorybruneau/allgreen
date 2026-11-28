@@ -251,6 +251,29 @@ test('get_run reports a finished run without raw errors; list_runs lists it', as
   })
 })
 
+test('get_run gives the first lines of an unexpected error, without the project path', async () => {
+  await fakeRun()
+  const file = join(dir, '.allgreen', 'runs', RUN, 'result.json')
+  const result = JSON.parse(await readFile(file, 'utf8')) as RunResult
+  const raw = `Error: boom in ${join(dir, 'x.js')}\n${['2', '3', '4', '5', '6', '7'].join('\n')}`
+  result.cells[0]!.failure = { stepIndex: 1, code: 'unknown', params: {}, raw }
+  await writeFile(file, JSON.stringify(result))
+  const { body } = await call('get_run', { runId: RUN })
+  expect(body).toMatchObject({
+    cells: [{ failure: { detail: 'Error: boom in x.js\n2\n3\n4\n5' } }],
+  })
+  expect(JSON.stringify(body)).not.toContain(dir)
+})
+
+test('get_run refuses an unknown run like a malformed id, naming no file', async () => {
+  const noRun = {
+    isError: true,
+    body: { error: 'notFound', message: 'No such run: use a runId from run_plans or list_runs' },
+  }
+  expect(await call('get_run', { runId: RUN })).toMatchObject(noRun)
+  expect(await call('get_run', { runId: 'nope' })).toMatchObject(noRun)
+})
+
 test('run_plans refuses a missing secret by name', async () => {
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{}')
   expect(await call('run_plans', {})).toMatchObject({

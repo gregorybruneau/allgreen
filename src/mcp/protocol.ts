@@ -21,7 +21,7 @@ export type Tool = {
   run(args: any): Promise<ToolResult>
 }
 
-const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26']
+const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 
 class RpcError extends Error {
   constructor(
@@ -109,7 +109,7 @@ export function serveStdio(opts: {
       return send({ id: null, error: { code: -32700, message: 'Parse error' } })
     }
     const isObject = typeof m === 'object' && m !== null && !Array.isArray(m)
-    if (isObject && !('id' in m)) return // a notification (or a response): never answered
+    if (isObject && !('id' in m)) return // a notification: never answered
     const id = isObject ? (m.id as unknown) : null
     if (!isObject || m.jsonrpc !== '2.0' || typeof m.method !== 'string')
       return send({ id, error: { code: -32600, message: 'Invalid request' } })

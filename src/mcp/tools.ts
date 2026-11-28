@@ -1,7 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
-import { describeFileError, describeWithSecrets } from '../core/describe.js'
+import { describeFileError, describeWithSecrets, withoutDir } from '../core/describe.js'
 import { failureText } from '../core/failures.js'
 import { stepPhrase } from '../core/phrases.js'
 import {
@@ -170,13 +170,16 @@ export function mcpTools(projects: McpProject[]): Tool[] {
     onProject({
       name: 'save_plan',
       description:
-        'Creates a plan (no version: refused if the slug exists) or replaces one (version from read_plan or ' +
-        'list_plans: refused if the plan changed since). A secret is referenced as "{{NAME}}" in a step value, ' +
+        'Creates a plan (no version: refused if the slug exists) or replaces one (version: the string read_plan, ' +
+        'list_plans or save_plan returned, not plan.version; refused if the plan changed since). A secret is referenced as "{{NAME}}" in a step value, ' +
         'never written in clear. Returns the new version.',
       input: z.object({
         slug: z.string().describe('File name of the plan: lowercase letters, digits and dashes'),
         plan: PlanSchema,
-        version: z.string().optional().describe('The version you read; omit to create a new plan'),
+        version: z
+          .string()
+          .optional()
+          .describe('The version string you read (not plan.version); omit to create a new plan'),
       }),
       annotations: { readOnlyHint: false, destructiveHint: true },
       run: async ({ dir }, { slug, plan, version }) => {
@@ -220,10 +223,14 @@ export function mcpTools(projects: McpProject[]): Tool[] {
         'runDir in the project: open captures with get_image; videos and traces are for the user to open.',
       input: z.object({ runId }),
       annotations: { readOnlyHint: true },
-      run: async ({ runs }, { runId: id }) => {
-        if (!RUN_ID.test(id))
-          return notFound('No such run: use a runId from run_plans or list_runs')
-        const s = await runs.status(id)
+      run: async ({ dir, runs }, { runId: id }) => {
+        const noRun = notFound('No such run: use a runId from run_plans or list_runs')
+        if (!RUN_ID.test(id)) return noRun
+        const s = await runs.status(id).catch((e: unknown) => {
+          if ((e as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+          throw e
+        })
+        if (!s) return noRun
         if (s.status === 'running')
           return jsonResult({
             status: 'running',
@@ -249,6 +256,10 @@ export function mcpTools(projects: McpProject[]): Tool[] {
                 stepIndex: c.failure.stepIndex,
                 step: c.failure.stepPhrase,
                 message: failureText(c.failure, 'en'),
+                // the "details below" of an unexpected error: raw is already redacted of secret values
+                ...(c.failure.code === 'unknown' && {
+                  detail: withoutDir(c.failure.raw, dir).split('\n').slice(0, 5).join('\n'),
+                }),
                 screenshot: c.failure.screenshot,
                 video: c.failure.video,
                 trace: c.failure.trace,

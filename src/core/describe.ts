@@ -34,7 +34,7 @@ export function describeFileError(
 }
 
 /** `message` without the project's absolute path: `<dir>/x` becomes `x`, `<dir>` alone `.` (either separator). */
-function withoutDir(message: string, dir: string): string {
+export function withoutDir(message: string, dir: string): string {
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const full = resolve(dir)
   return [...new Set([dir, full, full.split(sep).join('/')])].reduce(
