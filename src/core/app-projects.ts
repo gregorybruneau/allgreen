@@ -4,8 +4,14 @@ import { writeFileAtomic } from './atomic.js'
 import { initProject } from './project-files.js'
 import { inspectProject } from './project-write.js'
 import { listRuns } from './runs-history.js'
-import { projectKey, type Keyring } from './store.js'
+import { projectKey, SecretsUnavailableError, type Keyring } from './store.js'
 import { syncedFolder } from './synced.js'
+
+/** A keychain call, its failure replaced by a fixed message: the keychain's own could quote a value. */
+const keychain = <T>(call: () => Promise<T>, reason: string): Promise<T> =>
+  call().catch(() => {
+    throw new SecretsUnavailableError(reason)
+  })
 
 /** The project list refuses a change (not a project, already listed…); the message says why in plain words. */
 export class AppProjectError extends Error {
@@ -127,14 +133,14 @@ export async function relocateProject(
   if (projects.some((p) => p.dir === real && p !== entry))
     throw new AppProjectError(`${real} is already in the project list`)
   const [target, source] = [dataFolder(dataDir, real), dataFolder(dataDir, oldDir)]
-  const secret = from === to ? undefined : await keyring.get(from)
+  const secret = from === to ? undefined : await keychain(() => keyring.get(from), 'cannot be read')
   if (
     from !== to &&
     ((await stat(target).then(
       () => true,
       () => false,
     )) ||
-      (await keyring.get(to)) !== undefined)
+      (await keychain(() => keyring.get(to), 'cannot be read')) !== undefined)
   )
     throw new AppProjectError(`${real} already has runs or secrets of its own`)
   const entries = projects.filter((p) => p !== entry)
@@ -142,7 +148,8 @@ export async function relocateProject(
   if (from === to) return writeList(dataDir, [...entries, moved])
   // Any failure before the list is written leaves the old state whole: copy the secret, move the data, list, then
   // drop the old secret last (a failure there only leaves a harmless stale entry).
-  if (secret !== undefined) await keyring.set(to, secret)
+  if (secret !== undefined)
+    await keychain(() => keyring.set(to, secret), "refused to move the project's secrets")
   try {
     await mkdir(dirname(target), { recursive: true })
     await rename(source, target).catch((e: NodeJS.ErrnoException) => {
@@ -176,6 +183,6 @@ export async function removeProject(
   )
   if (opts.deleteData) {
     await rm(dataFolder(dataDir, dir), { recursive: true, force: true })
-    await keyring.delete(projectKey(dir))
+    await keychain(() => keyring.delete(projectKey(dir)), "refused to delete the project's secrets")
   }
 }

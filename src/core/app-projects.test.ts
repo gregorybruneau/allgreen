@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addProject, listProjects, relocateProject, removeProject } from './app-projects.js'
-import { projectKey, type Keyring } from './store.js'
+import { projectKey, SecretsUnavailableError, type Keyring } from './store.js'
 
 const exists = (p: string) =>
   stat(p).then(
@@ -97,7 +97,7 @@ describe('app projects', () => {
       const attempt = relocateProject(dataDir, old, moved, failing)
       const real = await realpath(moved)
       if (fail === 'set') {
-        await expect(attempt).rejects.toThrow('locked')
+        await expect(attempt).rejects.toThrow(SecretsUnavailableError) // never the keychain's own message
         expect(entries.get(projectKey(old))).toBe('{"TOKEN":"abc"}')
         expect(await exists(join(dataDir, 'projects', projectKey(old)))).toBe(true)
         expect((await listProjects(dataDir)).map((p) => p.dir)).toContain(old)

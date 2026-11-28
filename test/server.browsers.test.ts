@@ -5,8 +5,8 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterAll, beforeAll, expect, test } from 'vitest'
-import type { Keyring } from '../src/core/store.js'
+import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import { projectKey, type Keyring } from '../src/core/store.js'
 import { startServer } from '../src/server/server.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
@@ -482,11 +482,11 @@ test('deleting a plan drops its recording, so another plan can record', async ()
 })
 
 /** A server in app mode on a temp data folder, with a keyring in memory. */
-async function serveApp() {
+async function serveApp(keyring?: Keyring) {
   const dataDir = await mkdtemp(join(tmpdir(), 'allgreen-data-'))
   dirs.push(dataDir)
   const entries = new Map<string, string>()
-  const keyring: Keyring = {
+  keyring ??= {
     get: async (a) => entries.get(a),
     set: async (a, v) => void entries.set(a, v),
     delete: async (a) => void entries.delete(a),
@@ -601,4 +601,74 @@ test("a run's files are no longer served once another project is open", async ()
   expect((await call('GET', file)).status).toBe(404)
   await call('POST', '/api/app/open', { body: { dir: a } })
   expect((await call('GET', file)).status).toBe(200)
+})
+
+test('a run asked for just before a switch does not start in the closed project', async () => {
+  const [a, b] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
+  const { call, port, token, dataDir } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: a } })
+  await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })
+  const payload = JSON.stringify({ locale: 'en', plans: ['login'] })
+  // the run request's body arrives only after B is open
+  const slow = new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const req = request(
+      {
+        host: '127.0.0.1',
+        port,
+        method: 'POST',
+        path: '/api/runs',
+        headers: {
+          'x-allgreen-token': token,
+          'content-type': 'application/json',
+          'content-length': Buffer.byteLength(payload),
+        },
+      },
+      (res) => {
+        let body = ''
+        res.on('data', (c: Buffer) => (body += c.toString()))
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body }))
+      },
+    )
+    req.on('error', reject)
+    req.write(payload.slice(0, 5))
+    void call('POST', '/api/app/open', { body: { dir: b } }).then(
+      () => req.end(payload.slice(5)),
+      reject,
+    )
+  })
+  const r = await slow
+  expect(r.status, r.body).toBe(409)
+  expect(JSON.parse(r.body).error).toBe('projectChanged')
+  expect((await call('GET', '/api/app')).body.open.dir).toBe(b)
+  expect((await call('GET', '/api/runs')).body).toEqual([])
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  expect(existsSync(join(dataDir, 'projects', projectKey(a), 'runs'))).toBe(false)
+})
+
+test('a failing keychain on relocate or remove never echoes its message', async () => {
+  const SECRET = 'fake-keychain-value-123'
+  const [a, c] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
+  const fail = async () => Promise.reject(new Error(`cannot store ${SECRET}`))
+  const keyring: Keyring = {
+    get: async (account) =>
+      account === projectKey(a) ? JSON.stringify({ PASSWORD: SECRET }) : undefined,
+    set: fail,
+    delete: fail,
+  }
+  const errors = vi.spyOn(console, 'error')
+  try {
+    const { call } = await serveApp(keyring)
+    await call('POST', '/api/app/projects', { body: { dir: a } })
+    const moved = await call('POST', '/api/app/relocate', { body: { from: a, to: c } })
+    expect(moved.status).toBe(422)
+    expect(moved.body.error).toBe('secretsUnreadable')
+    expect((await call('GET', '/api/app')).body.open.dir).toBe(a) // rolled back, still open
+    const removed = await call('POST', '/api/app/remove', { body: { dir: a, deleteData: true } })
+    expect(removed.status).toBe(422)
+    expect(removed.body.error).toBe('secretsUnreadable')
+    for (const res of [moved, removed]) expect(JSON.stringify(res.body)).not.toContain(SECRET)
+    expect(JSON.stringify(errors.mock.calls)).not.toContain(SECRET)
+  } finally {
+    errors.mockRestore()
+  }
 })

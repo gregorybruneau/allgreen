@@ -109,6 +109,8 @@ export type Recording = {
 
 /** An open project: its folder, store, runs and recording (`name` from the app's list, in app mode). */
 export type Ctx = {
+  /** Set once another project replaced this one: a request that arrived before must not act on it. */
+  closed?: boolean
   dir: string
   name?: string
   store: ProjectStore
@@ -334,6 +336,7 @@ const idle = (project: Ctx | undefined) => {
 /** Makes `next` the open project, then stops the previous one's recording. Synchronous up to that stop: call right after {@link idle}. */
 async function replace(state: State, next: Ctx | undefined) {
   const old = state.project
+  if (old) old.closed = true
   state.project = next
   await old?.recording.recorder.close()
 }
@@ -462,7 +465,15 @@ export async function handleApi(
       const route = find(routes, req, pathname)
       if (!route) throw new HttpError(404, 'notFound', 'No such API route')
       if (!project) throw new NoProjectOpenError()
-      reply = await route.handle(project, route.params, body, res)
+      // checked once the body is in, right before the handler acts (synchronously: a run or recording claims its
+      // slot before any await), so a project switched meanwhile gets no run, recording or write it would not track
+      const current = async () => {
+        const b = await body()
+        if (project.closed)
+          throw new HttpError(409, 'projectChanged', 'Another project was opened meanwhile')
+        return b
+      }
+      reply = await route.handle(project, route.params, current, res)
     }
     if (reply !== 'sent') send(res, reply.status ?? 200, reply.body)
   } catch (e) {
