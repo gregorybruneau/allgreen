@@ -48,6 +48,7 @@
     "test:browsers": "vitest run --config vitest.browsers.config.ts",
     "demo:site": "node scripts/demo-site.mjs 4173",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "readme:media": "node scripts/readme-media.mjs",
     "dev:ui": "vite"
   },
   "dependencies": {
