@@ -23,13 +23,13 @@ export const savePlanTool = ({ onProject }: McpContext): Tool =>
         .describe('The version string you read (not plan.version); omit to create a new plan'),
     }),
     annotations: { readOnlyHint: false, destructiveHint: true },
-    run: async ({ dir }, { slug, plan, version }) => {
+    run: async ({ dir, store }, { slug, plan, version }) => {
       try {
         return jsonResult({ slug, ...(await savePlan(dir, slug, plan, version ?? null)) })
       } catch (e) {
         if (!(e instanceof VersionConflictError)) throw e
         const current = await currentVersion(dir, slug)
-        const body = await errorBody(dir, e)
+        const body = await errorBody(store, e)
         return jsonResult(
           {
             ...body,

@@ -1,18 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Plan, Project } from './schema.js'
-import {
-  loadSecrets,
-  missingSecrets,
-  redactSecrets,
-  SecretsFileError,
-  secretEnv,
-  secretRefName,
-  secretRefs,
-} from './secrets.js'
+import { missingSecrets, redactSecrets, secretEnv, secretRefName, secretRefs } from './secrets.js'
 
 const project: Project = {
   version: 1,
@@ -35,15 +24,6 @@ const plan: Plan = {
   ],
 }
 
-const tmp = async (secrets?: string) => {
-  const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
-  if (secrets !== undefined) {
-    await mkdir(join(dir, 'allgreen'))
-    await writeFile(join(dir, 'allgreen/secrets.local.json'), secrets)
-  }
-  return dir
-}
-
 describe('secrets', () => {
   it('secretRefName only matches a value that is exactly {{NAME}}', () => {
     expect(secretRefName('{{PASSWORD}}')).toBe('PASSWORD')
@@ -59,25 +39,6 @@ describe('secrets', () => {
   })
   it('secretEnv prefixes keys with ALLGREEN_', () => {
     expect(secretEnv({ A: '1' })).toEqual({ ALLGREEN_A: '1' })
-  })
-  it('loadSecrets returns {} when the file is missing', async () => {
-    expect(await loadSecrets(await tmp())).toEqual({})
-  })
-  it('loadSecrets reads string values', async () => {
-    expect(await loadSecrets(await tmp('{"A":"1"}'))).toEqual({ A: '1' })
-  })
-  it('loadSecrets rejects invalid JSON and non-string values, naming the file', async () => {
-    await expect(loadSecrets(await tmp('{nope'))).rejects.toThrow(/secrets\.local\.json/)
-    await expect(loadSecrets(await tmp('{"A":1}'))).rejects.toThrow(/secrets\.local\.json/)
-    await expect(loadSecrets(await tmp('[]'))).rejects.toThrow(/secrets\.local\.json/)
-  })
-  it('loadSecrets rejects a hand-written value with a control character, as a typed error', async () => {
-    for (const value of ['hun\u0000ter2', 'two\nlines', 'a\tb']) {
-      const e = await loadSecrets(await tmp(JSON.stringify({ A: value }))).catch((x: unknown) => x)
-      expect(e).toBeInstanceOf(SecretsFileError)
-      expect(String((e as Error).message)).not.toContain(value.slice(0, 3))
-    }
-    await expect(loadSecrets(await tmp('{nope'))).rejects.toBeInstanceOf(SecretsFileError)
   })
 })
 

@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
 import { runRegistry } from '../core/run-registry.js'
+import { fileStore, type ProjectStore } from '../core/store.js'
 import { describeHttp, handleApi, type Recording } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -19,7 +20,7 @@ const listen = (server: Server, port: number) =>
 
 /**
  * Serves the JSON API over the project in `dir` and the built UI in `uiDir`, on 127.0.0.1 only. Port 4747 by default,
- * any free port if taken. `url` carries the session token the UI needs. `recorder.headless` hides the recording
+ * any free port if taken. Runs and secrets go through `store` (default: the CLI's files in `dir`). `url` carries the session token the UI needs. `recorder.headless` hides the recording
  * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser and stops a run in progress.
  */
 export async function startServer(opts: {
@@ -27,6 +28,7 @@ export async function startServer(opts: {
   port?: number
   uiDir: string
   recorder?: { headless: boolean }
+  store?: ProjectStore
 }): Promise<{
   url: string
   token: string
@@ -34,11 +36,12 @@ export async function startServer(opts: {
   close(): Promise<void>
 }> {
   // Real path once: Playwright reports real paths, so a symlinked dir (macOS /var) would leave them unstripped in errors
-  const dir = await realpath(opts.dir)
+  const store = opts.store ?? fileStore(await realpath(opts.dir))
+  const dir = store.dir
   const token = newToken()
   const recorder = createRecorder(opts.recorder)
   const recording: Recording = { recorder }
-  const runs = runRegistry(dir, async (e) => (await describeHttp(dir, e)).body)
+  const runs = runRegistry(store, async (e) => (await describeHttp(store, e)).body)
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
@@ -57,7 +60,7 @@ export async function startServer(opts: {
         return
       }
       const handled = pathname.startsWith('/api/')
-        ? handleApi({ dir: dir, runs, recording }, req, res, pathname)
+        ? handleApi({ dir, store, runs, recording }, req, res, pathname)
         : serveUi(res, opts.uiDir, pathname)
       handled.then(() => done(), done)
     } catch (e) {

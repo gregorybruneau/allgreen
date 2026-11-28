@@ -3,6 +3,7 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  realpath,
   rm,
   rmdir,
   stat,
@@ -27,6 +28,7 @@ import {
 } from '../src/core/run.js'
 import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
+import { appStore, fileStore, projectKey, type Keyring } from '../src/core/store.js'
 import { alive, descendants } from './helpers/processes.js'
 import { FLAKY_PATH, serveDemo } from './helpers/serve-demo.js'
 
@@ -95,7 +97,7 @@ async function closedPort(): Promise<number> {
 
 test('the demo project passes on every supported pair', async () => {
   const dir = await demoCopy()
-  const r = await runProject(dir)
+  const r = await runProject(fileStore(dir))
   expect(
     r.cells.filter((c) => c.status !== 'passed' && c.status !== 'notApplicable'),
     JSON.stringify(r.cells, null, 2),
@@ -122,7 +124,7 @@ test('ambiguous target yields readable failure', async () => {
       },
     },
   })
-  const r = await runProject(dir, { plans: ['ambiguous'] })
+  const r = await runProject(fileStore(dir), { plans: ['ambiguous'] })
   const c = cell(r, 'ambiguous')
   expect(c?.status).toBe('failed')
   expect(c?.failure).toMatchObject({ code: 'ambiguous', params: { count: 3 }, stepIndex: 1 })
@@ -141,7 +143,7 @@ test('a screenshot step adds a capture to the passed cell', async () => {
     project: CHROMIUM_DESKTOP,
     plans: { cart: { steps: [...ADD_TO_CART.steps, { action: 'screenshot', name: 'Cart' }] } },
   })
-  const r = await runProject(dir, { plans: ['cart'] })
+  const r = await runProject(fileStore(dir), { plans: ['cart'] })
   const c = cell(r, 'cart')
   expect(c?.status, JSON.stringify(c)).toBe('passed')
   expect(c?.captures).toEqual([{ stepIndex: 4, name: 'Cart', path: expect.any(String) }])
@@ -163,7 +165,7 @@ test('captures taken before a failure are kept', async () => {
       },
     },
   })
-  const r = await runProject(dir, { plans: ['shot'] })
+  const r = await runProject(fileStore(dir), { plans: ['shot'] })
   const c = cell(r, 'shot')
   expect(c?.status).toBe('failed')
   expect(c?.failure?.stepIndex).toBe(2)
@@ -188,7 +190,7 @@ test('capture names are data, not code or paths', async () => {
       },
     },
   })
-  const r = await runProject(dir, { plans: ['names'] })
+  const r = await runProject(fileStore(dir), { plans: ['names'] })
   const c = cell(r, 'names')
   expect(c?.status, JSON.stringify(c)).toBe('passed')
   expect(c?.captures?.map((x) => [x.stepIndex, x.name])).toEqual([
@@ -223,7 +225,7 @@ test('a capture name never reaches a file name, and its secrets are redacted', a
       },
     },
   })
-  const r = await runProject(dir, { plans: ['secret'] })
+  const r = await runProject(fileStore(dir), { plans: ['secret'] })
   const c = cell(r, 'secret')
   expect(c?.status, JSON.stringify(c)).toBe('passed')
   expect(c?.captures).toEqual([{ stepIndex: 1, name: 'x ••••', path: expect.any(String) }])
@@ -239,9 +241,11 @@ test('a capture name never reaches a file name, and its secrets are redacted', a
 test('unreachable site yields siteUnreachable, with a video in every browser', async () => {
   const baseUrl = `http://127.0.0.1:${await closedPort()}`
   const r = await runProject(
-    await demoCopy({
-      project: { browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop'], baseUrl },
-    }),
+    fileStore(
+      await demoCopy({
+        project: { browsers: ['chromium', 'firefox', 'webkit'], devices: ['Desktop'], baseUrl },
+      }),
+    ),
   )
   for (const browser of ['chromium', 'firefox', 'webkit']) {
     expect(cell(r, 'login', browser)?.status).toBe('failed')
@@ -256,7 +260,7 @@ test('unreachable site yields siteUnreachable, with a video in every browser', a
 
 test('a failing login plan leaves the other plans notRun', async () => {
   const r = await runProject(
-    await demoCopy({ project: CHROMIUM_DESKTOP, secrets: { PASSWORD: 'wrong' } }),
+    fileStore(await demoCopy({ project: CHROMIUM_DESKTOP, secrets: { PASSWORD: 'wrong' } })),
   )
   expect(cell(r, 'login')?.status).toBe('failed')
   expect(cell(r, 'add-to-cart')?.status).toBe('notRun')
@@ -279,15 +283,15 @@ test('a step that passes on retry is flaky and keeps the run ok', async () => {
   const project = JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))
   delete project.loginPlan
   await writeFile(join(dir, 'allgreen', 'project.json'), JSON.stringify(project))
-  const r = await runProject(dir, { plans: ['flaky'] })
+  const r = await runProject(fileStore(dir), { plans: ['flaky'] })
   expect(cell(r, 'flaky')?.status).toBe('flaky')
   expect(r.summary).toMatchObject({ flaky: 1, ok: true })
 })
 
 test('a missing secret throws before anything is generated', async () => {
   const dir = await demoCopy({ secrets: null })
-  await expect(runProject(dir)).rejects.toThrow(MissingSecretsError)
-  await expect(runProject(dir)).rejects.toMatchObject({ names: ['PASSWORD'] })
+  await expect(runProject(fileStore(dir))).rejects.toThrow(MissingSecretsError)
+  await expect(runProject(fileStore(dir))).rejects.toMatchObject({ names: ['PASSWORD'] })
   expect(existsSync(join(dir, '.allgreen'))).toBe(false)
 })
 
@@ -307,7 +311,7 @@ test('a failed fill with a secret keeps the secret value out of result.json', as
       },
     },
   })
-  const r = await runProject(dir, { plans: ['leak'] })
+  const r = await runProject(fileStore(dir), { plans: ['leak'] })
   expect(cell(r, 'leak')?.status).toBe('failed')
   expect(cell(r, 'leak')?.failure?.stepIndex).toBe(1)
   expect(cell(r, 'leak')?.failure?.raw).toContain('fill("••••")') // Playwright's call log prints the filled value
@@ -325,7 +329,9 @@ test('a failed fill with a secret keeps the secret value out of result.json', as
 })
 
 test('selecting plans still runs the login plan first', async () => {
-  const r = await runProject(await demoCopy({ project: CHROMIUM_DESKTOP }), { plans: ['checkout'] })
+  const r = await runProject(fileStore(await demoCopy({ project: CHROMIUM_DESKTOP })), {
+    plans: ['checkout'],
+  })
   expect(cell(r, 'login')?.status).toBe('passed')
   expect(cell(r, 'checkout')?.status).toBe('passed')
   expect(cell(r, 'add-to-cart')).toBeUndefined()
@@ -336,7 +342,7 @@ test('a project reached through a symlink still maps its results (macOS temp dir
   const link = `${real}-link`
   await symlink(real, link, 'junction')
   dirs.push(link)
-  const r = await runProject(link, { plans: ['login'] })
+  const r = await runProject(fileStore(link), { plans: ['login'] })
   expect(cell(r, 'login')?.status).toBe('passed')
 })
 
@@ -347,11 +353,11 @@ test('missing browser executables throw BrowsersMissingError naming the browser'
   const saved = process.env.PLAYWRIGHT_BROWSERS_PATH
   process.env.PLAYWRIGHT_BROWSERS_PATH = empty
   try {
-    await expect(runProject(dir)).rejects.toMatchObject({
+    await expect(runProject(fileStore(dir))).rejects.toMatchObject({
       name: 'BrowsersMissingError',
       browsers: ['firefox'],
     })
-    await expect(runProject(dir)).rejects.toThrow(BrowsersMissingError)
+    await expect(runProject(fileStore(dir))).rejects.toThrow(BrowsersMissingError)
   } finally {
     if (saved === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH
     else process.env.PLAYWRIGHT_BROWSERS_PATH = saved
@@ -380,7 +386,7 @@ test('missing ffmpeg is reported like a missing browser', async () => {
       }
     const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
     process.env.PLAYWRIGHT_BROWSERS_PATH = partial
-    await expect(runProject(dir, { plans: ['login'] })).rejects.toMatchObject({
+    await expect(runProject(fileStore(dir), { plans: ['login'] })).rejects.toMatchObject({
       name: 'BrowsersMissingError',
       browsers: ['chromium'],
     })
@@ -397,7 +403,7 @@ test('runProject stops Playwright on abort', async () => {
   const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
   const id = newRunId()
   const abort = new AbortController()
-  const run = runProject(dir, { id, signal: abort.signal })
+  const run = runProject(fileStore(dir), { id, signal: abort.signal })
   run.catch(() => {}) // awaited below; not an unhandled rejection meanwhile
   let tree: { pid: number; cmd: string }[] = []
   // aborted once a browser is up: Playwright, its workers and the browser all exist
@@ -417,11 +423,31 @@ test('runProject stops Playwright on abort', async () => {
 
 test('a run aborted through the registry reads as interrupted', async () => {
   const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
-  const runs = runRegistry(dir, async (e) => e)
+  const runs = runRegistry(fileStore(dir), async (e) => e)
   const id = await runs.start({ locale: 'en' })
   while (!existsSync(join(dir, '.allgreen', 'runs', id, 'generated', 'playwright.config.ts')))
     await new Promise((r) => setTimeout(r, 50))
   runs.abort()
   while ((await runs.status(id)).status === 'running') await new Promise((r) => setTimeout(r, 50))
   expect(await runs.status(id)).toEqual({ status: 'interrupted' })
+})
+
+test('app store never writes .allgreen in the project', async () => {
+  const dir = await realpath(await demoCopy({ project: CHROMIUM_DESKTOP, secrets: null }))
+  const dataDir = await mkdtemp(join(tmpdir(), 'allgreen-data-'))
+  dirs.push(dataDir)
+  const entries = new Map([[projectKey(dir), JSON.stringify({ PASSWORD })]])
+  const keyring: Keyring = {
+    get: async (account) => entries.get(account),
+    set: async (account, value) => void entries.set(account, value),
+    delete: async (account) => void entries.delete(account),
+  }
+  const r = await runProject(appStore(dir, dataDir, keyring))
+  expect(r.summary.ok).toBe(true)
+  expect(cell(r, 'login')?.status).toBe('passed')
+  expect(existsSync(join(dataDir, 'projects', projectKey(dir), 'runs', r.id, 'result.json'))).toBe(
+    true,
+  )
+  expect(existsSync(join(dir, '.allgreen'))).toBe(false)
+  expect(existsSync(join(dir, 'allgreen', 'secrets.local.json'))).toBe(false)
 })

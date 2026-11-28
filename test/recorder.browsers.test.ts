@@ -10,8 +10,9 @@ import {
   type Recorder,
 } from '../src/core/recorder.js'
 import { StepSchema } from '../src/core/schema.js'
-import { loadSecrets, SecretsFileError } from '../src/core/secrets.js'
+import { SecretsFileError } from '../src/core/secrets.js'
 import { serveDemo } from './helpers/serve-demo.js'
+import { fileStore } from '../src/core/store.js'
 
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
 const PASSWORD = 'allgreen-demo'
@@ -58,14 +59,14 @@ const stepCount = () => recorder.view()?.steps.length
 test('records clicks as plan steps', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   await signIn(recorder)
   const page = recorder.page()!
   await page.getByRole('link', { name: 'Shop' }).click()
   await page.waitForURL('**/shop.html')
   await page.getByRole('region', { name: 'Product B' }).getByRole('button').click()
   await expect.poll(stepCount).toBe(3)
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.status).toBe('finished')
   expect(done.steps).toEqual([
     { action: 'goto', path: '/' },
@@ -88,7 +89,7 @@ test('records clicks as plan steps', async () => {
 test('password typed while recording becomes a secret', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   const views: string[] = []
   const timer = setInterval(() => views.push(JSON.stringify(recorder.view())), 5)
   await recorder.page()!.getByLabel('Password').pressSequentially(PASSWORD, { delay: 20 })
@@ -96,7 +97,7 @@ test('password typed while recording becomes a secret', async () => {
   clearInterval(timer)
   views.push(JSON.stringify(recorder.view()))
   for (const v of views) expect(v).not.toContain('allgreen')
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toEqual({
     action: 'fill',
     target: { by: 'role', role: 'textbox', name: 'Password' },
@@ -104,53 +105,53 @@ test('password typed while recording becomes a secret', async () => {
   })
   expect(done.newSecrets).toEqual(['PASSWORD'])
   expect(JSON.stringify(done)).not.toContain(PASSWORD)
-  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+  expect(await fileStore(dir).secrets.load()).toEqual({ PASSWORD })
 })
 
 test('a fill then a click still masks the password, and an equal secret is reused', async () => {
   const dir = await demoCopy({ secrets: { PASSWORD } })
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   const page = recorder.page()!
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await page.waitForURL('**/shop.html')
   await expect.poll(stepCount).toBe(3)
   expect(JSON.stringify(recorder.view())).not.toContain('allgreen')
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
   expect(done.newSecrets).toEqual([])
-  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+  expect(await fileStore(dir).secrets.load()).toEqual({ PASSWORD })
 })
 
 test('a password with another value gets a new numbered secret; an empty one stays plain', async () => {
   const dir = await demoCopy({ secrets: { PASSWORD: 'other' } })
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   const field = recorder.page()!.getByLabel('Password')
   await field.fill('x')
   await field.fill('')
   await field.press('Tab') // a new action, so the next fill is not an update of the empty one
   await field.fill(PASSWORD)
   await expect.poll(stepCount).toBe(4)
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toMatchObject({ action: 'fill', value: '' })
   expect(done.steps[3]).toMatchObject({ action: 'fill', value: '{{PASSWORD_2}}' })
   expect(done.newSecrets).toEqual(['PASSWORD_2'])
-  expect(await loadSecrets(dir)).toEqual({ PASSWORD: 'other', PASSWORD_2: PASSWORD })
+  expect(await fileStore(dir).secrets.load()).toEqual({ PASSWORD: 'other', PASSWORD_2: PASSWORD })
 })
 
 test('closing the window keeps the result', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   const page = recorder.page()!
   const browser = page.context().browser()!
   await page.getByRole('link', { name: 'Shop' }).click()
   await expect.poll(stepCount).toBe(2)
   await page.close()
   expect(recorder.view()?.status).toBe('finished')
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toEqual({
     action: 'click',
     target: { by: 'role', role: 'link', name: 'Shop' },
@@ -161,7 +162,7 @@ test('closing the window keeps the result', async () => {
 test('starts signed in from the last run', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  const out = await recorder.start(dir, { path: '/shop.html' })
+  const out = await recorder.start(fileStore(dir), { path: '/shop.html' })
   expect(out.signedInFrom).toBeUndefined()
   await expect.poll(() => recorder.page()!.url()).toMatch(/login\.html$/)
   await recorder.close()
@@ -177,7 +178,7 @@ test('starts signed in from the last run', async () => {
       origins: [],
     }),
   )
-  const signed = await recorder.start(dir, { path: '/shop.html' })
+  const signed = await recorder.start(fileStore(dir), { path: '/shop.html' })
   expect(signed.signedInFrom).toBe(id)
   await recorder.page()!.getByRole('heading', { name: 'Shop' }).waitFor()
   expect(recorder.page()!.url()).toMatch(/shop\.html$/)
@@ -186,27 +187,31 @@ test('starts signed in from the last run', async () => {
 test('a second start is refused while a session runs', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  const first = recorder.start(dir, { path: '/' })
-  await expect(recorder.start(dir, { path: '/' })).rejects.toBeInstanceOf(RecordingInProgressError)
+  const first = recorder.start(fileStore(dir), { path: '/' })
+  await expect(recorder.start(fileStore(dir), { path: '/' })).rejects.toBeInstanceOf(
+    RecordingInProgressError,
+  )
   await first
-  await expect(recorder.start(dir, { path: '/' })).rejects.toBeInstanceOf(RecordingInProgressError)
+  await expect(recorder.start(fileStore(dir), { path: '/' })).rejects.toBeInstanceOf(
+    RecordingInProgressError,
+  )
 })
 
 test('close() ends the session and closes the browser', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   const browser = recorder.page()!.context().browser()!
   await recorder.close()
   expect(browser.isConnected()).toBe(false)
   expect(recorder.view()).toBeNull()
-  expect(await loadSecrets(dir)).toEqual({})
+  expect(await fileStore(dir).secrets.load()).toEqual({})
 })
 
 test('a password field inside a shadow root is detected', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   const page = recorder.page()!
   await page.context().route('**/shadow.html', (r) =>
     r.fulfill({
@@ -220,7 +225,7 @@ customElements.define('pin-field', class extends HTMLElement {
   await page.goto(`${site.url}/shadow.html`)
   await page.getByLabel('Pin code').fill(PASSWORD)
   await expect.poll(() => recorder.view()?.steps.at(-1)?.action).toBe('fill')
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps.at(-1)).toMatchObject({ action: 'fill', value: '{{PIN_CODE}}' })
   expect(done.newSecrets).toEqual(['PIN_CODE'])
   expect(JSON.stringify(done)).not.toContain(PASSWORD)
@@ -229,43 +234,46 @@ customElements.define('pin-field', class extends HTMLElement {
 test('two concurrent finish calls give one result and write one secret', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   await recorder.page()!.getByLabel('Password').fill(PASSWORD)
   await expect.poll(stepCount).toBe(2)
-  const [a, b] = await Promise.all([recorder.finish(dir), recorder.finish(dir)])
+  const [a, b] = await Promise.all([
+    recorder.finish(fileStore(dir)),
+    recorder.finish(fileStore(dir)),
+  ])
   expect(b).toBe(a) // the very same result, not a second pass
   expect(a.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
   expect(a.newSecrets).toEqual(['PASSWORD'])
-  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+  expect(await fileStore(dir).secrets.load()).toEqual({ PASSWORD })
 })
 
 test('a failed finish keeps the session so it can be retried', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   await recorder.page()!.getByLabel('Password').fill(PASSWORD)
   await expect.poll(stepCount).toBe(2)
   const file = join(dir, 'allgreen', 'secrets.local.json')
   await writeFile(file, '{ not json')
-  await expect(recorder.finish(dir)).rejects.toBeInstanceOf(SecretsFileError)
+  await expect(recorder.finish(fileStore(dir))).rejects.toBeInstanceOf(SecretsFileError)
   expect(recorder.view()?.status).toBe('finished')
   expect(JSON.stringify(recorder.view())).not.toContain('allgreen')
   await writeFile(file, '{}')
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
-  expect(await loadSecrets(dir)).toEqual({ PASSWORD })
+  expect(await fileStore(dir).secrets.load()).toEqual({ PASSWORD })
   expect(recorder.view()).toBeNull()
 })
 
 test('a password field switched to text by "show password" stays a secret', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/login.html' })
+  await recorder.start(fileStore(dir), { path: '/login.html' })
   const page = recorder.page()!
   await page.locator('input[name=password]').evaluate((e: HTMLInputElement) => (e.type = 'text'))
   await page.getByLabel('Password').fill(PASSWORD)
   await expect.poll(stepCount).toBe(2)
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps[1]).toMatchObject({ action: 'fill', value: '{{PASSWORD}}' })
   expect(JSON.stringify(done)).not.toContain(PASSWORD)
 })
@@ -273,7 +281,7 @@ test('a password field switched to text by "show password" stays a secret', asyn
 test('a field marked as a password by autocomplete is a secret; a plain field after it stays plain', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   const page = recorder.page()!
   await page.context().route('**/signup.html', (r) =>
     r.fulfill({
@@ -290,7 +298,7 @@ test('a field marked as a password by autocomplete is a secret; a plain field af
   await page.getByLabel('Email').fill('me@example.com')
   const fills = () => recorder.view()?.steps.filter((s) => s.action === 'fill').length
   await expect.poll(fills).toBe(3)
-  const done = await recorder.finish(dir)
+  const done = await recorder.finish(fileStore(dir))
   expect(done.steps.slice(-3)).toMatchObject([
     { action: 'fill', value: '{{CODE}}' },
     { action: 'fill', value: '{{PASSWORD}}' },
@@ -302,7 +310,7 @@ test('the recording browser leaves Ctrl-C to the CLI', async () => {
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
   const before = process.listenerCount('SIGINT')
-  await recorder.start(dir, { path: '/' })
+  await recorder.start(fileStore(dir), { path: '/' })
   expect(process.listenerCount('SIGINT')).toBe(before)
 })
 
@@ -310,6 +318,6 @@ test('a path that resolves to another site is refused before any browser opens',
   const dir = await demoCopy()
   recorder = createRecorder({ headless: true })
   for (const path of ['/\t/evil.example', '/\n/evil.example', '//evil.example'])
-    await expect(recorder.start(dir, { path })).rejects.toBeInstanceOf(OffSitePathError)
+    await expect(recorder.start(fileStore(dir), { path })).rejects.toBeInstanceOf(OffSitePathError)
   expect(recorder.view()).toBeNull()
 })

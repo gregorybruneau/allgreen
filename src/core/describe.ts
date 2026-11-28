@@ -1,4 +1,4 @@
-import { relative, resolve, sep } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { ZodError } from 'zod'
 import { PlanNotFoundError, VersionConflictError } from './project-write.js'
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
@@ -10,7 +10,8 @@ import {
 } from './recorder.js'
 import { BrowsersMissingError, MissingSecretsError } from './run.js'
 import { RunInProgressError } from './run-registry.js'
-import { loadSecrets, redactSecrets, SecretsFileError } from './secrets.js'
+import { redactSecrets, SecretsFileError } from './secrets.js'
+import { SecretsUnavailableError, type ProjectStore } from './store.js'
 
 /** What a front end tells of an error: an HTTP-like status, a stable code, a message and code-specific details. */
 export type ErrorDescription = {
@@ -52,7 +53,9 @@ export function withoutDir(message: string, dir: string): string {
  * {@link describeWithSecrets} redacts then cuts it.
  */
 export function describeError(e: unknown, dir?: string): ErrorDescription {
-  const rel = (file: string) => (dir === undefined ? file : relativeTo(dir, file))
+  // a label (the system keychain) is not a path
+  const rel = (file: string) =>
+    dir === undefined || !isAbsolute(file) ? file : relativeTo(dir, file)
   const files =
     e instanceof ProjectFileError || e instanceof VersionConflictError
       ? [e.file]
@@ -98,6 +101,7 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
       message: 'The secrets file cannot be read',
       details: {},
     }
+  if (e instanceof SecretsUnavailableError) return r(422, 'secretsUnreadable')
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
   if (errno(e) === 'EEXIST') return r(409, 'exists')
   return r(500, 'internal') // cut to one line once redacted
@@ -107,10 +111,13 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
  * {@link describeError} with an internal message redacted of the project's secret values, then cut to its first line
  * (generic if they cannot be read); that line is logged to stderr.
  */
-export async function describeWithSecrets(dir: string, e: unknown): Promise<ErrorDescription> {
-  const d = describeError(e, dir)
+export async function describeWithSecrets(
+  store: ProjectStore,
+  e: unknown,
+): Promise<ErrorDescription> {
+  const d = describeError(e, store.dir)
   if (d.code !== 'internal') return d
-  const secrets = await loadSecrets(dir).catch(() => undefined)
+  const secrets = await store.secrets.load().catch(() => undefined)
   // redacted before the cut: a value spanning lines would otherwise leave its first fragment unmatched
   const message = secrets
     ? (redactSecrets(d.message, secrets).split('\n')[0] ?? '')

@@ -18,6 +18,7 @@ import { RUN_ID } from '../core/run.js'
 import type { runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
+import type { ProjectStore } from '../core/store.js'
 import { decodePath, sendFile } from './static.js'
 
 const MAX_BODY = 1024 * 1024
@@ -35,15 +36,15 @@ class HttpError extends Error {
 
 /**
  * Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body: the server's own refusals, then
- * the core's {@link describeWithSecrets} (secret values redacted, paths relative to `dir`).
+ * the core's {@link describeWithSecrets} (secret values redacted, paths relative to the project's folder).
  */
 export async function describeHttp(
-  dir: string,
+  store: ProjectStore,
   e: unknown,
 ): Promise<{ status: number; body: { error: string; message: string } }> {
   if (e instanceof HttpError)
     return { status: e.status, body: { error: e.code, message: e.message } }
-  const { status, code, message, details } = await describeWithSecrets(dir, e)
+  const { status, code, message, details } = await describeWithSecrets(store, e)
   return { status, body: { error: code, message, ...details } }
 }
 
@@ -93,7 +94,12 @@ export type Recording = {
   result?: Awaited<ReturnType<Recorder['finish']>> & { plan: string }
 }
 
-type Ctx = { dir: string; runs: ReturnType<typeof runRegistry>; recording: Recording }
+type Ctx = {
+  dir: string
+  store: ProjectStore
+  runs: ReturnType<typeof runRegistry>
+  recording: Recording
+}
 type Reply = { status?: number; body?: unknown } | 'sent'
 type Route = [
   method: string,
@@ -179,12 +185,12 @@ const routes: Route[] = [
       return { status: 204 }
     },
   ],
-  ['GET', /^\/api\/secrets$/, async ({ dir }) => ({ body: await secretStatus(dir) })],
+  ['GET', /^\/api\/secrets$/, async ({ store }) => ({ body: await secretStatus(store) })],
   [
     'PUT',
     /^\/api\/secrets\/([^/]+)$/,
-    async ({ dir }, [name], body) => {
-      await setSecret(dir, name as SecretName, str(await body(), 'value'))
+    async ({ store }, [name], body) => {
+      await setSecret(store, name as SecretName, str(await body(), 'value'))
       return { status: 204 }
     },
   ],
@@ -207,7 +213,7 @@ const routes: Route[] = [
   [
     'POST',
     /^\/api\/recording$/,
-    async ({ dir, recording }, _, body) => {
+    async ({ store, recording }, _, body) => {
       const b = await body()
       const path = str(b, 'path')
       const plan = str(b, 'plan')
@@ -218,7 +224,7 @@ const routes: Route[] = [
       const before = { plan: recording.plan, result: recording.result }
       Object.assign(recording, { plan, result: undefined }) // set before the launch: a poll meanwhile names its plan
       try {
-        return { body: { ...(await recording.recorder.start(dir, { path })), plan } }
+        return { body: { ...(await recording.recorder.start(store, { path })), plan } }
       } catch (e) {
         Object.assign(recording, before)
         throw e
@@ -238,10 +244,10 @@ const routes: Route[] = [
   [
     'POST',
     /^\/api\/recording\/finish$/,
-    async ({ dir, recording }) => {
+    async ({ store, recording }) => {
       // a repeated finish (lost answer, page left meanwhile) gets the same result
       if (!recording.recorder.view() && recording.result) return { body: recording.result }
-      const r = await recording.recorder.finish(dir)
+      const r = await recording.recorder.finish(store)
       recording.result = { ...r, plan: recording.plan ?? '' }
       return { body: recording.result }
     },
@@ -266,10 +272,10 @@ const routes: Route[] = [
   [
     'GET',
     /^\/api\/runs\/([^/]+)\/files\/(.+)$/,
-    async ({ dir }, [id, rel], _, res) => {
+    async ({ store }, [id, rel], _, res) => {
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
-      const named = await readRun(dir, id ?? '').then(runFiles, (): string[] => [])
-      const runDir = join(dir, '.allgreen', 'runs', id ?? '')
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      const runDir = join(store.runsDir, id ?? '')
       if (
         named.includes(rel ?? '') &&
         (await sendFile(res, runDir, rel, { 'cache-control': 'no-store' }))
@@ -305,7 +311,7 @@ export async function handleApi(
     }
     throw new HttpError(404, 'notFound', 'No such API route')
   } catch (e) {
-    const { status, body } = await describeHttp(ctx.dir, e)
+    const { status, body } = await describeHttp(ctx.store, e)
     send(res, status, body)
   }
 }

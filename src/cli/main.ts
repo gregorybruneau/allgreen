@@ -9,6 +9,7 @@ import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
+import { fileStore } from '../core/store.js'
 import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
@@ -45,7 +46,7 @@ program
   .description('run the plans (all, or the named ones) and print a summary; exit 1 if any failed')
   .addOption(lang())
   .action(async (names: string[], o: { lang: Locale }) => {
-    const result = await runProject(dir, {
+    const result = await runProject(fileStore(dir), {
       plans: names.length ? names : undefined,
       locale: o.lang,
     })

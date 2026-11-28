@@ -2,10 +2,11 @@ import { realpath } from 'node:fs/promises'
 import { z } from 'zod'
 import { describeWithSecrets } from '../../core/describe.js'
 import { runRegistry } from '../../core/run-registry.js'
+import { fileStore, type ProjectStore } from '../../core/store.js'
 import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
 
-/** An allowed project: its real path and its runs. */
-export type McpProject = { dir: string; runs: ReturnType<typeof runRegistry> }
+/** An allowed project: its real path, where its runs and secrets are kept, and its runs. */
+export type McpProject = { dir: string; store: ProjectStore; runs: ReturnType<typeof runRegistry> }
 
 const HINTS: Record<string, string> = {
   browsersMissing:
@@ -17,14 +18,15 @@ const HINTS: Record<string, string> = {
 }
 
 /** An error as the agent sees it: `{ error, message, ...details, hint? }`, secret values redacted, paths relative. */
-export async function errorBody(dir: string, e: unknown): Promise<Record<string, unknown>> {
-  const { code, message, details } = await describeWithSecrets(dir, e)
+export async function errorBody(store: ProjectStore, e: unknown): Promise<Record<string, unknown>> {
+  const { code, message, details } = await describeWithSecrets(store, e)
   return { error: code, message, ...details, ...(HINTS[code] && { hint: HINTS[code] }) }
 }
 
-/** `dir`'s project, its runs started in English and their start failures described for the agent. */
+/** `dir`'s project (the CLI's files), its runs started in English and their start failures described for the agent. */
 export function mcpProject(dir: string): McpProject {
-  return { dir, runs: runRegistry(dir, (e) => errorBody(dir, e)) }
+  const store = fileStore(dir)
+  return { dir, store, runs: runRegistry(store, (e) => errorBody(store, e)) }
 }
 
 /** The refusal of an unknown resource (run, image): a fixed message. */
@@ -83,7 +85,7 @@ export function mcpContext(projects: McpProject[]): McpContext {
       try {
         return await tool.run(p, args)
       } catch (e) {
-        return jsonResult(await errorBody(p.dir, e), true)
+        return jsonResult(await errorBody(p.store, e), true)
       }
     },
   })

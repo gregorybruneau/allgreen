@@ -1,17 +1,13 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { inspect } from 'node:util'
 import type { Plan, Project, SecretName } from './schema.js'
 import { secretRefName, stepValue } from './refs.js'
 
 export { secretRefName, stepValue }
 
-const SECRETS_FILE = 'allgreen/secrets.local.json'
-
 /** A control character (newline and tab included): a secret value is one line of plain text. */
 export const CONTROL_CHAR = /\p{Cc}/u
 
-/** `secrets.local.json` cannot be used; the message names the file, never a value. */
+/** The secrets file cannot be used; the message names the file, never a value. */
 export class SecretsFileError extends Error {
   constructor(
     public readonly file: string,
@@ -33,37 +29,6 @@ export function secretRefs(project: Project, plans: Plan[]): SecretName[] {
       if (name) names.add(name)
     }
   return [...names].sort()
-}
-
-/**
- * Reads `<dir>/allgreen/secrets.local.json`; a missing file gives `{}`, a malformed one (or a value with a control
- * character, which Node would echo when refusing it) throws a {@link SecretsFileError}.
- */
-export async function loadSecrets(dir: string): Promise<Record<string, string>> {
-  const file = join(dir, SECRETS_FILE)
-  let text: string
-  try {
-    text = await readFile(file, 'utf8')
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return {}
-    throw e
-  }
-  let data: unknown
-  try {
-    data = JSON.parse(text)
-  } catch {
-    throw new SecretsFileError(file, 'is not valid JSON')
-  }
-  if (
-    typeof data !== 'object' ||
-    data === null ||
-    Array.isArray(data) ||
-    !Object.values(data).every((v) => typeof v === 'string')
-  )
-    throw new SecretsFileError(file, 'must be a JSON object whose values are all strings')
-  if (Object.values(data).some((v: string) => CONTROL_CHAR.test(v)))
-    throw new SecretsFileError(file, 'has a value with a line break or another control character')
-  return data as Record<string, string>
 }
 
 /** The referenced secrets that have no value. */

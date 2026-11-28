@@ -12,7 +12,7 @@ export const listPlans = ({ onProject }: McpContext): Tool =>
       'a plan file is invalid) and its secrets (name and whether a value is set; values are never shown).',
     input: z.object({}),
     annotations: { readOnlyHint: true },
-    run: async ({ dir }) => {
+    run: async ({ dir, store }) => {
       const i = await inspectProject(dir)
       return jsonResult({
         project: i.project && {
@@ -28,7 +28,7 @@ export const listPlans = ({ onProject }: McpContext): Tool =>
             ? { slug: p.slug, version: p.version, error: describeFileError(p.error, dir) }
             : { slug: p.slug, name: p.plan.name, steps: p.plan.steps.length, version: p.version },
         ),
-        secrets: await secretStatus(dir),
+        secrets: await secretStatus(store),
       })
     },
   })

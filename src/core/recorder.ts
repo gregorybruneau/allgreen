@@ -10,7 +10,7 @@ import { startRecording } from './recorder-api.js'
 import { BrowsersMissingError } from './results.js'
 import { listRuns } from './runs-history.js'
 import { SecretNameSchema, type SecretName, type Step } from './schema.js'
-import { loadSecrets } from './secrets.js'
+import type { ProjectStore } from './store.js'
 
 export { BrowsersMissingError }
 
@@ -26,9 +26,9 @@ export type RecordingView = {
 
 /** One browser recording session at a time. `page()` is for tests only (driving the page without a window). */
 export type Recorder = {
-  start(dir: string, opts: { path: string }): Promise<RecordingView>
+  start(store: ProjectStore, opts: { path: string }): Promise<RecordingView>
   view(): RecordingView | null
-  finish(dir: string): Promise<RecordingView & { newSecrets: SecretName[] }>
+  finish(store: ProjectStore): Promise<RecordingView & { newSecrets: SecretName[] }>
   close(): Promise<void>
   page(): Page | undefined
 }
@@ -139,20 +139,20 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
   })
 
   return {
-    async start(dir, { path }) {
+    async start(store, { path }) {
       if (session) throw new RecordingInProgressError()
       const s: Session = { status: 'recording', startedAt: new Date().toISOString(), entries: [] }
       session = s
       try {
-        const { project } = await loadProject(dir)
+        const { project } = await loadProject(store.dir)
         const origin = new URL(project.baseUrl).origin
         const url = new URL(path, project.baseUrl)
         if (url.origin !== origin) throw new OffSitePathError()
-        const secrets = await loadSecrets(dir)
+        const secrets = await store.secrets.load()
         let storageState: string | undefined
         if (project.loginPlan)
-          for (const run of await listRuns(dir)) {
-            const file = join(dir, '.allgreen', 'runs', run.id, 'auth', `${AUTH_ID}.json`)
+          for (const run of await listRuns(store)) {
+            const file = join(store.runsDir, run.id, 'auth', `${AUTH_ID}.json`)
             if (existsSync(file)) {
               storageState = file
               s.signedInFrom = run.id
@@ -222,14 +222,14 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
 
     view: () => (session ? view(session) : null),
 
-    finish(dir) {
+    finish(store) {
       const s = session
       if (!s) return Promise.reject(new NoRecordingError())
       // a second "Finish" gets the same result instead of writing secrets twice
       s.finishing ??= (async () => {
         await closeBrowser(s)
         s.status = 'finished'
-        const values = await loadSecrets(dir)
+        const values = await store.secrets.load()
         const newSecrets: SecretName[] = []
         const steps: Step[] = []
         for (const e of s.entries) {
@@ -245,7 +245,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
             const base = secretNameFor(step)
             name = base
             for (let i = 2; Object.hasOwn(values, name); i++) name = `${base}_${i}`
-            await setSecret(dir, name, value)
+            await setSecret(store, name, value)
             values[name] = value
             newSecrets.push(name)
           }

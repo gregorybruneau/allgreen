@@ -17,6 +17,7 @@ import {
   setSecret,
 } from './project-write.js'
 import { existsSync } from 'node:fs'
+import { fileStore } from './store.js'
 
 let dir: string
 beforeEach(async () => {
@@ -159,12 +160,12 @@ describe('saveProject', () => {
 
 describe('secrets', () => {
   it('sets, reports and removes a value without ever returning it', async () => {
-    await setSecret(dir, 'PASSWORD', 'hunter2')
-    const status = await secretStatus(dir)
+    await setSecret(fileStore(dir), 'PASSWORD', 'hunter2')
+    const status = await secretStatus(fileStore(dir))
     expect(status).toEqual([{ name: 'PASSWORD', set: true }])
     expect(JSON.stringify(status)).not.toContain('hunter2')
-    await setSecret(dir, 'PASSWORD', '')
-    expect(await secretStatus(dir)).toEqual([])
+    await setSecret(fileStore(dir), 'PASSWORD', '')
+    expect(await secretStatus(fileStore(dir))).toEqual([])
   })
   it('lists referenced names that have no value', async () => {
     const { project, projectVersion } = await inspectProject(dir)
@@ -173,7 +174,7 @@ describe('secrets', () => {
       { ...project, basicAuth: { username: 'u', passwordSecret: 'PASSWORD' } },
       projectVersion!,
     )
-    expect(await secretStatus(dir)).toEqual([{ name: 'PASSWORD', set: false }])
+    expect(await secretStatus(fileStore(dir))).toEqual([{ name: 'PASSWORD', set: false }])
   })
 })
 
@@ -190,13 +191,13 @@ describe('hardening', () => {
   })
   it('setSecret rejects non-string values before touching the file', async () => {
     const before = await read('secrets.local.json')
-    await expect(setSecret(dir, 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
+    await expect(setSecret(fileStore(dir), 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
     expect(await read('secrets.local.json')).toBe(before)
   })
   it('setSecret rejects a value with a control character (a secret is one line), file unchanged', async () => {
     const before = await read('secrets.local.json')
     for (const value of ['hun\u0000ter2', 'two\nlines', 'a\tb', 'zz\r']) {
-      const err = await fail(setSecret(dir, 'PASSWORD', value))
+      const err = await fail(setSecret(fileStore(dir), 'PASSWORD', value))
       expect(err).toBeInstanceOf(ProjectFileError)
       expect(err.issues.map((i) => i.path)).toEqual(['value'])
       expect(JSON.stringify(err.issues)).not.toContain(value.slice(0, 2))
@@ -206,7 +207,7 @@ describe('hardening', () => {
   it('secrets.local.json is private', async () => {
     if (process.platform === 'win32') return
     expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
-    await setSecret(dir, 'PASSWORD', 'x')
+    await setSecret(fileStore(dir), 'PASSWORD', 'x')
     expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
   })
   it('createPlan errors carry the target path and leave no temp file', async () => {

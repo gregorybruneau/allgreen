@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { RunResult } from './results.js'
 import { RUN_ID, runStartedAt } from './run.js'
+import type { ProjectStore } from './store.js'
 
 /** One past run. A run folder without `result.json` was interrupted. */
 export type RunSummary = {
@@ -13,13 +14,11 @@ export type RunSummary = {
   summary?: RunResult['summary']
 }
 
-const runsDir = (dir: string) => join(dir, '.allgreen', 'runs')
-
 /** Reads a run's `result.json`; the id must have the shape `runProject` produces, the result the current format. */
-export async function readRun(dir: string, id: string): Promise<RunResult> {
+export async function readRun(store: ProjectStore, id: string): Promise<RunResult> {
   if (!RUN_ID.test(id)) throw new Error(`Invalid run id: ${id}`)
   const r = JSON.parse(
-    await readFile(join(runsDir(dir), id, 'result.json'), 'utf8'),
+    await readFile(join(store.runsDir, id, 'result.json'), 'utf8'),
   ) as Partial<RunResult> | null
   if (r?.version !== 1 || typeof r.summary !== 'object' || !r.summary || !Array.isArray(r.cells))
     throw new Error(`Run ${id} has no result in the current format`)
@@ -27,8 +26,8 @@ export async function readRun(dir: string, id: string): Promise<RunResult> {
 }
 
 /** Past runs, most recent first. */
-export async function listRuns(dir: string): Promise<RunSummary[]> {
-  const names = await readdir(runsDir(dir)).catch((e: NodeJS.ErrnoException) => {
+export async function listRuns(store: ProjectStore): Promise<RunSummary[]> {
+  const names = await readdir(store.runsDir).catch((e: NodeJS.ErrnoException) => {
     if (e.code === 'ENOENT') return [] as string[]
     throw e
   })
@@ -39,7 +38,7 @@ export async function listRuns(dir: string): Promise<RunSummary[]> {
   return Promise.all(
     ids.map(async (id): Promise<RunSummary> => {
       try {
-        const r = await readRun(dir, id)
+        const r = await readRun(store, id)
         return {
           id,
           startedAt: r.startedAt,

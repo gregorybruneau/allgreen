@@ -8,6 +8,7 @@ import {
   type RunResult,
 } from './run.js'
 import { listRuns, readRun, type RunSummary } from './runs-history.js'
+import type { ProjectStore } from './store.js'
 
 /** A run is already going in this registry. */
 export class RunInProgressError extends Error {
@@ -25,7 +26,7 @@ export type RunStatus =
   | (RunResult & { status: 'done' })
 
 /** A front end's runs: at most one at a time, in the background; start failures are kept for the registry's lifetime. */
-export function runRegistry(dir: string, describe: (e: unknown) => Promise<unknown>) {
+export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promise<unknown>) {
   let running: string | undefined
   let abort: AbortController | undefined
   const failed = new Map<string, unknown>()
@@ -37,12 +38,12 @@ export function runRegistry(dir: string, describe: (e: unknown) => Promise<unkno
       running = id // claimed before the first await: two concurrent starts cannot both pass
       const controller = (abort = new AbortController())
       try {
-        await prepareRun(dir, opts.plans)
+        await prepareRun(store, opts.plans)
       } catch (e) {
         running = abort = undefined
         throw e
       }
-      runProject(dir, { ...opts, id, signal: controller.signal })
+      runProject(store, { ...opts, id, signal: controller.signal })
         .catch(async (e: unknown) => {
           if (!(e instanceof RunAbortedError)) failed.set(id, await describe(e)) // aborted: listed as interrupted
         })
@@ -57,7 +58,7 @@ export function runRegistry(dir: string, describe: (e: unknown) => Promise<unkno
     async list(): Promise<
       (Omit<RunSummary, 'status'> & { status: RunSummary['status'] | 'running' })[]
     > {
-      const runs = await listRuns(dir)
+      const runs = await listRuns(store)
       if (!running) return runs
       const current = { id: running, startedAt: runStartedAt(running), status: 'running' as const }
       return [current, ...runs.filter((r) => r.id !== running)]
@@ -67,9 +68,9 @@ export function runRegistry(dir: string, describe: (e: unknown) => Promise<unkno
       if (id === running) return { status: 'running' }
       if (failed.has(id)) return { status: 'failedToStart', error: failed.get(id) }
       try {
-        return { ...(await readRun(dir, id)), status: 'done' }
+        return { ...(await readRun(store, id)), status: 'done' }
       } catch (e) {
-        if ((await listRuns(dir)).some((r) => r.id === id && r.status === 'interrupted'))
+        if ((await listRuns(store)).some((r) => r.id === id && r.status === 'interrupted'))
           return { status: 'interrupted' }
         throw e
       }
