@@ -3,7 +3,7 @@ import { readFile, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import { serveStdio } from './protocol.js'
-import { mcpProject, mcpTools } from './tools.js'
+import { mcpProject, mcpTools } from './tools/index.js'
 
 /**
  * Serves Allgreen's MCP tools on stdio over `projects` (default: the current folder), each of which must hold

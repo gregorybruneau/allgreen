@@ -5,3 +5,4 @@ test-results
 .allgreen
 docs/superpowers
 .superpowers
+src/mcp/tools/__snapshots__

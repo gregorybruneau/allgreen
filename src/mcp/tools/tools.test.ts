@@ -14,12 +14,12 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeEach, expect, test } from 'vitest'
-import { planVersion } from '../core/project-write.js'
-import type { RunResult } from '../core/results.js'
-import { callTool } from './protocol.js'
-import { mcpProject, mcpTools } from './tools.js'
+import { planVersion } from '../../core/project-write.js'
+import type { RunResult } from '../../core/results.js'
+import { callTool } from '../protocol.js'
+import { mcpProject, mcpTools } from './index.js'
 
-const DEMO = fileURLToPath(new URL('../../demo/allgreen/', import.meta.url))
+const DEMO = fileURLToPath(new URL('../../../demo/allgreen/', import.meta.url))
 const RUN = '2026-11-27T10-00-00-000Z'
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
 

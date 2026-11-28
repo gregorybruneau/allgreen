@@ -1,0 +1,91 @@
+import { realpath } from 'node:fs/promises'
+import { z } from 'zod'
+import { describeWithSecrets } from '../../core/describe.js'
+import { runRegistry } from '../../core/run-registry.js'
+import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
+
+/** An allowed project: its real path and its runs. */
+export type McpProject = { dir: string; runs: ReturnType<typeof runRegistry> }
+
+const HINTS: Record<string, string> = {
+  browsersMissing:
+    'Ask the user to run `npx allgreen install-browsers` in the project folder, then run the plans again.',
+  missingSecrets:
+    'Ask the user to set these secrets in the Allgreen editor (`npx allgreen`); you cannot read or set secret values.',
+  runInProgress:
+    'Poll get_run with this runId until it is no longer running, then start a new run.',
+}
+
+/** An error as the agent sees it: `{ error, message, ...details, hint? }`, secret values redacted, paths relative. */
+export async function errorBody(dir: string, e: unknown): Promise<Record<string, unknown>> {
+  const { code, message, details } = await describeWithSecrets(dir, e)
+  return { error: code, message, ...details, ...(HINTS[code] && { hint: HINTS[code] }) }
+}
+
+/** `dir`'s project, its runs started in English and their start failures described for the agent. */
+export function mcpProject(dir: string): McpProject {
+  return { dir, runs: runRegistry(dir, (e) => errorBody(dir, e)) }
+}
+
+/** The refusal of an unknown resource (run, image): a fixed message. */
+export const notFound = (message: string) => jsonResult({ error: 'notFound', message }, true)
+
+/** The `runId` argument shared by the run tools. */
+export const runIdArg = z.string().describe('A run id, from run_plans or list_runs')
+
+const projectArg = z
+  .string()
+  .optional()
+  .describe(
+    'Path of an allowed project folder (see list_projects); optional when only one is allowed',
+  )
+
+/** What every tool factory receives: the allowed projects and the helpers that guard them. */
+export type McpContext = {
+  projects: McpProject[]
+  /** The allowed project `path` names once resolved (symbolic links and `..` included), or undefined. */
+  resolveProject(path: string | undefined): Promise<McpProject | undefined>
+  /** The refusal of a project that is not allowed: a fixed message, never the path. */
+  unknownProject(path: string | undefined): ToolResult
+  /** A tool on one project: an unknown project is refused without echoing the path; errors are described. */
+  onProject<I extends z.ZodObject>(
+    tool: Omit<Tool, 'input' | 'run'> & {
+      input: I
+      run(p: McpProject, args: z.infer<I>): Promise<ToolResult>
+    },
+  ): Tool
+}
+
+/** The context over `projects` (real paths): nothing outside them is read or written. */
+export function mcpContext(projects: McpProject[]): McpContext {
+  const resolveProject: McpContext['resolveProject'] = async (path) => {
+    if (path === undefined) return projects.length === 1 ? projects[0] : undefined
+    const real = await realpath(path).catch(() => undefined)
+    return projects.find((p) => p.dir === real)
+  }
+  const unknownProject: McpContext['unknownProject'] = (path) =>
+    jsonResult(
+      {
+        error: 'unknownProject',
+        message:
+          path === undefined
+            ? 'Several projects are allowed: pass project (see list_projects)'
+            : 'This is not a project Allgreen was started with: pass a path from list_projects',
+      },
+      true,
+    )
+  const onProject: McpContext['onProject'] = (tool) => ({
+    ...tool,
+    input: tool.input.extend({ project: projectArg }),
+    async run(args: z.infer<typeof tool.input> & { project?: string }) {
+      const p = await resolveProject(args.project)
+      if (!p) return unknownProject(args.project)
+      try {
+        return await tool.run(p, args)
+      } catch (e) {
+        return jsonResult(await errorBody(p.dir, e), true)
+      }
+    },
+  })
+  return { projects, resolveProject, unknownProject, onProject }
+}
