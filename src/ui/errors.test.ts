@@ -47,6 +47,13 @@ describe('errorText', () => {
     },
   )
 
+  it.each(['en', 'fr'] as const)('asks to enter the secrets again (%s)', (locale) => {
+    const message = errorText(err('keychainEntryUnreadable'), i18n(locale))
+    expect(message).not.toContain('raw server text')
+    expect(message).toMatch(/Secrets/)
+    expect(message).not.toMatch(/unlock|déverrouill/i)
+  })
+
   it('names the secrets that have no value', () => {
     expect(errorText(err('missingSecrets', { names: ['A', 'B_2'] }), i18n('en'))).toContain(
       'A, B_2',

@@ -104,7 +104,8 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
       message: 'The secrets file cannot be read',
       details: {},
     }
-  if (e instanceof SecretsUnavailableError) return r(422, 'keychainUnavailable')
+  if (e instanceof SecretsUnavailableError)
+    return r(422, e.unreadable ? 'keychainEntryUnreadable' : 'keychainUnavailable')
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
   if (errno(e) === 'EEXIST') return r(409, 'exists')
   return r(500, 'internal') // cut to one line once redacted

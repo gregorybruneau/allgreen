@@ -154,6 +154,12 @@ test('an unreachable keychain is its own code, not an unreadable file', () => {
   )
 })
 
+test('an unreadable keychain entry is its own code', () => {
+  expect(describeError(new SecretsUnavailableError('unreadable', true)).code).toBe(
+    'keychainEntryUnreadable',
+  )
+})
+
 test('recorder errors are mapped', async () => {
   const {
     RecordingInProgressError,

@@ -20,6 +20,7 @@ const CODES: Record<string, string> = {
   invalid: 'errors.invalid',
   secretsUnreadable: 'errors.secretsUnreadable',
   keychainUnavailable: 'errors.keychainUnavailable',
+  keychainEntryUnreadable: 'errors.keychainEntryUnreadable',
   recordingInProgress: 'errors.recordingInProgress',
   noRecording: 'errors.noRecording',
   recorderFailedToStart: 'errors.recorderFailedToStart',

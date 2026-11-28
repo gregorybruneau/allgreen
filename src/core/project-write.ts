@@ -15,7 +15,7 @@ import {
 } from './project-files.js'
 import { PlanSchema, ProjectSchema, type Plan, type Project, type SecretName } from './schema.js'
 import { secretRefs } from './secrets.js'
-import type { ProjectStore } from './store.js'
+import { SecretsUnavailableError, type ProjectStore } from './store.js'
 
 export { PlanNotFoundError }
 
@@ -260,7 +260,11 @@ export async function secretStatus(
   store: ProjectStore,
 ): Promise<{ name: SecretName; set: boolean }[]> {
   const { project, plans } = await inspectProject(store.dir)
-  const values = await store.secrets.load()
+  // an unreadable entry shows every secret as not set: saving then overwrites it
+  const values = await store.secrets.load().catch((e: unknown) => {
+    if (e instanceof SecretsUnavailableError && e.unreadable) return {}
+    throw e
+  })
   const refs = project
     ? secretRefs(
         project,
