@@ -28,7 +28,7 @@ const FAILING_PLAN = {
   version: 1,
   name: 'Free delivery is offered',
   steps: [
-    { action: 'goto', path: '/checkout.html' },
+    { action: 'goto', path: '/shop.html' }, // the richest demo page, for a telling screenshot
     { action: 'expectVisible', target: { by: 'text', text: 'Free delivery' } },
   ],
 }
@@ -75,11 +75,27 @@ async function settle(page) {
   })
 }
 
-/** @param {import('@playwright/test').Page} page @param {string} name @param {number} [height] keep only the top */
-async function shot(page, name, height) {
+/** @param {import('@playwright/test').Page} page @param {string} name */
+async function shot(page, name) {
   await settle(page)
-  const clip = height ? { x: 0, y: 0, width: page.viewportSize()?.width ?? 0, height } : undefined
-  await page.screenshot({ path: join(OUT, name), clip })
+  await page.screenshot({ path: join(OUT, name) })
+}
+
+/**
+ * Waits for the open failure detail to be complete: its screenshot shown and its video able to play (until then the
+ * player shows a spinner; it only preloads metadata, so it is asked to load the rest).
+ * @param {import('@playwright/test').Page} page
+ */
+async function openDetail(page) {
+  const detail = page.getByRole('dialog')
+  await detail.getByRole('img').first().waitFor()
+  await detail.locator('video').evaluate((v) => {
+    if (v.readyState >= 3) return
+    v.preload = 'auto'
+    return new Promise((r) => v.addEventListener('canplaythrough', r, { once: true }))
+  })
+  await page.waitForTimeout(2500) // the player's spinner fades out a while after the video can play
+  await settle(page)
 }
 
 const heading = (page) => page.getByRole('heading', { level: 1 })
@@ -123,15 +139,15 @@ try {
     ...contextOptions,
     recordVideo: { dir: videoDir, size: VIEWPORT },
   })
+  const start = Date.now() // the recording starts with the page: read the clock first so no cut starts early
   const page = await recorded.newPage()
-  const start = Date.now()
   /** @type {Array<[number, number]>} seconds of the recording to cut (loading, waiting for a run) */
   const cuts = []
-  /** Runs `wait`, then cuts its duration from the GIF but its last second. @param {() => Promise<unknown>} wait */
-  async function cut(wait) {
-    const from = (Date.now() - start) / 1000
+  /** Runs `wait`, then cuts its duration from the GIF but its last `keep` seconds. @param {() => Promise<unknown>} wait @param {number} [keep] */
+  async function cut(wait, keep = 1) {
+    const from = (Date.now() - start) / 1000 - 0.4 // the video clock lags ours by a fraction of a second
     await wait()
-    const to = (Date.now() - start) / 1000 - 1
+    const to = (Date.now() - start) / 1000 - keep
     if (to > from) cuts.push([from, to])
   }
 
@@ -139,10 +155,13 @@ try {
     await page.goto(short)
     await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).waitFor()
     await settle(page)
-  })
+  }, 0)
   await pause(page)
-  await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
-  await heading(page).filter({ hasText: 'Add a product to the cart' }).waitFor()
+  await cut(async () => {
+    await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
+    await heading(page).filter({ hasText: 'Add a product to the cart' }).waitFor()
+    await settle(page)
+  }, 0)
   await pause(page)
   await page.getByRole('button', { name: 'Add a step' }).click()
   const added = page.getByRole('group', { name: 'Step 5', exact: true })
@@ -156,16 +175,17 @@ try {
   await page.getByRole('option', { name: 'Its visible text', exact: true }).click()
   await added.getByLabel('Text to look for').pressSequentially('Product B', { delay: 60 })
   await pause(page)
-  await heading(page).scrollIntoViewIfNeeded() // the plan name and its first steps
-  await shot(page, 'editor.png')
   await page.getByRole('button', { name: 'Run this plan' }).click()
   await cut(() => heading(page).filter({ hasText: 'All green' }).waitFor({ timeout: RUN }))
   await settle(page)
   await pause(page, 2000)
 
   await page.getByRole('link', { name: 'Plans', exact: true }).click()
-  await page.getByRole('link', { name: FAILING_PLAN.name, exact: true }).click()
-  await heading(page).filter({ hasText: FAILING_PLAN.name }).waitFor()
+  await cut(async () => {
+    await page.getByRole('link', { name: FAILING_PLAN.name, exact: true }).click()
+    await heading(page).filter({ hasText: FAILING_PLAN.name }).waitFor()
+    await settle(page)
+  }, 0)
   await pause(page)
   await page.getByRole('button', { name: 'Run this plan' }).click()
   await cut(() => heading(page).filter({ hasText: '1 plan failed' }).waitFor({ timeout: RUN }))
@@ -175,13 +195,29 @@ try {
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: FAILING_PLAN.name }) })
   await failedRow.getByRole('button', { name: /Failed/ }).click()
-  const detail = page.getByRole('dialog')
-  await detail.getByRole('img').first().waitFor()
-  // down to the failure's screenshot: below it, a headless player shows a loading spinner
-  await shot(page, 'failure.png', 510)
+  await cut(() => openDetail(page), 0)
   await pause(page, 3000)
+  const failedRun = page.url()
   const end = (Date.now() - start) / 1000
   await recorded.close() // the video is complete once its context is closed
+
+  // Stills never come from the recorded page: a screenshot there shows in the video.
+  const stills = await browser.newContext({ ...contextOptions, deviceScaleFactor: 2 })
+  const still = await stills.newPage()
+  await still.goto(short)
+  await still.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
+  await heading(still).filter({ hasText: 'Add a product to the cart' }).waitFor()
+  await shot(still, 'editor.png')
+  await still.goto(failedRun)
+  await heading(still).filter({ hasText: '1 plan failed' }).waitFor()
+  await still
+    .getByRole('row')
+    .filter({ has: still.getByRole('rowheader', { name: FAILING_PLAN.name }) })
+    .getByRole('button', { name: /Failed/ })
+    .click()
+  await openDetail(still)
+  await shot(still, 'failure.png')
+  await stills.close()
   const video = await page.video()?.path()
   if (!video) throw new Error('No recording was made.')
 
