@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
+import ProjectFields from '../components/ProjectFields.vue'
 import { useFormErrors } from '../form-errors.js'
 import { reloadProject } from '../project.js'
 
@@ -34,17 +35,7 @@ async function create() {
   <h1 class="text-2xl font-semibold tracking-tight">{{ t('init.title') }}</h1>
   <p class="mt-2 text-muted">{{ t('init.intro') }}</p>
   <form class="mt-8 grid gap-6" novalidate @submit.prevent="create">
-    <UFormField :label="t('project.name')" :error="errors.name" required>
-      <UInput v-model="state.name" class="w-full" autocomplete="off" />
-    </UFormField>
-    <UFormField
-      :label="t('project.baseUrl')"
-      :help="t('project.baseUrlHelp')"
-      :error="errors.baseUrl"
-      required
-    >
-      <UInput v-model="state.baseUrl" class="w-full" inputmode="url" autocomplete="url" />
-    </UFormField>
+    <ProjectFields v-model:name="state.name" v-model:base-url="state.baseUrl" :errors="errors" />
     <UAlert
       v-for="m in other"
       :key="m"

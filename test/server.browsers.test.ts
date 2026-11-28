@@ -579,6 +579,16 @@ test('open is refused while a run is going', async () => {
   expect((await call('GET', '/api/project')).body.error).toBe('noProjectOpen')
 })
 
+test('stopping a run answers once it has ended, interrupted', async () => {
+  const { call } = await serve(await demoCopy())
+  const run = await call('POST', '/api/runs', { body: { locale: 'en' } })
+  expect(run.status, JSON.stringify(run.body)).toBe(200)
+  expect((await call('POST', `/api/runs/${run.body.id}/stop`)).status).toBe(204)
+  expect((await call('GET', `/api/runs/${run.body.id}`)).body).toEqual({ status: 'interrupted' })
+  // stopping a run that is not going does nothing
+  expect((await call('POST', `/api/runs/${run.body.id}/stop`)).status).toBe(204)
+})
+
 test("a run's files are no longer served once another project is open", async () => {
   const plans = {
     ambiguous: {

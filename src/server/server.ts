@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
 import { runRegistry } from '../core/run-registry.js'
 import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
+import type { SyncEnv } from '../core/synced.js'
 import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -31,7 +32,10 @@ export async function startServer(
     port?: number
     uiDir: string
     recorder?: { headless: boolean }
-  } & ({ dir: string; store?: ProjectStore } | { app: { dataDir: string; keyring: Keyring } }),
+  } & (
+    | { dir: string; store?: ProjectStore }
+    | { app: { dataDir: string; keyring: Keyring; syncEnv?: SyncEnv } }
+  ),
 ): Promise<{
   url: string
   token: string
@@ -47,11 +51,12 @@ export async function startServer(
   })
   let state: State
   if ('app' in opts) {
-    const { dataDir, keyring } = opts.app
+    const { dataDir, keyring, syncEnv } = opts.app
     state = {
       app: {
         dataDir,
         keyring,
+        syncEnv,
         context: (dir, name) => context(appStore(dir, dataDir, keyring), name),
         queue: Promise.resolve(),
       },
@@ -98,7 +103,7 @@ export async function startServer(
     token,
     recordingPage: () => state.project?.recording.recorder.page(),
     close: async () => {
-      state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
+      void state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))

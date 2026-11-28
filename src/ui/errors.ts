@@ -22,6 +22,8 @@ const CODES: Record<string, string> = {
   noRecording: 'errors.noRecording',
   recorderFailedToStart: 'errors.recorderFailedToStart',
   offSitePath: 'errors.offSitePath',
+  noProjectOpen: 'projects.gone',
+  projectChanged: 'projects.gone',
 }
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */
@@ -34,6 +36,7 @@ export function errorText(e: unknown, { t }: Translate): string {
       return t('errors.browsersMissing', {
         browsers: ((e.details.browsers as string[]) ?? []).join(', '),
       })
+    if (e.code === 'projectRefused') return e.message // names the folder and why, in the server's words
     const key = CODES[e.code]
     if (key) return t(key)
   }

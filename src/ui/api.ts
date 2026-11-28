@@ -32,6 +32,27 @@ export type ProjectInspection = {
   )[]
 }
 
+/** The project open in the app (`GET /api/app` and every `/api/app/…` change answer `{ open }`). */
+export type AppOpen = { dir: string; name?: string }
+
+/** One entry of `GET /api/app/projects`, most recently opened first. */
+export type AppProject = {
+  dir: string
+  name?: string
+  lastOpenedAt?: string
+  key: string
+  status: 'ok' | 'missing'
+  synced?: 'iCloud' | 'OneDrive' | 'Dropbox' | 'Google Drive' | 'maybe iCloud'
+  planCount?: number
+  lastRun?: { id: string; ok: boolean }
+}
+
+let gone: (() => void) | undefined
+/** `f` runs when the server answers that the project this page worked on is no longer open (app mode). */
+export function onProjectGone(f: () => void): void {
+  gone = f
+}
+
 /** Moves the session token from the address (`?token=`, first load) to `sessionStorage`. Call before the router starts. */
 export function captureToken(): void {
   const url = new URL(location.href)
@@ -65,6 +86,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   }
   if (res.ok) return data as T
   const { error, message, ...details } = (data ?? {}) as Record<string, unknown>
+  if (error === 'noProjectOpen' || error === 'projectChanged') gone?.()
   throw new ApiError(
     res.status,
     typeof error === 'string' ? error : 'internal',

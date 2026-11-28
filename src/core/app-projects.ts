@@ -5,7 +5,7 @@ import { initProject } from './project-files.js'
 import { inspectProject } from './project-write.js'
 import { listRuns } from './runs-history.js'
 import { projectKey, SecretsUnavailableError, type Keyring } from './store.js'
-import { syncedFolder } from './synced.js'
+import { syncedFolder, type SyncEnv } from './synced.js'
 
 /** A keychain call, its failure replaced by a fixed message: the keychain's own could quote a value. */
 const keychain = <T>(call: () => Promise<T>, reason: string): Promise<T> =>
@@ -66,13 +66,13 @@ async function writeList(dataDir: string, projects: AppProject[]): Promise<void>
 }
 
 /** The listed projects, most recently opened first; a project whose folder is gone or unreadable is `missing`, never an error. */
-export async function listProjects(dataDir: string): Promise<ProjectListing[]> {
+export async function listProjects(dataDir: string, env?: SyncEnv): Promise<ProjectListing[]> {
   const projects = await readList(dataDir)
   const listing = await Promise.all(
     projects.map(async (p): Promise<ProjectListing> => {
       const base = { ...p, key: projectKey(p.dir) }
       if (!(await hasProject(p.dir))) return { ...base, status: 'missing' }
-      const synced = syncedFolder(p.dir)
+      const synced = syncedFolder(p.dir, env)
       const planCount = await inspectProject(p.dir).then(
         (i) => i.plans.filter((x) => !('leftover' in x)).length,
         () => undefined,

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
+import { appState, loadApp } from './app-mode.js'
+import LeaveRunDialog from './components/LeaveRunDialog.vue'
 import SideMenu from './components/SideMenu.vue'
 import InitPage from './pages/InitPage.vue'
 import { inspection, reloadProject } from './project.js'
@@ -12,7 +14,14 @@ const i18n = useI18n()
 const { t, locale } = i18n
 const failure = ref('')
 const route = useRoute()
-onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
+onMounted(() =>
+  loadApp()
+    // in the desktop app with nothing open there is no project to read
+    .then(() => (appState.value?.open === null ? undefined : reloadProject()))
+    .catch((e: unknown) => (failure.value = errorText(e, i18n))),
+)
+const synced = computed(() => appState.value?.open?.synced)
+const syncSeen = ref('')
 
 const menuOpen = ref(false)
 // a chosen page closes the drawer, even the one already shown
@@ -67,11 +76,29 @@ useRouter().afterEach(() => (menuOpen.value = false))
             :description="failure"
             role="alert"
           />
+          <RouterView v-else-if="route.path === '/projects'" />
           <p v-else-if="!inspection" class="text-muted">{{ t('common.loading') }}</p>
           <InitPage v-else-if="!inspection.project && !inspection.projectError" />
-          <RouterView v-else />
+          <template v-else>
+            <UAlert
+              v-if="synced && syncSeen !== appState?.open?.dir"
+              class="mb-8"
+              color="warning"
+              variant="subtle"
+              icon="i-lucide-cloud"
+              :description="
+                synced === 'maybe iCloud'
+                  ? t('projects.maybeSynced')
+                  : t('projects.synced', { service: synced })
+              "
+              close
+              @update:open="syncSeen = appState?.open?.dir ?? ''"
+            />
+            <RouterView />
+          </template>
         </div>
       </main>
     </div>
+    <LeaveRunDialog v-if="appState" />
   </UApp>
 </template>

@@ -29,6 +29,7 @@ export type RunStatus =
 export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promise<unknown>) {
   let running: string | undefined
   let abort: AbortController | undefined
+  let ended: Promise<unknown> = Promise.resolve()
   const failed = new Map<string, unknown>()
   return {
     /** Checks the project and secrets (throwing like `runProject`), then starts the run and returns its id. */
@@ -43,7 +44,7 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
         running = abort = undefined
         throw e
       }
-      runProject(store, { ...opts, id, signal: controller.signal })
+      ended = runProject(store, { ...opts, id, signal: controller.signal })
         .catch(async (e: unknown) => {
           if (!(e instanceof RunAbortedError)) failed.set(id, await describe(e)) // aborted: listed as interrupted
         })
@@ -52,9 +53,10 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
     },
     /** The id of the run going, if any. */
     running: () => running,
-    /** Stops the current run, if any: it ends `interrupted`. */
-    abort(): void {
+    /** Stops the current run, if any: it ends `interrupted`; resolves once it has. */
+    async abort(): Promise<void> {
       abort?.abort()
+      await ended
     },
     /** Past runs, most recent first, the current one marked `running`. */
     async list(): Promise<

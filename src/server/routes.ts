@@ -22,6 +22,7 @@ import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
+import type { SyncEnv } from '../core/synced.js'
 import { decodePath, sendFile } from './static.js'
 
 const MAX_BODY = 1024 * 1024
@@ -127,6 +128,8 @@ export type State = {
   app?: {
     dataDir: string
     keyring: Keyring
+    /** The machine `synced` is judged against (default: this one's); tests stand in another. */
+    syncEnv?: SyncEnv
     context(dir: string, name?: string): Ctx
     queue: Promise<unknown>
   }
@@ -295,6 +298,15 @@ const routes: Route<Ctx>[] = [
   ],
   ['GET', /^\/api\/runs$/, async ({ runs }) => ({ body: await runs.list() })],
   [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/stop$/,
+    async ({ runs }, [id]) => {
+      // answered once the run has ended (interrupted), so the project can be left right away
+      if (runs.running() === id) await runs.abort()
+      return { status: 204 }
+    },
+  ],
+  [
     'GET',
     /^\/api\/runs\/([^/]+)$/,
     async ({ runs }, [id]) => {
@@ -322,7 +334,8 @@ const routes: Route<Ctx>[] = [
 const absolute = z.string().refine(isAbsolute, 'Must be an absolute path')
 const AddBody = z.object({
   dir: absolute,
-  create: z.object({ name: z.string().min(1), baseUrl: z.string().min(1) }).optional(),
+  // checked by the project's own schema, whose issues name the form's fields
+  create: z.object({ name: z.string(), baseUrl: z.string() }).optional(),
 })
 const RelocateBody = z.object({ from: absolute, to: absolute })
 const RemoveBody = z.object({ dir: absolute, deleteData: z.boolean() })
@@ -363,7 +376,11 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
 
 const appRoutes: Route<State & { app: App }>[] = [
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
-  ['GET', /^\/api\/app\/projects$/, async ({ app }) => ({ body: await listProjects(app.dataDir) })],
+  [
+    'GET',
+    /^\/api\/app\/projects$/,
+    async ({ app }) => ({ body: await listProjects(app.dataDir, app.syncEnv) }),
+  ],
   [
     'POST',
     /^\/api\/app\/projects$/,

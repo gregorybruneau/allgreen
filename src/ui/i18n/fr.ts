@@ -12,6 +12,7 @@ export default {
     runs: 'Exécutions',
     project: 'Projet',
     secrets: 'Secrets',
+    projects: 'Mes projets',
   },
   settings: { language: 'Langue', theme: 'Thème' },
   common: {
@@ -158,6 +159,9 @@ export default {
     empty: 'Aucun plan pour l’instant. Créez le premier ci-dessous.',
     steps: '{n} étapes',
     oneStep: '1 étape',
+    conflictCopy:
+      'Copie de conflit de «\u00a0{of}\u00a0» — ouvrez-la pour comparer, puis supprimez celle dont vous ne voulez pas',
+    notDownloaded: 'Pas encore téléchargé depuis iCloud',
     login: 'Connexion',
     loginHelp: 'S’exécute en premier, pour que les autres plans démarrent connectés.',
     broken: 'À réparer',
@@ -388,6 +392,8 @@ export default {
       passwordSecret:
         'Utilisez des majuscules, des chiffres et des tirets bas, en commençant par une lettre (par exemple SITE_PASSWORD).',
       loginPlan: 'Choisissez un plan existant.',
+      dir: 'Saisissez le chemin complet du dossier, par exemple /Users/vous/Sites/boutique ou C:\\Sites\\boutique.',
+      to: 'Saisissez le chemin complet du dossier, par exemple /Users/vous/Sites/boutique ou C:\\Sites\\boutique.',
     },
   },
   secrets: {
@@ -413,5 +419,47 @@ export default {
       'Ce dossier n’a pas encore de projet Allgreen. Donnez-lui un nom et l’adresse du site à tester : un premier plan qui vérifie la page d’accueil est ajouté pour vous.',
     create: 'Créer le projet',
     created: 'Projet créé',
+  },
+  projects: {
+    title: 'Mes projets',
+    intro:
+      'Chaque projet est un dossier de plans sur cet ordinateur. Un seul est ouvert à la fois.',
+    new: 'Nouveau',
+    open: 'Ouvrir…',
+    empty:
+      'Aucun projet pour l’instant. Créez-en un, ou ouvrez un dossier où Allgreen a déjà servi.',
+    newTitle: 'Nouveau projet',
+    openTitle: 'Ouvrir un projet',
+    findTitle: 'Où se trouve «\u00a0{name}\u00a0» maintenant\u00a0?',
+    path: 'Chemin du dossier',
+    pathHelp:
+      'Le chemin complet du dossier, commençant par / (ou une lettre de lecteur sous Windows).',
+    newSubmit: 'Créer',
+    openSubmit: 'Ouvrir',
+    findSubmit: 'Utiliser ce dossier',
+    cancel: 'Annuler',
+    plans: '{n} plans',
+    onePlan: '1 plan',
+    green: 'Dernier run\u00a0: tout vert',
+    red: 'Dernier run\u00a0: pas tout vert',
+    missing: 'Dossier introuvable',
+    find: 'Retrouver…',
+    remove: 'Retirer',
+    removeTitle: 'Retirer «\u00a0{name}\u00a0»\u00a0?',
+    removeText: 'Il quitte Mes projets\u00a0; son dossier et ses plans restent où ils sont.',
+    deleteData: 'Effacer aussi ses runs, sessions de connexion et secrets',
+    confirmRemove: 'Retirer',
+    removed: 'Projet retiré',
+    gone: 'Ce projet n’est plus ouvert, peut-être parce qu’un autre a été ouvert entre-temps. Choisissez-le à nouveau ci-dessous.',
+    synced:
+      'Ce dossier est synchronisé par {service}. Vos plans y sont en sécurité\u00a0; Allgreen garde les runs et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
+    maybeSynced:
+      'Ce dossier est peut-être synchronisé par iCloud. Vos plans y sont en sécurité\u00a0; Allgreen garde les runs et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
+  },
+  leave: {
+    title: 'Un run est en cours',
+    text: 'Arrêtez-le pour aller à Mes projets, ou attendez ici qu’il se termine.',
+    stop: 'Arrêter le run',
+    wait: 'Attendre',
   },
 } satisfies typeof en
