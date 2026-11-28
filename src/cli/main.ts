@@ -101,8 +101,8 @@ program
     console.log(`Allgreen is running at ${server.url}\nPress Ctrl-C to stop it.`)
     if (o.open) openBrowser(server.url)
     const stop = () => void server.close().finally(() => process.exit(0))
-    process.once('SIGINT', stop)
-    process.once('SIGTERM', stop)
+    // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
   })
 
 program
@@ -141,8 +141,8 @@ program
       )
       process.exit(code)
     }
-    process.on('SIGINT', () => void stop(0))
-    process.on('SIGTERM', () => void stop(0))
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+      process.on(signal, () => void stop(0))
     try {
       site = await serveDemoSite()
       const copy = join(root, 'allgreen')

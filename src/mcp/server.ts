@@ -8,7 +8,7 @@ import { mcpProject, mcpTools } from './tools.js'
 /**
  * Serves Allgreen's MCP tools on stdio over `projects` (default: the current folder), each of which must hold
  * `allgreen/project.json`, or a message goes to stderr and the exit code is 1. When the input ends (or on SIGINT /
- * SIGTERM), the current runs are stopped, then the process exits.
+ * SIGTERM / SIGHUP), the current runs are stopped, then the process exits.
  */
 export async function startMcp(opts: {
   projects: string[]
@@ -46,8 +46,8 @@ export async function startMcp(opts: {
       await new Promise((r) => setTimeout(r, 50))
     process.exit(0)
   }
-  process.once('SIGINT', () => void close())
-  process.once('SIGTERM', () => void close())
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+    process.once(signal, () => void close())
   serveStdio({
     input: opts.input ?? process.stdin,
     output: opts.output ?? process.stdout,

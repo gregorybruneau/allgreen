@@ -58,7 +58,8 @@ function runPlaywright(
         }).on('error', () => {}) // if it cannot run, the run ends on its own and is still reported aborted
       else
         try {
-          process.kill(-child.pid, 'SIGKILL') // the browsers, in their own groups, exit when their pipe closes
+          // shortcut: browsers in their own process groups rely on their pipe closing to exit; kill them by pid if one lingers
+          process.kill(-child.pid, 'SIGKILL')
         } catch {
           // already gone: it exited before its output closed
         }
