@@ -402,6 +402,8 @@ export default {
     title: 'Secrets',
     intro:
       'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent dans un fichier sur cet ordinateur, qu’Allgreen n’envoie jamais nulle part, et ne sont plus jamais affichés une fois enregistrés. Les traces des exécutions en échec peuvent les contenir.',
+    introApp:
+      'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent sur cet ordinateur, Allgreen ne les envoie jamais nulle part, et ils ne sont plus jamais affichés une fois enregistrés. Les traces des exécutions en échec peuvent les contenir.',
     empty:
       'Aucun secret pour l’instant. Un secret apparaît ici dès qu’un plan ou le projet en utilise un.',
     isSet: 'Valeur enregistrée',
@@ -439,6 +441,7 @@ export default {
       'Chaque projet est un dossier de plans sur cet ordinateur. Un seul est ouvert à la fois.',
     new: 'Nouveau',
     open: 'Ouvrir…',
+    alreadyAProject: 'Ce dossier a déjà un projet Allgreen. Choisissez Ouvrir… pour l’ouvrir.',
     empty:
       'Aucun projet pour l’instant. Créez-en un, ou ouvrez un dossier où Allgreen a déjà servi.',
     newTitle: 'Nouveau projet',

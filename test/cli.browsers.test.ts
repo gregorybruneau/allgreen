@@ -182,7 +182,7 @@ posixOnly('allgreen with no command serves the UI until Ctrl-C', async () => {
   expect(code).toBe(0)
 })
 
-posixOnly('allgreen app --data-dir prints one JSON line on stdout and nothing else', async () => {
+test('allgreen app --data-dir prints one JSON line on stdout and nothing else', async () => {
   const dataDir = join(await tmp(), 'data')
   const child = spawn(process.execPath, [CLI, 'app', '--data-dir', dataDir, '--port', '0'], {
     cwd: await tmp(),
@@ -207,7 +207,8 @@ posixOnly('allgreen app --data-dir prints one JSON line on stdout and nothing el
   } finally {
     child.kill('SIGINT')
   }
-  expect(await exited).toBe(0)
+  const code = await exited
+  if (process.platform !== 'win32') expect(code).toBe(0) // Windows has no SIGINT: kill() ends it outright
   expect(out.split('\n')).toHaveLength(2) // one line, then nothing
   expect(out.endsWith('\n')).toBe(true)
   const help = await allgreen(await tmp(), ['--help'])

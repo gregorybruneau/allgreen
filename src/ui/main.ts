@@ -54,6 +54,7 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   await loadApp().catch(() => undefined) // App says why
   if (appState.value?.open === null && to.path !== '/projects') return '/projects'
+  if (!appState.value && to.path === '/projects') return '/' // served by the CLI: no project list
 })
 onProjectGone(() => {
   if (!appState.value?.open) return

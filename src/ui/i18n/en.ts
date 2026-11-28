@@ -387,6 +387,8 @@ export default {
     title: 'Secrets',
     intro:
       'Passwords and other private values your plans use. They stay in a file on this computer that Allgreen never sends anywhere, and are never shown again once saved. The traces of failed runs can contain them.',
+    introApp:
+      'Passwords and other private values your plans use. They stay on this computer, Allgreen never sends them anywhere, and they are never shown again once saved. The traces of failed runs can contain them.',
     empty: 'No secrets yet. A secret appears here as soon as a plan or the project uses one.',
     isSet: 'Value saved',
     unset: 'No value yet',
@@ -422,6 +424,7 @@ export default {
     intro: 'Each project is a folder of plans on this computer. One is open at a time.',
     new: 'New',
     open: 'Open…',
+    alreadyAProject: 'This folder already has an Allgreen project. Choose Open… to open it.',
     empty: 'No projects yet. Create one, or open a folder where Allgreen was already used.',
     newTitle: 'New project',
     openTitle: 'Open a project',

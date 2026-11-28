@@ -4,6 +4,7 @@ import { useToast } from '@nuxt/ui/composables'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api, ApiError } from '../api.js'
+import { appState } from '../app-mode.js'
 import { errorText, focusFailure } from '../errors.js'
 
 const i18n = useI18n()
@@ -37,7 +38,7 @@ async function put(name: string, value: string) {
 
 <template>
   <h1 class="text-2xl font-semibold tracking-tight">{{ t('secrets.title') }}</h1>
-  <p class="mt-2 text-muted">{{ t('secrets.intro') }}</p>
+  <p class="mt-2 text-muted">{{ t(appState ? 'secrets.introApp' : 'secrets.intro') }}</p>
   <UAlert
     v-if="failure"
     class="mt-6"

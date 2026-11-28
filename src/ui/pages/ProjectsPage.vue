@@ -4,7 +4,7 @@ import { useToast } from '@nuxt/ui/composables'
 import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { api, type AppOpen, type AppProject } from '../api.js'
+import { api, ApiError, type AppOpen, type AppProject } from '../api.js'
 import { notice, opened } from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ProjectFields from '../components/ProjectFields.vue'
@@ -94,7 +94,11 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
     })
     await enter(open)
   } catch (e) {
-    await show(e)
+    // New on a folder that is already a project: in the app, that is what Open… is for
+    if (mode === 'new' && e instanceof ApiError && e.code === 'exists') {
+      errors.value = { dir: t('projects.alreadyAProject') }
+      await focusFailure()
+    } else await show(e)
   } finally {
     busy.value = false
   }
