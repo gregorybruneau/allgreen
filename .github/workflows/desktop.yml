@@ -33,6 +33,21 @@ jobs:
         working-directory: desktop/src-tauri
         run: pnpm exec tauri build --debug --no-bundle
 
+      - name: Smoke run, server that cannot start
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set +e
+          out=$(ALLGREEN_SMOKE=1 ALLGREEN_NODE="$(node -p process.execPath)" \
+            ALLGREEN_MAIN="$(node -p "require('path').resolve('missing.js')")" \
+            desktop/src-tauri/target/debug/allgreen-desktop 2>&1)
+          code=$?
+          set -e
+          echo "$out"
+          echo "shell exit code: $code"
+          test "$code" -eq 1
+          grep -q 'stopped while starting' <<<"$out"
+
       # The app's data dir sits in a temporary home whose path has a space and an accent.
       - name: Smoke run (Windows)
         if: runner.os == 'Windows'
