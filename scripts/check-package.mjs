@@ -62,9 +62,31 @@ const required = [
   'package/LICENSE',
   'package/README.md',
 ]
-// Task 2 adds here: .github/workflows/release.yml may only trigger on `push: tags: ['v*']`.
+
+/**
+ * The release workflow may only trigger on `push: tags: ['v*']`. Text check, no YAML parser:
+ * assumes the `on:` block is the first top-level key line, 2-space indented, in the form
+ * `on:\n  push:\n    tags: ['v*']`; any other shape fails and must be adapted here.
+ */
+function releaseTriggerProblem() {
+  const lines = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8').split(/\r?\n/)
+  const start = lines.findIndex((l) => /^on:\s*$/.test(l))
+  if (start < 0) return 'release.yml has no `on:` block'
+  const block = []
+  for (const l of lines.slice(start + 1)) {
+    if (l.trim() === '' || l.trim().startsWith('#') || /^\s/.test(l)) block.push(l)
+    else break
+  }
+  const body = block.filter((l) => l.trim() !== '' && !l.trim().startsWith('#'))
+  const expected = ['  push:', "    tags: ['v*']"]
+  return body.length === 2 && body.every((l, i) => l.trimEnd() === expected[i])
+    ? undefined
+    : `release.yml \`on:\` must be exactly push with tags ['v*'], found:\n${body.join('\n')}`
+}
 
 try {
+  const releaseProblem = releaseTriggerProblem()
+  if (releaseProblem) problems.push(releaseProblem)
   const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
   const packDir = join(tmp, 'pack')
   mkdirSync(packDir)
