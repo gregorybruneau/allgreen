@@ -1,0 +1,70 @@
+name: Desktop
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: cargo test
+        working-directory: desktop/src-tauri
+        run: cargo test
+      - name: Build the shell (debug, no bundle)
+        working-directory: desktop/src-tauri
+        run: pnpm exec tauri build --debug --no-bundle
+
+      # The app's data dir sits in a temporary home whose path has a space and an accent.
+      - name: Smoke run (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $home_dir = Join-Path $env:RUNNER_TEMP 'Zoé Martin'
+          New-Item -ItemType Directory -Force -Path $home_dir | Out-Null
+          $env:LOCALAPPDATA = $home_dir
+          $env:ALLGREEN_SMOKE = '1'
+          $env:ALLGREEN_NODE = (Get-Command node).Source
+          $env:ALLGREEN_MAIN = Join-Path $PWD 'dist/cli/main.js'
+          & desktop/src-tauri/target/debug/allgreen-desktop.exe
+          $code = $LASTEXITCODE
+          Write-Output "shell exit code: $code"
+          if (-not (Test-Path (Join-Path $home_dir 'Allgreen/logs/allgreen.log'))) { throw 'no log in the data dir' }
+          exit $code
+      - name: Smoke run (macOS)
+        if: runner.os == 'macOS'
+        timeout-minutes: 3
+        run: |
+          home_dir="$RUNNER_TEMP/Zoé Martin"
+          mkdir -p "$home_dir"
+          set +e
+          HOME="$home_dir" ALLGREEN_SMOKE=1 ALLGREEN_NODE="$(command -v node)" \
+            ALLGREEN_MAIN="$PWD/dist/cli/main.js" desktop/src-tauri/target/debug/allgreen-desktop
+          code=$?
+          set -e
+          echo "shell exit code: $code"
+          test -f "$home_dir/Library/Application Support/Allgreen/logs/allgreen.log"
+          exit $code
+      - name: Server log
+        if: failure()
+        shell: bash
+        run: find "$RUNNER_TEMP/Zoé Martin" -name allgreen.log -exec cat {} \; || true
