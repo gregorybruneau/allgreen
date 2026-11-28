@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
@@ -114,11 +114,13 @@ export async function prepareRun(
  * browsers and rejects with {@link RunAbortedError}, without a `result.json`: the run lists as interrupted.
  */
 export async function runProject(
-  dir: string,
+  projectDir: string,
   opts: { plans?: string[]; locale?: Locale; id?: string; signal?: AbortSignal } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
-  const { project, plans, secrets } = await prepareRun(dir, opts.plans)
+  const { project, plans, secrets } = await prepareRun(projectDir, opts.plans)
+  // Playwright reports spec files by real path: a symlinked dir (macOS /var -> /private/var) would leave every cell notRun
+  const dir = await realpath(projectDir)
 
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)

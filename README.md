@@ -2,18 +2,82 @@
 
 No-code test plans for Playwright, run on your machine, with a clear pass/fail report.
 
-Work in progress: the core engine and CLI exist; the web UI comes next.
+[![CI](https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml/badge.svg)](https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml)
 
-## Getting the `allgreen` command
+![Open a plan, add a check, run it: all green; then a plan that fails, with the screenshot of the failure](docs/media/demo.gif)
 
-Allgreen is not on npm yet. Build it from a clone (Node 22.18 or later, pnpm via `corepack enable`):
+## Try it in one minute
+
+```sh
+npx allgreen demo
+```
+
+It opens the editor on a demo project and a small demo shop, both on your machine. `Ctrl-C` stops everything.
+
+Allgreen is not published yet: until then, build it from a clone (Node 22.18 or later, pnpm via `corepack enable`):
 
 ```sh
 git clone <this repository> && cd allgreen
 pnpm install
 pnpm build
-node dist/cli/main.js --help   # this is the `allgreen` command used below
+node dist/cli/main.js install-browsers   # Chromium, Firefox, WebKit and the ffmpeg runs need
+node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgreen` command used below
 ```
+
+## What it does
+
+- **Write test plans without code.** A plan is a list of steps in plain words: go to a page, click the "Shop" link, fill the "Email" field, check that "1 item" is visible. You pick each step from menus; Allgreen shows it back as a sentence.
+
+  ![The plan editor: each step has a sentence, a "What to do" menu and the element it acts on](docs/media/editor.png)
+
+- **Run them on several browsers and devices.** Each plan runs on Chromium, Firefox and WebKit, on a desktop and on phone sizes (emulated), as Playwright tests on your machine. Your site, your plans and your secrets stay there.
+- **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a desktop or a phone.
+
+  ![An all-green report: three plans passed on Chromium, Firefox and WebKit, desktop and iPhone 15](docs/media/report.png)
+
+  ![The same report in dark mode](docs/media/report-dark.png)
+
+  <img src="docs/media/phone.png" alt="The same report on a 390 px wide phone screen" width="260">
+
+- **See why a plan failed.** The detail names the step that failed in plain words, with a screenshot of the page at that moment, a video of the failed try and the Playwright trace.
+
+  ![The detail of a failure: step 2, verify that "Free delivery" is visible, did not pass, with the screenshot of the page](docs/media/failure.png)
+
+- **Create a plan by clicking.** "Record in browser" opens your site; your clicks and typing become steps (see [Record in browser](#record-in-browser)).
+- **Export to Playwright.** `allgreen export` writes your plans as standard Playwright tests, if you later want code.
+- **Let an AI assistant use it.** `allgreen mcp` lets an assistant write plans, run them and read the report (see [Use it from your AI assistant](#use-it-from-your-ai-assistant)).
+- **English and French** interface and reports.
+
+## Honest limits
+
+- "Safari" means WebKit driven by Playwright, not the real Safari.
+- "iPhone" means emulation in a desktop browser (screen size, touch, user agent), not a real phone.
+- A screenshot shows what is on the screen. A password field shows dots, but a value typed into an ordinary field (a secret included) is readable in screenshots, videos and traces.
+- The recorder (Record in browser) works in Chromium at the Desktop size, records actions but not checks, and can miss a very fast action right after a page loads (such as the second click of a double click on a link), without listing it.
+- Runs need ffmpeg (for the videos of failed tries): `allgreen install-browsers` installs it with the browsers.
+
+## How it compares
+
+| Project            | No code                                                    | Local, no account                                                                             | Browsers / devices                                                                                         | Report for a non-developer                                              | Playwright export                                   | Drivable by an AI (MCP)                                           | License                                                     |
+| ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| WrightTest         | Yes                                                        | Self-hosted (Docker Compose); has user accounts                                               | Chromium named as the runner; device presets (iPhone 15, Pixel 7, iPad, …)                                 | ? (step results, screenshots, traces, a dashboard)                      | Yes (`.spec.ts` or a Playwright project `.zip`)     | Yes (local stdio MCP server)                                      | Source-available (WrightTest Source-Available License v1.0) |
+| Assuremind         | Yes (plain-English steps, turned into code by an AI model) | Yes ("No accounts, no cloud setup"); an AI provider is needed (cloud API key or local Ollama) | Chromium, Firefox, WebKit; device emulation (iPhone, Pixel, iPad, Galaxy)                                  | ? (reports in its Studio; Allure HTML reports)                          | ? (it generates Playwright code; export not stated) | ? (it uses Playwright MCP to generate code; no MCP server stated) | Apache-2.0                                                  |
+| INGenious          | "No Code/Low Code" (an IDE)                                | ?                                                                                             | Chrome and Edge channels named; others not stated; emulation options (viewport, touch, mobile, user agent) | ? (built-in HTML and Extent reports)                                    | ?                                                   | Yes (MCP server)                                                  | MIT                                                         |
+| Playwright codegen | No: it records your actions as test code                   | Yes (a local CLI, no account)                                                                 | Chromium, Firefox, WebKit (`--browser`); device emulation (`--device`)                                     | ? (it generates code)                                                   | Yes (JavaScript, Python, C#, Java)                  | ?                                                                 | Apache-2.0                                                  |
+| Allgreen           | Yes                                                        | Yes                                                                                           | Chromium, Firefox, WebKit; Desktop and Playwright's emulated devices (Firefox has no mobile emulation)     | Yes (pass/fail per browser and device, steps as sentences, screenshots) | Yes (`allgreen export`)                             | Yes (`allgreen mcp`)                                              | MIT                                                         |
+
+"?" means the project's own pages did not say. Sources, checked on 2026-11-28:
+
+- WrightTest: [README](https://github.com/AlexFilippov-it/wrighttest) and [LICENSE](https://github.com/AlexFilippov-it/wrighttest/blob/main/LICENSE).
+- Assuremind: [npm package README](https://www.npmjs.com/package/assuremind) and [website](https://assuremind.in/).
+- INGenious: [README](https://github.com/ing-bank/INGenious), [browser configuration](https://ing-bank.github.io/ingenious-doc/browsertesting/config/), [reporting](https://ing-bank.github.io/ingenious-doc/hiddengems/playwrightreporting/), [MCP server](https://ing-bank.github.io/ingenious-doc/ai/mcpserver/).
+- Playwright codegen: [documentation](https://playwright.dev/docs/codegen), `npx playwright codegen --help` (Playwright 1.65.1), [license](https://github.com/microsoft/playwright/blob/main/LICENSE).
+
+## Roadmap
+
+- A desktop app, with nothing to install (no Node).
+- Several projects in the app.
+- Publication on npm.
 
 ## Usage (CLI)
 
@@ -22,7 +86,7 @@ node dist/cli/main.js --help   # this is the `allgreen` command used below
 - `allgreen init [--name <name>] [--url <url>]`: create `allgreen/` with a project file, an example plan and an empty secrets file. The example plan only checks that the home page shows a heading: it is meant to be edited.
 - `allgreen run [plans...] [--lang en|fr]`: run all plans, or only the named ones (plan file names without `.json`, e.g. `checkout`), on the browser and device matrix. The project's login plan always runs too, first. Exit code `0` if every plan passed, `1` if a plan failed or could not run (for example after a failed login), `2` for a project, secret or browser error. Each run is kept in `.allgreen/runs/<id>/` next to `allgreen/`, with a screenshot per cell for each screenshot step and a video of each failed try: delete old run folders to free space.
 - `allgreen export <outDir> [plans...] [--lang en|fr]`: write the plans as standard Playwright tests.
-- `allgreen install-browsers`: download Chromium, Firefox and WebKit for Allgreen. On Linux it does not install the system libraries the browsers need: run `pnpm exec playwright install-deps` (or `pnpm exec playwright install --with-deps`), which may need sudo.
+- `allgreen install-browsers`: download Chromium, Firefox and WebKit for Allgreen, and the ffmpeg build Playwright uses to record videos. On Linux it does not install the system libraries the browsers need: run `pnpm exec playwright install-deps` (or `pnpm exec playwright install --with-deps`), which may need sudo.
 
 A plan is a JSON file in `allgreen/plans/`, for example:
 
@@ -101,6 +165,8 @@ pnpm format:check      # or pnpm format to fix
 pnpm test              # unit tests
 pnpm build             # the CLI integration tests run dist/
 pnpm test:browsers     # integration tests, in real browsers
+pnpm test:e2e          # the interface, driven in Chromium
+pnpm readme:media      # regenerate docs/media/ (the README's GIF and screenshots), needs ffmpeg on the PATH
 ```
 
 Demo: after `pnpm build`, start the demo site with `pnpm demo:site` and leave it running. Then, in a second terminal, in `demo/`, copy `allgreen/secrets.example.json` to `allgreen/secrets.local.json` and run `node ../dist/cli/main.js run`. Delete the local secrets file afterwards.

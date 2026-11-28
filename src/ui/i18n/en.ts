@@ -3,6 +3,7 @@ export default {
   app: { tagline: 'Plain-language tests for your site' },
   nav: {
     label: 'Main',
+    menu: 'Menu',
     plans: 'Plans',
     runs: 'Runs',
     project: 'Project',

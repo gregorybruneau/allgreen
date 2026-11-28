@@ -1,7 +1,24 @@
 {
   "name": "allgreen",
   "version": "0.0.0",
-  "description": "Compile no-code JSON test plans into Playwright Test files and run them.",
+  "description": "No-code test plans for Playwright, run on your machine, with a clear pass/fail report",
+  "keywords": [
+    "playwright",
+    "playwright-gui",
+    "no-code",
+    "qa",
+    "testing",
+    "e2e",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gregorybruneau/allgreen.git"
+  },
+  "homepage": "https://github.com/gregorybruneau/allgreen#readme",
+  "bugs": {
+    "url": "https://github.com/gregorybruneau/allgreen/issues"
+  },
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -20,7 +37,9 @@
     "demo/allgreen/.gitignore"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && vite build",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json && vite build",
+    "prepack": "pnpm build",
+    "check:package": "node scripts/check-package.mjs",
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p tsconfig.ui.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -29,6 +48,7 @@
     "test:browsers": "vitest run --config vitest.browsers.config.ts",
     "demo:site": "node scripts/demo-site.mjs 4173",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "readme:media": "node scripts/readme-media.mjs",
     "dev:ui": "vite"
   },
   "dependencies": {

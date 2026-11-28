@@ -18,7 +18,10 @@ test('the package never ships run results or local secrets, even when they exist
   await mkdir(join(dir, 'demo/.allgreen/runs/r/auth'), { recursive: true })
   await writeFile(join(dir, 'demo/.allgreen/runs/r/auth/chromium__desktop.json'), '{}')
   await writeFile(join(dir, 'demo/allgreen/secrets.local.json'), '{"PASSWORD":"x"}')
-  const out = execSync('corepack pnpm pack --dry-run --json', { cwd: dir, encoding: 'utf8' }) // a shell: corepack is a .cmd on Windows
+  const out = execSync('corepack pnpm pack --dry-run --json --ignore-scripts', {
+    cwd: dir,
+    encoding: 'utf8',
+  }) // no prepack (no sources here); a shell: corepack is a .cmd on Windows
   const paths = (JSON.parse(out) as { files: { path: string }[] }).files.map((f) => f.path)
   expect(paths.filter((p) => /\.allgreen[\\/]|secrets\.local\.json/.test(p))).toEqual([])
   expect(paths).toEqual(

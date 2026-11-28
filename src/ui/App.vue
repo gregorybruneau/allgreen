@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
+import SideMenu from './components/SideMenu.vue'
 import InitPage from './pages/InitPage.vue'
 import { inspection, reloadProject } from './project.js'
 
@@ -13,16 +14,9 @@ const failure = ref('')
 const route = useRoute()
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 
-const links = computed(() => [
-  { label: t('nav.plans'), icon: 'i-lucide-list-checks', to: '/' },
-  { label: t('nav.runs'), icon: 'i-lucide-history', to: '/runs' },
-  { label: t('nav.project'), icon: 'i-lucide-globe', to: '/project' },
-  { label: t('nav.secrets'), icon: 'i-lucide-key-round', to: '/secrets' },
-])
-const languages = [
-  { label: 'English', value: 'en' },
-  { label: 'Français', value: 'fr' },
-]
+const menuOpen = ref(false)
+// a chosen page closes the drawer, even the one already shown
+useRouter().afterEach(() => (menuOpen.value = false))
 </script>
 
 <template>
@@ -39,20 +33,26 @@ const languages = [
             <p class="text-lg leading-tight font-semibold tracking-tight">Allgreen</p>
             <p class="text-xs text-muted">{{ t('app.tagline') }}</p>
           </div>
+          <!-- below 768 px the sidebar folds into a drawer -->
+          <USlideover
+            v-model:open="menuOpen"
+            side="left"
+            :title="t('nav.menu')"
+            class="ml-auto md:hidden"
+          >
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-menu"
+              :aria-label="t('nav.menu')"
+            />
+            <template #body>
+              <div class="flex h-full flex-col gap-8"><SideMenu /></div>
+            </template>
+          </USlideover>
         </div>
-        <UNavigationMenu
-          v-if="inspection?.project || inspection?.projectError"
-          orientation="vertical"
-          :items="links"
-          :aria-label="t('nav.label')"
-        />
-        <div class="mt-auto grid gap-3">
-          <UFormField :label="t('settings.language')" size="sm">
-            <USelect v-model="locale" :items="languages" class="w-full" />
-          </UFormField>
-          <UFormField :label="t('settings.theme')" size="sm">
-            <UColorModeSelect class="w-full" />
-          </UFormField>
+        <div class="hidden flex-1 flex-col gap-8 md:flex">
+          <SideMenu />
         </div>
       </aside>
       <main class="flex-1 px-5 py-8 md:px-12 md:py-12">
