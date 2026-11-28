@@ -1,8 +1,8 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { afterAll, expect, test, vi } from 'vitest'
-import { describeError, describeWithSecrets } from './describe.js'
+import { describeError, describeFileError, describeWithSecrets } from './describe.js'
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
 import { VersionConflictError } from './project-write.js'
 import { SecretsFileError } from './secrets.js'
@@ -32,6 +32,33 @@ test('file paths are relative to the project, in the details and the message', (
     details: { file: 'allgreen/plans/x.json' },
   })
   expect(JSON.stringify(all)).not.toContain(dir)
+})
+
+test('a system error names its path relative to the project, never absolute', () => {
+  const dir = join(tmpdir(), 'allgreen-project')
+  const file = join(dir, '.allgreen', 'runs', 'x', 'result.json')
+  const enoent = Object.assign(new Error(`ENOENT: no such file or directory, open '${file}'`), {
+    code: 'ENOENT',
+  })
+  expect(describeError(enoent, dir)).toMatchObject({
+    status: 404,
+    code: 'notFound',
+    message: `ENOENT: no such file or directory, open '${join('.allgreen', 'runs', 'x', 'result.json')}'`,
+  })
+  const slashed = dir.split(sep).join('/')
+  const internal = describeError(new Error(`EACCES on ${slashed}/a and on ${dir}`), dir)
+  expect(internal.message).toBe('EACCES on a and on .')
+})
+
+test('a project file error is described relative to the project', () => {
+  const dir = join(tmpdir(), 'allgreen-project')
+  const e = new ProjectFileError(join(dir, 'allgreen', 'project.json'), [
+    { path: 'x', message: 'Bad' },
+  ])
+  expect(describeFileError(e, dir)).toEqual({
+    file: 'allgreen/project.json',
+    issues: [{ path: 'x', message: 'Bad' }],
+  })
 })
 
 test('an internal error message is one line with secret values redacted', async () => {

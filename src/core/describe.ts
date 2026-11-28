@@ -1,4 +1,4 @@
-import { relative, sep } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 import { ZodError } from 'zod'
 import { PlanNotFoundError, VersionConflictError } from './project-write.js'
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
@@ -22,24 +22,48 @@ export type ErrorDescription = {
 
 const errno = (e: unknown) => (e as NodeJS.ErrnoException | undefined)?.code
 
+/** `file` relative to `dir` with `/` separators. */
+const relativeTo = (dir: string, file: string) => relative(dir, file).split(sep).join('/')
+
+/** A project file's error as front ends show it: its path relative to `dir`, and its issues. */
+export function describeFileError(
+  e: ProjectFileError,
+  dir: string,
+): { file: string; issues: ProjectFileError['issues'] } {
+  return { file: relativeTo(dir, e.file), issues: e.issues }
+}
+
+/** `message` without the project's absolute path: `<dir>/x` becomes `x`, `<dir>` alone `.` (either separator). */
+function withoutDir(message: string, dir: string): string {
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const full = resolve(dir)
+  return [...new Set([dir, full, full.split(sep).join('/')])].reduce(
+    (m, d) =>
+      m
+        .replace(new RegExp(`${esc(d)}[\\\\/]`, 'g'), '')
+        .replace(new RegExp(`${esc(d)}(?![\\w.-])`, 'g'), '.'),
+    message,
+  )
+}
+
 /**
- * Maps any thrown error to its description; never a stack. Logs nothing. File paths are relative to `dir` (with `/`)
- * when given, in the details and the message. An internal message is whole: {@link describeWithSecrets} redacts then
- * cuts it.
+ * Maps any thrown error to its description; never a stack. Logs nothing. With `dir`, no message or detail names the
+ * project's absolute path: file paths are relative to it (with `/`). An internal message is whole:
+ * {@link describeWithSecrets} redacts then cuts it.
  */
 export function describeError(e: unknown, dir?: string): ErrorDescription {
-  const rel = (file: string) =>
-    dir === undefined ? file : relative(dir, file).split(sep).join('/')
+  const rel = (file: string) => (dir === undefined ? file : relativeTo(dir, file))
   const files =
     e instanceof ProjectFileError || e instanceof VersionConflictError
       ? [e.file]
       : e instanceof ProjectLoadError
         ? e.errors.map((x) => x.file)
         : []
-  const message = files.reduce(
+  const raw = files.reduce(
     (m, f) => m.replaceAll(f, rel(f)),
     e instanceof Error ? e.message : String(e),
   )
+  const message = dir === undefined ? raw : withoutDir(raw, dir)
   const r = (status: number, code: string, details: Record<string, unknown> = {}) => ({
     status,
     code,

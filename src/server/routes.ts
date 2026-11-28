@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { devices } from '@playwright/test'
-import { describeWithSecrets } from '../core/describe.js'
+import { describeFileError, describeWithSecrets } from '../core/describe.js'
 import {
   createPlan,
   deletePlan,
@@ -12,7 +12,7 @@ import {
   secretStatus,
   setSecret,
 } from '../core/project-write.js'
-import { initProject, type ProjectFileError } from '../core/project-files.js'
+import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
 import { RUN_ID } from '../core/run.js'
 import type { runRegistry } from '../core/run-registry.js'
@@ -32,8 +32,6 @@ class HttpError extends Error {
     super(message)
   }
 }
-
-const fileError = (e: ProjectFileError) => ({ file: e.file, issues: e.issues })
 
 /**
  * Maps any thrown error to an HTTP status and a `{ error, message, ...details }` body: the server's own refusals, then
@@ -122,8 +120,10 @@ const routes: Route[] = [
       return {
         body: {
           ...i,
-          ...(i.projectError && { projectError: fileError(i.projectError) }),
-          plans: i.plans.map((p) => ('error' in p ? { ...p, error: fileError(p.error) } : p)),
+          ...(i.projectError && { projectError: describeFileError(i.projectError, dir) }),
+          plans: i.plans.map((p) =>
+            'error' in p ? { ...p, error: describeFileError(p.error, dir) } : p,
+          ),
         },
       }
     },
