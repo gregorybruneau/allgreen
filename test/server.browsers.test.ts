@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import type { BrowserTools } from '../src/core/browsers.js'
 import { projectKey, type Keyring } from '../src/core/store.js'
 import { startServer } from '../src/server/server.js'
 import { serveDemo } from './helpers/serve-demo.js'
@@ -62,7 +63,10 @@ async function demoCopy(opts: { secrets?: boolean; plans?: Record<string, unknow
 type Res = { status: number; headers: Record<string, string | string[] | undefined>; body: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- test responses are checked field by field
 
 /** Starts a server on a free port; `call` sends a raw request (no client-side URL normalisation, any Host). */
-async function serve(dir: string | { app: { dataDir: string; keyring: Keyring } }, port = 0) {
+async function serve(
+  dir: string | { app: { dataDir: string; keyring: Keyring; browsers?: BrowserTools } },
+  port = 0,
+) {
   const s = await startServer({
     ...(typeof dir === 'string' ? { dir } : dir),
     port,
@@ -500,7 +504,7 @@ test('deleting a plan drops its recording, so another plan can record', async ()
 })
 
 /** A server in app mode on a temp data folder, with a keyring in memory. */
-async function serveApp(keyring?: Keyring) {
+async function serveApp(keyring?: Keyring, browsers?: BrowserTools) {
   const dataDir = await mkdtemp(join(tmpdir(), 'allgreen-data-'))
   dirs.push(dataDir)
   const entries = new Map<string, string>()
@@ -509,7 +513,7 @@ async function serveApp(keyring?: Keyring) {
     set: async (a, v) => void entries.set(a, v),
     delete: async (a) => void entries.delete(a),
   }
-  const s = await serve({ app: { dataDir, keyring } })
+  const s = await serve({ app: { dataDir, keyring, browsers } })
   // a page that shows the project last opened through `call`, as the UI does
   let shown: string | undefined
   const call: typeof s.call = async (method, path, opts = {}) => {
@@ -728,4 +732,53 @@ test('a failing keychain on relocate or remove never echoes its message', async 
   } finally {
     errors.mockRestore()
   }
+})
+
+test('app mode: browsers go missing, installing, ready, or failed with a cause', async () => {
+  let installed = false
+  let release!: (e?: Error) => void
+  const fake: BrowserTools = {
+    status: async () => [{ name: 'Chromium', dir: '/x', installed }],
+    install: async ({ onProgress }) => {
+      onProgress({ name: 'Chromium', percent: 40 })
+      await new Promise<void>((resolve, reject) => (release = (e) => (e ? reject(e) : resolve())))
+      installed = true
+    },
+  }
+  const { call } = await serveApp(undefined, fake)
+  expect((await call('GET', '/api/app/browsers')).body).toEqual({
+    state: 'missing',
+    missing: ['Chromium'],
+  })
+  expect((await call('POST', '/api/app/browsers/install')).status).toBe(202)
+  expect((await call('POST', '/api/app/browsers/install')).body).toMatchObject({
+    error: 'installInProgress',
+  })
+  expect((await call('POST', '/api/runs', { body: { locale: 'en' } })).body).toMatchObject({
+    error: 'installInProgress',
+  })
+  expect((await call('GET', '/api/app/browsers')).body).toMatchObject({
+    state: 'installing',
+    progress: { name: 'Chromium', percent: 40 },
+  })
+  const { BrowserInstallError } = await import('../src/core/browsers.js')
+  release(new BrowserInstallError('disk', ['ENOSPC']))
+  await vi.waitFor(async () =>
+    expect((await call('GET', '/api/app/browsers')).body).toEqual({
+      state: 'failed',
+      missing: [],
+      failure: { cause: 'disk', tail: ['ENOSPC'] },
+    }),
+  )
+  await call('POST', '/api/app/browsers/install')
+  release()
+  await vi.waitFor(async () =>
+    expect((await call('GET', '/api/app/browsers')).body).toEqual({ state: 'ready', missing: [] }),
+  )
+})
+
+test('the default browsers cache is fully installed', async () => {
+  const { browserStatus } = await import('../src/core/browsers.js')
+  const status = await browserStatus()
+  expect(status.every((p) => p.installed)).toBe(true)
 })

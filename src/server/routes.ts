@@ -3,6 +3,7 @@ import { realpath } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
 import { z } from 'zod'
+import { BrowserInstallError, type BrowserTools } from '../core/browsers.js'
 import { addProject, listProjects, relocateProject, removeProject } from '../core/app-projects.js'
 import { describeFileError, describeWithSecrets } from '../core/describe.js'
 import {
@@ -131,6 +132,13 @@ export type State = {
   app?: {
     dataDir: string
     keyring: Keyring
+    browsers: BrowserTools
+    /** The browsers install: running now, its last progress, or how the last one failed. */
+    install: {
+      running: boolean
+      progress?: { name: string; percent: number }
+      failure?: { cause: string; tail: string[] }
+    }
     /** The machine `synced` is judged against (default: this one's); tests stand in another. */
     syncEnv?: SyncEnv
     context(dir: string, name?: string): Ctx
@@ -381,7 +389,40 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
   await replace(state, app.context(entry.dir, entry.name))
 }
 
+const INSTALLING = 'The browsers are being installed'
+
 const appRoutes: Route<State & { app: App }>[] = [
+  [
+    'GET',
+    /^\/api\/app\/browsers$/,
+    async ({ app }) => {
+      const { running, progress, failure } = app.install
+      if (running) return { body: { state: 'installing', missing: [], progress } }
+      if (failure) return { body: { state: 'failed', missing: [], failure } }
+      const missing = (await app.browsers.status()).filter((p) => !p.installed).map((p) => p.name)
+      return { body: { state: missing.length ? 'missing' : 'ready', missing } }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/browsers\/install$/,
+    async ({ app }) => {
+      const { install } = app
+      if (install.running) throw new HttpError(409, 'installInProgress', INSTALLING)
+      Object.assign(install, { running: true, progress: undefined, failure: undefined })
+      app.browsers
+        .install({ onProgress: (p) => (install.progress = p) })
+        .catch((e) => {
+          // a failure with no cause (the tool itself broke) still says so, without its message
+          install.failure =
+            e instanceof BrowserInstallError
+              ? { cause: e.cause, tail: e.tail }
+              : { cause: 'unknown', tail: [] }
+        })
+        .finally(() => (install.running = false))
+      return { status: 202 }
+    },
+  ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
   [
     'GET',
@@ -480,6 +521,8 @@ export async function handleApi(
   try {
     const body = () => readBody(req)
     const appRoute = app && find(appRoutes, req, pathname)
+    if (app?.install.running && req.method === 'POST' && pathname === '/api/runs')
+      throw new HttpError(409, 'installInProgress', INSTALLING)
     let reply: Reply
     if (app && appRoute) {
       store = undefined

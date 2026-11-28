@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
 import { runRegistry } from '../core/run-registry.js'
+import { browserStatus, installBrowsers, type BrowserTools } from '../core/browsers.js'
 import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
@@ -34,7 +35,7 @@ export async function startServer(
     recorder?: { headless: boolean }
   } & (
     | { dir: string; store?: ProjectStore }
-    | { app: { dataDir: string; keyring: Keyring; syncEnv?: SyncEnv } }
+    | { app: { dataDir: string; keyring: Keyring; syncEnv?: SyncEnv; browsers?: BrowserTools } }
   ),
 ): Promise<{
   url: string
@@ -52,12 +53,19 @@ export async function startServer(
   })
   let state: State
   if ('app' in opts) {
-    const { dataDir, keyring, syncEnv } = opts.app
+    const {
+      dataDir,
+      keyring,
+      syncEnv,
+      browsers = { status: browserStatus, install: installBrowsers },
+    } = opts.app
     state = {
       app: {
         dataDir,
         keyring,
         syncEnv,
+        browsers,
+        install: { running: false },
         context: (dir, name) => context(appStore(dir, dataDir, keyring), name, true),
         queue: Promise.resolve(),
       },
