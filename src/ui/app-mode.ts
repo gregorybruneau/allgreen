@@ -4,6 +4,8 @@ import { inspection, reloadProject } from './project.js'
 
 /** In the desktop app, the project open (`null`: none); `undefined` when served by the CLI or not yet known. */
 export const appState = ref<{ open: (AppOpen & { synced?: AppProject['synced'] }) | null }>()
+/** True once the browsers are known to be installed (the first-launch screen is skipped from then on). */
+export const browsersReady = ref(false)
 /** Why the interface came back to "My projects" by itself, shown there. */
 export const notice = ref('')
 

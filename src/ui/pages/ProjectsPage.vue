@@ -223,6 +223,11 @@ async function remove(ok: boolean) {
     tabindex="-1"
     data-failure
   />
+  <p class="mt-8 text-sm">
+    <RouterLink to="/browsers" class="text-muted underline">{{
+      t('projects.browsersLink')
+    }}</RouterLink>
+  </p>
   <p v-if="!projects" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="!projects.length" class="mt-8 text-muted">{{ t('projects.empty') }}</p>
   <ul

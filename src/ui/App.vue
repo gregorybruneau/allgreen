@@ -76,7 +76,7 @@ useRouter().afterEach(() => (menuOpen.value = false))
             :description="failure"
             role="alert"
           />
-          <RouterView v-else-if="route.path === '/projects'" />
+          <RouterView v-else-if="route.path === '/projects' || route.path === '/browsers'" />
           <p v-else-if="!inspection" class="text-muted">{{ t('common.loading') }}</p>
           <InitPage v-else-if="!inspection.project && !inspection.projectError" />
           <template v-else>

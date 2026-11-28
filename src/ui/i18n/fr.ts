@@ -424,8 +424,24 @@ export default {
     create: 'Créer le projet',
     created: 'Projet créé',
   },
+  browsers: {
+    title: 'Préparation des navigateurs',
+    intro: 'Allgreen télécharge Chromium, Firefox et WebKit une seule fois (environ 500\u00a0Mo).',
+    retry: 'Réessayer',
+    details: 'Détails techniques',
+    cause: {
+      network:
+        'Le téléchargement n’a pas pu joindre internet. Vérifiez la connexion, puis réessayez.',
+      disk: 'Le disque est plein. Libérez de la place, puis réessayez.',
+      permission:
+        'Allgreen ne peut pas écrire dans son propre dossier. Un antivirus le bloque peut-être.',
+      lock: 'Un téléchargement précédent est resté inachevé. Réessayez\u00a0: il sera nettoyé.',
+      unknown: 'Le téléchargement s’est arrêté. La fin de son journal est ci-dessous.',
+    },
+  },
   projects: {
     title: 'Mes projets',
+    browsersLink: 'Navigateurs',
     now: 'à l’instant',
     refused: {
       badList:

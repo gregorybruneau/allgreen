@@ -4,10 +4,12 @@ import { createApp, watchEffect } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import { captureToken, onProjectGone } from './api.js'
-import { appState, loadApp, notice, opened } from './app-mode.js'
+import { api } from './api.js'
+import { appState, browsersReady, loadApp, notice, opened } from './app-mode.js'
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
+import BrowsersPage from './pages/BrowsersPage.vue'
 import PlanEditor from './pages/PlanEditor.vue'
 import PlansPage from './pages/PlansPage.vue'
 import ProjectsPage from './pages/ProjectsPage.vue'
@@ -48,12 +50,21 @@ const router = createRouter({
     { path: '/runs', component: RunsPage },
     { path: '/runs/:id', component: RunReport, props: true },
     { path: '/projects', component: ProjectsPage },
+    { path: '/browsers', component: BrowsersPage },
   ],
 })
 // in the desktop app, "My projects" is all there is until a project is open
 router.beforeEach(async (to) => {
   await loadApp().catch(() => undefined) // App says why
-  if (appState.value?.open === null && to.path !== '/projects') return '/projects'
+  if (appState.value && !browsersReady.value && to.path !== '/browsers') {
+    // the plans cannot run without the browsers: download them first
+    const b = await api<{ state: string }>('GET', '/api/app/browsers').catch(() => undefined)
+    if (b?.state === 'ready') browsersReady.value = true
+    else if (b) return '/browsers'
+  }
+  if (!appState.value && to.path === '/browsers') return '/'
+  if (appState.value?.open === null && to.path !== '/projects' && to.path !== '/browsers')
+    return '/projects'
   if (!appState.value && to.path === '/projects') return '/' // served by the CLI: no project list
 })
 onProjectGone(() => {

@@ -408,8 +408,22 @@ export default {
     create: 'Create project',
     created: 'Project created',
   },
+  browsers: {
+    title: 'Getting the browsers ready',
+    intro: 'Allgreen downloads Chromium, Firefox and WebKit once (about 500 MB).',
+    retry: 'Try again',
+    details: 'Technical details',
+    cause: {
+      network: 'The download could not reach the internet. Check the connection, then try again.',
+      disk: 'The disk is full. Free some space, then try again.',
+      permission: 'Allgreen may not write to its own folder. An antivirus may be blocking it.',
+      lock: 'Another download was left unfinished. Try again; it will be cleared.',
+      unknown: 'The download stopped. The end of its output is below.',
+    },
+  },
   projects: {
     title: 'My projects',
+    browsersLink: 'Browsers',
     now: 'just now',
     refused: {
       badList:

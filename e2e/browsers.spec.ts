@@ -1,0 +1,80 @@
+import type { BrowserTools } from '../src/core/browsers.js'
+// the server tells the error by class: the one it was built with, from dist
+const { BrowserInstallError } = (await import(
+  new URL('../dist/core/browsers.js', import.meta.url).href
+)) as typeof import('../src/core/browsers.js')
+
+import { checkA11y, expect, test } from './fixtures.js'
+
+const gate = () => {
+  let open!: () => void
+  const promise = new Promise<void>((r) => (open = r))
+  return { promise, open }
+}
+
+/** Browsers missing until `install` has run; each install runs `steps`, then waits for `finish` (or fails). */
+function fake(steps: (() => Promise<void>)[]): { tools: BrowserTools; done: () => void } {
+  let installed = false
+  const hold = gate()
+  const attempts = [...steps]
+  return {
+    done: hold.open,
+    tools: {
+      status: async () => [{ name: 'chromium', dir: '', installed }],
+      install: async ({ onProgress }) => {
+        onProgress({ name: 'Chromium 140', percent: 40 })
+        await attempts.shift()?.()
+        installed = true
+        await hold.promise
+      },
+    },
+  }
+}
+
+const heading = (page: import('@playwright/test').Page) => page.getByRole('heading', { level: 1 })
+
+const first = fake([async () => {}])
+test.describe('first launch', () => {
+  test.use({ browsers: first.tools })
+  test('first launch installs the browsers, then shows My projects', async ({ page, desktop }) => {
+    await page.goto(desktop.url)
+    await expect(heading(page)).toHaveText('Getting the browsers ready')
+    const bar = page.getByRole('progressbar', { name: 'Chromium 140' })
+    await expect(bar).toHaveAttribute('aria-valuenow', '40')
+    await expect(page.locator('[aria-live=polite]', { hasText: 'Chromium 140' })).toBeVisible()
+    await checkA11y(page)
+    first.done()
+    await expect(heading(page)).toHaveText('My projects')
+    await expect(page.getByRole('link', { name: 'Browsers' })).toBeVisible()
+    await checkA11y(page)
+  })
+})
+
+let tries = 0
+const failing: BrowserTools = {
+  status: async () => [{ name: 'chromium', dir: '', installed: tries > 1 }],
+  install: async () => {
+    if (++tries === 1) throw new BrowserInstallError('disk', ['ENOSPC: no space left'])
+  },
+}
+test.describe('a failed install', () => {
+  test.use({ browsers: failing })
+  test('a failed install says why and can be retried', async ({ page, desktop }) => {
+    await page.goto(desktop.url)
+    await expect(page.getByText('The disk is full. Free some space, then try again.')).toBeVisible()
+    await page.getByText('Technical details').click()
+    await expect(page.getByText('ENOSPC: no space left')).toBeVisible()
+    await checkA11y(page)
+
+    await page.evaluate(() => localStorage.setItem('allgreen.locale', 'fr'))
+    await page.reload()
+    await expect(
+      page.getByText('Le disque est plein. Libérez de la place, puis réessayez.'),
+    ).toBeVisible()
+    await checkA11y(page)
+
+    await page.getByRole('button', { name: 'Réessayer' }).click()
+    await expect(heading(page)).toHaveText('Mes projets')
+    await checkA11y(page)
+  })
+})

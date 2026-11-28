@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
+import type { BrowserTools } from '../src/core/browsers.js'
 import { serveDemo } from '../test/helpers/serve-demo.js'
 
 // Ruling K: drive the built server and interface, as the installed CLI does.
@@ -24,6 +25,12 @@ type App = { dir: string; url: string; site: string; recordingPage(): Page | und
  * a Mac whose home is `home` (so `<home>/Library/CloudStorage/iCloud Drive/…` is iCloud on any system).
  * `demo(dir)` copies the demo project (pointing at the demo site) into `dir`.
  */
+/** A BrowserTools fake: all browsers installed, unless a test passes its own. */
+const INSTALLED: BrowserTools = {
+  status: async () => [{ name: 'chromium', dir: '', installed: true }],
+  install: async () => {},
+}
+
 type Desktop = {
   url: string
   token: string
@@ -52,7 +59,7 @@ async function copyDemo(dir: string, site: string, secrets = false) {
  * with `test.use({ demo: false })`; `test.use({ secrets: true })` gives the demo's secrets their values. `page` fails the test on any request off this machine and on any page error.
  */
 export const test = base.extend<
-  { demo: boolean; secrets: boolean; app: App; desktop: Desktop },
+  { demo: boolean; secrets: boolean; browsers: BrowserTools; app: App; desktop: Desktop },
   { site: Awaited<ReturnType<typeof serveDemo>> }
 >({
   site: [
@@ -65,6 +72,7 @@ export const test = base.extend<
   ],
   demo: [true, { option: true }],
   secrets: [false, { option: true }],
+  browsers: [INSTALLED, { option: true }],
   app: async ({ site, demo, secrets }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-e2e-'))
     if (demo) await copyDemo(dir, site.url, secrets)
@@ -73,7 +81,7 @@ export const test = base.extend<
     await server.close()
     await rm(dir, { recursive: true, force: true })
   },
-  desktop: async ({ site }, use) => {
+  desktop: async ({ site, browsers }, use) => {
     // a real path: the list keeps real paths, and a symlinked temp folder (macOS /var) would not match
     const home = await realpath(await mkdtemp(join(tmpdir(), 'allgreen-e2e-home-')))
     const dataDir = join(home, 'data')
@@ -88,6 +96,7 @@ export const test = base.extend<
           delete: async (a) => void entries.delete(a),
         },
         syncEnv: { home, platform: 'darwin', vars: {} },
+        browsers,
       },
       port: 0,
       uiDir: UI_DIR,
