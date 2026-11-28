@@ -491,7 +491,18 @@ async function serveApp(keyring?: Keyring) {
     set: async (a, v) => void entries.set(a, v),
     delete: async (a) => void entries.delete(a),
   }
-  return { ...(await serve({ app: { dataDir, keyring } })), dataDir }
+  const s = await serve({ app: { dataDir, keyring } })
+  // a page that shows the project last opened through `call`, as the UI does
+  let shown: string | undefined
+  const call: typeof s.call = async (method, path, opts = {}) => {
+    const app = path.startsWith('/api/app')
+    const header = !app &&
+      shown !== undefined && { 'x-allgreen-project': encodeURIComponent(shown) }
+    const r = await s.call(method, path, { ...opts, headers: { ...header, ...opts.headers } })
+    if (app && r.body && typeof r.body === 'object' && 'open' in r.body) shown = r.body.open?.dir
+    return r
+  }
+  return { ...s, call, dataDir }
 }
 
 test('app mode: add then open a project, without writing in its folder', async () => {
@@ -629,6 +640,7 @@ test('a run asked for just before a switch does not start in the closed project'
         path: '/api/runs',
         headers: {
           'x-allgreen-token': token,
+          'x-allgreen-project': encodeURIComponent(a),
           'content-type': 'application/json',
           'content-length': Buffer.byteLength(payload),
         },
@@ -655,6 +667,23 @@ test('a run asked for just before a switch does not start in the closed project'
   expect(existsSync(join(dataDir, 'projects', projectKey(a), 'runs'))).toBe(false)
 })
 
+test('a page still showing a project switched away from in another tab acts on nothing', async () => {
+  const [a, b] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
+  const { call } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: b } })
+  await call('POST', '/api/app/projects', { body: { dir: a } }) // the page shows A
+  const other = await call('POST', '/api/app/open', { body: { dir: b } }) // another tab opens B
+  expect(other.body.open.dir).toBe(b)
+  const page = (dir: string) => ({ headers: { 'x-allgreen-project': encodeURIComponent(dir) } })
+  for (const opts of [page(a), { headers: { 'x-allgreen-project': '' } }]) {
+    const r = await call('DELETE', '/api/plans/add-to-cart', opts)
+    expect(r.status).toBe(409)
+    expect(r.body.error).toBe('projectChanged')
+  }
+  expect(existsSync(join(b, 'allgreen', 'plans', 'add-to-cart.json'))).toBe(true)
+  expect((await call('GET', '/api/project', page(b))).status).toBe(200)
+})
+
 test('a failing keychain on relocate or remove never echoes its message', async () => {
   const SECRET = 'fake-keychain-value-123'
   const [a, c] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
@@ -671,11 +700,11 @@ test('a failing keychain on relocate or remove never echoes its message', async 
     await call('POST', '/api/app/projects', { body: { dir: a } })
     const moved = await call('POST', '/api/app/relocate', { body: { from: a, to: c } })
     expect(moved.status).toBe(422)
-    expect(moved.body.error).toBe('secretsUnreadable')
+    expect(moved.body.error).toBe('keychainUnavailable')
     expect((await call('GET', '/api/app')).body.open.dir).toBe(a) // rolled back, still open
     const removed = await call('POST', '/api/app/remove', { body: { dir: a, deleteData: true } })
     expect(removed.status).toBe(422)
-    expect(removed.body.error).toBe('secretsUnreadable')
+    expect(removed.body.error).toBe('keychainUnavailable')
     for (const res of [moved, removed]) expect(JSON.stringify(res.body)).not.toContain(SECRET)
     expect(JSON.stringify(errors.mock.calls)).not.toContain(SECRET)
   } finally {

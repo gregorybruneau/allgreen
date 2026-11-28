@@ -24,6 +24,7 @@ import type { SecretName } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import { decodePath, sendFile } from './static.js'
+import { FILES } from './security.js'
 
 const MAX_BODY = 1024 * 1024
 
@@ -482,6 +483,11 @@ export async function handleApi(
       const route = find(routes, req, pathname)
       if (!route) throw new HttpError(404, 'notFound', 'No such API route')
       if (!project) throw new NoProjectOpenError()
+      // app mode: a page acts only on the project it shows, which another tab may have switched away from. Run
+      // files are exempt: `<img>` cannot send the header, and they are read-only and served by the open project only
+      const shown = req.headers['x-allgreen-project']
+      if (app && shown !== encodeURIComponent(project.dir) && !FILES.test(pathname))
+        throw new HttpError(409, 'projectChanged', 'Another project is open now')
       // checked once the body is in, right before the handler acts (synchronously: a run or recording claims its
       // slot before any await), so a project switched meanwhile gets no run, recording or write it would not track
       const current = async () => {

@@ -47,6 +47,12 @@ export type AppProject = {
   lastRun?: { id: string; ok: boolean }
 }
 
+let shown: string | undefined
+/** The project this page shows (app mode): sent with each project call, so a server with another one open refuses it. */
+export function showProject(dir: string | undefined): void {
+  shown = dir
+}
+
 let gone: (() => void) | undefined
 /** `f` runs when the server answers that the project this page worked on is no longer open (app mode). */
 export function onProjectGone(f: () => void): void {
@@ -71,6 +77,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     method,
     headers: {
       'x-allgreen-token': token(),
+      ...(shown !== undefined &&
+        !path.startsWith('/api/app') && { 'x-allgreen-project': encodeURIComponent(shown) }),
       ...(body !== undefined && { 'content-type': 'application/json' }),
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),

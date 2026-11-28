@@ -12,7 +12,7 @@ const same = (a: string, b: string) => {
 }
 
 /** Run files are loaded by `<img>` and the trace viewer, which cannot send headers: they may carry `?token=`. */
-const FILES = /^\/api\/runs\/[^/]+\/files\//
+export const FILES = /^\/api\/runs\/[^/]+\/files\//
 
 /**
  * The trust boundary: `Host` must be `127.0.0.1:<port>` or `localhost:<port>` (DNS rebinding), a present `Origin`
