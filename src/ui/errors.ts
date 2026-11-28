@@ -27,7 +27,7 @@ const CODES: Record<string, string> = {
 }
 
 /** A failed call in plain, translated words with the next step; the raw text only for an unexpected error. */
-export function errorText(e: unknown, { t }: Translate): string {
+export function errorText(e: unknown, { t, te }: Translate): string {
   if (e instanceof NetworkError) return t('errors.network')
   if (e instanceof ApiError) {
     if (e.code === 'missingSecrets')
@@ -36,7 +36,10 @@ export function errorText(e: unknown, { t }: Translate): string {
       return t('errors.browsersMissing', {
         browsers: ((e.details.browsers as string[]) ?? []).join(', '),
       })
-    if (e.code === 'projectRefused') return e.message // names the folder and why, in the server's words
+    if (e.code === 'projectRefused') {
+      const key = `projects.refused.${String(e.details.reason)}`
+      return te(key) ? t(key, { path: String(e.details.path) }) : e.message
+    }
     const key = CODES[e.code]
     if (key) return t(key)
   }

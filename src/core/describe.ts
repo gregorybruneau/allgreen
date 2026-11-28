@@ -80,7 +80,8 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
   if (e instanceof RecordingInProgressError) return r(409, 'recordingInProgress')
   if (e instanceof NoRecordingError) return r(404, 'noRecording')
   if (e instanceof OffSitePathError) return r(422, 'offSitePath')
-  if (e instanceof AppProjectError) return r(422, 'projectRefused')
+  if (e instanceof AppProjectError)
+    return r(422, 'projectRefused', { reason: e.reason, path: e.path })
   if (e instanceof RecorderLaunchError)
     return {
       status: 500,

@@ -42,7 +42,7 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(item).toContainText('Demo shop')
   await expect(item).toContainText(dir)
   await expect(item).toContainText('3 plans')
-  await expect(item).toContainText('now')
+  await expect(item).toContainText('just now') // never a count of seconds, so never flaky
   // a click opens it again
   await item.getByRole('button', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
@@ -159,6 +159,34 @@ test('My projects is accessible in light and dark, in English and French', async
   await expect(page.getByRole('list', { name: 'Mes projets' })).toContainText('Dossier introuvable')
   await expect(page.getByRole('textbox', { name: 'Chemin du dossier' })).toBeVisible()
   await checkA11y(page)
+})
+
+test.describe('in French', () => {
+  test.use({ locale: 'fr-FR' })
+
+  test('a folder that is not a project is refused in French', async ({ page, desktop }) => {
+    const empty = join(desktop.home, 'Sites', 'empty')
+    await mkdir(empty, { recursive: true })
+    await page.goto(desktop.url)
+    await page.getByRole('button', { name: 'Ouvrir…' }).click()
+    await page.getByRole('textbox', { name: 'Chemin du dossier' }).fill(empty)
+    await page.getByRole('button', { name: 'Ouvrir', exact: true }).click()
+    await expect(page.getByRole('alert')).toHaveText(
+      `${empty} n’est pas un projet Allgreen\u00a0: il n’a pas de dossier allgreen avec les réglages du projet. Choisissez un autre dossier, ou créez un projet avec Nouveau.`,
+    )
+  })
+})
+
+test('with the app’s folder dialog, a refused folder is explained', async ({ page, desktop }) => {
+  const empty = join(desktop.home, 'Sites', 'empty')
+  await mkdir(empty, { recursive: true })
+  await page.addInitScript((dir) => {
+    Object.assign(window, { allgreenShell: { pickFolder: async () => dir } })
+  }, empty)
+  await page.goto(desktop.url)
+  await page.getByRole('button', { name: 'Open…' }).click()
+  await expect(page.getByRole('alert')).toContainText(`${empty} is not an Allgreen project`)
+  await expect(page.getByRole('textbox', { name: 'Folder path' })).toHaveCount(0)
 })
 
 test.describe('on a phone', () => {

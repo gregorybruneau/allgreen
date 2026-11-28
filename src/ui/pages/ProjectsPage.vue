@@ -49,7 +49,9 @@ function ago(iso: string) {
     ['hour', 3600],
     ['minute', 60],
   ]
-  const [unit, size] = units.find(([, n]) => Math.abs(s) >= n) ?? ['second', 1]
+  const found = units.find(([, n]) => Math.abs(s) >= n)
+  if (!found) return t('projects.now') // under a minute: never a count of seconds
+  const [unit, size] = found
   return new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }).format(
     Math.round(s / size),
     unit,
@@ -64,9 +66,10 @@ async function choose(mode: 'new' | 'open' | 'find', from?: AppProject) {
     const dir = await shell.pickFolder()
     if (!dir) return
     state.dir = dir
-    if (mode !== 'new') return submit(mode, from)
   }
+  // with the app's dialog, the form still shows the chosen folder and any refusal
   form.value = { mode, from }
+  if (shell && mode !== 'new') return submit()
   await nextTick()
   document.querySelector<HTMLInputElement>('main form input')?.focus()
 }

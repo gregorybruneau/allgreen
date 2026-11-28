@@ -15,7 +15,12 @@ const keychain = <T>(call: () => Promise<T>, reason: string): Promise<T> =>
 
 /** The project list refuses a change (not a project, already listed…); the message says why in plain words. */
 export class AppProjectError extends Error {
-  constructor(message: string) {
+  /** `reason`: why, for a front end to say in its own words; `path`: the file or folder refused. */
+  constructor(
+    readonly reason: 'badList' | 'notAProject' | 'notListed' | 'alreadyListed' | 'hasOwnData',
+    readonly path: string,
+    message: string,
+  ) {
     super(message)
     this.name = 'AppProjectError'
   }
@@ -56,7 +61,11 @@ async function readList(dataDir: string): Promise<AppProject[]> {
     }
   })()
   if (!Array.isArray(data?.projects))
-    throw new AppProjectError(`${listFile(dataDir)} is not a project list; fix or delete it`)
+    throw new AppProjectError(
+      'badList',
+      listFile(dataDir),
+      `${listFile(dataDir)} is not a project list; fix or delete it`,
+    )
   return (data.projects as AppProject[]).filter((p) => typeof p?.dir === 'string')
 }
 
@@ -103,7 +112,11 @@ export async function addProject(
 ): Promise<AppProject> {
   if (opts.create) await initProject(dir, opts.create)
   else if (!(await hasProject(dir)))
-    throw new AppProjectError(`${dir} is not an Allgreen project: it has no allgreen/project.json`)
+    throw new AppProjectError(
+      'notAProject',
+      dir,
+      `${dir} is not an Allgreen project: it has no allgreen/project.json`,
+    )
   const real = await realpath(dir)
   const projects = await readList(dataDir)
   const lastOpenedAt = new Date().toISOString()
@@ -123,15 +136,17 @@ export async function relocateProject(
 ): Promise<void> {
   if (!(await hasProject(newDir)))
     throw new AppProjectError(
+      'notAProject',
+      newDir,
       `${newDir} is not an Allgreen project: it has no allgreen/project.json`,
     )
   const real = await realpath(newDir)
   const [from, to] = [projectKey(oldDir), projectKey(real)]
   const projects = await readList(dataDir)
   const entry = projects.find((p) => p.dir === oldDir)
-  if (!entry) throw new AppProjectError(`${oldDir} is not in the project list`)
+  if (!entry) throw new AppProjectError('notListed', oldDir, `${oldDir} is not in the project list`)
   if (projects.some((p) => p.dir === real && p !== entry))
-    throw new AppProjectError(`${real} is already in the project list`)
+    throw new AppProjectError('alreadyListed', real, `${real} is already in the project list`)
   const [target, source] = [dataFolder(dataDir, real), dataFolder(dataDir, oldDir)]
   const secret = from === to ? undefined : await keychain(() => keyring.get(from), 'cannot be read')
   if (
@@ -142,7 +157,7 @@ export async function relocateProject(
     )) ||
       (await keychain(() => keyring.get(to), 'cannot be read')) !== undefined)
   )
-    throw new AppProjectError(`${real} already has runs or secrets of its own`)
+    throw new AppProjectError('hasOwnData', real, `${real} already has runs or secrets of its own`)
   const entries = projects.filter((p) => p !== entry)
   const moved = { ...entry, dir: real, lastOpenedAt: new Date().toISOString() }
   if (from === to) return writeList(dataDir, [...entries, moved])

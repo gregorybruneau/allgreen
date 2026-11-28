@@ -406,6 +406,17 @@ export default {
   },
   projects: {
     title: 'My projects',
+    now: 'just now',
+    refused: {
+      badList:
+        'The list of projects ({path}) cannot be read. Fix or delete that file, then try again.',
+      notAProject:
+        '{path} is not an Allgreen project: it has no allgreen folder with project settings. Choose another folder, or create a project with New.',
+      notListed: '{path} is no longer in My projects. Reload the page.',
+      alreadyListed: '{path} is already in My projects.',
+      hasOwnData:
+        '{path} already has runs or secrets of its own in Allgreen. Remove it from My projects first, or choose another folder.',
+    },
     intro: 'Each project is a folder of plans on this computer. One is open at a time.',
     new: 'New',
     open: 'Open…',

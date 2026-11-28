@@ -422,6 +422,17 @@ export default {
   },
   projects: {
     title: 'Mes projets',
+    now: 'à l’instant',
+    refused: {
+      badList:
+        'La liste des projets ({path}) ne peut pas être lue. Corrigez ou supprimez ce fichier, puis réessayez.',
+      notAProject:
+        '{path} n’est pas un projet Allgreen\u00a0: il n’a pas de dossier allgreen avec les réglages du projet. Choisissez un autre dossier, ou créez un projet avec Nouveau.',
+      notListed: '{path} n’est plus dans Mes projets. Rechargez la page.',
+      alreadyListed: '{path} est déjà dans Mes projets.',
+      hasOwnData:
+        '{path} a déjà ses propres runs ou secrets dans Allgreen. Retirez-le d’abord de Mes projets, ou choisissez un autre dossier.',
+    },
     intro:
       'Chaque projet est un dossier de plans sur cet ordinateur. Un seul est ouvert à la fois.',
     new: 'Nouveau',
