@@ -1,0 +1,103 @@
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { addProject, listProjects, relocateProject, removeProject } from './app-projects.js'
+import { projectKey, type Keyring } from './store.js'
+
+const exists = (p: string) =>
+  stat(p).then(
+    () => true,
+    () => false,
+  )
+const keyring = () => {
+  const entries = new Map<string, string>()
+  const k: Keyring = {
+    get: async (a) => entries.get(a),
+    set: async (a, v) => void entries.set(a, v),
+    delete: async (a) => void entries.delete(a),
+  }
+  return { entries, k }
+}
+
+let dataDir: string
+let base: string
+const project = async (name: string) => {
+  const dir = join(base, name)
+  await addProject(dataDir, dir, { create: { name, baseUrl: 'https://example.com' } })
+  return realpath(dir)
+}
+beforeEach(async () => {
+  base = await realpath(await mkdtemp(join(tmpdir(), 'allgreen-')))
+  dataDir = join(base, 'data')
+})
+
+/** Gives `dir` a run folder and a secret, as a project used in the app has. */
+async function use(dir: string, entries: Map<string, string>) {
+  const run = join(dataDir, 'projects', projectKey(dir), 'runs', '2026-11-28T10-00-00')
+  await mkdir(run, { recursive: true })
+  await writeFile(join(run, 'result.json'), '{}')
+  entries.set(projectKey(dir), '{"TOKEN":"abc"}')
+}
+
+describe('app projects', () => {
+  it('addProject without project.json is a readable error', async () => {
+    await expect(addProject(dataDir, base)).rejects.toThrow(/no allgreen\/project\.json/)
+  })
+  it('lists the most recent first, and marks a deleted folder missing', async () => {
+    const a = await project('a')
+    const b = await project('b')
+    await new Promise((r) => setTimeout(r, 5))
+    await addProject(dataDir, a) // opens a again: now the most recent
+    expect((await listProjects(dataDir)).map((p) => [p.dir, p.status])).toEqual([
+      [a, 'ok'],
+      [b, 'ok'],
+    ])
+    await rm(a, { recursive: true })
+    const [first, second] = await listProjects(dataDir)
+    expect([first?.status, second?.status]).toEqual(['missing', 'ok'])
+    expect(second?.planCount).toBe(1)
+    expect(
+      JSON.parse(await readFile(join(dataDir, 'projects.json'), 'utf8')).projects,
+    ).toHaveLength(2)
+  })
+  it('relocate keeps runs and secrets', async () => {
+    const { entries, k } = keyring()
+    const old = await project('old')
+    await use(old, entries)
+    const moved = join(base, 'moved')
+    await (await import('node:fs/promises')).rename(old, moved)
+    await relocateProject(dataDir, old, moved, k)
+    const real = await realpath(moved)
+    expect(
+      await exists(join(dataDir, 'projects', projectKey(real), 'runs', '2026-11-28T10-00-00')),
+    ).toBe(true)
+    expect(await exists(join(dataDir, 'projects', projectKey(old)))).toBe(false)
+    expect(entries.get(projectKey(real))).toBe('{"TOKEN":"abc"}')
+    expect(entries.has(projectKey(old))).toBe(false)
+    expect((await listProjects(dataDir)).map((p) => [p.dir, p.status])).toEqual([[real, 'ok']])
+  })
+  it('relocate refuses a folder that already has data', async () => {
+    const { entries, k } = keyring()
+    const a = await project('a')
+    const b = await project('b')
+    await use(a, entries)
+    await use(b, entries)
+    await expect(relocateProject(dataDir, a, b, k)).rejects.toThrow()
+    expect(entries.has(projectKey(a))).toBe(true)
+  })
+  it('remove keeps data unless asked', async () => {
+    const { entries, k } = keyring()
+    const a = await project('a')
+    const b = await project('b')
+    await use(a, entries)
+    await use(b, entries)
+    await removeProject(dataDir, a, { deleteData: false }, k)
+    expect(await exists(join(dataDir, 'projects', projectKey(a)))).toBe(true)
+    expect(entries.has(projectKey(a))).toBe(true)
+    await removeProject(dataDir, b, { deleteData: true }, k)
+    expect(await exists(join(dataDir, 'projects', projectKey(b)))).toBe(false)
+    expect(entries.has(projectKey(b))).toBe(false)
+    expect(await listProjects(dataDir)).toEqual([])
+  })
+})

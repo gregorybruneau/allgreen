@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { link, readFile, rm, writeFile } from 'node:fs/promises'
+import { link, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { writeFileAtomic } from './atomic.js'
@@ -27,9 +27,19 @@ export class VersionConflictError extends Error {
 }
 
 /** A plan as inspected: its slug, version and either its content or why it is invalid. */
-export type PlanEntry = { slug: string; version: string } & (
-  { plan: Plan } | { error: ProjectFileError }
-)
+export type PlanEntry =
+  | ({ slug: string; version: string } & ({ plan: Plan } | { error: ProjectFileError }))
+  | LeftoverEntry
+
+/**
+ * A file a sync service left in `plans/`, not a broken plan: `slug` is its file name without `.json` (the whole name
+ * for `notDownloaded`), `of` the plan it copies or stands for.
+ */
+export type LeftoverEntry = {
+  slug: string
+  leftover: 'conflictCopy' | 'notDownloaded'
+  of: string
+}
 
 /**
  * What `<dir>/allgreen/` holds. `project: null` without `projectError` means there is no project folder; a
@@ -67,11 +77,28 @@ function checkSlug(dir: string, slug: string): string {
   return planFile(dir, slug)
 }
 
+// iCloud " 2", Dropbox " (… conflicted copy …)", OneDrive "-COMPUTER-NAME"
+const COPY_SUFFIXES = [/ \d+$/, / \(.*conflicted copy.*\)$/, /-[A-Za-z0-9-]+$/]
+
+/** The plan `name` is a sync copy of, if `name` is not itself a valid plan name and minus a suffix is one of `slugs`. */
+function copyOf(name: string, slugs: string[]): string | undefined {
+  if (SLUG.test(name)) return undefined // a plan's own name, e.g. "checkout-2"
+  return COPY_SUFFIXES.map((re) => name.replace(re, '')).find(
+    (s) => s !== name && slugs.includes(s),
+  )
+}
+
 /** Reads the project and every plan without failing on an invalid file: each carries its own error. */
 export async function inspectProject(dir: string): Promise<ProjectInspection> {
-  const slugs = await planSlugs(dir)
+  const files = await planSlugs(dir)
+  const slugs = files.filter((s) => !copyOf(s, files))
   const plans: PlanEntry[] = []
-  for (const slug of slugs) {
+  for (const slug of files) {
+    const of = copyOf(slug, files)
+    if (of) {
+      plans.push({ slug, leftover: 'conflictCopy', of })
+      continue
+    }
     const file = planFile(dir, slug)
     const text = await readFile(file, 'utf8')
     const version = planVersion(text)
@@ -86,6 +113,12 @@ export async function inspectProject(dir: string): Promise<ProjectInspection> {
       plans.push({ slug, version, error: e })
     }
   }
+  const names = await readdir(join(root(dir), 'plans')).catch(() => [] as string[])
+  for (const n of names) {
+    const of = /^\.(.+)\.json\.icloud$/.exec(n)?.[1]
+    if (of) plans.push({ slug: n, leftover: 'notDownloaded', of })
+  }
+  plans.sort((a, b) => (a.slug < b.slug ? -1 : 1))
   const file = projectFile(dir)
   let text: string
   try {

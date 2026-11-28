@@ -97,6 +97,30 @@ describe('appStore', () => {
     expect(JSON.parse(entries.get(projectKey(dir))!)).toEqual({ PASSWORD: 'hunter2' })
     expect(existsSync(join(dir, 'allgreen', 'secrets.local.json'))).toBe(false)
   })
+  it('keeps both of two concurrent sets', async () => {
+    const { entries, keyring } = memoryKeyring()
+    const slow: Keyring = {
+      ...keyring,
+      get: async (a) => {
+        const v = entries.get(a)
+        await new Promise((r) => setTimeout(r, 5))
+        return v
+      },
+    }
+    const store = appStore('/p', '/data', slow)
+    await Promise.all([store.secrets.set('A', '1'), store.secrets.set('B', '2')])
+    expect(await store.secrets.load()).toEqual({ A: '1', B: '2' })
+  })
+  it('refuses a relative folder', () => {
+    expect(() => appStore('p', '/data', memoryKeyring().keyring)).toThrow(/absolute/)
+  })
+  it('deletes the entry when the last secret is removed', async () => {
+    const { entries, keyring } = memoryKeyring()
+    const store = appStore('/p', '/data', keyring)
+    await store.secrets.set('A', '1')
+    await store.secrets.set('A', '')
+    expect(entries.size).toBe(0)
+  })
   it('validates names and values like the file store', async () => {
     const { entries, keyring } = memoryKeyring()
     const store = appStore('/p', '/data', keyring)

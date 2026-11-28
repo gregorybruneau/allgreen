@@ -9,6 +9,7 @@ import {
   createPlan,
   deletePlan,
   inspectProject,
+  type PlanEntry,
   PlanNotFoundError,
   VersionConflictError,
   saveProject,
@@ -19,6 +20,7 @@ import {
 import { existsSync } from 'node:fs'
 import { fileStore } from './store.js'
 
+const ver = (p?: PlanEntry) => (p && 'version' in p ? p.version : undefined)
 let dir: string
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
@@ -64,6 +66,30 @@ describe('inspectProject', () => {
     await writeFile(join(dir, 'allgreen/project.json'), '{"version":1}')
     expect((await inspectProject(dir)).project).toBeNull() // fails the schema: nothing to edit
   })
+  it('sync leftovers are not broken plans', async () => {
+    const valid = await read('plans/example.json')
+    await writeFile(join(plansDir(), 'checkout.json'), valid)
+    await writeFile(join(plansDir(), 'checkout 2.json'), valid)
+    await writeFile(join(plansDir(), "checkout (Greg's conflicted copy 2026-11-28).json"), valid)
+    await writeFile(join(plansDir(), '.login.json.icloud'), 'x')
+    await writeFile(join(plansDir(), 'checkout-2.json'), valid) // a plan's own name, not a copy
+    const { plans } = await inspectProject(dir)
+    expect(plans.filter((p) => 'leftover' in p)).toEqual([
+      { slug: '.login.json.icloud', leftover: 'notDownloaded', of: 'login' },
+      {
+        slug: "checkout (Greg's conflicted copy 2026-11-28)",
+        leftover: 'conflictCopy',
+        of: 'checkout',
+      },
+      { slug: 'checkout 2', leftover: 'conflictCopy', of: 'checkout' },
+    ])
+    expect(plans.filter((p) => 'error' in p)).toEqual([])
+    expect(plans.filter((p) => 'plan' in p).map((p) => p.slug)).toEqual([
+      'checkout',
+      'checkout-2',
+      'example',
+    ])
+  })
   it('reports no project without a folder', async () => {
     const empty = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await inspectProject(empty)).toEqual({ project: null, plans: [] })
@@ -79,7 +105,7 @@ describe('plans', () => {
   })
   it('savePlan rejects a stale version', async () => {
     const { plans } = await inspectProject(dir)
-    const version = plans[0]!.version
+    const version = ver(plans[0])!
     const before = await read('plans/example.json')
     await writeFile(join(plansDir(), 'example.json'), before.replace('Home page', 'Hand edit'))
     const edited = await read('plans/example.json')
@@ -92,8 +118,8 @@ describe('plans', () => {
   it('savePlan writes valid plans and returns the new version', async () => {
     const { plans } = await inspectProject(dir)
     const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
-    const { version } = await savePlan(dir, 'example', plan, plans[0]!.version)
-    expect((await inspectProject(dir)).plans[0]!.version).toBe(version)
+    const { version } = await savePlan(dir, 'example', plan, ver(plans[0])!)
+    expect(ver((await inspectProject(dir)).plans[0])).toBe(version)
     expect(await read('plans/example.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
   })
   it('savePlan with null refuses an existing plan', async () => {
@@ -106,9 +132,7 @@ describe('plans', () => {
     const plan = { version: 1, name: 'New', steps: [{ action: 'goto', path: '/' }] }
     const { version } = await savePlan(dir, 'new-one', plan, null)
     expect(await read('plans/new-one.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
-    expect((await inspectProject(dir)).plans.find((p) => p.slug === 'new-one')?.version).toBe(
-      version,
-    )
+    expect(ver((await inspectProject(dir)).plans.find((p) => p.slug === 'new-one'))).toBe(version)
     expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
     await expect(savePlan(dir, '../x', plan, null)).rejects.toBeInstanceOf(ProjectFileError)
   })
@@ -116,7 +140,7 @@ describe('plans', () => {
     const { plans } = await inspectProject(dir)
     const before = await read('plans/example.json')
     const err = await fail(
-      savePlan(dir, 'example', { version: 1, name: 'X', steps: [] }, plans[0]!.version),
+      savePlan(dir, 'example', { version: 1, name: 'X', steps: [] }, ver(plans[0])!),
     )
     expect(err).toBeInstanceOf(ProjectFileError)
     expect(err.issues[0]?.path).toBe('steps')

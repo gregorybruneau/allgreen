@@ -4,8 +4,10 @@ import { PlanSchema } from '../../core/schema.js'
 import { jsonResult, type Tool } from '../protocol.js'
 import { errorBody, type McpContext } from './context.js'
 
-const currentVersion = async (dir: string, slug: string) =>
-  (await inspectProject(dir)).plans.find((p) => p.slug === slug)?.version
+const currentVersion = async (dir: string, slug: string) => {
+  const p = (await inspectProject(dir)).plans.find((p) => p.slug === slug)
+  return p && 'version' in p ? p.version : undefined
+}
 
 export const savePlanTool = ({ onProject }: McpContext): Tool =>
   onProject({

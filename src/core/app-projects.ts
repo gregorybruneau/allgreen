@@ -1,0 +1,162 @@
+import { mkdir, readFile, realpath, rename, rm, stat } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { writeFileAtomic } from './atomic.js'
+import { initProject } from './project-files.js'
+import { inspectProject } from './project-write.js'
+import { listRuns } from './runs-history.js'
+import { projectKey, type Keyring } from './store.js'
+import { syncedFolder } from './synced.js'
+
+/** A project the app knows: `dir` is its real path. */
+export type AppProject = { dir: string; name?: string; lastOpenedAt?: string }
+
+export type ProjectListing = AppProject & {
+  key: string
+  status: 'ok' | 'missing'
+  synced?: ReturnType<typeof syncedFolder>
+  planCount?: number
+  lastRun?: { id: string; ok: boolean }
+}
+
+const listFile = (dataDir: string) => join(dataDir, 'projects.json')
+const dataFolder = (dataDir: string, dir: string) => join(dataDir, 'projects', projectKey(dir))
+const hasProject = (dir: string) =>
+  stat(join(dir, 'allgreen', 'project.json')).then(
+    (s) => s.isFile(),
+    () => false,
+  )
+
+async function readList(dataDir: string): Promise<AppProject[]> {
+  let text: string
+  try {
+    text = await readFile(listFile(dataDir), 'utf8')
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw e
+  }
+  const data = (() => {
+    try {
+      return JSON.parse(text) as { projects?: unknown }
+    } catch {
+      return undefined
+    }
+  })()
+  if (!Array.isArray(data?.projects))
+    throw new Error(`${listFile(dataDir)} is not a project list; fix or delete it`)
+  return (data.projects as AppProject[]).filter((p) => typeof p?.dir === 'string')
+}
+
+async function writeList(dataDir: string, projects: AppProject[]): Promise<void> {
+  await mkdir(dataDir, { recursive: true })
+  await writeFileAtomic(listFile(dataDir), `${JSON.stringify({ projects }, null, 2)}\n`)
+}
+
+/** The listed projects, most recently opened first; a project whose folder is gone or unreadable is `missing`, never an error. */
+export async function listProjects(dataDir: string): Promise<ProjectListing[]> {
+  const projects = await readList(dataDir)
+  const listing = await Promise.all(
+    projects.map(async (p): Promise<ProjectListing> => {
+      const base = { ...p, key: projectKey(p.dir) }
+      if (!(await hasProject(p.dir))) return { ...base, status: 'missing' }
+      const synced = syncedFolder(p.dir)
+      const planCount = await inspectProject(p.dir).then(
+        (i) => i.plans.filter((x) => !('leftover' in x)).length,
+        () => undefined,
+      )
+      const run = await listRuns({ runsDir: join(dataFolder(dataDir, p.dir), 'runs') })
+        .then((runs) => runs.find((r) => r.ok !== undefined))
+        .catch(() => undefined)
+      return {
+        ...base,
+        status: 'ok',
+        ...(synced && { synced }),
+        ...(planCount !== undefined && { planCount }),
+        ...(run && { lastRun: { id: run.id, ok: run.ok! } }),
+      }
+    }),
+  )
+  return listing.sort((a, b) => (b.lastOpenedAt ?? '').localeCompare(a.lastOpenedAt ?? ''))
+}
+
+/**
+ * Lists `dir` (or just stamps its `lastOpenedAt` when it is listed). With `create`, makes the project first, as
+ * `allgreen init` does; without, the folder must already hold `allgreen/project.json`.
+ */
+export async function addProject(
+  dataDir: string,
+  dir: string,
+  opts: { create?: { name: string; baseUrl: string } } = {},
+): Promise<AppProject> {
+  if (opts.create) await initProject(dir, opts.create)
+  else if (!(await hasProject(dir)))
+    throw new Error(`${dir} is not an Allgreen project: it has no allgreen/project.json`)
+  const real = await realpath(dir)
+  const projects = await readList(dataDir)
+  const lastOpenedAt = new Date().toISOString()
+  const known = projects.find((p) => p.dir === real)
+  const name = opts.create?.name ?? known?.name ?? (await inspectProject(real)).project?.name
+  const entry: AppProject = { dir: real, ...(name && { name }), lastOpenedAt }
+  await writeList(dataDir, [...projects.filter((p) => p !== known), entry])
+  return entry
+}
+
+/** Moves a project's runs, sessions and secrets to `newDir`'s key and points the list at it; refuses if `newDir` already has data. */
+export async function relocateProject(
+  dataDir: string,
+  oldDir: string,
+  newDir: string,
+  keyring: Keyring,
+): Promise<void> {
+  if (!(await hasProject(newDir)))
+    throw new Error(`${newDir} is not an Allgreen project: it has no allgreen/project.json`)
+  const real = await realpath(newDir)
+  const [from, to] = [projectKey(oldDir), projectKey(real)]
+  const projects = await readList(dataDir)
+  const entry = projects.find((p) => p.dir === oldDir)
+  if (!entry) throw new Error(`${oldDir} is not in the project list`)
+  if (projects.some((p) => p.dir === real && p !== entry))
+    throw new Error(`${real} is already in the project list`)
+  const [target, source] = [dataFolder(dataDir, real), dataFolder(dataDir, oldDir)]
+  const secret = from === to ? undefined : await keyring.get(from)
+  if (
+    from !== to &&
+    ((await stat(target).then(
+      () => true,
+      () => false,
+    )) ||
+      (await keyring.get(to)) !== undefined)
+  )
+    throw new Error(`${real} already has runs or secrets of its own`)
+  if (from !== to) {
+    await mkdir(dirname(target), { recursive: true })
+    await rename(source, target).catch((e: NodeJS.ErrnoException) => {
+      if (e.code !== 'ENOENT') throw e // no runs yet
+    })
+    if (secret !== undefined) {
+      await keyring.set(to, secret)
+      await keyring.delete(from)
+    }
+  }
+  await writeList(dataDir, [
+    ...projects.filter((p) => p !== entry),
+    { ...entry, dir: real, lastOpenedAt: new Date().toISOString() },
+  ])
+}
+
+/** Takes `dir` off the list; its runs, sessions and keychain entry go too only with `deleteData`. */
+export async function removeProject(
+  dataDir: string,
+  dir: string,
+  opts: { deleteData: boolean },
+  keyring: Keyring,
+): Promise<void> {
+  const projects = await readList(dataDir)
+  await writeList(
+    dataDir,
+    projects.filter((p) => p.dir !== dir),
+  )
+  if (opts.deleteData) {
+    await rm(dataFolder(dataDir, dir), { recursive: true, force: true })
+    await keyring.delete(projectKey(dir))
+  }
+}

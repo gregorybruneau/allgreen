@@ -24,9 +24,11 @@ export const listPlans = ({ onProject }: McpContext): Tool =>
         },
         ...(i.projectError && { projectError: describeFileError(i.projectError, dir) }),
         plans: i.plans.map((p) =>
-          'error' in p
-            ? { slug: p.slug, version: p.version, error: describeFileError(p.error, dir) }
-            : { slug: p.slug, name: p.plan.name, steps: p.plan.steps.length, version: p.version },
+          'leftover' in p
+            ? p // a copy or placeholder a sync service left, not a plan
+            : 'error' in p
+              ? { slug: p.slug, version: p.version, error: describeFileError(p.error, dir) }
+              : { slug: p.slug, name: p.plan.name, steps: p.plan.steps.length, version: p.version },
         ),
         secrets: await secretStatus(store),
       })

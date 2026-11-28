@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { writeFileAtomic } from './atomic.js'
 import { ProjectFileError } from './project-files.js'
 import { SecretNameSchema, type SecretName } from './schema.js'
@@ -122,6 +122,8 @@ export function projectKey(realDir: string): string {
  * or holds an unreadable entry throws a {@link SecretsUnavailableError}.
  */
 export function appStore(dir: string, dataDir: string, keyring: Keyring): ProjectStore {
+  // a relative path would hash to a second key for the same project
+  if (!isAbsolute(dir)) throw new Error(`The project folder must be an absolute path: ${dir}`)
   const key = projectKey(dir)
   const label = 'the system keychain'
   const load = async () => {
@@ -134,6 +136,7 @@ export function appStore(dir: string, dataDir: string, keyring: Keyring): Projec
       () => new SecretsUnavailableError("holds an unreadable entry for this project's secrets"),
     )
   }
+  let queue: Promise<unknown> = Promise.resolve() // set() reads then rewrites the one entry: one at a time
   return {
     dir,
     runsDir: join(dataDir, 'projects', key, 'runs'),
@@ -142,10 +145,18 @@ export function appStore(dir: string, dataDir: string, keyring: Keyring): Projec
       load,
       async set(name, value) {
         checkSecret(name, value, label)
-        const values = withSecret(await load(), name, value)
-        await keyring.set(key, JSON.stringify(values)).catch(() => {
-          throw new SecretsUnavailableError('refused to save the secret')
+        const run = queue.then(async () => {
+          const values = withSecret(await load(), name, value)
+          const write =
+            Object.keys(values).length === 0
+              ? keyring.delete(key)
+              : keyring.set(key, JSON.stringify(values))
+          await write.catch(() => {
+            throw new SecretsUnavailableError('refused to save the secret')
+          })
         })
+        queue = run.catch(() => {})
+        return run
       },
     },
   }

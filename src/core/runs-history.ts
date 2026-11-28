@@ -15,7 +15,10 @@ export type RunSummary = {
 }
 
 /** Reads a run's `result.json`; the id must have the shape `runProject` produces, the result the current format. */
-export async function readRun(store: ProjectStore, id: string): Promise<RunResult> {
+export async function readRun(
+  store: Pick<ProjectStore, 'runsDir'>,
+  id: string,
+): Promise<RunResult> {
   if (!RUN_ID.test(id)) throw new Error(`Invalid run id: ${id}`)
   const r = JSON.parse(
     await readFile(join(store.runsDir, id, 'result.json'), 'utf8'),
@@ -26,7 +29,7 @@ export async function readRun(store: ProjectStore, id: string): Promise<RunResul
 }
 
 /** Past runs, most recent first. */
-export async function listRuns(store: ProjectStore): Promise<RunSummary[]> {
+export async function listRuns(store: Pick<ProjectStore, 'runsDir'>): Promise<RunSummary[]> {
   const names = await readdir(store.runsDir).catch((e: NodeJS.ErrnoException) => {
     if (e.code === 'ENOENT') return [] as string[]
     throw e
