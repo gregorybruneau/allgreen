@@ -2,8 +2,8 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
 import { createRecorder } from '../core/recorder.js'
-import { describeWithSecrets, handleApi, type Recording } from './routes.js'
-import { runRegistry } from './runs.js'
+import { runRegistry } from '../core/run-registry.js'
+import { describeHttp, handleApi, type Recording } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
 
@@ -19,7 +19,7 @@ const listen = (server: Server, port: number) =>
 /**
  * Serves the JSON API over the project in `dir` and the built UI in `uiDir`, on 127.0.0.1 only. Port 4747 by default,
  * any free port if taken. `url` carries the session token the UI needs. `recorder.headless` hides the recording
- * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser.
+ * browser; `recordingPage()` is its page (tests drive it). `close()` also closes that browser and stops a run in progress.
  */
 export async function startServer(opts: {
   dir: string
@@ -35,7 +35,7 @@ export async function startServer(opts: {
   const token = newToken()
   const recorder = createRecorder(opts.recorder)
   const recording: Recording = { recorder }
-  const runs = runRegistry(opts.dir, async (e) => (await describeWithSecrets(opts.dir, e)).body)
+  const runs = runRegistry(opts.dir, async (e) => (await describeHttp(opts.dir, e)).body)
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
@@ -73,6 +73,7 @@ export async function startServer(opts: {
     token,
     recordingPage: () => recorder.page(),
     close: async () => {
+      runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
       await recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))

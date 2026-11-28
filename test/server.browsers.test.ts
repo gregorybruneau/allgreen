@@ -183,6 +183,16 @@ test('falls back to a free port', async () => {
   }
 })
 
+test('GET /api/project names a broken file relative to the project', async () => {
+  const dir = await demoCopy()
+  await writeFile(join(dir, 'allgreen', 'plans', 'broken.json'), '{')
+  const { call } = await serve(dir)
+  const { body } = await call('GET', '/api/project')
+  expect(body.plans.find((p: { slug: string }) => p.slug === 'broken').error.file).toBe(
+    'allgreen/plans/broken.json',
+  )
+})
+
 test('API round trip: project, plans, secrets, devices', async () => {
   const { call } = await serve(await demoCopy())
   const project = await call('GET', '/api/project')
@@ -215,7 +225,7 @@ test('API round trip: project, plans, secrets, devices', async () => {
   })
   expect(invalid.status).toBe(422)
   expect(invalid.body).toMatchObject({ error: 'invalid', issues: expect.any(Array) })
-  expect(invalid.body.file).toContain('my-plan.json')
+  expect(invalid.body.file).toBe('allgreen/plans/my-plan.json')
   expect((await call('DELETE', '/api/plans/my-plan')).status).toBe(204)
   expect((await call('GET', '/api/plans/my-plan')).status).toBe(404)
   expect((await call('DELETE', '/api/plans/my-plan')).body.error).toBe('notFound')

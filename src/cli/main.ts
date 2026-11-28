@@ -9,6 +9,7 @@ import { exportProject } from '../core/export.js'
 import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
+import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
 import { describeError, formatRun } from './format.js'
@@ -99,10 +100,31 @@ program
     })
     console.log(`Allgreen is running at ${server.url}\nPress Ctrl-C to stop it.`)
     if (o.open) openBrowser(server.url)
-    const stop = () => void server.close().finally(() => process.exit(0))
-    process.once('SIGINT', stop)
-    process.once('SIGTERM', stop)
+    let stopping = false
+    const stop = () => {
+      if (stopping) return
+      stopping = true
+      void server.close().finally(() => process.exit(0))
+    }
+    // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
   })
+
+program
+  .command('mcp')
+  .description('serve the project to an AI assistant over MCP (stdio)')
+  .option(
+    '--project <dir>',
+    'project folder the assistant may use (repeatable; default: the current folder)',
+    (v: string, all: string[]) => [...all, v],
+    [] as string[],
+  )
+  // stdout carries JSON-RPC only: help goes to stderr
+  .configureOutput({
+    writeOut: (t) => process.stderr.write(t),
+    writeErr: (t) => process.stderr.write(t),
+  })
+  .action((o: { project: string[] }) => startMcp({ projects: o.project }))
 
 program
   .command('demo')
@@ -124,8 +146,8 @@ program
       )
       process.exit(code)
     }
-    process.on('SIGINT', () => void stop(0))
-    process.on('SIGTERM', () => void stop(0))
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
+      process.on(signal, () => void stop(0))
     try {
       site = await serveDemoSite()
       const copy = join(root, 'allgreen')

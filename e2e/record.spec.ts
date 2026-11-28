@@ -7,6 +7,8 @@ const NB = ' '
 const PASSWORD = 'allgreen-demo'
 const step = (page: Page, n: number) => page.getByRole('group', { name: `Step ${n}`, exact: true })
 const panel = (page: Page) => page.getByRole('region', { name: /^(Recording|Création en cours)$/ })
+// launching the recording browser is the slow part, longest on Windows
+const LAUNCH = { timeout: 30_000 }
 const readPlan = async (dir: string, slug: string) =>
   JSON.parse(await readFile(join(dir, 'allgreen', 'plans', `${slug}.json`), 'utf8'))
 
@@ -22,7 +24,7 @@ async function newPlan(page: Page, url: string, name: string): Promise<string> {
 /** Starts a recording from the editor; resolves to the page the session drives. */
 async function record(page: Page, app: { recordingPage(): Page | undefined }): Promise<Page> {
   await page.getByRole('button', { name: 'Record in browser' }).click()
-  await expect(panel(page).getByRole('button', { name: 'Finish' })).toBeVisible()
+  await expect(panel(page).getByRole('button', { name: 'Finish' })).toBeVisible(LAUNCH)
   const session = app.recordingPage()
   if (!session) throw new Error('no recording page')
   return session
@@ -82,10 +84,11 @@ test('recorded password never reaches the page or the plan', async ({ page, app 
 test('double click is reported, not lost', async ({ page, app }) => {
   await newPlan(page, app.url, 'Twice')
   const session = await record(page, app)
-  await session.getByRole('link', { name: 'Shop' }).dblclick()
+  // not a link: its first click would navigate, and the second could land on the next page before it is recorded
+  await session.getByRole('heading', { name: 'Demo shop' }).dblclick()
   const skipped = panel(page).getByRole('list', { name: 'Not added' })
   await expect(skipped).toContainText('Double click')
-  await expect(skipped).toContainText('“Shop”')
+  await expect(skipped).toContainText('“Demo shop”')
   await panel(page).getByRole('button', { name: 'Finish' }).click()
   await expect(skipped).toContainText('Double click') // kept until the panel is closed
   await panel(page).getByRole('button', { name: 'Close' }).click()
@@ -111,7 +114,7 @@ test('the recording panel speaks plain French and is accessible', async ({ page,
   await page.getByRole('option', { name: 'Français' }).click()
   await page.getByRole('button', { name: 'Créer en cliquant' }).click()
   const p = panel(page)
-  await expect(p.getByRole('button', { name: 'Terminer' })).toBeVisible()
+  await expect(p.getByRole('button', { name: 'Terminer' })).toBeVisible(LAUNCH)
   await expect(p).toContainText(
     'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
   )

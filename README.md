@@ -43,13 +43,50 @@ A plan is a JSON file in `allgreen/plans/`, for example:
 
 In the plan editor, "Record in browser" (French: « Créer en cliquant ») opens a Chromium window on your site, at the page where the plan last went. Each click, typed text, choice in a list, ticked box or key press becomes a step, listed live in the editor; "Finish" (or closing the window) adds them to the open plan, unsaved, for you to review. If the project has a login plan, the window starts signed in with the session of the last run that saved one.
 
-Limits: Chromium only, at the Desktop size. It records actions, not checks: add the checks in the editor afterwards. An action it cannot turn into a step (a double click, another tab, another site, an element with no visible name) is listed with the reason, never dropped silently. Text typed in a password field is stored as a secret (on the Secrets page) and the plan only references it as `{{NAME}}`. One recording at a time.
+Limits: Chromium only, at the Desktop size. It records actions, not checks: add the checks in the editor afterwards. An action it cannot turn into a step (a double click, another tab, another site, an element with no visible name) is listed with the reason. One gap: right after a page loads, Playwright re-attaches its recorder asynchronously, so a very fast action in that moment (such as the second click of a double click on a link) may be missed without being listed. Text typed in a password field is stored as a secret (on the Secrets page) and the plan only references it as `{{NAME}}`. One recording at a time.
 
 ## Secrets
 
 Secret values live in `allgreen/secrets.local.json`, which is git-ignored and created by `init`. Plans reference them as `{{NAME}}`. Exported tests read `ALLGREEN_<NAME>` environment variables instead.
 
 Reports (`result.json`) and terminal output never contain secret values. Other files under `.allgreen/` (git-ignored) may hold them in clear: Playwright traces and failure screenshots, `error-context.md` files, the saved login sessions in `auth/*.json`, and Playwright's raw report if a run is interrupted. Do not share `.allgreen/`. Captures (screenshot steps) and failure videos show what the page displays, like the trace: a password field shows dots, but a secret typed into an ordinary field is readable.
+
+## Use it from your AI assistant
+
+`allgreen mcp` lets an AI assistant (Claude Code, Claude Desktop or any MCP client) write your plans, run them and read the report, screenshots included. Your assistant writes and runs the plans; the plans, not the assistant, decide what passed.
+
+In Claude Code, run this in your project folder (the one that holds `allgreen/`):
+
+```sh
+claude mcp add --transport stdio allgreen -- npx -y allgreen mcp
+```
+
+On native Windows (not WSL), Claude Code needs `cmd /c` to start `npx`: `claude mcp add --transport stdio allgreen -- cmd /c npx -y allgreen mcp`.
+
+To share it with your team, the equivalent `.mcp.json` at the project root:
+
+```json
+{ "mcpServers": { "allgreen": { "command": "npx", "args": ["-y", "allgreen", "mcp"] } } }
+```
+
+Claude Desktop does not start servers in your project folder: name it in `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`, Linux `~/.config/Claude/`):
+
+```json
+{
+  "mcpServers": {
+    "allgreen": {
+      "command": "npx",
+      "args": ["-y", "allgreen", "mcp", "--project", "/absolute/path/to/your/project"]
+    }
+  }
+}
+```
+
+`--project` can be repeated; without it, the only project is the current folder. The assistant cannot touch any other folder.
+
+Tools: `list_projects`, `list_plans` (plans, and secret names with whether they are set), `read_plan`, `save_plan` (refused if the plan changed since the assistant read it), `run_plans` (in the background, one run at a time), `get_run`, `list_runs`, `get_image` (a screenshot of a run). The assistant never sees or sets a secret value: you set secrets in the editor. Videos and traces are given as paths for you to open.
+
+Limit: a screenshot shows what the page displays, so the assistant sees it too. A password field shows dots, but a secret typed into an ordinary field is readable in a capture.
 
 ## Development
 

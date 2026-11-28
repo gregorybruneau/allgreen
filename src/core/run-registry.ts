@@ -1,8 +1,15 @@
-import type { Locale } from '../core/phrases.js'
-import { newRunId, prepareRun, runProject, runStartedAt, type RunResult } from '../core/run.js'
-import { listRuns, readRun, type RunSummary } from '../core/runs-history.js'
+import type { Locale } from './phrases.js'
+import {
+  newRunId,
+  prepareRun,
+  RunAbortedError,
+  runProject,
+  runStartedAt,
+  type RunResult,
+} from './run.js'
+import { listRuns, readRun, type RunSummary } from './runs-history.js'
 
-/** A run is already going on this server. */
+/** A run is already going in this registry. */
 export class RunInProgressError extends Error {
   constructor(public readonly runId: string) {
     super(`Run ${runId} is still in progress`)
@@ -10,16 +17,17 @@ export class RunInProgressError extends Error {
   }
 }
 
-/** What `GET /api/runs/:id` reports. */
+/** What {@link runRegistry}'s `status` reports. */
 export type RunStatus =
   | { status: 'running' }
   | { status: 'failedToStart'; error: unknown }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
 
-/** The server's runs: at most one at a time, in the background; start failures are kept for the server's lifetime. */
+/** A front end's runs: at most one at a time, in the background; start failures are kept for the registry's lifetime. */
 export function runRegistry(dir: string, describe: (e: unknown) => Promise<unknown>) {
   let running: string | undefined
+  let abort: AbortController | undefined
   const failed = new Map<string, unknown>()
   return {
     /** Checks the project and secrets (throwing like `runProject`), then starts the run and returns its id. */
@@ -27,16 +35,23 @@ export function runRegistry(dir: string, describe: (e: unknown) => Promise<unkno
       if (running) throw new RunInProgressError(running)
       const id = newRunId()
       running = id // claimed before the first await: two concurrent starts cannot both pass
+      const controller = (abort = new AbortController())
       try {
         await prepareRun(dir, opts.plans)
       } catch (e) {
-        running = undefined
+        running = abort = undefined
         throw e
       }
-      runProject(dir, { ...opts, id })
-        .catch(async (e: unknown) => void failed.set(id, await describe(e)))
-        .finally(() => (running = undefined))
+      runProject(dir, { ...opts, id, signal: controller.signal })
+        .catch(async (e: unknown) => {
+          if (!(e instanceof RunAbortedError)) failed.set(id, await describe(e)) // aborted: listed as interrupted
+        })
+        .finally(() => (running = abort = undefined))
       return id
+    },
+    /** Stops the current run, if any: it ends `interrupted`. */
+    abort(): void {
+      abort?.abort()
     },
     /** Past runs, most recent first, the current one marked `running`. */
     async list(): Promise<
