@@ -42,8 +42,9 @@ export async function startServer(
   recordingPage(): Page | undefined
   close(): Promise<void>
 }> {
-  const context = (store: ProjectStore, name?: string): Ctx => ({
+  const context = (store: ProjectStore, name?: string, app?: true): Ctx => ({
     dir: store.dir,
+    ...(app && { app }),
     ...(name && { name }),
     store,
     runs: runRegistry(store, async (e) => (await describeHttp(store, e)).body),
@@ -57,7 +58,7 @@ export async function startServer(
         dataDir,
         keyring,
         syncEnv,
-        context: (dir, name) => context(appStore(dir, dataDir, keyring), name),
+        context: (dir, name) => context(appStore(dir, dataDir, keyring), name, true),
         queue: Promise.resolve(),
       },
     }

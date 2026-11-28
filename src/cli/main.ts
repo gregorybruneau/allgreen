@@ -111,6 +111,7 @@ function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>, stdin = 
   // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
   if (stdin) {
+    // the desktop shell must keep stdin piped open: a closed stdin stops the app at once
     process.stdin.on('end', stop).on('close', stop)
     process.stdin.resume()
   }

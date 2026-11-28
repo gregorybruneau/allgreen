@@ -296,6 +296,24 @@ test('init creates a project in an empty folder', async () => {
   expect((await call('POST', '/api/project/init', { body })).body.error).toBe('exists')
 })
 
+test('init writes a secrets file outside the app, none in app mode', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(dir)
+  const body = { name: 'Shop', baseUrl: 'http://localhost:9' }
+  await (await serve(dir)).call('POST', '/api/project/init', { body })
+  expect(existsSync(join(dir, 'allgreen', 'secrets.local.json'))).toBe(true)
+
+  const { call } = await serveApp()
+  const created = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(created)
+  await call('POST', '/api/app/projects', { body: { dir: created, create: body } })
+  await rm(join(created, 'allgreen'), { recursive: true }) // project.json lost: the page offers to create it again
+  expect((await call('POST', '/api/project/init', { body })).status).toBe(204)
+  expect(existsSync(join(created, 'allgreen', 'project.json'))).toBe(true)
+  expect(existsSync(join(created, 'allgreen', 'secrets.local.json'))).toBe(false)
+  expect(existsSync(join(created, 'allgreen', '.gitignore'))).toBe(false)
+})
+
 test('run errors are typed', async () => {
   const missing = await serve(await demoCopy({ secrets: false }))
   const r = await missing.call('POST', '/api/runs', { body: { locale: 'en' } })

@@ -113,6 +113,8 @@ export type Recording = {
 export type Ctx = {
   /** Set once another project replaced this one: a request that arrived before must not act on it. */
   closed?: boolean
+  /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
+  app?: true
   dir: string
   name?: string
   store: ProjectStore
@@ -174,9 +176,13 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/project\/init$/,
-    async ({ dir }, _, body) => {
+    async ({ dir, app }, _, body) => {
       const b = await body()
-      await initProject(dir, { name: str(b, 'name'), baseUrl: str(b, 'baseUrl') })
+      await initProject(dir, {
+        name: str(b, 'name'),
+        baseUrl: str(b, 'baseUrl'),
+        ...(app && { secretsFile: false }),
+      })
       return { status: 204 }
     },
   ],
