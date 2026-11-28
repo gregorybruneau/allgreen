@@ -1,4 +1,5 @@
 import { readFile, realpath } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { describeFileError, describeWithSecrets, withoutDir } from '../core/describe.js'
@@ -258,7 +259,13 @@ export function mcpTools(projects: McpProject[]): Tool[] {
                 message: failureText(c.failure, 'en'),
                 // the "details below" of an unexpected error: raw is already redacted of secret values
                 ...(c.failure.code === 'unknown' && {
-                  detail: withoutDir(c.failure.raw, dir).split('\n').slice(0, 5).join('\n'),
+                  detail: withoutDir(c.failure.raw, dir)
+                    .split(homedir())
+                    .join('~')
+                    .split('\n')
+                    .slice(0, 5)
+                    .join('\n')
+                    .slice(0, 1000),
                 }),
                 screenshot: c.failure.screenshot,
                 video: c.failure.video,

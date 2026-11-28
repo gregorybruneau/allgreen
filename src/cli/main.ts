@@ -100,7 +100,12 @@ program
     })
     console.log(`Allgreen is running at ${server.url}\nPress Ctrl-C to stop it.`)
     if (o.open) openBrowser(server.url)
-    const stop = () => void server.close().finally(() => process.exit(0))
+    let stopping = false
+    const stop = () => {
+      if (stopping) return
+      stopping = true
+      void server.close().finally(() => process.exit(0))
+    }
     // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
   })

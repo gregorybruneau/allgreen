@@ -184,6 +184,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
           await context.addInitScript(FOCUS_SCRIPT)
           let mainPage = ''
           let lastCounted = false
+          // shortcut: an action made while Playwright re-attaches its recorder after a navigation is not recorded, upgrade: install the recorder before the page's first input
           await startRecording(context, (kind, _page, action) => {
             if (action.name === 'openPage' && !mainPage) mainPage = action.pageGuid
             const c = convertAction(action, { baseUrl: project.baseUrl, mainPage })

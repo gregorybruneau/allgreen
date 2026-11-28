@@ -10,7 +10,7 @@ import {
   unlink,
   writeFile,
 } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeEach, expect, test } from 'vitest'
@@ -263,6 +263,15 @@ test('get_run gives the first lines of an unexpected error, without the project 
     cells: [{ failure: { detail: 'Error: boom in x.js\n2\n3\n4\n5' } }],
   })
   expect(JSON.stringify(body)).not.toContain(dir)
+  result.cells[0]!.failure!.raw = `at ${join(homedir(), '.cache', 'ms-playwright')}\n${'x'.repeat(2000)}`
+  await writeFile(file, JSON.stringify(result))
+  const { body: capped } = await call('get_run', { runId: RUN })
+  const detail = (capped as { cells: { failure: { detail: string } }[] }).cells[0]!.failure.detail
+  expect(detail).toHaveLength(1000)
+  expect(detail.startsWith(`at ${join('~', '.cache', 'ms-playwright')}`.replace(/\\/g, '/'))).toBe(
+    true,
+  )
+  expect(detail).not.toContain(homedir())
 })
 
 test('get_run refuses an unknown run like a malformed id, naming no file', async () => {
