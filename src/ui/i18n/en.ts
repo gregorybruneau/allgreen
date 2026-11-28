@@ -34,6 +34,8 @@ export default {
     invalid: 'Some values are not valid.',
     secretsUnreadable:
       'The secrets file of this project cannot be read: it was probably edited by hand. Ask a developer to fix it, or delete it and enter the secrets again on the Secrets page.',
+    keychainUnavailable:
+      'Allgreen cannot reach this computer’s keychain. Unlock it or allow Allgreen to use it, then try again.',
     recordingInProgress:
       'A recording is already in progress, maybe in another tab. Finish it there, then try again.',
     noRecording: 'This recording has already ended. Reload the page.',

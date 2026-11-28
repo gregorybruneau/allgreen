@@ -39,6 +39,8 @@ export default {
     invalid: 'Certaines valeurs ne sont pas valides.',
     secretsUnreadable:
       'Le fichier des secrets de ce projet est illisible\u00a0: il a sans doute été modifié à la main. Demandez à un développeur de le corriger, ou supprimez-le et saisissez à nouveau les secrets sur la page Secrets.',
+    keychainUnavailable:
+      'Allgreen n’arrive pas à accéder au trousseau de cet ordinateur. Déverrouillez-le ou autorisez Allgreen à l’utiliser, puis réessayez.',
     recordingInProgress:
       'Une création en cliquant est déjà en cours, peut-être dans un autre onglet. Terminez-la, puis réessayez.',
     noRecording: 'Cette création en cliquant est déjà terminée. Rechargez la page.',

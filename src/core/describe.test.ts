@@ -6,7 +6,7 @@ import { describeError, describeFileError, describeWithSecrets } from './describ
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
 import { VersionConflictError } from './project-write.js'
 import { SecretsFileError } from './secrets.js'
-import { fileStore } from './store.js'
+import { fileStore, SecretsUnavailableError } from './store.js'
 
 const dirs: string[] = []
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))))
@@ -146,6 +146,12 @@ test('an unreadable secrets file is typed and names no path', async () => {
     message: 'The secrets file cannot be read',
     details: {},
   })
+})
+
+test('an unreachable keychain is its own code, not an unreadable file', () => {
+  expect(describeError(new SecretsUnavailableError('cannot be read')).code).toBe(
+    'keychainUnavailable',
+  )
 })
 
 test('recorder errors are mapped', async () => {

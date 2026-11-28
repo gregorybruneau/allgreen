@@ -36,6 +36,16 @@ describe('errorText', () => {
     },
   )
 
+  it.each(['en', 'fr'] as const)(
+    'tells to unlock the keychain, never to delete a file (%s)',
+    (locale) => {
+      const message = errorText(err('keychainUnavailable'), i18n(locale))
+      expect(message).not.toContain('raw server text')
+      expect(message).toMatch(/keychain|trousseau/)
+      expect(message).not.toMatch(/fichier|file|supprim|delete/i)
+    },
+  )
+
   it('names the secrets that have no value', () => {
     expect(errorText(err('missingSecrets', { names: ['A', 'B_2'] }), i18n('en'))).toContain(
       'A, B_2',

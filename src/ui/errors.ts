@@ -18,6 +18,7 @@ const CODES: Record<string, string> = {
   conflict: 'conflict.text',
   invalid: 'errors.invalid',
   secretsUnreadable: 'errors.secretsUnreadable',
+  keychainUnavailable: 'errors.keychainUnavailable',
   recordingInProgress: 'errors.recordingInProgress',
   noRecording: 'errors.noRecording',
   recorderFailedToStart: 'errors.recorderFailedToStart',
