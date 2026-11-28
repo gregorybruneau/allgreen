@@ -36,7 +36,7 @@ export async function startMcp(opts: {
   const close = async () => {
     if (closing) return
     closing = true
-    for (const p of projects) p.runs.abort()
+    for (const p of projects) void p.runs.abort()
     // the run ends once Playwright's tree is killed: exiting before would leave the browsers behind
     while (
       (await Promise.all(projects.map((p) => p.runs.list())))

@@ -6,6 +6,7 @@ import { describeError, describeFileError, describeWithSecrets } from './describ
 import { ProjectFileError, ProjectLoadError } from './project-files.js'
 import { VersionConflictError } from './project-write.js'
 import { SecretsFileError } from './secrets.js'
+import { fileStore, SecretsUnavailableError } from './store.js'
 
 const dirs: string[] = []
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))))
@@ -66,7 +67,10 @@ test('an internal error message is one line with secret values redacted', async 
   dirs.push(dir)
   await mkdir(join(dir, 'allgreen'))
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"hunter2-secret"}')
-  const r = await describeWithSecrets(dir, new Error('failed with hunter2-secret\n    at stack'))
+  const r = await describeWithSecrets(
+    fileStore(dir),
+    new Error('failed with hunter2-secret\n    at stack'),
+  )
   expect(r.status).toBe(500)
   expect(r.code).toBe('internal')
   expect(r.message).not.toContain('hunter2-secret')
@@ -78,13 +82,13 @@ test('an internal error gets a generic message when secrets cannot be read', asy
   dirs.push(dir)
   await mkdir(join(dir, 'allgreen'))
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), 'not json')
-  const r = await describeWithSecrets(dir, new Error('boom with maybe-a-secret'))
+  const r = await describeWithSecrets(fileStore(dir), new Error('boom with maybe-a-secret'))
   expect(r).toEqual({ status: 500, code: 'internal', message: 'Internal error', details: {} })
 })
 
 test('EEXIST is answered as exists, not conflict', async () => {
   const e = Object.assign(new Error('mkdir'), { code: 'EEXIST' })
-  expect(await describeWithSecrets('/nonexistent', e)).toMatchObject({
+  expect(await describeWithSecrets(fileStore('/nonexistent'), e)).toMatchObject({
     status: 409,
     code: 'exists',
   })
@@ -97,8 +101,8 @@ test('the log of an internal error carries only the redacted line, never the raw
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"hunter2-secret"}')
   const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
   try {
-    await describeWithSecrets(dir, new Error('first line\nsecond hunter2-secret'))
-    await describeWithSecrets(dir, new Error('typed hunter2-secret'))
+    await describeWithSecrets(fileStore(dir), new Error('first line\nsecond hunter2-secret'))
+    await describeWithSecrets(fileStore(dir), new Error('typed hunter2-secret'))
     const logged = spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n')
     expect(logged).toContain('typed')
     expect(logged).not.toContain('hunter2-secret')
@@ -111,7 +115,7 @@ test('the log of an internal error carries only the redacted line, never the raw
 test('a missing secrets file does not degrade the message', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'allgreen-describe-'))
   dirs.push(dir)
-  const r = await describeWithSecrets(dir, new Error('plain failure'))
+  const r = await describeWithSecrets(fileStore(dir), new Error('plain failure'))
   expect(r.message).toBe('plain failure')
 })
 
@@ -122,7 +126,7 @@ test('no fragment of a multi-line secret reaches the message or the log', async 
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"hunter2\\nsecret"}')
   const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
   try {
-    const r = await describeWithSecrets(dir, new Error('failed with hunter2\nsecret'))
+    const r = await describeWithSecrets(fileStore(dir), new Error('failed with hunter2\nsecret'))
     const logged = spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n')
     expect(r.message).not.toContain('hunter2')
     expect(logged).not.toContain('hunter2')
@@ -133,7 +137,7 @@ test('no fragment of a multi-line secret reaches the message or the log', async 
 
 test('an unreadable secrets file is typed and names no path', async () => {
   const r = await describeWithSecrets(
-    '/x',
+    fileStore('/x'),
     new SecretsFileError('/x/allgreen/secrets.local.json', 'is not valid JSON'),
   )
   expect(r).toEqual({
@@ -142,6 +146,12 @@ test('an unreadable secrets file is typed and names no path', async () => {
     message: 'The secrets file cannot be read',
     details: {},
   })
+})
+
+test('an unreachable keychain is its own code, not an unreadable file', () => {
+  expect(describeError(new SecretsUnavailableError('cannot be read')).code).toBe(
+    'keychainUnavailable',
+  )
 })
 
 test('recorder errors are mapped', async () => {

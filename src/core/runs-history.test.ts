@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { newRunId, RUN_ID } from './run.js'
 import type { RunResult } from './results.js'
 import { listRuns, readRun, runFiles } from './runs-history.js'
+import { fileStore } from './store.js'
 
 describe('runs history', () => {
   it('lists runs most recent first, marking one without a result as interrupted', async () => {
@@ -27,20 +28,20 @@ describe('runs history', () => {
         summary,
       }),
     )
-    const list = await listRuns(dir)
+    const list = await listRuns(fileStore(dir))
     expect(list.map((r) => [r.id, r.status])).toEqual([
       [cut, 'interrupted'],
       [done, 'done'],
     ])
     expect(list[1]).toMatchObject({ ok: true, summary })
-    expect((await readRun(dir, done)).projectName).toBe('S')
+    expect((await readRun(fileStore(dir), done)).projectName).toBe('S')
   })
   it('treats a truncated result as interrupted', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     const id = '2026-01-01T10-00-00-000Z'
     await mkdir(join(dir, '.allgreen/runs', id), { recursive: true })
     await writeFile(join(dir, '.allgreen/runs', id, 'result.json'), '{"version":1,')
-    expect((await listRuns(dir)).map((r) => r.status)).toEqual(['interrupted'])
+    expect((await listRuns(fileStore(dir))).map((r) => r.status)).toEqual(['interrupted'])
   })
   it('treats an old-format or broken result as interrupted, and readRun rejects it', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
@@ -54,14 +55,16 @@ describe('runs history', () => {
       const id = `2026-01-0${i + 1}T10-00-00-000Z`
       await mkdir(join(dir, '.allgreen/runs', id), { recursive: true })
       await writeFile(join(dir, '.allgreen/runs', id, 'result.json'), JSON.stringify(shape))
-      await expect(readRun(dir, id), id).rejects.toThrow()
+      await expect(readRun(fileStore(dir), id), id).rejects.toThrow()
     }
-    expect((await listRuns(dir)).map((r) => r.status)).toEqual(shapes.map(() => 'interrupted'))
+    expect((await listRuns(fileStore(dir))).map((r) => r.status)).toEqual(
+      shapes.map(() => 'interrupted'),
+    )
   })
   it('returns nothing without a runs folder and rejects unsafe ids', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
-    expect(await listRuns(dir)).toEqual([])
-    await expect(readRun(dir, '../x')).rejects.toThrow('Invalid run id')
+    expect(await listRuns(fileStore(dir))).toEqual([])
+    await expect(readRun(fileStore(dir), '../x')).rejects.toThrow('Invalid run id')
   })
   it('runFiles lists the failure files and captures a result links to', () => {
     const base = { browser: 'chromium', device: 'Desktop', durationMs: 1 } as const

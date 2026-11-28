@@ -13,7 +13,7 @@ export const readPlan = ({ onProject }: McpContext): Tool =>
     annotations: { readOnlyHint: true },
     run: async ({ dir }, { slug }) => {
       const entry = (await inspectProject(dir)).plans.find((p) => p.slug === slug)
-      if (!entry) throw new PlanNotFoundError([slug])
+      if (!entry || 'leftover' in entry) throw new PlanNotFoundError([slug])
       if ('error' in entry) throw entry.error
       return jsonResult({
         plan: entry.plan,

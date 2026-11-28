@@ -14,6 +14,7 @@ const empty = await vi.hoisted(async () => {
   return dir
 })
 const { createRecorder } = await import('../src/core/recorder.js')
+const { fileStore } = await import('../src/core/store.js')
 const { BrowsersMissingError } = await import('../src/core/results.js')
 
 const dirs = [empty]
@@ -27,7 +28,7 @@ test('a missing Chromium is a typed error and frees the session', async () => {
     filter: (src) => !src.endsWith('secrets.local.json'),
   })
   const recorder = createRecorder({ headless: true })
-  const err = await recorder.start(dir, { path: '/' }).catch((e: unknown) => e)
+  const err = await recorder.start(fileStore(dir), { path: '/' }).catch((e: unknown) => e)
   expect(err).toBeInstanceOf(BrowsersMissingError)
   expect((err as InstanceType<typeof BrowsersMissingError>).browsers).toEqual(['chromium'])
   expect(recorder.view()).toBeNull()

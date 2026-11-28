@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,11 +20,39 @@ const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost'])
 type App = { dir: string; url: string; site: string; recordingPage(): Page | undefined }
 
 /**
+ * The desktop app's server: no project open, its list in `dataDir`, secrets in memory, folders judged synced as on
+ * a Mac whose home is `home` (so `<home>/Library/CloudStorage/iCloud Drive/…` is iCloud on any system).
+ * `demo(dir)` copies the demo project (pointing at the demo site) into `dir`.
+ */
+type Desktop = {
+  url: string
+  token: string
+  home: string
+  dataDir: string
+  demo(dir: string): Promise<string>
+}
+
+/** Copies the demo project into `dir`, pointing at `site`; `secrets` gives its secrets their values. */
+async function copyDemo(dir: string, site: string, secrets = false) {
+  // a git-ignored local file must not leak in
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: site }
+  await writeFile(file, JSON.stringify(project, null, 2))
+  if (secrets)
+    await cp(join(DEMO, 'secrets.example.json'), join(dir, 'allgreen', 'secrets.local.json'))
+  return dir
+}
+
+/**
  * `app`: an Allgreen server (its recording browser without a window, its page from `recordingPage()`) on a temp copy of the demo project (pointing at the demo site), or on an empty folder
  * with `test.use({ demo: false })`; `test.use({ secrets: true })` gives the demo's secrets their values. `page` fails the test on any request off this machine and on any page error.
  */
 export const test = base.extend<
-  { demo: boolean; secrets: boolean; app: App },
+  { demo: boolean; secrets: boolean; app: App; desktop: Desktop },
   { site: Awaited<ReturnType<typeof serveDemo>> }
 >({
   site: [
@@ -39,22 +67,39 @@ export const test = base.extend<
   secrets: [false, { option: true }],
   app: async ({ site, demo, secrets }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-e2e-'))
-    if (demo) {
-      // a git-ignored local file must not leak in
-      await cp(DEMO, join(dir, 'allgreen'), {
-        recursive: true,
-        filter: (src) => !src.endsWith('secrets.local.json'),
-      })
-      const file = join(dir, 'allgreen', 'project.json')
-      const project = { ...JSON.parse(await readFile(file, 'utf8')), baseUrl: site.url }
-      await writeFile(file, JSON.stringify(project, null, 2))
-      if (secrets)
-        await cp(join(DEMO, 'secrets.example.json'), join(dir, 'allgreen', 'secrets.local.json'))
-    }
+    if (demo) await copyDemo(dir, site.url, secrets)
     const server = await startServer({ dir, port: 0, uiDir: UI_DIR, recorder: { headless: true } })
     await use({ dir, url: server.url, site: site.url, recordingPage: server.recordingPage })
     await server.close()
     await rm(dir, { recursive: true, force: true })
+  },
+  desktop: async ({ site }, use) => {
+    // a real path: the list keeps real paths, and a symlinked temp folder (macOS /var) would not match
+    const home = await realpath(await mkdtemp(join(tmpdir(), 'allgreen-e2e-home-')))
+    const dataDir = join(home, 'data')
+    await mkdir(dataDir)
+    const entries = new Map<string, string>()
+    const server = await startServer({
+      app: {
+        dataDir,
+        keyring: {
+          get: async (a) => entries.get(a),
+          set: async (a, v) => void entries.set(a, v),
+          delete: async (a) => void entries.delete(a),
+        },
+        syncEnv: { home, platform: 'darwin', vars: {} },
+      },
+      port: 0,
+      uiDir: UI_DIR,
+      recorder: { headless: true },
+    })
+    const demo = async (dir: string) => {
+      await mkdir(dir, { recursive: true })
+      return copyDemo(dir, site.url)
+    }
+    await use({ url: server.url, token: server.token, home, dataDir, demo })
+    await server.close()
+    await rm(home, { recursive: true, force: true })
   },
   page: async ({ page }, use) => {
     const offline: string[] = []

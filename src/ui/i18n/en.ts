@@ -8,6 +8,7 @@ export default {
     runs: 'Runs',
     project: 'Project',
     secrets: 'Secrets',
+    projects: 'My projects',
   },
   settings: { language: 'Language', theme: 'Theme' },
   common: {
@@ -33,6 +34,8 @@ export default {
     invalid: 'Some values are not valid.',
     secretsUnreadable:
       'The secrets file of this project cannot be read: it was probably edited by hand. Ask a developer to fix it, or delete it and enter the secrets again on the Secrets page.',
+    keychainUnavailable:
+      'Allgreen cannot reach this computer’s keychain. Unlock it or allow Allgreen to use it, then try again.',
     recordingInProgress:
       'A recording is already in progress, maybe in another tab. Finish it there, then try again.',
     noRecording: 'This recording has already ended. Reload the page.',
@@ -147,6 +150,9 @@ export default {
     empty: 'No plans yet. Create the first one below.',
     steps: '{n} steps',
     oneStep: '1 step',
+    conflictCopy:
+      "Conflict copy of “{of}” — open it to compare, then delete the one you don't want",
+    notDownloaded: 'Not downloaded yet from iCloud',
     login: 'Sign-in',
     loginHelp: 'Runs first, so the other plans start signed in.',
     broken: 'To fix',
@@ -373,12 +379,16 @@ export default {
       passwordSecret:
         'Use capital letters, digits and underscores, starting with a letter (for example SITE_PASSWORD).',
       loginPlan: 'Choose an existing plan.',
+      dir: 'Enter the full path of the folder, such as /Users/you/Sites/shop or C:\\Sites\\shop.',
+      to: 'Enter the full path of the folder, such as /Users/you/Sites/shop or C:\\Sites\\shop.',
     },
   },
   secrets: {
     title: 'Secrets',
     intro:
       'Passwords and other private values your plans use. They stay in a file on this computer that Allgreen never sends anywhere, and are never shown again once saved. The traces of failed runs can contain them.',
+    introApp:
+      'Passwords and other private values your plans use. They stay on this computer, Allgreen never sends them anywhere, and they are never shown again once saved. The traces of failed runs can contain them.',
     empty: 'No secrets yet. A secret appears here as soon as a plan or the project uses one.',
     isSet: 'Value saved',
     unset: 'No value yet',
@@ -397,5 +407,56 @@ export default {
       'This folder has no Allgreen project yet. Name it and give the address of the site to test: a first plan that checks the home page is added for you.',
     create: 'Create project',
     created: 'Project created',
+  },
+  projects: {
+    title: 'My projects',
+    now: 'just now',
+    refused: {
+      badList:
+        'The list of projects ({path}) cannot be read. Fix or delete that file, then try again.',
+      notAProject:
+        '{path} is not an Allgreen project: it has no allgreen folder with project settings. Choose another folder, or create a project with New.',
+      notListed: '{path} is no longer in My projects. Reload the page.',
+      alreadyListed: '{path} is already in My projects.',
+      hasOwnData:
+        '{path} already has runs or secrets of its own in Allgreen. Remove it from My projects first, or choose another folder.',
+    },
+    intro: 'Each project is a folder of plans on this computer. One is open at a time.',
+    new: 'New',
+    open: 'Open…',
+    alreadyAProject: 'This folder already has an Allgreen project. Choose Open… to open it.',
+    empty: 'No projects yet. Create one, or open a folder where Allgreen was already used.',
+    newTitle: 'New project',
+    openTitle: 'Open a project',
+    findTitle: 'Where is “{name}” now?',
+    path: 'Folder path',
+    pathHelp: 'The full path of the folder, starting with / (or a drive letter on Windows).',
+    newSubmit: 'Create',
+    openSubmit: 'Open',
+    findSubmit: 'Use this folder',
+    cancel: 'Cancel',
+    plans: '{n} plans',
+    onePlan: '1 plan',
+    green: 'Last run: all green',
+    red: 'Last run: not all green',
+    missing: 'Folder not found',
+    find: 'Find it…',
+    remove: 'Remove',
+    removeTitle: 'Remove “{name}”?',
+    removeText: 'It leaves My projects; its folder and plans stay where they are.',
+    deleteData: 'Also delete its runs, sign-in sessions and secrets',
+    confirmRemove: 'Remove',
+    removed: 'Project removed',
+    gone: 'This project is no longer open, maybe because another one was opened meanwhile. Choose it again below.',
+    synced:
+      'This folder is synced by {service}. Your plans are safe there; Allgreen keeps runs and secrets on this computer only. If two computers edit the same plan, you may see conflict copies.',
+    maybeSynced:
+      'This folder may be synced by iCloud. Your plans are safe there; Allgreen keeps runs and secrets on this computer only. If two computers edit the same plan, you may see conflict copies.',
+  },
+  leave: {
+    title: 'A run is in progress',
+    text: 'Stop it to go to My projects, or wait here until it ends.',
+    stop: 'Stop the run',
+    wait: 'Wait',
   },
 }

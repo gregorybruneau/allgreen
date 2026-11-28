@@ -25,7 +25,38 @@ export type ProjectInspection = {
   project: Project | null
   projectError?: FileIssues
   projectVersion?: string
-  plans: ({ slug: string; version: string } & ({ plan: Plan } | { error: FileIssues }))[]
+  plans: (
+    | ({ slug: string; version: string } & ({ plan: Plan } | { error: FileIssues }))
+    // a copy or placeholder a sync service left in plans/, not a plan
+    | { slug: string; leftover: 'conflictCopy' | 'notDownloaded'; of: string }
+  )[]
+}
+
+/** The project open in the app (`GET /api/app` and every `/api/app/…` change answer `{ open }`). */
+export type AppOpen = { dir: string; name?: string }
+
+/** One entry of `GET /api/app/projects`, most recently opened first. */
+export type AppProject = {
+  dir: string
+  name?: string
+  lastOpenedAt?: string
+  key: string
+  status: 'ok' | 'missing'
+  synced?: 'iCloud' | 'OneDrive' | 'Dropbox' | 'Google Drive' | 'maybe iCloud'
+  planCount?: number
+  lastRun?: { id: string; ok: boolean }
+}
+
+let shown: string | undefined
+/** The project this page shows (app mode): sent with each project call, so a server with another one open refuses it. */
+export function showProject(dir: string | undefined): void {
+  shown = dir
+}
+
+let gone: (() => void) | undefined
+/** `f` runs when the server answers that the project this page worked on is no longer open (app mode). */
+export function onProjectGone(f: () => void): void {
+  gone = f
 }
 
 /** Moves the session token from the address (`?token=`, first load) to `sessionStorage`. Call before the router starts. */
@@ -46,6 +77,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     method,
     headers: {
       'x-allgreen-token': token(),
+      ...(shown !== undefined &&
+        !path.startsWith('/api/app') && { 'x-allgreen-project': encodeURIComponent(shown) }),
       ...(body !== undefined && { 'content-type': 'application/json' }),
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
@@ -61,6 +94,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   }
   if (res.ok) return data as T
   const { error, message, ...details } = (data ?? {}) as Record<string, unknown>
+  if (error === 'noProjectOpen' || error === 'projectChanged') gone?.()
   throw new ApiError(
     res.status,
     typeof error === 'string' ? error : 'internal',

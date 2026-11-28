@@ -119,7 +119,10 @@ test('the recording panel speaks plain French and is accessible', async ({ page,
     'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
   )
   const session = app.recordingPage()
-  await session?.getByRole('link', { name: 'Shop' }).dblclick()
+  // a heading, not a link: a link's first click navigates and the second could land before the recorder re-attaches
+  await session?.getByRole('heading', { name: 'Demo shop' }).dblclick()
+  await expect(p).toContainText(`«${NB}Demo shop${NB}»`)
+  await session?.getByRole('link', { name: 'Shop' }).click() // the step the finish reports
   await expect(p).toContainText(`«${NB}Shop${NB}»`)
   await checkA11y(page)
   const text = await p.innerText()

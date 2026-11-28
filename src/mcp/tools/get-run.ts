@@ -1,4 +1,5 @@
 import { homedir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { z } from 'zod'
 import { withoutDir } from '../../core/describe.js'
 import { failureText } from '../../core/failures.js'
@@ -15,7 +16,7 @@ export const getRun = ({ onProject }: McpContext): Tool =>
       'runDir in the project: open captures with get_image; videos and traces are for the user to open.',
     input: z.object({ runId: runIdArg }),
     annotations: { readOnlyHint: true },
-    run: async ({ dir, runs }, { runId: id }) => {
+    run: async ({ dir, store, runs }, { runId: id }) => {
       const noRun = notFound('No such run: use a runId from run_plans or list_runs')
       if (!RUN_ID.test(id)) return noRun
       const s = await runs.status(id).catch((e: unknown) => {
@@ -36,7 +37,7 @@ export const getRun = ({ onProject }: McpContext): Tool =>
         summary: s.summary,
         startedAt: s.startedAt,
         finishedAt: s.finishedAt,
-        runDir: `.allgreen/runs/${id}`,
+        runDir: relative(dir, join(store.runsDir, id)).split(sep).join('/'),
         cells: s.cells.map((c) => ({
           plan: c.plan,
           browser: c.browser,

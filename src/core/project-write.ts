@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { link, readFile, rm, writeFile } from 'node:fs/promises'
+import { link, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { writeFileAtomic } from './atomic.js'
 import {
+  copyOf,
   parseData,
   parseText,
   PlanNotFoundError,
@@ -12,15 +13,9 @@ import {
   ProjectFileError,
   SLUG,
 } from './project-files.js'
-import {
-  PlanSchema,
-  ProjectSchema,
-  SecretNameSchema,
-  type Plan,
-  type Project,
-  type SecretName,
-} from './schema.js'
-import { CONTROL_CHAR, loadSecrets, secretRefs } from './secrets.js'
+import { PlanSchema, ProjectSchema, type Plan, type Project, type SecretName } from './schema.js'
+import { secretRefs } from './secrets.js'
+import type { ProjectStore } from './store.js'
 
 export { PlanNotFoundError }
 
@@ -33,9 +28,19 @@ export class VersionConflictError extends Error {
 }
 
 /** A plan as inspected: its slug, version and either its content or why it is invalid. */
-export type PlanEntry = { slug: string; version: string } & (
-  { plan: Plan } | { error: ProjectFileError }
-)
+export type PlanEntry =
+  | ({ slug: string; version: string } & ({ plan: Plan } | { error: ProjectFileError }))
+  | LeftoverEntry
+
+/**
+ * A file a sync service left in `plans/`, not a broken plan: `slug` is its file name without `.json` (the whole name
+ * for `notDownloaded`), `of` the plan it copies or stands for.
+ */
+export type LeftoverEntry = {
+  slug: string
+  leftover: 'conflictCopy' | 'notDownloaded'
+  of: string
+}
 
 /**
  * What `<dir>/allgreen/` holds. `project: null` without `projectError` means there is no project folder; a
@@ -75,9 +80,15 @@ function checkSlug(dir: string, slug: string): string {
 
 /** Reads the project and every plan without failing on an invalid file: each carries its own error. */
 export async function inspectProject(dir: string): Promise<ProjectInspection> {
-  const slugs = await planSlugs(dir)
+  const files = await planSlugs(dir)
+  const slugs = files.filter((s) => !copyOf(s, files))
   const plans: PlanEntry[] = []
-  for (const slug of slugs) {
+  for (const slug of files) {
+    const of = copyOf(slug, files)
+    if (of) {
+      plans.push({ slug, leftover: 'conflictCopy', of })
+      continue
+    }
     const file = planFile(dir, slug)
     const text = await readFile(file, 'utf8')
     const version = planVersion(text)
@@ -92,6 +103,12 @@ export async function inspectProject(dir: string): Promise<ProjectInspection> {
       plans.push({ slug, version, error: e })
     }
   }
+  const names = await readdir(join(root(dir), 'plans')).catch(() => [] as string[])
+  for (const n of names) {
+    const of = /^\.(.+)\.json\.icloud$/.exec(n)?.[1]
+    if (of) plans.push({ slug: n, leftover: 'notDownloaded', of })
+  }
+  plans.sort((a, b) => (a.slug < b.slug ? -1 : 1))
   const file = projectFile(dir)
   let text: string
   try {
@@ -227,15 +244,23 @@ export async function saveProject(
 ): Promise<{ version: string }> {
   const file = projectFile(dir)
   const parsed = parseData(file, project, ProjectSchema)
-  const errors = projectIssues(file, parsed, await planSlugs(dir))
+  const files = await planSlugs(dir)
+  // a sync copy ("checkout 2") is not a plan the login can point at
+  const errors = projectIssues(
+    file,
+    parsed,
+    files.filter((s) => !copyOf(s, files)),
+  )
   if (errors.length) throw merge(file, errors)
   return writeVersioned(file, json(parsed), expectedVersion)
 }
 
-/** Every secret name referenced by the valid plans or present in the file, and whether it has a value; never the values. */
-export async function secretStatus(dir: string): Promise<{ name: SecretName; set: boolean }[]> {
-  const { project, plans } = await inspectProject(dir)
-  const values = await loadSecrets(dir)
+/** Every secret name referenced by the valid plans or present in the store, and whether it has a value; never the values. */
+export async function secretStatus(
+  store: ProjectStore,
+): Promise<{ name: SecretName; set: boolean }[]> {
+  const { project, plans } = await inspectProject(store.dir)
+  const values = await store.secrets.load()
   const refs = project
     ? secretRefs(
         project,
@@ -246,18 +271,7 @@ export async function secretStatus(dir: string): Promise<{ name: SecretName; set
   return names.map((name) => ({ name, set: Object.hasOwn(values, name) }))
 }
 
-/** Stores a secret value (one line, no control character) in `secrets.local.json`; an empty value removes it. */
-export async function setSecret(dir: string, name: SecretName, value: string): Promise<void> {
-  SecretNameSchema.parse(name)
-  if (typeof value !== 'string') throw new TypeError('A secret value must be a string')
-  const file = join(root(dir), 'secrets.local.json')
-  // Node echoes a refused env value (a NUL byte) in an escaped, truncated form no redaction can match
-  if (CONTROL_CHAR.test(value))
-    throw new ProjectFileError(file, [
-      { path: 'value', message: 'A secret is one line, without control characters' },
-    ])
-  const values = await loadSecrets(dir)
-  if (value === '') delete values[name]
-  else values[name] = value
-  await writeFileAtomic(file, json(values), 0o600)
+/** Stores a secret value (one line, no control character) in the project's store; an empty value removes it. */
+export function setSecret(store: ProjectStore, name: SecretName, value: string): Promise<void> {
+  return store.secrets.set(name, value)
 }

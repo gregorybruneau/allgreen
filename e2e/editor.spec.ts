@@ -23,6 +23,18 @@ async function open(page: Page, url: string, name: string) {
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
 }
 
+test('sync leftovers in plans/ do not break the plans page', async ({ page, app }) => {
+  await writeFile(planFile(app.dir, 'checkout 2'), await readFile(planFile(app.dir, 'checkout')))
+  await writeFile(join(app.dir, 'allgreen', 'plans', '.login.json.icloud'), 'x')
+  await page.goto(app.url)
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Place an order', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Project', exact: true }).first().click()
+  await page.getByRole('combobox', { name: 'Sign-in plan' }).first().click()
+  await expect(page.getByRole('option', { name: 'checkout 2' })).toHaveCount(0)
+  await expect(page.getByRole('option', { name: 'Place an order' })).toBeVisible()
+})
+
 test('a plan written without code is saved, reloaded and read back in English and French', async ({
   page,
   app,

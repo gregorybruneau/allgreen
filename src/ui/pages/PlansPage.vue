@@ -25,7 +25,13 @@ const asking = ref(false)
 const newInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
-const plans = computed(() => inspection.value?.plans ?? [])
+const plans = computed(() =>
+  (inspection.value?.plans ?? []).flatMap((p) => ('leftover' in p ? [] : [p])),
+)
+// what a sync service left in plans/: explained, neither a plan nor deletable here
+const leftovers = computed(() =>
+  (inspection.value?.plans ?? []).flatMap((p) => ('leftover' in p ? [p] : [])),
+)
 const loginPlan = computed(() => inspection.value?.project?.loginPlan)
 
 async function create() {
@@ -84,7 +90,7 @@ async function remove(ok: boolean) {
     tabindex="-1"
     data-failure
   />
-  <p v-if="!plans.length" class="mt-8 text-muted">{{ t('plans.empty') }}</p>
+  <p v-if="!plans.length && !leftovers.length" class="mt-8 text-muted">{{ t('plans.empty') }}</p>
   <ul v-else class="mt-8 divide-y divide-default rounded-lg border border-default">
     <li
       v-for="p in plans"
@@ -139,6 +145,14 @@ async function remove(ok: boolean) {
           ((doomed = { slug: p.slug, name: 'plan' in p ? p.plan.name : p.slug }), (asking = true))
         "
       />
+    </li>
+    <li v-for="l in leftovers" :key="l.slug" class="grid gap-1 p-4">
+      <span class="font-medium break-all">{{ l.leftover === 'conflictCopy' ? l.slug : l.of }}</span>
+      <span class="text-sm text-muted">{{
+        l.leftover === 'conflictCopy'
+          ? t('plans.conflictCopy', { of: l.of })
+          : t('plans.notDownloaded')
+      }}</span>
     </li>
   </ul>
   <form

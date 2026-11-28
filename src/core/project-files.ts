@@ -94,6 +94,19 @@ export async function planSlugs(dir: string): Promise<string[]> {
     .sort()
 }
 
+// iCloud " 2", Dropbox " (… conflicted copy …)"; OneDrive "-COMPUTER-NAME" is tried at each hyphen below
+const COPY_SUFFIXES = [/ \d+$/, / \(.*conflicted copy.*\)$/]
+
+/** The plan `name` is a sync copy of, if `name` is not itself a valid plan name and minus a suffix is one of `slugs`. */
+export function copyOf(name: string, slugs: string[]): string | undefined {
+  if (SLUG.test(name)) return undefined // a plan's own name, e.g. "checkout-2"
+  const cuts = COPY_SUFFIXES.map((re) => name.replace(re, ''))
+  // the plan's name may hold hyphens too ("add-to-cart-GREGPC"): cut at each one, from the right
+  for (let i = name.lastIndexOf('-'); i > 0; i = name.lastIndexOf('-', i - 1))
+    if (/^-[A-Za-z0-9-]+$/.test(name.slice(i))) cuts.push(name.slice(0, i))
+  return cuts.find((s) => s !== name && slugs.includes(s))
+}
+
 /** Cross-file checks on a valid project: the login plan exists and device names are known. */
 export function projectIssues(file: string, project: Project, slugs: string[]): ProjectFileError[] {
   const errors: ProjectFileError[] = []
@@ -126,7 +139,8 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   }
 
   const project = await collect(join(root, 'project.json'), ProjectSchema)
-  const slugs = await planSlugs(dir)
+  const files = await planSlugs(dir)
+  const slugs = files.filter((s) => !copyOf(s, files)) // sync copies are not plans; inspectProject shows them
   const plans: LoadedProject['plans'] = []
   for (const slug of slugs) {
     const file = join(root, 'plans', `${slug}.json`)

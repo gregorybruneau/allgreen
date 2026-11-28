@@ -10,6 +10,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { listRuns } from '../src/core/runs-history.js'
 import { alive, descendants } from './helpers/processes.js'
 import { serveDemo } from './helpers/serve-demo.js'
+import { fileStore } from '../src/core/store.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CLI = join(ROOT, 'dist', 'cli', 'main.js')
@@ -205,7 +206,7 @@ test('closing stdin stops a running run', async () => {
   while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)
     await new Promise((r) => setTimeout(r, 100))
   expect(tree.filter((p) => alive(p.pid))).toEqual([])
-  expect(await listRuns(dir)).toContainEqual(
+  expect(await listRuns(fileStore(dir))).toContainEqual(
     expect.objectContaining({ id: runId, status: 'interrupted' }),
   )
 })

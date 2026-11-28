@@ -10,14 +10,18 @@ import type { Locale } from './phrases.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
-import { loadSecrets, missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
+import { missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
+import type { ProjectStore } from './store.js'
 
 export { BrowsersMissingError, type Cell, type CellStatus, type RunResult } from './results.js'
 
-/** Plans reference secrets that `allgreen/secrets.local.json` does not define. */
+/** Plans reference secrets that the project's secret store (named by `where`) does not define. */
 export class MissingSecretsError extends Error {
-  constructor(public readonly names: string[]) {
-    super(`Missing secrets in allgreen/secrets.local.json: ${names.join(', ')}`)
+  constructor(
+    public readonly names: string[],
+    where: string,
+  ) {
+    super(`Missing secrets in ${where}: ${names.join(', ')}`)
     this.name = 'MissingSecretsError'
   }
 }
@@ -91,12 +95,12 @@ export function newRunId(): string {
 
 /** What {@link runProject} checks before running anything: valid project, known plans, defined secrets; throws like it. */
 export async function prepareRun(
-  dir: string,
+  store: ProjectStore,
   wanted?: string[],
 ): Promise<{ project: Project; plans: LoadedProject['plans']; secrets: Record<string, string> }> {
-  const loaded = await loadProject(dir)
+  const loaded = await loadProject(store.dir)
   const plans = selectPlans(loaded, wanted)
-  const secrets = await loadSecrets(dir)
+  const secrets = await store.secrets.load()
   const missing = missingSecrets(
     secretRefs(
       loaded.project,
@@ -104,27 +108,27 @@ export async function prepareRun(
     ),
     secrets,
   )
-  if (missing.length) throw new MissingSecretsError(missing)
+  if (missing.length) throw new MissingSecretsError(missing, store.secretsLabel)
   return { project: loaded.project, plans, secrets }
 }
 
 /**
  * Runs the project's plans (all, or `opts.plans` plus the login plan) on its browser x device matrix,
- * writes `<dir>/.allgreen/runs/<id>/result.json` and returns it. Aborting `opts.signal` kills Playwright and its
+ * writes `<store.runsDir>/<id>/result.json` and returns it. Aborting `opts.signal` kills Playwright and its
  * browsers and rejects with {@link RunAbortedError}, without a `result.json`: the run lists as interrupted.
  */
 export async function runProject(
-  projectDir: string,
+  store: ProjectStore,
   opts: { plans?: string[]; locale?: Locale; id?: string; signal?: AbortSignal } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
-  const { project, plans, secrets } = await prepareRun(projectDir, opts.plans)
-  // Playwright reports spec files by real path: a symlinked dir (macOS /var -> /private/var) would leave every cell notRun
-  const dir = await realpath(projectDir)
+  const { project, plans, secrets } = await prepareRun(store, opts.plans)
 
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)
-  const runDir = join(dir, '.allgreen', 'runs', id)
+  await mkdir(join(store.runsDir, id), { recursive: true })
+  // Playwright reports spec files by real path: a symlinked dir (macOS /var -> /private/var) would leave every cell notRun
+  const runDir = await realpath(join(store.runsDir, id))
   const generated = join(runDir, 'generated')
   const reportFile = join(runDir, 'report.json')
   const { importFrom, cli } = playwrightPaths()

@@ -9,6 +9,7 @@ import {
   createPlan,
   deletePlan,
   inspectProject,
+  type PlanEntry,
   PlanNotFoundError,
   VersionConflictError,
   saveProject,
@@ -17,7 +18,10 @@ import {
   setSecret,
 } from './project-write.js'
 import { existsSync } from 'node:fs'
+import { prepareRun } from './run.js'
+import { fileStore } from './store.js'
 
+const ver = (p?: PlanEntry) => (p && 'version' in p ? p.version : undefined)
 let dir: string
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
@@ -63,6 +67,52 @@ describe('inspectProject', () => {
     await writeFile(join(dir, 'allgreen/project.json'), '{"version":1}')
     expect((await inspectProject(dir)).project).toBeNull() // fails the schema: nothing to edit
   })
+  it('sync leftovers are not broken plans', async () => {
+    const valid = await read('plans/example.json')
+    await writeFile(join(plansDir(), 'checkout.json'), valid)
+    await writeFile(join(plansDir(), 'checkout 2.json'), valid)
+    await writeFile(join(plansDir(), "checkout (Greg's conflicted copy 2026-11-28).json"), valid)
+    await writeFile(join(plansDir(), '.login.json.icloud'), 'x')
+    await writeFile(join(plansDir(), 'checkout-2.json'), valid) // a plan's own name, not a copy
+    await writeFile(join(plansDir(), 'checkout-GREGPC.json'), valid) // OneDrive
+    await writeFile(join(plansDir(), 'add-to-cart.json'), valid)
+    await writeFile(join(plansDir(), 'add-to-cart-GREG-PC.json'), valid) // OneDrive, hyphens on both sides
+    const { plans } = await inspectProject(dir)
+    expect(plans.filter((p) => 'leftover' in p)).toEqual([
+      { slug: '.login.json.icloud', leftover: 'notDownloaded', of: 'login' },
+      { slug: 'add-to-cart-GREG-PC', leftover: 'conflictCopy', of: 'add-to-cart' },
+      {
+        slug: "checkout (Greg's conflicted copy 2026-11-28)",
+        leftover: 'conflictCopy',
+        of: 'checkout',
+      },
+      { slug: 'checkout 2', leftover: 'conflictCopy', of: 'checkout' },
+      { slug: 'checkout-GREGPC', leftover: 'conflictCopy', of: 'checkout' },
+    ])
+    expect(plans.filter((p) => 'error' in p)).toEqual([])
+    expect(plans.filter((p) => 'plan' in p).map((p) => p.slug)).toEqual([
+      'add-to-cart',
+      'checkout',
+      'checkout-2',
+      'example',
+    ])
+  })
+  it('a run ignores sync leftovers', async () => {
+    const valid = await read('plans/example.json')
+    await writeFile(join(plansDir(), 'checkout.json'), valid)
+    await writeFile(join(plansDir(), 'checkout 2.json'), valid)
+    await writeFile(join(plansDir(), 'checkout-GREGPC.json'), valid)
+    await writeFile(join(plansDir(), '.checkout.json.icloud'), 'x')
+    const { plans } = await prepareRun(fileStore(dir))
+    expect(plans.map((p) => p.slug)).toEqual(['checkout', 'example'])
+  })
+  it('saveProject refuses a sync copy as the login plan', async () => {
+    await writeFile(join(plansDir(), 'example 2.json'), await read('plans/example.json'))
+    const { project, projectVersion } = await inspectProject(dir)
+    await expect(
+      saveProject(dir, { ...project, loginPlan: 'example 2' }, projectVersion!),
+    ).rejects.toMatchObject({ issues: [{ path: 'loginPlan' }] })
+  })
   it('reports no project without a folder', async () => {
     const empty = await mkdtemp(join(tmpdir(), 'allgreen-'))
     expect(await inspectProject(empty)).toEqual({ project: null, plans: [] })
@@ -78,7 +128,7 @@ describe('plans', () => {
   })
   it('savePlan rejects a stale version', async () => {
     const { plans } = await inspectProject(dir)
-    const version = plans[0]!.version
+    const version = ver(plans[0])!
     const before = await read('plans/example.json')
     await writeFile(join(plansDir(), 'example.json'), before.replace('Home page', 'Hand edit'))
     const edited = await read('plans/example.json')
@@ -91,8 +141,8 @@ describe('plans', () => {
   it('savePlan writes valid plans and returns the new version', async () => {
     const { plans } = await inspectProject(dir)
     const plan = { version: 1, name: 'Mine', steps: [{ action: 'goto', path: '/' }] }
-    const { version } = await savePlan(dir, 'example', plan, plans[0]!.version)
-    expect((await inspectProject(dir)).plans[0]!.version).toBe(version)
+    const { version } = await savePlan(dir, 'example', plan, ver(plans[0])!)
+    expect(ver((await inspectProject(dir)).plans[0])).toBe(version)
     expect(await read('plans/example.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
   })
   it('savePlan with null refuses an existing plan', async () => {
@@ -105,9 +155,7 @@ describe('plans', () => {
     const plan = { version: 1, name: 'New', steps: [{ action: 'goto', path: '/' }] }
     const { version } = await savePlan(dir, 'new-one', plan, null)
     expect(await read('plans/new-one.json')).toBe(`${JSON.stringify(plan, null, 2)}\n`)
-    expect((await inspectProject(dir)).plans.find((p) => p.slug === 'new-one')?.version).toBe(
-      version,
-    )
+    expect(ver((await inspectProject(dir)).plans.find((p) => p.slug === 'new-one'))).toBe(version)
     expect((await readdir(plansDir())).filter((n) => n.endsWith('.tmp'))).toEqual([])
     await expect(savePlan(dir, '../x', plan, null)).rejects.toBeInstanceOf(ProjectFileError)
   })
@@ -115,7 +163,7 @@ describe('plans', () => {
     const { plans } = await inspectProject(dir)
     const before = await read('plans/example.json')
     const err = await fail(
-      savePlan(dir, 'example', { version: 1, name: 'X', steps: [] }, plans[0]!.version),
+      savePlan(dir, 'example', { version: 1, name: 'X', steps: [] }, ver(plans[0])!),
     )
     expect(err).toBeInstanceOf(ProjectFileError)
     expect(err.issues[0]?.path).toBe('steps')
@@ -159,12 +207,12 @@ describe('saveProject', () => {
 
 describe('secrets', () => {
   it('sets, reports and removes a value without ever returning it', async () => {
-    await setSecret(dir, 'PASSWORD', 'hunter2')
-    const status = await secretStatus(dir)
+    await setSecret(fileStore(dir), 'PASSWORD', 'hunter2')
+    const status = await secretStatus(fileStore(dir))
     expect(status).toEqual([{ name: 'PASSWORD', set: true }])
     expect(JSON.stringify(status)).not.toContain('hunter2')
-    await setSecret(dir, 'PASSWORD', '')
-    expect(await secretStatus(dir)).toEqual([])
+    await setSecret(fileStore(dir), 'PASSWORD', '')
+    expect(await secretStatus(fileStore(dir))).toEqual([])
   })
   it('lists referenced names that have no value', async () => {
     const { project, projectVersion } = await inspectProject(dir)
@@ -173,7 +221,7 @@ describe('secrets', () => {
       { ...project, basicAuth: { username: 'u', passwordSecret: 'PASSWORD' } },
       projectVersion!,
     )
-    expect(await secretStatus(dir)).toEqual([{ name: 'PASSWORD', set: false }])
+    expect(await secretStatus(fileStore(dir))).toEqual([{ name: 'PASSWORD', set: false }])
   })
 })
 
@@ -190,13 +238,13 @@ describe('hardening', () => {
   })
   it('setSecret rejects non-string values before touching the file', async () => {
     const before = await read('secrets.local.json')
-    await expect(setSecret(dir, 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
+    await expect(setSecret(fileStore(dir), 'PASSWORD', 42 as unknown as string)).rejects.toThrow()
     expect(await read('secrets.local.json')).toBe(before)
   })
   it('setSecret rejects a value with a control character (a secret is one line), file unchanged', async () => {
     const before = await read('secrets.local.json')
     for (const value of ['hun\u0000ter2', 'two\nlines', 'a\tb', 'zz\r']) {
-      const err = await fail(setSecret(dir, 'PASSWORD', value))
+      const err = await fail(setSecret(fileStore(dir), 'PASSWORD', value))
       expect(err).toBeInstanceOf(ProjectFileError)
       expect(err.issues.map((i) => i.path)).toEqual(['value'])
       expect(JSON.stringify(err.issues)).not.toContain(value.slice(0, 2))
@@ -206,7 +254,7 @@ describe('hardening', () => {
   it('secrets.local.json is private', async () => {
     if (process.platform === 'win32') return
     expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
-    await setSecret(dir, 'PASSWORD', 'x')
+    await setSecret(fileStore(dir), 'PASSWORD', 'x')
     expect((await stat(join(dir, 'allgreen/secrets.local.json'))).mode & 0o777).toBe(0o600)
   })
   it('createPlan errors carry the target path and leave no temp file', async () => {
