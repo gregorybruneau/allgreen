@@ -139,6 +139,7 @@ test.describe('with the demo secrets', () => {
     const phoneShot = await captures.getByRole('img').first().boundingBox()
     expect(phoneShot?.width, 'one screenshot per row on a phone').toBeGreaterThan(300)
 
+    await page.getByRole('button', { name: 'Menu', exact: true }).click() // on a phone the navigation is in a drawer
     await page.getByRole('link', { name: 'Exécutions', exact: true }).click()
     const runs = page.getByRole('main').getByRole('listitem')
     await expect(runs).toHaveCount(2)

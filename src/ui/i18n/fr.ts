@@ -7,6 +7,7 @@ export default {
   app: { tagline: 'Des tests en langage clair pour votre site' },
   nav: {
     label: 'Navigation principale',
+    menu: 'Menu',
     plans: 'Plans',
     runs: 'Exécutions',
     project: 'Projet',

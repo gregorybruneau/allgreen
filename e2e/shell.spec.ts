@@ -259,3 +259,99 @@ test('a secrets file that cannot be read is explained in plain words', async ({ 
   expect(await page.locator('main').innerText()).not.toMatch(/JSON|secrets\.local|unexpected/i)
   await checkA11y(page)
 })
+
+/** Fails when the page scrolls sideways. */
+const fitsWidth = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+test.describe('a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, secrets: true })
+
+  test('the interface fits a 390 px phone in light and dark', async ({ page, app }) => {
+    test.setTimeout(240_000)
+    // one browser and one device keep the report's run short
+    const project = await readProject(app.dir)
+    await writeFile(
+      projectFile(app.dir),
+      JSON.stringify({ ...project, browsers: ['chromium'], devices: ['Desktop'] }),
+    )
+    await page.goto(app.url)
+    await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+    await expect(nav(page)).toBeHidden() // folded away in a drawer
+    await fitsWidth(page)
+    await checkA11y(page)
+
+    const menu = page.getByRole('button', { name: 'Menu', exact: true })
+    await menu.focus()
+    await page.keyboard.press('Enter')
+    await expect(nav(page).getByRole('link', { name: 'Runs' })).toBeVisible()
+    await checkA11y(page)
+    await page.keyboard.press('Escape')
+    await expect(nav(page)).toBeHidden()
+
+    await menu.tap()
+    await nav(page).getByRole('link', { name: 'Plans' }).tap()
+    await expect(nav(page)).toBeHidden() // a chosen page closes the drawer
+
+    await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).tap()
+    await expect(page.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
+    await fitsWidth(page)
+    await checkA11y(page)
+
+    await page.getByRole('button', { name: 'Run this plan' }).tap()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All green', {
+      timeout: 200_000,
+    })
+    await fitsWidth(page)
+    await checkA11y(page)
+  })
+})
+
+/** WCAG contrast ratio of two `[r, g, b]` colors (0-255). */
+function contrast(a: number[], b: number[]) {
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => {
+      const s = v / 255
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+  }
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}
+
+test('disabled buttons stay readable in dark', async ({ page, app }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
+  const button = page.getByRole('button', { name: 'Move step 1 up' })
+  await expect(button).toBeDisabled()
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  // the text color with the opacity of the button and its ancestors, over the first background behind it
+  const { fg, bg } = await button.evaluate((el) => {
+    // colors come as oklch(): let a canvas turn them into sRGB
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const rgba = (color: string) => {
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.fillStyle = color
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+      return [r!, g!, b!, a! / 255]
+    }
+    let alpha = 1
+    for (let e: Element | null = el; e; e = e.parentElement)
+      alpha *= Number(getComputedStyle(e).opacity)
+    let back: number[] = [255, 255, 255]
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const c = rgba(getComputedStyle(e).backgroundColor)
+      if ((c[3] ?? 1) > 0) {
+        back = c.slice(0, 3)
+        break
+      }
+    }
+    const c = rgba(getComputedStyle(el).color)
+    const a = alpha * (c[3] ?? 1)
+    return { fg: c.slice(0, 3).map((v, i) => a * v + (1 - a) * back[i]!), bg: back }
+  })
+  expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3)
+})
