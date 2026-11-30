@@ -62,9 +62,9 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   // the project open is marked, and named by the switcher
   await expect(item).toContainText('Open now')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
-  await expect(item.getByRole('button', { name: 'Open Demo shop' })).toHaveCount(0)
-  await item.getByRole('link', { name: 'Show Demo shop' }).click()
-  await expect(heading(page)).toHaveText('Plans')
+  // nothing to click on the project already open: a mark, no button
+  await expect(item.getByRole('button')).toHaveCount(0)
+  await expect(item.getByRole('link')).toHaveCount(0)
 })
 
 /** Opens the demo project in the app, gives it its secret and starts a run; resolves to the report's address. */

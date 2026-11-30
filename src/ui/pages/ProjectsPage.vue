@@ -240,14 +240,9 @@ async function remove(ok: boolean) {
       <!-- wide enough that a phone puts the buttons below -->
       <div class="grid min-w-0 flex-1 basis-60 gap-1">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-          <span class="inline-flex flex-wrap items-center gap-2">
-            <span class="font-medium" :class="p.status === 'ok' && 'text-highlighted'">{{
-              label(p)
-            }}</span>
-            <UBadge v-if="isOpen(p)" color="primary" variant="subtle" size="sm">{{
-              t('projects.current')
-            }}</UBadge>
-          </span>
+          <span class="font-medium" :class="p.status === 'ok' && 'text-highlighted'">{{
+            label(p)
+          }}</span>
           <span v-if="p.lastOpenedAt" class="text-sm text-muted">{{ ago(p.lastOpenedAt) }}</span>
         </div>
         <span class="text-sm break-all text-muted">{{ p.dir }}</span>
@@ -271,16 +266,14 @@ async function remove(ok: boolean) {
         </span>
       </div>
       <div v-if="p.status === 'ok'" class="ml-9 flex gap-2 sm:ml-0">
-        <UButton
+        <UBadge
           v-if="isOpen(p)"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :aria-label="t('projects.showLabel', { name: label(p) })"
-          to="/"
-        >
-          {{ t('projects.show') }}
-        </UButton>
+          color="primary"
+          variant="subtle"
+          size="lg"
+          icon="i-lucide-check"
+          :label="t('projects.current')"
+        />
         <UButton
           v-else
           size="sm"

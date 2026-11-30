@@ -474,8 +474,6 @@ export default {
     openOne: 'Ouvrir',
     openOneLabel: 'Ouvrir {name}',
     current: 'Ouvert',
-    show: 'Afficher',
-    showLabel: 'Afficher {name}',
     empty:
       'Aucun projet pour l’instant. Créez-en un, ou ouvrez un dossier où Allgreen a déjà servi.',
     newTitle: 'Nouveau projet',

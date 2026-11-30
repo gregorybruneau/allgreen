@@ -454,8 +454,6 @@ export default {
     openOne: 'Open',
     openOneLabel: 'Open {name}',
     current: 'Open now',
-    show: 'Show',
-    showLabel: 'Show {name}',
     empty: 'No projects yet. Create one, or open a folder where Allgreen was already used.',
     newTitle: 'New project',
     openTitle: 'Open a project',
