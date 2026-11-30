@@ -144,6 +144,6 @@ test('a new look is accepted through the run, one or all', async () => {
   )
   expect(bad.body.error).toBe('notFound')
   const all = await api('POST', `/api/runs/${run}/accept-all`, {}, header)
-  // the one accepted already is newer than the run now: left as it is
-  expect(all.body).toEqual({ accepted: 1 })
+  // the one accepted already holds this run's image: accepted again without a fuss
+  expect(all.body).toEqual({ accepted: 2 })
 })

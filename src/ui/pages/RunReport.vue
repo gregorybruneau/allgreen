@@ -333,8 +333,10 @@ const step = computed(() => {
       <li>{{ t('report.limits') }}</li>
     </ul>
     <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
+    <!-- one per cell: an accepted look in one cell says nothing of another -->
     <FailureDetail
       v-if="picked"
+      :key="`${picked.cell.plan}|${picked.cell.browser}|${picked.cell.device}`"
       v-model:open="detailOpen"
       :run-id="id"
       :cell="picked.cell"

@@ -331,8 +331,18 @@ test.describe('looks in a report', () => {
         },
       }),
       cell('firefox', { status: 'passed', newReferences: ['Box'] }),
+      cell('webkit', {
+        status: 'failed',
+        failure: {
+          stepIndex: 1,
+          code: 'lookChanged',
+          params: { changed: 0.5 },
+          raw: '',
+          look: { name: 'Box', expected: 'b/Box-expected.png', actual: 'b/Box-actual.png' },
+        },
+      }),
     ],
-    summary: { passed: 1, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+    summary: { passed: 1, failed: 2, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
   }
 
   test('show what changed, and accept one or all', async ({ page, app }) => {
@@ -353,6 +363,7 @@ test.describe('looks in a report', () => {
     await expect(page.getByText('This run saved 1 new reference')).toBeVisible()
     await row(page, 'Add a product to the cart')
       .getByRole('button', { name: /Failed/ })
+      .first()
       .click()
     const detail = page.getByRole('dialog')
     await expect(detail).toContainText('The look changed: 3.2% of the area differs.')
@@ -367,6 +378,16 @@ test.describe('looks in a report', () => {
       device: 'Desktop',
       name: 'Box',
     })
+    // another cell's detail starts afresh
+    await page.keyboard.press('Escape')
+    await row(page, 'Add a product to the cart')
+      .getByRole('button', { name: /Failed/ })
+      .nth(1)
+      .click()
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: 'Accept the new look' }),
+    ).toBeEnabled()
+    await expect(page.getByRole('dialog').getByRole('status')).not.toContainText('Accepted')
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Accept every new look' }).click()
     await expect(page.getByText('1 new look accepted', { exact: true }).first()).toBeVisible()

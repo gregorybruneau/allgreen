@@ -210,3 +210,13 @@ describe('looks', () => {
     ).toBe(true)
   })
 })
+
+describe('a look’s name', () => {
+  it('stays short enough for Playwright to keep it whole in its file names', () => {
+    const ok = (name: string) =>
+      PlanSchema.safeParse({ version: 1, name: 'P', steps: [{ action: 'expectPageLook', name }] })
+        .success
+    expect(ok('x'.repeat(56))).toBe(true)
+    expect(ok('Page d accueil apres connexion avec le panier plein et promo')).toBe(false)
+  })
+})

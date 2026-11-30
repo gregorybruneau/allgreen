@@ -202,7 +202,8 @@ const elementCheck = <A extends string, S extends z.ZodRawShape>(action: A, shap
 
 /** A look check's own fields: the reference's name, areas left out of the comparison, how strict it is. */
 const look = {
-  name: z.string().min(1).max(80),
+  // Playwright shortens a longer name in its file names (its `trimLongString`, 60 with "-actual")
+  name: z.string().min(1).max(56),
   mask: z.array(TargetSchema).optional(),
   tolerance: z.enum(['strict', 'loose']).optional(),
 }

@@ -487,7 +487,7 @@ function pressIn(on: boolean) {
       </UFormField>
       <template v-if="isLook && (step.action === 'expectLook' || step.action === 'expectPageLook')">
         <UFormField :label="t('plan.lookName')" :help="t('plan.lookNameHelp')" :error="errors.name">
-          <UInput v-model="step.name" class="w-full sm:w-72" maxlength="80" autocomplete="off" />
+          <UInput v-model="step.name" class="w-full sm:w-72" maxlength="56" autocomplete="off" />
         </UFormField>
         <UCheckbox
           v-if="step.action === 'expectPageLook'"

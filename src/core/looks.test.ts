@@ -103,3 +103,12 @@ describe('accepting a new look', () => {
     )
   })
 })
+
+describe('accepting the same look again', () => {
+  it('succeeds when the reference already is this run’s image', async () => {
+    const where = { plan: 'looks', browser: 'chromium' as const, device: 'Desktop' }
+    await acceptLook(fileStore(dir), RUN, where, 'Box')
+    await expect(acceptLook(fileStore(dir), RUN, where, 'Box')).resolves.toBeUndefined()
+    expect(await acceptAllLooks(fileStore(dir), RUN)).toBe(1)
+  })
+})

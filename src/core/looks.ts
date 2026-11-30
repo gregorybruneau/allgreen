@@ -1,4 +1,4 @@
-import { copyFile, mkdir, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { projectId, setupProjectId } from './config.js'
 import type { DeviceName } from './devices.js'
@@ -99,9 +99,12 @@ async function replaceReference(
   loginPlan: string | undefined,
 ): Promise<void> {
   const target = referencePath(store.dir, cell, look.name, loginPlan)
+  const obtained = join(store.runsDir, runId, look.actual)
   const current = await stat(target).catch(() => undefined)
+  // accepted already (one by one, then all): nothing to do
+  if (current && (await readFile(target)).equals(await readFile(obtained))) return
   if (current && current.mtime > new Date(startedAt))
     throw new LookError('referenceNewer', 'A newer reference exists: run the plan again')
   await mkdir(join(target, '..'), { recursive: true })
-  await copyFile(join(store.runsDir, runId, look.actual), target)
+  await copyFile(obtained, target)
 }
