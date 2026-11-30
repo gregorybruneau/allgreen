@@ -299,6 +299,27 @@ test('closing or reloading with unsaved changes asks the browser to confirm', as
   expect(asked).toEqual(['beforeunload'])
 })
 
+test('saving with two steps to fix opens the first, marks the other, and keeps one step open', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Place an order')
+  await edit(page, 1)
+  await step(page, 1).getByLabel('Page address').fill('')
+  await edit(page, 2)
+  await step(page, 2).getByRole('textbox', { name: 'Text to look for' }).fill('')
+  await page.getByRole('button', { name: 'Save' }).click()
+  // the first one open, its field ready to fix; the second closed, marked
+  await expect(step(page, 1).getByLabel('Page address')).toBeFocused()
+  await expect(step(page, 2).getByRole('textbox', { name: 'Text to look for' })).toHaveCount(0)
+  await expect(step(page, 2).getByText('To fix')).toBeVisible()
+  // one step open at a time, the marks stay
+  await edit(page, 2)
+  await expect(step(page, 2).getByRole('textbox', { name: 'Text to look for' })).toBeVisible()
+  await expect(step(page, 1).getByLabel('Page address')).toHaveCount(0)
+  await expect(step(page, 1).getByText('To fix')).toBeVisible()
+})
+
 test('the editor opens without secret names and says why', async ({ page, app }) => {
   await page.route('**/api/secrets', (route) => route.abort())
   await open(page, app.url, 'Place an order')

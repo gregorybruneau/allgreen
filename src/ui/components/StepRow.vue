@@ -15,7 +15,7 @@ const props = defineProps<{
   n: number
   count: number
   issues: { field: string; message: string }[]
-  /** Its fields are shown; a step with issues is shown open whatever this says. */
+  /** Its fields are shown (one step at a time); closed, a step with issues says it is to fix. */
   open: boolean
 }>()
 defineEmits<{ move: [by: -1 | 1]; remove: []; toggle: [] }>()
@@ -40,7 +40,7 @@ const action = computed({
   },
 })
 const phrase = computed(() => stepPhrase(step.value, locale.value as Locale))
-const shown = computed(() => props.open || props.issues.length > 0)
+const shown = computed(() => props.open)
 
 // Translated message per field (the first issue wins); never the checker's own English text.
 const errors = computed(() =>
@@ -84,6 +84,14 @@ function pressIn(on: boolean) {
           >{{ n }}</span
         >
         <span class="text-base font-medium text-highlighted">{{ phrase }}</span>
+        <UBadge
+          v-if="issues.length && !shown"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          :label="t('plan.stepToFix')"
+          class="shrink-0"
+        />
       </p>
       <div class="flex shrink-0 gap-1">
         <UButton
@@ -93,7 +101,6 @@ function pressIn(on: boolean) {
           data-edit
           :aria-expanded="shown"
           :aria-label="t(shown ? 'plan.closeStep' : 'plan.editStep', { n })"
-          :disabled="shown && issues.length > 0"
           @click="$emit('toggle')"
           >{{ t(shown ? 'plan.close' : 'plan.edit') }}</UButton
         >

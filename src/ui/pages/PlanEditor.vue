@@ -141,6 +141,13 @@ async function reload() {
   nameInput.value?.inputRef?.focus()
 }
 
+/** Opens the first step to fix (the others say they are), then takes the keyboard to the first problem. */
+function showFailure() {
+  const first = Math.min(...byStep.value.keys())
+  if (Number.isFinite(first)) openId.value = rows.value[first]?.id
+  return focusFailure()
+}
+
 /** Saves the plan; true once it is on disk. */
 async function save(): Promise<boolean> {
   failure.value = ''
@@ -149,7 +156,7 @@ async function save(): Promise<boolean> {
     ...(checked.success ? [] : zodIssues(checked.error)),
     ...unnamedSecrets(rows.value),
   ]
-  if (!checked.success || issues.value.length) return focusFailure().then(() => false)
+  if (!checked.success || issues.value.length) return showFailure().then(() => false)
   const sent = JSON.stringify(plan.value) // edits typed during the request stay unsaved
   busy.value = true
   try {
@@ -173,7 +180,7 @@ async function save(): Promise<boolean> {
     } else if (e instanceof ApiError && e.code === 'invalid')
       issues.value = (e.details.issues ?? []) as Issue[]
     else failure.value = errorText(e, i18n)
-    await focusFailure()
+    await showFailure()
     return false
   } finally {
     busy.value = false
