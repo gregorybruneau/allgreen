@@ -56,6 +56,7 @@ export async function startServer(
     recording: { recorder: createRecorder(opts.recorder) },
   })
   let state: State
+  const contexts = new Map<string, Ctx>()
   if ('app' in opts) {
     const {
       dataDir,
@@ -70,7 +71,13 @@ export async function startServer(
         syncEnv,
         browsers,
         install: { running: false },
-        context: (dir, name) => context(appStore(dir, dataDir, keyring), name, true),
+        contexts,
+        live(dir, name) {
+          let ctx = contexts.get(dir)
+          if (!ctx) contexts.set(dir, (ctx = context(appStore(dir, dataDir, keyring), name, true)))
+          else if (name) ctx.name = name
+          return ctx
+        },
         queue: Promise.resolve(),
       },
     }
@@ -118,7 +125,8 @@ export async function startServer(
     close: async () => {
       for (const v of viewers) killTree(v)
       state.app?.install.stop?.abort()
-      void state.project?.runs.abort() // its Playwright runs in its own process group: Ctrl-C would not reach it
+      // their Playwright runs in their own process groups: Ctrl-C would not reach them
+      for (const ctx of state.app ? contexts.values() : [state.project]) void ctx?.runs.abort()
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))

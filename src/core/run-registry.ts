@@ -25,8 +25,15 @@ export type RunStatus =
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
 
-/** A front end's runs: at most one at a time, in the background; start failures are kept for the registry's lifetime. */
-export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promise<unknown>) {
+/**
+ * A front end's runs: at most one at a time, in the background; start failures are kept for the registry's lifetime.
+ * `onEnd` is told when a started run has ended, however it ended.
+ */
+export function runRegistry(
+  store: ProjectStore,
+  describe: (e: unknown) => Promise<unknown>,
+  onEnd?: (id: string) => void,
+) {
   let running: string | undefined
   let plans: string[] | undefined // the plans asked for (all when undefined)
   let abort: AbortController | undefined
@@ -50,7 +57,10 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
         .catch(async (e: unknown) => {
           if (!(e instanceof RunAbortedError)) failed.set(id, await describe(e)) // aborted: listed as interrupted
         })
-        .finally(() => (running = abort = undefined))
+        .finally(() => {
+          running = abort = undefined
+          onEnd?.(id)
+        })
       return id
     },
     /** The id of the run going, if any. */

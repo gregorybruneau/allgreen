@@ -113,8 +113,6 @@ export type Recording = {
 
 /** An open project: its folder, store, runs and recording (`name` from the app's list, in app mode). */
 export type Ctx = {
-  /** Set once another project replaced this one: a request that arrived before must not act on it. */
-  closed?: boolean
   /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
   app?: true
   /** The trace viewers opened from this server (shared by its projects): closed with it. */
@@ -146,7 +144,10 @@ export type State = {
     }
     /** The machine `synced` is judged against (default: this one's); tests stand in another. */
     syncEnv?: SyncEnv
-    context(dir: string, name?: string): Ctx
+    /** The live projects, one per folder (real path), shared by the window and the assistant. */
+    contexts: Map<string, Ctx>
+    /** `dir`'s live project, made on first use (its name refreshed when given). */
+    live(dir: string, name?: string): Ctx
     queue: Promise<unknown>
   }
 }
@@ -394,7 +395,6 @@ const idle = (project: Ctx | undefined) => {
 /** Makes `next` the open project, then stops the previous one's recording. Synchronous up to that stop: call right after {@link idle}. */
 async function replace(state: State, next: Ctx | undefined) {
   const old = state.project
-  if (old) old.closed = true
   state.project = next
   await old?.recording.recorder.close()
 }
@@ -416,7 +416,7 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
   const entry = await addProject(app.dataDir, b.dir, { create: b.create })
   if (entry.dir === state.project?.dir) return void (state.project.name = entry.name)
   idle(state.project)
-  await replace(state, app.context(entry.dir, entry.name))
+  await replace(state, app.live(entry.dir, entry.name))
 }
 
 const INSTALLING = 'The browsers are being installed'
@@ -489,18 +489,18 @@ const appRoutes: Route<State & { app: App }>[] = [
       const { from, to } = RelocateBody.parse(await body())
       const { app } = state
       await serial(app, async () => {
-        // the open project is closed while its data moves: no run may start in the old place meanwhile
-        const was = state.project?.dir === from ? state.project : undefined
-        if (was) {
-          idle(was)
-          await replace(state, undefined)
-        }
+        // the project is closed while its data moves: no run may start in the old place meanwhile
+        const live = app.contexts.get(from)
+        idle(live)
+        const was = state.project === live ? live : undefined
+        if (was) await replace(state, undefined)
+        app.contexts.delete(from)
         let dir = from
         try {
           await relocateProject(app.dataDir, from, to, app.keyring)
           dir = await realpath(to)
         } finally {
-          if (was) state.project = app.context(dir, was.name)
+          if (was) state.project = app.live(dir, was.name)
         }
       })
       return { body: opened(state) }
@@ -513,10 +513,9 @@ const appRoutes: Route<State & { app: App }>[] = [
       const { dir, deleteData } = RemoveBody.parse(await body())
       const { app } = state
       await serial(app, async () => {
-        if (state.project?.dir === dir) {
-          idle(state.project)
-          await replace(state, undefined)
-        }
+        idle(app.contexts.get(dir))
+        if (state.project?.dir === dir) await replace(state, undefined)
+        app.contexts.delete(dir)
         await removeProject(app.dataDir, dir, { deleteData }, app.keyring)
       })
       return { body: opened(state) }
@@ -576,7 +575,7 @@ export async function handleApi(
       // slot before any await), so a project switched meanwhile gets no run, recording or write it would not track
       const current = async () => {
         const b = await body()
-        if (project.closed)
+        if (state.project !== project)
           throw new HttpError(409, 'projectChanged', 'Another project was opened meanwhile')
         return b
       }
