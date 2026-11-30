@@ -87,7 +87,7 @@ export default {
     added: 'Étape ajoutée\u00a0: {phrase}',
     done: 'Aucune étape ajoutée. | {n} étape ajoutée. | {n} étapes ajoutées.',
     review:
-      'Relisez-les ci-dessous et ajoutez les vérifications\u00a0: seules les actions sont reprises.',
+      'Relisez-les plus haut, puis ajoutez vos vérifications\u00a0: seules les actions sont reprises.',
     newSecrets:
       'Ce que vous avez tapé dans des champs de mot de passe est rangé en secrets\u00a0: {names}.',
     close: 'Fermer',
@@ -171,7 +171,7 @@ export default {
     title: 'Plans',
     intro:
       'Chaque plan est un court scénario sur votre site, écrit étape par étape en langage clair.',
-    empty: 'Aucun plan pour l’instant. Créez le premier ci-dessous.',
+    empty: 'Aucun plan pour l’instant. Nommez le premier ci-dessus.',
     steps: '{n} étapes',
     oneStep: '1 étape',
     conflictCopy:
@@ -198,6 +198,9 @@ export default {
     step: 'Étape {n}',
     stepIssue: 'Étape {n}\u00a0: {text}',
     add: 'Ajouter une étape',
+    searchAction: 'Rechercher une action\u00a0: cliquer, vérifier, adresse…',
+    noAction:
+      'Aucune action ne correspond. Essayez «\u00a0cliquer\u00a0» ou «\u00a0vérifier\u00a0».',
     saved: 'Plan enregistré',
     notSaved: 'Le plan n’a pas été enregistré\u00a0:',
     moveUp: 'Monter l’étape {n}',
@@ -250,6 +253,7 @@ export default {
       steps: 'Ajoutez au moins une étape.',
       path: 'Commencez par /, par exemple /commande.',
       text: 'Saisissez le texte à chercher.',
+      title: 'Saisissez le titre attendu, ou une partie de ce titre.',
       role: 'Choisissez un type d’élément.',
       target: 'Indiquez comment reconnaître l’élément.',
       within: 'Indiquez comment reconnaître la zone.',
@@ -267,17 +271,53 @@ export default {
   actions: {
     goto: 'Aller à une page',
     click: 'Cliquer',
-    fill: 'Remplir',
+    fill: 'Remplir un champ',
     select: 'Choisir dans une liste',
-    check: 'Cocher / décocher',
+    check: 'Cocher ou décocher',
     press: 'Appuyer sur une touche',
-    wait: 'Attendre',
-    screenshot: 'Prendre une capture',
-    expectVisible: 'Vérifier que … est visible',
-    expectHidden: 'Vérifier que … n’est pas visible',
-    expectUrl: 'Vérifier l’adresse',
+    wait: 'Attendre un moment',
+    screenshot: 'Prendre une capture d’écran',
+    expectVisible: 'Vérifier qu’un élément est affiché',
+    expectHidden: 'Vérifier qu’un élément n’est pas affiché',
+    expectUrl: 'Vérifier l’adresse de la page',
     expectTitle: 'Vérifier le titre de la page',
-    expectValue: 'Vérifier la valeur d’un champ',
+    expectValue: 'Vérifier le contenu d’un champ',
+  },
+  actionHelp: {
+    goto: 'Ouvre une page du site, par exemple /panier. En général, la première étape d’un plan.',
+    wait: 'Fait une pause de quelques secondes. À n’utiliser qu’en dernier recours\u00a0: les autres étapes attendent déjà que la page soit prête.',
+    click: 'Clique sur un bouton, un lien, un onglet ou tout autre élément.',
+    fill: 'Tape un texte dans un champ\u00a0: e-mail, recherche, mot de passe… Peut utiliser un secret.',
+    select: 'Sélectionne une option dans une liste déroulante, par exemple un pays ou une taille.',
+    check:
+      'Coche ou décoche une case, ou choisit un bouton radio\u00a0: conditions d’utilisation, newsletter…',
+    press: 'Appuie sur une touche comme Entrée, Tab ou Échap, sur la page ou dans un champ précis.',
+    expectVisible:
+      'Réussit si un texte, un bouton ou un message est visible. La vérification la plus courante.',
+    expectHidden:
+      'Réussit si l’élément est absent ou caché\u00a0: message d’erreur disparu, fenêtre fermée…',
+    expectUrl:
+      'Réussit si l’adresse contient le texte donné, par exemple /merci après une commande.',
+    expectTitle:
+      'Réussit si le titre (le nom dans l’onglet du navigateur) contient le texte donné.',
+    expectValue:
+      'Réussit si un champ contient exactement la valeur attendue, par exemple un code postal prérempli.',
+    screenshot:
+      'Photographie la page à ce moment. La capture apparaît dans le rapport, pour chaque navigateur et appareil.',
+  },
+  actionKeywords: {
+    goto: 'url lien ouvrir naviguer adresse',
+    fill: 'taper saisir écrire texte mot de passe',
+    press: 'entrée tab échap clavier',
+    expectVisible: 'voir présent affiché texte',
+    expectUrl: 'url lien redirection',
+    screenshot: 'photo image',
+  },
+  actionGroups: {
+    go: 'Aller quelque part',
+    act: 'Agir sur la page',
+    check: 'Vérifier',
+    keep: 'Garder une trace',
   },
   by: {
     role: 'Son type et son nom',

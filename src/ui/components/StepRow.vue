@@ -44,7 +44,14 @@ const errors = computed(() =>
   Object.fromEntries(
     [...props.issues].reverse().map(({ field }) => {
       // a step's own `name` is a screenshot's (a target's is `target.name`)
-      const key = `plan.invalid.${field === 'name' ? 'shotName' : field.split('.').pop()}`
+      // a page title is not a text to look for
+      const leaf =
+        field === 'name'
+          ? 'shotName'
+          : field === 'text' && step.value.action === 'expectTitle'
+            ? 'title'
+            : field.split('.').pop()
+      const key = `plan.invalid.${leaf}`
       return [field, te(key) ? t(key) : t('errors.invalid')]
     }),
   ),

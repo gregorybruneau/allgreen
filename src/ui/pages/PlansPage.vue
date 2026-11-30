@@ -90,6 +90,21 @@ async function remove(ok: boolean) {
     tabindex="-1"
     data-failure
   />
+  <form
+    class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start"
+    novalidate
+    @submit.prevent="create"
+  >
+    <UFormField :label="t('plans.newName')" :error="errors.name" class="sm:w-80">
+      <UInput ref="newInput" v-model="newName" class="w-full" autocomplete="off" />
+    </UFormField>
+    <UButton type="submit" :loading="busy" icon="i-lucide-plus" class="sm:mt-6">{{
+      t('plans.create')
+    }}</UButton>
+  </form>
+  <p v-if="other.length" class="mt-3 text-sm text-error" role="alert" tabindex="-1" data-failure>
+    {{ other.join(' ') }}
+  </p>
   <p v-if="!plans.length && !leftovers.length" class="mt-8 text-muted">{{ t('plans.empty') }}</p>
   <ul v-else class="mt-8 divide-y divide-default rounded-lg border border-default">
     <li
@@ -155,21 +170,6 @@ async function remove(ok: boolean) {
       }}</span>
     </li>
   </ul>
-  <form
-    class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start"
-    novalidate
-    @submit.prevent="create"
-  >
-    <UFormField :label="t('plans.newName')" :error="errors.name" class="sm:w-80">
-      <UInput ref="newInput" v-model="newName" class="w-full" autocomplete="off" />
-    </UFormField>
-    <UButton type="submit" :loading="busy" icon="i-lucide-plus" class="sm:mt-6">{{
-      t('plans.create')
-    }}</UButton>
-  </form>
-  <p v-if="other.length" class="mt-3 text-sm text-error" role="alert" tabindex="-1" data-failure>
-    {{ other.join(' ') }}
-  </p>
   <ConfirmModal
     :open="asking"
     :title="t('plans.deleteTitle')"

@@ -42,8 +42,11 @@ onUnmounted(remove)
     :cancel="t('leave.wait')"
     :confirm="t('leave.stop')"
     :busy="stopping"
+    tone="primary"
     @answer="(stop) => answer?.(stop)"
   >
-    <p role="status">{{ stopping ? t('leave.stopping') : '' }}</p>
+    <template v-if="stopping" #default>
+      <p role="status">{{ t('leave.stopping') }}</p>
+    </template>
   </ConfirmModal>
 </template>

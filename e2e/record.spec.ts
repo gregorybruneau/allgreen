@@ -39,7 +39,7 @@ test('a journey clicked in the browser becomes steps of the plan', async ({ page
   await session.getByRole('link', { name: 'Shop' }).click()
   await expect(panel(page)).toContainText('Click the "Shop" link')
   await panel(page).getByRole('button', { name: 'Finish' }).click()
-  await expect(panel(page)).toContainText('1 step added. Check them below')
+  await expect(panel(page)).toContainText('1 step added. Check them above')
   await expect(step(page, 1)).toContainText('Go to /')
   await expect(step(page, 2)).toContainText('Click the "Shop" link')
   await expect(step(page, 3)).toHaveCount(0)

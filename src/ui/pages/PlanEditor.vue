@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
+import ActionPicker from '../components/ActionPicker.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
 import RecordingPanel from '../components/RecordingPanel.vue'
@@ -168,10 +169,13 @@ function remove(i: number) {
   if (next) return focusIn(next.id, 'button[role="combobox"]')
   return nextTick(() => document.querySelector<HTMLElement>('main [data-add]')?.focus())
 }
-function add() {
+/** "Add a step" opens the actions window; the step is added once an action is chosen. */
+const picking = ref(false)
+function add(action: Step['action']) {
   const id = nextId++
-  rows.value.push({ id, step: emptyStep('click'), secret: false })
-  return focusIn(id, 'button[role="combobox"]')
+  rows.value.push({ id, step: emptyStep(action), secret: false })
+  // the first field to fill, not the action just chosen
+  return focusIn(id, 'input:not([type="checkbox"]):not([role="combobox"])')
 }
 
 /** Steps from a recording, appended unsaved; their new secrets join the pickers. */
@@ -236,10 +240,11 @@ const { asking, answer } = useLeaveGuard(dirty)
         variant="outline"
         icon="i-lucide-plus"
         data-add
-        @click="add"
+        @click="picking = true"
       >
         {{ t('plan.add') }}
       </UButton>
+      <ActionPicker v-model:open="picking" @pick="add" />
       <RecordingPanel
         :key="slug"
         class="mt-4"

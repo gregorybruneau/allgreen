@@ -8,6 +8,8 @@ defineProps<{
   confirm: string
   /** An answer is being carried out: the buttons are off and the box stays. */
   busy?: boolean
+  /** Red for what cannot be undone (the default); primary for an ordinary choice. */
+  tone?: 'error' | 'primary'
 }>()
 const emit = defineEmits<{ answer: [ok: boolean] }>()
 </script>
@@ -29,7 +31,7 @@ const emit = defineEmits<{ answer: [ok: boolean] }>()
           @click="emit('answer', false)"
           >{{ cancel }}</UButton
         >
-        <UButton color="error" :disabled="busy" @click="emit('answer', true)">{{
+        <UButton :color="tone ?? 'error'" :disabled="busy" @click="emit('answer', true)">{{
           confirm
         }}</UButton>
       </div>

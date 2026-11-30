@@ -16,6 +16,15 @@ async function choose(scope: Locator, label: string, option: string) {
   await scope.page().getByRole('option', { name: option, exact: true }).click()
 }
 
+/** Adds a step through the "Add a step" window, choosing the action whose label starts with `label`. */
+async function addStep(page: Page, label: string, button = 'Add a step') {
+  await page.getByRole('button', { name: button }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('option', { name: new RegExp(`^${label}`) })
+    .click()
+}
+
 /** Opens a plan from the list. */
 async function open(page: Page, url: string, name: string) {
   await page.goto(url)
@@ -49,19 +58,20 @@ test('a plan written without code is saved, reloaded and read back in English an
   expect(slug).toBe('checkout-2')
   await expect(step(page, 1)).toContainText('Go to /')
 
-  await page.getByRole('button', { name: 'Add a step' }).click()
+  await addStep(page, 'Click')
+  // the new step's first field takes the keyboard
+  await expect(step(page, 2).getByLabel('Name shown')).toBeFocused()
   await choose(step(page, 2), 'Kind of element', 'Link')
   await step(page, 2).getByLabel('Name shown').fill('Shop')
 
-  await page.getByRole('button', { name: 'Add a step' }).click()
+  await addStep(page, 'Click')
   const third = step(page, 3)
   await third.getByLabel('Name shown').fill('Add to cart')
   await third.getByLabel('Which one').fill('2')
   await third.getByRole('button', { name: 'Only look inside an area' }).click()
   await third.getByRole('group', { name: 'Area' }).getByLabel('Name shown').fill('Product B')
 
-  await page.getByRole('button', { name: 'Add a step' }).click()
-  await choose(step(page, 4), 'What to do', 'Check that … is visible')
+  await addStep(page, 'Check that an element is shown')
   await choose(step(page, 4), 'Recognize it by', 'Its visible text')
   await step(page, 4).getByLabel('Text to look for').fill('1 item')
 
@@ -115,9 +125,8 @@ test('a screenshot step is named, saved and read back', async ({ page, app }) =>
   await open(page, app.url, 'Add a product to the cart')
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'Français' }).click()
-  await page.getByRole('button', { name: 'Ajouter une étape' }).click()
+  await addStep(page, 'Prendre une capture d’écran', 'Ajouter une étape')
   const fifth = page.getByRole('group', { name: 'Étape 5', exact: true })
-  await choose(fifth, 'Que faire', 'Prendre une capture')
   await expect(fifth).toContainText('Pour la retrouver dans le rapport, par exemple Panier rempli')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(fifth.getByLabel('Nom de la capture')).toBeFocused()
@@ -302,4 +311,44 @@ test('a problem on a field the form does not show is listed and announced', asyn
   const alert = page.getByRole('alert').filter({ hasText: 'Step 1: This setting is not valid.' })
   await expect(alert).toBeFocused()
   await expect(alert).not.toContainText('steps')
+})
+
+test('the "Add a step" window explains each action, searches them, and adds nothing when closed', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Add a product to the cart')
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a step' })
+  // grouped by intent, each with a sentence
+  for (const group of ['Go somewhere', 'Act on the page', 'Check', 'Keep a record'])
+    await expect(dialog.getByText(group, { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('option')).toHaveCount(13)
+  await expect(dialog.getByRole('option', { name: /^Wait a moment/ })).toContainText(
+    'only as a last resort',
+  )
+  await checkA11y(page)
+  // the search reads descriptions and synonyms too
+  await dialog.getByPlaceholder(/^Search an action/).fill('url')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page address')
+  // closed without a choice: no step added, the keyboard back on the button
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('group', { name: /^Step \d+$/ })).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Add a step' })).toBeFocused()
+  // chosen with the keyboard
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  await dialog.getByPlaceholder(/^Search an action/).fill('title')
+  await page.keyboard.press('Enter')
+  await expect(step(page, 5).getByLabel('Page title')).toBeFocused()
+  // an empty title says what is missing
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(step(page, 5).getByText('Type the title expected, or part of it.')).toBeVisible()
+})
+
+test('a new plan is named above the list', async ({ page, app }) => {
+  await page.goto(app.url)
+  const name = await page.getByLabel('New plan name').boundingBox()
+  const list = await page.locator('[data-plan]').first().boundingBox()
+  expect(name!.y).toBeLessThan(list!.y)
 })
