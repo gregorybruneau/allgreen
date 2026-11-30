@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // One run: the yes / no answer first, then counts, the grid and each failure's detail. Polled while running.
+import { useToast } from '@nuxt/ui/composables'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
@@ -23,6 +24,7 @@ type Status =
 
 const props = defineProps<{ id: string }>()
 const i18n = useI18n()
+const toast = useToast()
 const { t, locale } = i18n
 const run = ref<Status>()
 const failure = ref('')
@@ -103,6 +105,35 @@ const { launching, failure: launchFailure, launch } = useLaunch()
 const planName = (slug: string) => {
   const p = inspection.value?.plans.find((x) => x.slug === slug)
   return p && 'plan' in p ? p.plan.name : slug
+}
+// looks: the references this run saved, and those that changed (accepted all at once when the change was meant)
+const newReferences = computed(() =>
+  (done.value?.cells ?? []).reduce((n, c) => n + (c.newReferences?.length ?? 0), 0),
+)
+const changedLooks = computed(() =>
+  (done.value?.cells ?? []).some(
+    (c) => c.failure?.look && (c.failure.code === 'lookChanged' || c.failure.code === 'lookSize'),
+  ),
+)
+const acceptingAll = ref(false)
+async function acceptAll() {
+  acceptingAll.value = true
+  try {
+    const { accepted } = await api<{ accepted: number }>(
+      'POST',
+      `/api/runs/${encodeURIComponent(props.id)}/accept-all`,
+      {},
+    )
+    toast.add({
+      title: t('report.acceptedAll', accepted),
+      color: 'success',
+      icon: 'i-lucide-check',
+    })
+  } catch (e) {
+    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    acceptingAll.value = false
+  }
 }
 const stopping = ref(false)
 const stopFailure = ref('')
@@ -262,6 +293,20 @@ const step = computed(() => {
         >{{ t('report.rerunFailed') }}</UButton
       >
       <LaunchAlert v-if="launchFailure" class="mt-4" :failure="launchFailure" />
+      <UButton
+        v-if="changedLooks"
+        class="mt-4 ml-2"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-check-check"
+        :loading="acceptingAll"
+        @click="acceptAll"
+        >{{ t('report.acceptAll') }}</UButton
+      >
+      <p v-if="newReferences" class="mt-2 flex gap-2 text-sm text-muted">
+        <UIcon name="i-lucide-image-plus" class="mt-0.5 size-4 shrink-0" />
+        {{ t('report.newReferences', newReferences) }}
+      </p>
       <p v-if="counts?.flaky" class="mt-2 flex gap-2">
         <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0 text-warning" />
         {{ t('report.flaky', counts.flaky) }}

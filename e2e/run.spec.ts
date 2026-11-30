@@ -293,3 +293,83 @@ test('a stop that fails says so next to the run, which keeps going', async ({ pa
   await expect(page.getByText('This page could not be loaded')).toHaveCount(0)
   await expect(heading(page)).toHaveText('Running…')
 })
+
+test.describe('looks in a report', () => {
+  const RUNID = '2026-11-30T10-00-00-000Z'
+  const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  const cell = (browser: string, extra: object) => ({
+    plan: 'add-to-cart',
+    browser,
+    device: 'Desktop',
+    durationMs: 1,
+    ...extra,
+  })
+  const done = {
+    status: 'done',
+    version: 1,
+    id: RUNID,
+    startedAt: '2026-11-30T10:00:00.000Z',
+    finishedAt: '2026-11-30T10:00:05.000Z',
+    projectName: 'Demo shop',
+    cells: [
+      cell('chromium', {
+        status: 'failed',
+        failure: {
+          stepIndex: 1,
+          code: 'lookChanged',
+          params: { changed: 0.032 },
+          raw: '',
+          look: {
+            name: 'Box',
+            expected: 'a/Box-expected.png',
+            actual: 'a/Box-actual.png',
+            diff: 'a/Box-diff.png',
+          },
+        },
+      }),
+      cell('firefox', { status: 'passed', newReferences: ['Box'] }),
+    ],
+    summary: { passed: 1, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+  }
+
+  test('show what changed, and accept one or all', async ({ page, app }) => {
+    const sent: { url: string; body: unknown }[] = []
+    await page.route(`**/api/runs/${RUNID}`, (route) => route.fulfill({ json: done }))
+    await page.route('**/files/**', (route) =>
+      route.fulfill({ contentType: 'image/png', body: PNG }),
+    )
+    await page.route(/\/accept(-all)?$/, (route) => {
+      sent.push({ url: route.request().url(), body: route.request().postDataJSON() })
+      return route.request().url().endsWith('accept-all')
+        ? route.fulfill({ json: { accepted: 1 } })
+        : route.fulfill({ status: 204 })
+    })
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    await expect(page.getByText('This run saved 1 new reference')).toBeVisible()
+    await row(page, 'Add a product to the cart')
+      .getByRole('button', { name: /Failed/ })
+      .click()
+    const detail = page.getByRole('dialog')
+    await expect(detail).toContainText('The look changed: 3.2% of the area differs.')
+    for (const name of ['Reference', 'Obtained', 'Differences'])
+      await expect(detail.getByRole('button', { name: `View ${name}` })).toBeVisible()
+    await checkA11y(page)
+    await detail.getByRole('button', { name: 'Accept the new look' }).click()
+    await expect(detail.getByRole('status')).toContainText('Accepted')
+    expect(sent[0]?.body).toEqual({
+      plan: 'add-to-cart',
+      browser: 'chromium',
+      device: 'Desktop',
+      name: 'Box',
+    })
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Accept every new look' }).click()
+    await expect(page.getByText('1 new look accepted', { exact: true }).first()).toBeVisible()
+    expect(sent[1]?.url).toMatch(/accept-all$/)
+  })
+})

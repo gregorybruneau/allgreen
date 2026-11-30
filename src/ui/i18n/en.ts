@@ -109,6 +109,10 @@ export default {
   },
   report: {
     stopFailed: 'Could not stop the run',
+    acceptAll: 'Accept every new look',
+    acceptedAll: 'No new look accepted | 1 new look accepted | {n} new looks accepted',
+    newReferences:
+      'This run saved {n} new reference: the next runs compare with it. | This run saved {n} new references: the next runs compare with them.',
     runningPlans: 'Plans running: {plans}.',
     runningAll: 'All the plans are running.',
     stop: 'Stop the run',
@@ -286,6 +290,22 @@ export default {
     last: 'The last one',
     hasText: 'That contains the text',
     hasTextHelp: 'Among several, the one that contains this text somewhere inside (a row, a card…)',
+    shotOf: 'What to capture',
+    shotVisible: 'What is on screen',
+    shotPage: 'The whole page',
+    shotElement: 'One element',
+    lookName: 'Name of the reference',
+    lookNameHelp: 'Each look of a plan has its own name, for example “Home” or “Cart”',
+    wholePage: 'The whole page',
+    maskN: 'Area to ignore {n}',
+    removeMask: 'Remove area to ignore {n}',
+    addMask: 'Add an area to ignore',
+    tolerance: 'How strict',
+    toleranceHelp:
+      'Normal lets a tiny difference through (the smoothing of letters); loose a little more',
+    toleranceStrict: 'Strict: the very same',
+    toleranceNormal: 'Normal',
+    toleranceLoose: 'Loose',
     leaveTitle: 'Leave without saving?',
     leaveText: 'Your changes to this plan will be lost.',
     stay: 'Stay',
@@ -390,6 +410,8 @@ export default {
     },
   },
   checks: {
+    expectLook: 'looks the same',
+    expectPageLook: 'looks the same',
     expectVisible: 'is shown',
     expectHidden: 'is not shown',
     expectAttached: 'is in the page, even hidden',
@@ -609,6 +631,13 @@ export default {
     copyFailed: 'Could not copy: select the text and copy it',
     notes:
       'Keep the app open while the AI uses it. It never sees the values of your secrets: when one is missing, it asks you to set it on the Secrets page.',
+  },
+  look: {
+    reference: 'Reference',
+    obtained: 'Obtained',
+    diff: 'Differences',
+    accept: 'Accept the new look',
+    accepted: 'Accepted: the next runs compare with this look.',
   },
   viewer: {
     view: 'View {name}',

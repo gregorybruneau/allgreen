@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
 import { secretRefName, stepValue } from '../../core/refs.js'
-import type { Step } from '../../core/schema.js'
+import type { Step, Target } from '../../core/schema.js'
 import {
   changeAction,
   CHECK_FAMILIES,
@@ -129,6 +129,55 @@ const list = computed<string[]>({
   set: (v) => {
     if (step.value.action === 'select') step.value.options = v
     else if (step.value.action === 'expectValue') step.value.values = v
+  },
+})
+// a look check: the whole page, areas to ignore, how strict
+const isLook = computed(
+  () => step.value.action === 'expectLook' || step.value.action === 'expectPageLook',
+)
+const wholePage = computed({
+  get: () =>
+    (step.value.action === 'expectPageLook' || step.value.action === 'screenshot') &&
+    !!step.value.full,
+  set: (v: boolean) => {
+    if (step.value.action === 'expectPageLook') step.value.full = v || undefined
+  },
+})
+const masks = computed<Target[]>({
+  get: () =>
+    step.value.action === 'expectLook' || step.value.action === 'expectPageLook'
+      ? (step.value.mask ?? [])
+      : [],
+  set: (v) => {
+    if (step.value.action === 'expectLook' || step.value.action === 'expectPageLook')
+      step.value.mask = v.length ? v : undefined
+  },
+})
+const tolerance = computed({
+  get: () =>
+    (step.value.action === 'expectLook' || step.value.action === 'expectPageLook'
+      ? step.value.tolerance
+      : undefined) ?? 'normal',
+  set: (v: string) => {
+    if (step.value.action === 'expectLook' || step.value.action === 'expectPageLook')
+      step.value.tolerance = v === 'normal' ? undefined : (v as 'strict' | 'loose')
+  },
+})
+// a screenshot: what it captures
+const shotOf = computed({
+  get: () =>
+    step.value.action !== 'screenshot'
+      ? 'visible'
+      : step.value.target
+        ? 'element'
+        : step.value.full
+          ? 'page'
+          : 'visible',
+  set: (v: string) => {
+    if (step.value.action !== 'screenshot') return
+    step.value.full = v === 'page' || undefined
+    step.value.target =
+      v === 'element' ? (step.value.target ?? { by: 'text', text: '' }) : undefined
   },
 })
 const howMany = computed({
@@ -425,6 +474,67 @@ function pressIn(on: boolean) {
         v-model="exactly"
         :label="t(step.action === 'expectUrl' ? 'plan.exactUrl' : 'plan.exactTitle')"
       />
+      <UFormField v-if="step.action === 'screenshot'" :label="t('plan.shotOf')">
+        <USelect
+          v-model="shotOf"
+          :items="[
+            { value: 'visible', label: t('plan.shotVisible') },
+            { value: 'page', label: t('plan.shotPage') },
+            { value: 'element', label: t('plan.shotElement') },
+          ]"
+          class="w-full sm:w-60"
+        />
+      </UFormField>
+      <template v-if="isLook && (step.action === 'expectLook' || step.action === 'expectPageLook')">
+        <UFormField :label="t('plan.lookName')" :help="t('plan.lookNameHelp')" :error="errors.name">
+          <UInput v-model="step.name" class="w-full sm:w-72" maxlength="80" autocomplete="off" />
+        </UFormField>
+        <UCheckbox
+          v-if="step.action === 'expectPageLook'"
+          v-model="wholePage"
+          :label="t('plan.wholePage')"
+        />
+        <div class="grid gap-3">
+          <div v-for="(_, k) in masks" :key="k" class="grid gap-2">
+            <TargetField
+              v-model="masks[k]!"
+              :depth="0"
+              :prefix="`mask.${k}`"
+              :errors="errors"
+              :legend="t('plan.maskN', { n: k + 1 })"
+            />
+            <UButton
+              class="justify-self-start"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              icon="i-lucide-x"
+              @click="masks = masks.filter((__, i) => i !== k)"
+              >{{ t('plan.removeMask', { n: k + 1 }) }}</UButton
+            >
+          </div>
+          <UButton
+            class="justify-self-start"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-eye-off"
+            @click="masks = [...masks, { by: 'text', text: '' }]"
+            >{{ t('plan.addMask') }}</UButton
+          >
+        </div>
+        <UFormField :label="t('plan.tolerance')" :help="t('plan.toleranceHelp')">
+          <USelect
+            v-model="tolerance"
+            :items="[
+              { value: 'strict', label: t('plan.toleranceStrict') },
+              { value: 'normal', label: t('plan.toleranceNormal') },
+              { value: 'loose', label: t('plan.toleranceLoose') },
+            ]"
+            class="w-full sm:w-60"
+          />
+        </UFormField>
+      </template>
       <UFormField
         v-if="step.action === 'screenshot'"
         :label="t('plan.shotName')"

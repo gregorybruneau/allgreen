@@ -578,6 +578,25 @@ test.describe('phase 1 in the editor', () => {
     )
   })
 
+  test('a look check: its name, areas to ignore and how strict it is', async ({ page, app }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await addStep(page, 'Check the page')
+    const s = step(page, 5)
+    await choose(s, 'What is checked', 'looks the same')
+    await s.getByRole('textbox', { name: 'Name of the reference' }).fill('Cart')
+    await s.getByRole('checkbox', { name: 'The whole page' }).check()
+    await s.getByRole('button', { name: 'Add an area to ignore' }).click()
+    await s
+      .getByRole('group', { name: 'Area to ignore 1' })
+      .getByRole('textbox', { name: 'Text to look for' })
+      .fill('Ad')
+    await choose(s, 'How strict', 'Loose')
+    await expect(s).toContainText(
+      'Verify that the whole page looks the same as "Cart" (ignoring 1 area)',
+    )
+    await checkA11y(page)
+  })
+
   test('a click can be double or right, and an element dragged onto another', async ({
     page,
     app,

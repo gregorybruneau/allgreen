@@ -118,6 +118,11 @@ export default {
   },
   report: {
     stopFailed: 'Impossible d’arrêter l’exécution',
+    acceptAll: 'Accepter toutes les nouvelles apparences',
+    acceptedAll:
+      'Aucune nouvelle apparence acceptée | 1 nouvelle apparence acceptée | {n} nouvelles apparences acceptées',
+    newReferences:
+      'Cette exécution a enregistré {n} nouvelle référence\u00a0: les suivantes compareront avec elle. | Cette exécution a enregistré {n} nouvelles références\u00a0: les suivantes compareront avec elles.',
     runningPlans: 'Plans en cours\u00a0: {plans}.',
     runningAll: 'Tous les plans sont en cours.',
     stop: 'Arrêter l’exécution',
@@ -304,6 +309,23 @@ export default {
     hasText: 'Qui contient le texte',
     hasTextHelp:
       'Parmi plusieurs, celui qui contient ce texte quelque part (une ligne, une carte…)',
+    shotOf: 'Ce qu’on capture',
+    shotVisible: 'Ce qui est à l’écran',
+    shotPage: 'Toute la page',
+    shotElement: 'Un seul élément',
+    lookName: 'Nom de la référence',
+    lookNameHelp:
+      'Chaque apparence d’un plan a son propre nom, par exemple «\u00a0Accueil\u00a0» ou «\u00a0Panier\u00a0»',
+    wholePage: 'Toute la page',
+    maskN: 'Zone à ignorer {n}',
+    removeMask: 'Retirer la zone à ignorer {n}',
+    addMask: 'Ajouter une zone à ignorer',
+    tolerance: 'Exigence',
+    toleranceHelp:
+      'Normale laisse passer une infime différence (le lissage des lettres)\u00a0; souple un peu plus',
+    toleranceStrict: 'Stricte\u00a0: exactement pareil',
+    toleranceNormal: 'Normale',
+    toleranceLoose: 'Souple',
     leaveTitle: 'Quitter sans enregistrer\u00a0?',
     leaveText: 'Vos modifications de ce plan seront perdues.',
     stay: 'Rester',
@@ -413,6 +435,8 @@ export default {
     },
   },
   checks: {
+    expectLook: 'a la même apparence',
+    expectPageLook: 'a la même apparence',
     expectVisible: 'est affiché',
     expectHidden: 'n’est pas affiché',
     expectAttached: 'est dans la page, même caché',
@@ -636,6 +660,13 @@ export default {
     copyFailed: 'Copie impossible\u00a0: sélectionnez le texte et copiez-le',
     notes:
       'Gardez l’app ouverte pendant que l’IA s’en sert. Elle ne voit jamais la valeur de vos secrets\u00a0: s’il en manque un, elle vous demande de le saisir dans la page Secrets.',
+  },
+  look: {
+    reference: 'Référence',
+    obtained: 'Obtenu',
+    diff: 'Différences',
+    accept: 'Accepter la nouvelle apparence',
+    accepted: 'Acceptée\u00a0: les prochaines exécutions compareront avec cette apparence.',
   },
   viewer: {
     view: 'Voir {name}',
