@@ -191,6 +191,33 @@
                     "properties": {
                       "action": {
                         "type": "string",
+                        "const": "upload"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "files": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        }
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
+                      "files"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
                         "const": "fill"
                       },
                       "target": {

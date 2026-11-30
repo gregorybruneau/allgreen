@@ -8,6 +8,7 @@ import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
+import { filesDir, filesUsed, listProjectFiles } from './files.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
@@ -24,6 +25,14 @@ export class MissingSecretsError extends Error {
   ) {
     super(`Missing secrets in ${where}: ${names.join(', ')}`)
     this.name = 'MissingSecretsError'
+  }
+}
+
+/** Plans upload files that the project's `allgreen/files/` does not have. */
+export class MissingFilesError extends Error {
+  constructor(public readonly names: string[]) {
+    super(`Missing files in allgreen/files: ${names.join(', ')}`)
+    this.name = 'MissingFilesError'
   }
 }
 
@@ -125,6 +134,9 @@ export async function prepareRun(
     secrets,
   )
   if (missing.length) throw new MissingSecretsError(missing, store.secretsLabel)
+  const kept = new Set(await listProjectFiles(store.dir))
+  const absent = filesUsed(plans.map((p) => p.plan)).filter((f) => !kept.has(f))
+  if (absent.length) throw new MissingFilesError(absent)
   return { project: loaded.project, plans, secrets }
 }
 
@@ -158,6 +170,7 @@ export async function runProject(
         plan,
         locale: opts.locale ?? 'en',
         importFrom,
+        filesDir: filesDir(store.dir),
       }),
     )
   const config = join(generated, 'playwright.config.ts')

@@ -33,6 +33,8 @@ export default {
     tooLarge: 'This is too large to save (over 1 MB).',
     request: 'Allgreen could not understand this request. Reload the page and try again.',
     runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
+    missingFiles:
+      'Files to upload are missing from the project: {names}. Choose them again in the steps that upload them.',
     missingSecrets: 'Some secrets have no value yet: {names}. Give them one on the Secrets page.',
     browsersMissing:
       'Some browsers are not installed on this computer: {browsers}. Install them with npx allgreen install-browsers in a terminal, then run again.',

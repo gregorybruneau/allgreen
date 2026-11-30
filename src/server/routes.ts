@@ -19,12 +19,13 @@ import {
   secretStatus,
   setSecret,
 } from '../core/project-write.js'
+import { addProjectFile, listProjectFiles } from '../core/files.js'
 import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
 import { playwrightPaths, playwrightVersion, RUN_ID } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
-import type { SecretName } from '../core/schema.js'
+import { FileNameSchema, type SecretName } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import type { Locale } from '../core/phrases.js'
@@ -73,6 +74,9 @@ export async function describeHttp(
 }
 
 const tooLarge = () => new HttpError(413, 'tooLarge', 'The request body is over 1 MB')
+/** The largest file a plan may upload. */
+const MAX_FILE = 50 * 1024 * 1024
+const fileTooLarge = () => new HttpError(413, 'fileTooLarge', 'The file is over 50 MB')
 
 async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? ''))
@@ -258,6 +262,27 @@ const routes: Route<Ctx>[] = [
       if (recording.result?.plan === slug) recording.result = undefined
       if (recording.plan === slug && recording.recorder.view()) await recording.recorder.close()
       return { status: 204 }
+    },
+  ],
+  ['GET', /^\/api\/files$/, async ({ dir }) => ({ body: await listProjectFiles(dir) })],
+  [
+    'POST',
+    /^\/api\/files$/,
+    async ({ dir }, _, __, res) => {
+      // a file of any kind: its bytes as the body, its name in the address
+      const req = res.req
+      const name = new URL(req.url ?? '/', 'http://x').searchParams.get('name') ?? ''
+      if (!FileNameSchema.safeParse(name).success)
+        throw new HttpError(400, 'badRequest', 'Send a file name, not a path')
+      if (Number(req.headers['content-length']) > MAX_FILE) throw fileTooLarge()
+      const chunks: Buffer[] = []
+      let size = 0
+      for await (const chunk of req as AsyncIterable<Buffer>) {
+        size += chunk.length
+        if (size > MAX_FILE) throw fileTooLarge()
+        chunks.push(chunk)
+      }
+      return { body: { name: await addProjectFile(dir, name, Buffer.concat(chunks)) } }
     },
   ],
   ['GET', /^\/api\/secrets$/, async ({ store }) => ({ body: await secretStatus(store) })],

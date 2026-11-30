@@ -37,6 +37,8 @@ export const APP_HINTS: Record<string, string> = {
   browsersMissing: 'Ask the user to install the browsers from the Allgreen app, Browsers page.',
   missingSecrets:
     'Ask the user to set these secrets in the Allgreen app, Secrets page; you cannot read or set secret values.',
+  missingFiles:
+    'The plans upload files the project does not have: ask the user to choose them in the Allgreen app, in the step that uploads them.',
   runInProgress:
     'Poll get_run with this runId until it is no longer running, then start a new run.',
   installInProgress: 'The browsers are being installed: try again in a minute.',

@@ -11,6 +11,7 @@ export const STEP_ACTIONS = [
   'select',
   'check',
   'press',
+  'upload',
   'drag',
   'scrollTo',
   'wait',
@@ -82,6 +83,8 @@ export function emptyStep(action: Step['action']): Step {
     case 'expectVisible':
     case 'expectHidden':
       return { action, target }
+    case 'upload':
+      return { action, target: { by: 'label', text: '' }, files: [] }
     case 'scrollTo':
       return { action, target: { by: 'text', text: '' } }
     case 'drag':

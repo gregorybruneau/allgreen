@@ -37,6 +37,8 @@ export default {
     tooLarge: 'C’est trop volumineux pour être enregistré (plus de 1\u00a0Mo).',
     request: 'Allgreen n’a pas compris cette demande. Rechargez la page et réessayez.',
     runInProgress: 'Une exécution est déjà en cours. Attendez qu’elle se termine, puis réessayez.',
+    missingFiles:
+      'Des fichiers à envoyer manquent dans le projet\u00a0: {names}. Choisissez-les à nouveau dans les étapes qui les envoient.',
     missingSecrets:
       'Des secrets n’ont pas encore de valeur\u00a0: {names}. Donnez-leur une valeur dans la page Secrets.',
     browsersMissing:

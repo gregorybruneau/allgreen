@@ -1,6 +1,7 @@
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { compilePlan } from './compile.js'
+import { filesDir, filesUsed } from './files.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
 import { loadProject, selectPlans } from './project-files.js'
@@ -89,5 +90,12 @@ export async function exportProject(
   ]
   await mkdir(join(outDir, 'tests'), { recursive: true })
   for (const [name, text] of files) await writeFile(join(outDir, name), text)
+  // the files the plans upload, beside the tests that name them
+  const used = filesUsed(plans.map((p) => p.plan))
+  if (used.length) await mkdir(join(outDir, 'files'))
+  for (const name of used) {
+    await copyFile(join(filesDir(dir), name), join(outDir, 'files', name))
+    files.push([join('files', name), ''])
+  }
   return files.map(([name]) => join(outDir, name))
 }

@@ -68,3 +68,28 @@ test('a run file is shown in its folder, and nothing outside the run is', async 
   }
   expect(shown).toHaveLength(1)
 })
+
+test('a file sent to the open project is kept in it, by a safe name', async () => {
+  const { api, base, server } = await appServer()
+  const dir = await demo()
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const send = (name: string, body: string | Blob, extra = {}) =>
+    fetch(`${base}/api/files?name=${encodeURIComponent(name)}`, {
+      method: 'POST',
+      headers: {
+        'x-allgreen-token': server.token,
+        'content-type': 'application/octet-stream',
+        ...header,
+        ...extra,
+      },
+      body,
+    })
+  expect((await send('cv.pdf', 'x')).status).toBe(409) // no project open
+  await api('POST', '/api/app/open', { dir })
+  const sent = await send('cv.pdf', 'x')
+  expect(sent.status).toBe(200)
+  expect(await sent.json()).toEqual({ name: 'cv.pdf' })
+  expect((await api('GET', '/api/files', undefined, header)).body).toEqual(['cv.pdf'])
+  expect((await send('../cv.pdf', 'x')).status).toBe(400)
+  expect((await send('big.bin', new Blob([new Uint8Array(50 * 1024 * 1024 + 1)]))).status).toBe(413)
+})

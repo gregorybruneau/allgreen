@@ -34,6 +34,8 @@ export function errorText(e: unknown, { t, te }: Translate): string {
   const app = appState.value !== undefined // the desktop app has no terminal to point to
   if (e instanceof NetworkError) return t(app ? 'errors.appNetwork' : 'errors.network')
   if (e instanceof ApiError) {
+    if (e.code === 'missingFiles')
+      return t('errors.missingFiles', { names: ((e.details.names as string[]) ?? []).join(', ') })
     if (e.code === 'missingSecrets')
       return t('errors.missingSecrets', { names: ((e.details.names as string[]) ?? []).join(', ') })
     if (e.code === 'browsersMissing')

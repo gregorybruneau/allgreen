@@ -14,6 +14,8 @@ const HINTS: Record<string, string> = {
     'Ask the user to run `npx allgreen install-browsers` in the project folder, then run the plans again.',
   missingSecrets:
     'Ask the user to set these secrets in the Allgreen editor (`npx allgreen`); you cannot read or set secret values.',
+  missingFiles:
+    'The plans upload files the project does not have: name a file listed in allgreen/files/, or ask the user to add it in the step.',
   runInProgress:
     'Poll get_run with this runId until it is no longer running, then start a new run.',
 }

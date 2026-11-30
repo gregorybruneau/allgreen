@@ -162,6 +162,13 @@ export type Target = (
 
 const path = z.string().regex(/^\//, 'Path must start with /')
 
+/** A file of the project's `allgreen/files/` folder, by name: never a path. */
+export const FileNameSchema = z
+  .string()
+  .min(1)
+  .max(120)
+  .refine((n) => !/[/\\]/.test(n) && n !== '.' && n !== '..', 'A file name, not a path')
+
 /** Checks of an element's state, with no value: each one a Playwright assertion (`toBeEnabled`…). */
 export const ELEMENT_STATES = [
   'expectAttached',
@@ -200,6 +207,11 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('hover'), target: TargetSchema }),
   z.strictObject({ action: z.literal('scrollTo'), target: TargetSchema }),
   z.strictObject({ action: z.literal('drag'), target: TargetSchema, to: TargetSchema }),
+  z.strictObject({
+    action: z.literal('upload'),
+    target: TargetSchema,
+    files: z.array(FileNameSchema).min(1),
+  }),
   z.strictObject({
     action: z.literal('fill'),
     target: TargetSchema,

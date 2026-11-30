@@ -288,3 +288,22 @@ test('run_plans refuses a missing secret by name', async () => {
     body: { error: 'missingSecrets', names: ['PASSWORD'] },
   })
 })
+
+test('run_plans names the files a plan uploads that the project lacks', async () => {
+  await writeFile(
+    join(dir, 'allgreen', 'plans', 'apply.json'),
+    JSON.stringify({
+      version: 1,
+      name: 'Apply',
+      steps: [{ action: 'upload', target: { by: 'label', text: 'CV' }, files: ['cv.pdf'] }],
+    }),
+  )
+  expect(await call('run_plans', { plans: ['apply'] })).toMatchObject({
+    isError: true,
+    body: {
+      error: 'missingFiles',
+      names: ['cv.pdf'],
+      hint: expect.stringContaining('allgreen/files/'),
+    },
+  })
+})

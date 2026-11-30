@@ -153,6 +153,10 @@ export function stepPhrase(step: Step, locale: Locale): string {
       return fr ? `Survoler ${t}` : `Hover over ${t}`
     case 'scrollTo':
       return fr ? `Faire défiler jusqu’${toFr(t)}` : `Scroll to ${t}`
+    case 'upload': {
+      const names = step.files.map(q).join(', ')
+      return fr ? `Envoyer ${names} dans ${t}` : `Upload ${names} in ${t}`
+    }
     case 'drag':
       return fr
         ? `Glisser ${t} sur ${targetPhrase(step.to, locale)}`

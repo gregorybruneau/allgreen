@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import type { Locale } from './phrases.js'
 import { stepPhrase } from './phrases.js'
 import type { Plan, Step, Target } from './schema.js'
@@ -56,7 +57,7 @@ const STATE_MATCHERS = {
 const polled = (condition: string, message: string, opposite?: true): string =>
   `await expect.poll(async () => ${condition}, { message: ${J(message)} }).toBe(${opposite ? 'false' : 'true'})`
 
-function compileStep(step: Step, i: number): string[] {
+function compileStep(step: Step, i: number, file: (name: string) => string): string[] {
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
@@ -68,6 +69,10 @@ function compileStep(step: Step, i: number): string[] {
       return [`await ${compileTarget(step.target)}.hover()`]
     case 'scrollTo':
       return [`await ${compileTarget(step.target)}.scrollIntoViewIfNeeded()`]
+    case 'upload':
+      return [
+        `await ${compileTarget(step.target)}.setInputFiles([${step.files.map(file).join(', ')}])`,
+      ]
     case 'drag':
       return [`await ${compileTarget(step.target)}.dragTo(${compileTarget(step.to)})`]
     case 'fill':
@@ -186,19 +191,27 @@ export function compilePlan(input: {
   plan: Plan
   locale: Locale
   importFrom: string
+  /** The project's files folder (absolute) on a run; absent: `../files/` beside the generated tests (an export). */
+  filesDir?: string
 }): string {
-  const { plan, locale, importFrom } = input
+  const { plan, locale, importFrom, filesDir } = input
+  const uploads = plan.steps.some((s) => s.action === 'upload')
+  const file = (name: string) =>
+    filesDir === undefined
+      ? `fileURLToPath(new URL(${J(`../files/${name}`)}, import.meta.url))`
+      : J(join(filesDir, name))
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
+    ...(uploads && filesDir === undefined ? ['import { fileURLToPath } from "node:url"'] : []),
     '',
     `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
   ]
   plan.steps.forEach((step, i) => {
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
-    for (const l of compileStep(step, i)) lines.push(`    ${l}`)
+    for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)
