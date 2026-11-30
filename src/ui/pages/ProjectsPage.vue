@@ -5,7 +5,7 @@ import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, ApiError, type AppOpen, type AppProject } from '../api.js'
-import { appState, enter, notice, opened, openProject, projectLabel } from '../app-mode.js'
+import { appState, byName, enter, notice, opened, openProject, projectLabel } from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ProjectFields from '../components/ProjectFields.vue'
 import { errorText, focusFailure } from '../errors.js'
@@ -28,7 +28,7 @@ const shell = window.allgreenShell
 
 async function load() {
   try {
-    projects.value = await api<AppProject[]>('GET', '/api/app/projects')
+    projects.value = byName(await api<AppProject[]>('GET', '/api/app/projects'), locale.value)
   } catch (e) {
     failure.value = errorText(e, i18n)
   }

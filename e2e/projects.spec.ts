@@ -321,6 +321,11 @@ async function twoProjects(
 test('the switcher names the open project and switches to another', async ({ page, desktop }) => {
   await twoProjects(page, desktop)
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
+  // Other shop was opened last, yet My projects lists by name, as the switcher does
+  await allProjects(page)
+  const items = projects(page).getByRole('listitem')
+  await expect(items.first()).toContainText('Demo shop')
+  await expect(items.last()).toContainText('Other shop')
   await switcher(page).click()
   // alphabetical, never by last use: the order stays put from one switch to the next
   await expect(page.getByRole('menuitem')).toHaveText(['Demo shop', 'Other shop', 'All projects…'])

@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { api, type AppProject } from '../api.js'
-import { appState, notice, openProject, projectLabel } from '../app-mode.js'
+import { appState, byName, notice, openProject, projectLabel } from '../app-mode.js'
 import { errorText } from '../errors.js'
 import { inspection } from '../project.js'
 
@@ -38,17 +38,14 @@ async function loadListed() {
 watch([appState, () => route.path], loadListed, { immediate: true })
 const menu = computed(() =>
   [
-    listed.value
-      .filter((p) => p.status === 'ok')
-      // alphabetical, so the order never moves under the eye
-      .sort((a, b) =>
-        projectLabel(a).localeCompare(projectLabel(b), locale.value, { numeric: true }),
-      )
-      .map((p) =>
-        p.dir === appState.value?.open?.dir
-          ? { label: openName.value, icon: 'i-lucide-check', to: '/' }
-          : { label: projectLabel(p), icon: 'i-lucide-folder', onSelect: () => switchTo(p.dir) },
-      ),
+    byName(
+      listed.value.filter((p) => p.status === 'ok'),
+      locale.value,
+    ).map((p) =>
+      p.dir === appState.value?.open?.dir
+        ? { label: openName.value, icon: 'i-lucide-check', to: '/' }
+        : { label: projectLabel(p), icon: 'i-lucide-folder', onSelect: () => switchTo(p.dir) },
+    ),
     [{ label: t('nav.allProjects'), icon: 'i-lucide-folders', to: '/projects' }],
   ].filter((group) => group.length),
 )

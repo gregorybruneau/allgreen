@@ -46,3 +46,9 @@ export async function enter(open: AppOpen | null): Promise<void> {
 /** A project's name, or its folder's when it has none. */
 export const projectLabel = (p: AppOpen) =>
   p.name ?? p.dir.split(/[\\/]/).filter(Boolean).pop() ?? p.dir
+
+/** Projects by name, so a list never reorders itself between two looks. */
+export const byName = <T extends AppOpen>(list: T[], locale: string): T[] =>
+  [...list].sort((a, b) =>
+    projectLabel(a).localeCompare(projectLabel(b), locale, { numeric: true }),
+  )
