@@ -222,3 +222,13 @@ describe('phase 1 checks say what was expected and what was there', () => {
     expect(JSON.stringify(p)).not.toContain('s3cret')
   })
 })
+
+describe('the opposite of a check', () => {
+  test('fails as a check, not as an unexpected error', () => {
+    expect(
+      classifyFailure(
+        "Error: expect(locator).not.toBeChecked() failed\n\nLocator: getByLabel('N')\n",
+      ),
+    ).toEqual({ code: 'expectationFailed', params: {} })
+  })
+})

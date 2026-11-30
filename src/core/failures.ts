@@ -37,7 +37,7 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
       /navigating to "([^"]+)"/.exec(text)?.[1] ?? / at (https?:\/\/\S+)/.exec(text)?.[1] ?? ''
     return { code: 'siteUnreachable', params: { url } }
   }
-  if (/\bexpect\(\w+\)\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
+  if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
   if (/timeout (of )?\d+ms exceeded/i.test(text))
     return {
       code: /resolved to/.test(text) || !/waiting for /.test(text) ? 'timeout' : 'notFound',
