@@ -1,13 +1,14 @@
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { copyFile, cp, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { compilePlan } from './compile.js'
-import { filesDir, filesUsed } from './files.js'
+import { filesDir, filesUsed, referencesDir, referenceTemplate } from './files.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
 import { loadProject, selectPlans } from './project-files.js'
 import { secretRefs } from './secrets.js'
 
-const readme = (names: string[]): string =>
+const readme = (names: string[], looks: boolean): string =>
   [
     '# Playwright tests exported by Allgreen',
     '',
@@ -24,6 +25,17 @@ const readme = (names: string[]): string =>
     'npx playwright test',
     '```',
     '',
+    ...(looks
+      ? [
+          'Look checks compare with the references in `references/`, one per browser, device and system.',
+          'On a system with none yet (a Linux CI runner, say), create them once, then keep them:',
+          '',
+          '```sh',
+          'npx playwright test --update-snapshots',
+          '```',
+          '',
+        ]
+      : []),
     ...(names.length
       ? [
           '## Environment variables',
@@ -66,7 +78,13 @@ export async function exportProject(
   const files: [string, string][] = [
     [
       'playwright.config.ts',
-      compileConfig({ project, testDir: './tests', outputDir: './test-results', importFrom }),
+      compileConfig({
+        project,
+        testDir: './tests',
+        outputDir: './test-results',
+        importFrom,
+        snapshotPathTemplate: referenceTemplate('./references'),
+      }),
     ],
     ...plans.map(({ slug, plan }): [string, string] => [
       join('tests', `${slug}.spec.ts`),
@@ -84,6 +102,9 @@ export async function exportProject(
           project,
           plans.map((p) => p.plan),
         ),
+        plans.some(({ plan }) =>
+          plan.steps.some((s) => s.action === 'expectLook' || s.action === 'expectPageLook'),
+        ),
       ),
     ],
     ['.gitignore', 'test-results/\n'],
@@ -91,6 +112,12 @@ export async function exportProject(
   await mkdir(join(outDir, 'tests'), { recursive: true })
   for (const [name, text] of files) await writeFile(join(outDir, name), text)
   // the files the plans upload, beside the tests that name them
+  // the look references of the exported plans, every system's
+  for (const { slug } of plans) {
+    const from = join(referencesDir(dir), `${slug}.spec`)
+    if (existsSync(from))
+      await cp(from, join(outDir, 'references', `${slug}.spec`), { recursive: true })
+  }
   const used = filesUsed(plans.map((p) => p.plan))
   if (used.length) await mkdir(join(outDir, 'files'))
   for (const name of used) {

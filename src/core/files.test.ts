@@ -129,3 +129,34 @@ describe('file names Windows and macOS would not keep as typed', () => {
     expect(spec).not.toContain('import.meta')
   })
 })
+
+describe('look references in an export', () => {
+  it('come along for the exported plans only, every system’s', async () => {
+    const look = (name: string): Plan => ({
+      version: 1,
+      name,
+      steps: [{ action: 'expectPageLook', name: 'Home' }],
+    })
+    await writeFile(join(dir, 'allgreen', 'plans', 'a.json'), JSON.stringify(look('A')))
+    await writeFile(join(dir, 'allgreen', 'plans', 'b.json'), JSON.stringify(look('B')))
+    for (const plan of ['a', 'b'])
+      for (const os of ['win32', 'linux']) {
+        const d = join(dir, 'allgreen', 'references', `${plan}.spec`)
+        await mkdir(d, { recursive: true })
+        await writeFile(join(d, `Home-chromium__desktop-${os}.png`), 'png')
+      }
+    const out = await mkdtemp(join(tmpdir(), 'allgreen-export-'))
+    await exportProject(dir, out, { plans: ['a'] })
+    expect(existsSync(join(out, 'references', 'a.spec', 'Home-chromium__desktop-win32.png'))).toBe(
+      true,
+    )
+    expect(existsSync(join(out, 'references', 'a.spec', 'Home-chromium__desktop-linux.png'))).toBe(
+      true,
+    )
+    expect(existsSync(join(out, 'references', 'b.spec'))).toBe(false)
+    expect(await readFile(join(out, 'playwright.config.ts'), 'utf8')).toContain(
+      'snapshotPathTemplate: "./references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}"',
+    )
+    expect(await readFile(join(out, 'README.md'), 'utf8')).toContain('--update-snapshots')
+  })
+})

@@ -48,6 +48,10 @@ export function compileConfig(input: {
   importFrom: string
   /** JSON report path; omitted, Playwright's default reporter is kept (exported projects). */
   reportFile?: string
+  /** Where look checks keep their references (Playwright's `snapshotPathTemplate`). */
+  snapshotPathTemplate?: string
+  /** `missing`: a look with no reference yet writes it and passes (Allgreen's runs, not an export). */
+  updateSnapshots?: 'missing'
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
@@ -105,6 +109,10 @@ export function compileConfig(input: {
     `  testDir: ${J(testDir)},`,
     `  outputDir: ${J(`${outputDir}/artifacts`)},`,
     '  retries: 1,',
+    ...(input.snapshotPathTemplate === undefined
+      ? []
+      : [`  snapshotPathTemplate: ${J(input.snapshotPathTemplate)},`]),
+    ...(input.updateSnapshots ? [`  updateSnapshots: ${J(input.updateSnapshots)},`] : []),
     `  timeout: ${TEST_TIMEOUT_MS},`,
     `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
     ...(reportFile === undefined

@@ -8,7 +8,7 @@ import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
-import { filesDir, filesUsed, listProjectFiles } from './files.js'
+import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate } from './files.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
@@ -176,7 +176,15 @@ export async function runProject(
   const config = join(generated, 'playwright.config.ts')
   await writeFile(
     config,
-    compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }),
+    compileConfig({
+      project,
+      testDir: generated,
+      outputDir: runDir,
+      importFrom,
+      reportFile,
+      snapshotPathTemplate: referenceTemplate(referencesDir(store.dir)),
+      updateSnapshots: 'missing',
+    }),
   )
 
   if (opts.signal?.aborted) throw new RunAbortedError() // after the run folder exists: it lists as interrupted

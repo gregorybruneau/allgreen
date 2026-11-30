@@ -51,3 +51,10 @@ export async function addProjectFile(dir: string, name: string, data: Buffer): P
 export const filesUsed = (plans: Plan[]): string[] => [
   ...new Set(plans.flatMap((p) => p.steps.flatMap((s) => (s.action === 'upload' ? s.files : [])))),
 ]
+
+/** Where a project keeps its look references: one folder per plan (`<slug>.spec`), one image per look × browser × device × system. */
+export const referencesDir = (dir: string): string => join(dir, 'allgreen', 'references')
+
+/** Playwright's path of a reference, from the references folder `root` ('/' as written, on every system). */
+export const referenceTemplate = (root: string): string =>
+  `${root.split('\\').join('/')}/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}`

@@ -92,3 +92,31 @@ describe('config', () => {
     expect(src).not.toContain('setup__firefox__iphone-15')
   })
 })
+
+describe('look references', () => {
+  it('a run reads and writes them in the project, writing the missing ones', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/r/generated',
+      outputDir: '/r',
+      importFrom: '@playwright/test',
+      snapshotPathTemplate:
+        '/p/allgreen/references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}',
+      updateSnapshots: 'missing',
+    })
+    expect(src).toContain(
+      '  snapshotPathTemplate: "/p/allgreen/references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}",',
+    )
+    expect(src).toContain('  updateSnapshots: "missing",')
+  })
+  it('an export keeps Playwright’s own rule for missing ones', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: './tests',
+      outputDir: './test-results',
+      importFrom: '@playwright/test',
+      snapshotPathTemplate: './references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}',
+    })
+    expect(src).not.toContain('updateSnapshots')
+  })
+})
