@@ -10,7 +10,7 @@ const projects = (page: Page) => page.getByRole('list', { name: 'My projects' })
 
 /** Opens the project in `dir` from "My projects" by typing its path, as in a browser without the app's shell. */
 async function openByPath(page: Page, dir: string) {
-  await page.getByRole('button', { name: 'Open…' }).click()
+  await page.getByRole('button', { name: 'Open a folder…' }).click()
   await page.getByRole('textbox', { name: 'Folder path' }).fill(dir)
   await page.getByRole('button', { name: 'Open', exact: true }).click()
   await expect(heading(page)).toHaveText('Plans')
@@ -43,8 +43,11 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(item).toContainText(dir)
   await expect(item).toContainText('3 plans')
   await expect(item).toContainText('just now') // never a count of seconds, so never flaky
-  // a click opens it again
-  await item.getByRole('button', { name: 'Demo shop' }).click()
+  // the project open is marked, and named above the menu
+  await expect(item).toContainText('Open now')
+  await expect(page.getByText('Current project')).toBeVisible()
+  await expect(item.getByRole('button', { name: 'Open Demo shop' })).toHaveCount(0)
+  await item.getByRole('link', { name: 'Show Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
 })
 
@@ -92,6 +95,10 @@ test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   // stopped, not just left: another project may be opened at once
   const other = await desktop.demo(join(desktop.home, 'Sites', 'other'))
   await openByPath(page, other)
+  // and switched back from the list
+  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await projects(page).getByRole('button', { name: 'Open Demo shop' }).click()
+  await expect(heading(page)).toHaveText('Plans')
 })
 
 test('stopping a run shows progress', async ({ page, desktop }) => {
@@ -231,7 +238,7 @@ test.describe('in French', () => {
     const empty = join(desktop.home, 'Sites', 'empty')
     await mkdir(empty, { recursive: true })
     await page.goto(desktop.url)
-    await page.getByRole('button', { name: 'Ouvrir…' }).click()
+    await page.getByRole('button', { name: 'Ouvrir un dossier…' }).click()
     await page.getByRole('textbox', { name: 'Chemin du dossier' }).fill(empty)
     await page.getByRole('button', { name: 'Ouvrir', exact: true }).click()
     await expect(page.getByRole('alert')).toHaveText(
@@ -247,7 +254,7 @@ test('with the app’s folder dialog, a refused folder is explained', async ({ p
     Object.assign(window, { allgreenShell: { pickFolder: async () => dir } })
   }, empty)
   await page.goto(desktop.url)
-  await page.getByRole('button', { name: 'Open…' }).click()
+  await page.getByRole('button', { name: 'Open a folder…' }).click()
   await expect(page.getByRole('alert')).toContainText(`${empty} is not an Allgreen project`)
   await expect(page.getByRole('textbox', { name: 'Folder path' })).toHaveCount(0)
 })
@@ -259,7 +266,7 @@ test.describe('on a phone', () => {
     const dir = await desktop.demo(join(desktop.home, 'a-rather-long-folder-name', 'shop'))
     await page.goto(desktop.url)
     await expect(heading(page)).toHaveText('My projects')
-    await page.getByRole('button', { name: 'Open…' }).click()
+    await page.getByRole('button', { name: 'Open a folder…' }).click()
     await page.getByRole('textbox', { name: 'Folder path' }).fill(dir)
     await page.getByRole('button', { name: 'Open', exact: true }).click()
     await expect(heading(page)).toHaveText('Plans')

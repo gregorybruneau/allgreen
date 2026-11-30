@@ -20,6 +20,14 @@ const links = computed(() => [
       ]
     : []),
 ])
+// in the desktop app, which project the pages below are about
+const openName = computed(() => {
+  const open = appState.value?.open
+  if (!open) return undefined
+  return (
+    inspection.value?.project?.name ?? open.name ?? open.dir.split(/[\\/]/).filter(Boolean).pop()
+  )
+})
 const languages = [
   { label: 'English', value: 'en' },
   { label: 'Français', value: 'fr' },
@@ -27,6 +35,12 @@ const languages = [
 </script>
 
 <template>
+  <div v-if="openName" class="grid gap-0.5 px-2.5">
+    <span class="text-xs text-muted">{{ t('nav.openProject') }}</span>
+    <span class="truncate font-medium text-highlighted" :title="appState?.open?.dir">{{
+      openName
+    }}</span>
+  </div>
   <UNavigationMenu
     v-if="links.length"
     orientation="vertical"

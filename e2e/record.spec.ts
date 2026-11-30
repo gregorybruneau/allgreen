@@ -206,7 +206,7 @@ test('a failed finish of a session ended while away can be retried', async ({ pa
 test('recording works in the app', async ({ page, desktop }) => {
   const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
   await page.goto(desktop.url)
-  await page.getByRole('button', { name: 'Open…' }).click()
+  await page.getByRole('button', { name: 'Open a folder…' }).click()
   await page.getByRole('textbox', { name: 'Folder path' }).fill(dir)
   await page.getByRole('button', { name: 'Open', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()

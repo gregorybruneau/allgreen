@@ -13,6 +13,7 @@ export default {
     project: 'Projet',
     secrets: 'Secrets',
     projects: 'Mes projets',
+    openProject: 'Projet ouvert',
   },
   settings: { language: 'Langue', theme: 'Thème' },
   common: {
@@ -464,8 +465,14 @@ export default {
     intro:
       'Chaque projet est un dossier de plans sur cet ordinateur. Un seul est ouvert à la fois.',
     new: 'Nouveau',
-    open: 'Ouvrir…',
-    alreadyAProject: 'Ce dossier a déjà un projet Allgreen. Choisissez Ouvrir… pour l’ouvrir.',
+    open: 'Ouvrir un dossier…',
+    alreadyAProject:
+      'Ce dossier a déjà un projet Allgreen. Choisissez Ouvrir un dossier… pour l’ouvrir.',
+    openOne: 'Ouvrir',
+    openOneLabel: 'Ouvrir {name}',
+    current: 'Ouvert',
+    show: 'Afficher',
+    showLabel: 'Afficher {name}',
     empty:
       'Aucun projet pour l’instant. Créez-en un, ou ouvrez un dossier où Allgreen a déjà servi.',
     newTitle: 'Nouveau projet',
