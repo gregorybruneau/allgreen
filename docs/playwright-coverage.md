@@ -1,0 +1,233 @@
+# Playwright coverage
+
+Allgreen's goal is to let people who do not write code use **all of Playwright**. This file measures how far it is:
+every capability Playwright gives a test author, what Allgreen offers for it, and its status. It is checked against
+Playwright **1.65** (`Page`, `Locator`, `expect` and the test options).
+
+**Legend:** ✅ covered · 🟡 partly covered · ❌ not yet · ➖ left out on purpose (plumbing for developers, or against
+the no-code promise; not counted).
+
+**Score:** (✅ + ½ 🟡) ÷ (✅ + 🟡 + ❌). A test (`src/core/coverage.test.ts`) checks that the summary below matches
+the rows.
+
+## Summary
+
+<!-- coverage-summary:start -->
+
+| Area                         | ✅     | 🟡     | ❌     | ➖     | Coverage |
+| ---------------------------- | ------ | ------ | ------ | ------ | -------- |
+| Navigation                   | 1      | 1      | 3      | 1      | 30 %     |
+| Actions                      | 5      | 1      | 12     | 4      | 31 %     |
+| Finding elements             | 6      | 1      | 6      | 0      | 50 %     |
+| Checks                       | 3      | 2      | 20     | 5      | 16 %     |
+| Pages, tabs, frames, dialogs | 0      | 0      | 7      | 1      | 0 %      |
+| Browser and device           | 3      | 0      | 15     | 3      | 17 %     |
+| Sessions and sign-in         | 1      | 0      | 2      | 0      | 33 %     |
+| Network and APIs             | 0      | 0      | 5      | 1      | 0 %      |
+| Test data and reuse          | 1      | 2      | 3      | 0      | 33 %     |
+| Running                      | 1      | 2      | 5      | 2      | 25 %     |
+| Reports and debugging        | 5      | 0      | 3      | 1      | 63 %     |
+| Writing tests                | 2      | 1      | 2      | 1      | 50 %     |
+| **Total**                    | **28** | **10** | **83** | **19** | **27 %** |
+
+<!-- coverage-summary:end -->
+
+## Navigation
+
+| Capability                          | Playwright                      | Status | In Allgreen / notes                                                                     |
+| ----------------------------------- | ------------------------------- | ------ | --------------------------------------------------------------------------------------- |
+| Open a page                         | `page.goto`                     | ✅     | “Go to” step                                                                            |
+| Check where the browser went        | `page.waitForURL`, `toHaveURL`  | 🟡     | “Check the page address” step: the address contains a text; no exact address or pattern |
+| Go back, go forward                 | `page.goBack`, `page.goForward` | ❌     |                                                                                         |
+| Reload the page                     | `page.reload`                   | ❌     |                                                                                         |
+| Wait for the page to finish loading | `page.waitForLoadState`         | ❌     | Steps already wait for what they act on                                                 |
+| Write the page's HTML               | `page.setContent`               | ➖     | Tests a site, not a snippet                                                             |
+
+## Actions
+
+| Capability                 | Playwright                             | Status | In Allgreen / notes                                |
+| -------------------------- | -------------------------------------- | ------ | -------------------------------------------------- |
+| Click                      | `click`                                | ✅     | “Click” step                                       |
+| Type a value in a field    | `fill`                                 | ✅     | “Fill in” step, a secret allowed                   |
+| Press a key or a shortcut  | `press`, `keyboard.press`              | ✅     | “Press a key” step, on an element or the page      |
+| Check or uncheck           | `check`, `uncheck`, `setChecked`       | ✅     | “Check a box” step                                 |
+| Choose an option in a list | `selectOption`                         | ✅     | “Choose in a list” step                            |
+| Choose several options     | `selectOption([…])`                    | ❌     | One option only                                    |
+| Wait a moment              | `page.waitForTimeout`                  | 🟡     | “Wait” step, a fixed time only; no “wait until…”   |
+| Double-click               | `dblclick`                             | ❌     |                                                    |
+| Right-click                | `click({ button: 'right' })`           | ❌     |                                                    |
+| Hover                      | `hover`                                | ❌     | Menus that open on hover                           |
+| Type one key at a time     | `pressSequentially`                    | ❌     | Fields that react to each key (search suggestions) |
+| Clear a field              | `clear`                                | ❌     | Filling with an empty value does it, unsaid        |
+| Upload a file              | `setInputFiles`                        | ❌     |                                                    |
+| Drag and drop              | `dragTo`, `page.dragAndDrop`           | ❌     |                                                    |
+| Scroll to an element       | `scrollIntoViewIfNeeded`               | ❌     |                                                    |
+| Scroll the page            | `mouse.wheel`                          | ❌     | Infinite lists                                     |
+| Tap (touch screens)        | `tap`                                  | ❌     |                                                    |
+| Focus a field              | `focus`                                | ❌     |                                                    |
+| Mouse by coordinates       | `mouse.move`, `mouse.down`, `mouse.up` | ➖     | Breaks as soon as the layout moves                 |
+| Send a raw DOM event       | `dispatchEvent`                        | ➖     | Plumbing                                           |
+| Select text, insert text   | `selectText`, `keyboard.insertText`    | ➖     | Rarely what a test means                           |
+| Hold a key down            | `keyboard.down`, `keyboard.up`         | ➖     | Shortcuts are covered by “Press a key”             |
+
+## Finding elements
+
+| Capability                            | Playwright                  | Status | In Allgreen / notes                              |
+| ------------------------------------- | --------------------------- | ------ | ------------------------------------------------ |
+| By kind and name (button “Buy”)       | `getByRole`                 | ✅     |                                                  |
+| By field label                        | `getByLabel`                | ✅     |                                                  |
+| By visible text                       | `getByText`                 | ✅     |                                                  |
+| By placeholder                        | `getByPlaceholder`          | ✅     |                                                  |
+| Exact text or containing it           | `{ exact }`                 | ✅     |                                                  |
+| Inside an area (the “Product B” card) | `locator.getBy…` (chaining) | ✅     | “Within”                                         |
+| The n-th of several                   | `nth`, `first`, `last`      | 🟡     | n-th and first; no “last”                        |
+| By image description                  | `getByAltText`              | ❌     |                                                  |
+| By tooltip                            | `getByTitle`                | ❌     |                                                  |
+| By test id                            | `getByTestId`               | ❌     | Ids a team adds for its tests                    |
+| By CSS or XPath                       | `locator('css=…')`          | ❌     | An advanced mode, for when nothing else names it |
+| Among several, the one that contains… | `filter({ hasText, has })`  | ❌     | “The row that contains “Order 42””               |
+| Either one, both                      | `or`, `and`                 | ❌     | A banner that may or may not show                |
+
+## Checks
+
+| Capability                                  | Playwright                                              | Status | In Allgreen / notes                     |
+| ------------------------------------------- | ------------------------------------------------------- | ------ | --------------------------------------- |
+| Is visible                                  | `toBeVisible`                                           | ✅     |                                         |
+| Is hidden or gone                           | `toBeHidden`                                            | ✅     |                                         |
+| A field's value                             | `toHaveValue`                                           | ✅     | A secret allowed                        |
+| Page address                                | `toHaveURL`                                             | 🟡     | Contains a text only                    |
+| Page title                                  | `toHaveTitle`                                           | 🟡     | Contains a text only                    |
+| An element's text                           | `toHaveText`, `toContainText`                           | ❌     | “The cart shows 3 items”                |
+| How many there are                          | `toHaveCount`                                           | ❌     |                                         |
+| Enabled, disabled                           | `toBeEnabled`, `toBeDisabled`                           | ❌     |                                         |
+| Checked                                     | `toBeChecked`                                           | ❌     |                                         |
+| Editable                                    | `toBeEditable`                                          | ❌     |                                         |
+| Empty                                       | `toBeEmpty`                                             | ❌     |                                         |
+| Has the keyboard focus                      | `toBeFocused`                                           | ❌     |                                         |
+| On screen without scrolling                 | `toBeInViewport`                                        | ❌     |                                         |
+| Present in the page, even hidden            | `toBeAttached`                                          | ❌     |                                         |
+| An attribute (a link's address…)            | `toHaveAttribute`                                       | ❌     |                                         |
+| Several values of a list                    | `toHaveValues`                                          | ❌     |                                         |
+| Accessible name, description, error message | `toHaveAccessibleName`, `…Description`, `…ErrorMessage` | ❌     |                                         |
+| Kind of element                             | `toHaveRole`                                            | ❌     |                                         |
+| Looks the same as before (page)             | `expect(page).toHaveScreenshot`                         | ❌     | Visual comparison                       |
+| Looks the same as before (element)          | `expect(locator).toHaveScreenshot`                      | ❌     |                                         |
+| Structure the same as before                | `toMatchAriaSnapshot`                                   | ❌     |                                         |
+| The opposite of a check                     | `expect(…).not`                                         | ❌     | Only visible / hidden come in both ways |
+| Keep going after a failed check             | `expect.soft`                                           | ❌     |                                         |
+| Wait until a check passes                   | `expect.poll`, `toPass`                                 | ❌     |                                         |
+| A response is OK                            | `toBeOK`                                                | ❌     |                                         |
+| CSS class, CSS property                     | `toHaveClass`, `toContainClass`, `toHaveCSS`            | ➖     | How a page is built, not what it shows  |
+| Id                                          | `toHaveId`                                              | ➖     | Same                                    |
+| JavaScript property                         | `toHaveJSProperty`                                      | ➖     | Plumbing                                |
+| Values in code                              | `toBe`, `toEqual`, `toMatch`…                           | ➖     | Code, not a page                        |
+| Custom matchers                             | `expect.extend`                                         | ➖     | Code                                    |
+
+## Pages, tabs, frames, dialogs
+
+| Capability                                           | Playwright                                                   | Status | In Allgreen / notes                |
+| ---------------------------------------------------- | ------------------------------------------------------------ | ------ | ---------------------------------- |
+| A link that opens a new tab or window                | `context.waitForEvent('page')`, `page.waitForEvent('popup')` | ❌     |                                    |
+| Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ❌     |                                    |
+| Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ❌     | Dismissed by default today, unsaid |
+| Download a file                                      | `page.waitForEvent('download')`                              | ❌     |                                    |
+| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ❌     |                                    |
+| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | ❌     |                                    |
+| Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                    |
+| Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                        |
+
+## Browser and device
+
+| Capability                              | Playwright                                  | Status | In Allgreen / notes               |
+| --------------------------------------- | ------------------------------------------- | ------ | --------------------------------- |
+| Chromium, Firefox, WebKit               | `browserName`                               | ✅     | Every plan on each chosen browser |
+| Emulated devices (iPhone, Pixel…)       | `devices[…]`                                | ✅     | Every device Playwright knows     |
+| Sign in with HTTP authentication        | `httpCredentials`                           | ✅     | The password is a secret          |
+| Real Chrome or Edge                     | `channel`                                   | ❌     |                                   |
+| Any window size                         | `viewport`                                  | ❌     |                                   |
+| Language                                | `locale`                                    | ❌     |                                   |
+| Time zone                               | `timezoneId`                                | ❌     |                                   |
+| Location                                | `geolocation`                               | ❌     |                                   |
+| Permissions (camera, notifications…)    | `permissions`                               | ❌     |                                   |
+| Dark mode                               | `colorScheme`                               | ❌     |                                   |
+| Reduced motion, forced colors, contrast | `reducedMotion`, `forcedColors`, `contrast` | ❌     |                                   |
+| No network                              | `offline`                                   | ❌     |                                   |
+| Another user agent                      | `userAgent`                                 | ❌     |                                   |
+| Extra headers on every request          | `extraHTTPHeaders`                          | ❌     |                                   |
+| Client certificates                     | `clientCertificates`                        | ❌     |                                   |
+| Through a proxy                         | `proxy`                                     | ❌     |                                   |
+| Sites with a self-signed certificate    | `ignoreHTTPSErrors`                         | ❌     | Test and staging servers          |
+| Time set or stopped                     | `page.clock`                                | ❌     | “It is Christmas Eve”             |
+| JavaScript turned off                   | `javaScriptEnabled`                         | ➖     | Rare                              |
+| Ignore the page's security policy       | `bypassCSP`                                 | ➖     | Plumbing                          |
+| Service workers                         | `serviceWorkers`                            | ➖     | Plumbing                          |
+
+## Sessions and sign-in
+
+| Capability                                 | Playwright                     | Status | In Allgreen / notes                      |
+| ------------------------------------------ | ------------------------------ | ------ | ---------------------------------------- |
+| Sign in once, every plan starts signed in  | `storageState`, setup projects | ✅     | The project's sign-in plan               |
+| Several signed-in people (admin, customer) | several `storageState`         | ❌     |                                          |
+| Set or clear cookies                       | `addCookies`, `clearCookies`   | ❌     | “The cookie banner was already accepted” |
+
+## Network and APIs
+
+| Capability                       | Playwright                          | Status | In Allgreen / notes                    |
+| -------------------------------- | ----------------------------------- | ------ | -------------------------------------- |
+| Block requests (ads, analytics)  | `page.route` + `abort`              | ❌     |                                        |
+| Answer in place of the server    | `route.fulfill`                     | ❌     | “What if the payment service is down?” |
+| Wait for a request or a response | `waitForRequest`, `waitForResponse` | ❌     |                                        |
+| Replay a recorded session        | `routeFromHAR`                      | ❌     |                                        |
+| Call an API and check its answer | `request`, `toBeOK`                 | ❌     |                                        |
+| WebSocket mocks                  | `routeWebSocket`                    | ➖     | Plumbing                               |
+
+## Test data and reuse
+
+| Capability                                | Playwright                  | Status | In Allgreen / notes                        |
+| ----------------------------------------- | --------------------------- | ------ | ------------------------------------------ |
+| Passwords and keys kept out of plans      | environment variables       | ✅     | Secrets, in the system keychain in the app |
+| Prepare before the plans                  | setup projects, `beforeAll` | 🟡     | The sign-in plan only                      |
+| Run some of the plans                     | `grep`, file filters        | 🟡     | One plan or all; no tags                   |
+| Use a plan inside another                 | functions, `test.step`      | ❌     |                                            |
+| The same plan for each row of a table     | parametrized tests          | ❌     |                                            |
+| Values made at run time (a unique email…) | code                        | ❌     |                                            |
+
+## Running
+
+| Capability                              | Playwright                                   | Status | In Allgreen / notes           |
+| --------------------------------------- | -------------------------------------------- | ------ | ----------------------------- |
+| Plans run side by side                  | `workers`, `fullyParallel`                   | ✅     |                               |
+| Try a failed plan again                 | `retries`                                    | 🟡     | Once, always                  |
+| Time limits                             | `timeout`, `actionTimeout`, `expect.timeout` | 🟡     | Fixed                         |
+| Watch the browser while it runs         | `headless: false`                            | ❌     |                               |
+| Pause on a step, go step by step        | `page.pause`, `--debug`                      | ❌     |                               |
+| Run a plan several times (is it flaky?) | `repeatEach`                                 | ❌     |                               |
+| Stop after N failures                   | `maxFailures`                                | ❌     |                               |
+| Start the site before the run           | `webServer`                                  | ❌     |                               |
+| Several machines                        | `shard`                                      | ➖     | For CI, where the export goes |
+| Projects, global setup, tsconfig…       | config                                       | ➖     | Plumbing                      |
+
+## Reports and debugging
+
+| Capability                            | Playwright                                 | Status | In Allgreen / notes                         |
+| ------------------------------------- | ------------------------------------------ | ------ | ------------------------------------------- |
+| A report of every result              | reporters                                  | ✅     | Per plan × browser × device, in plain words |
+| Screenshot of a failure               | `screenshot: 'only-on-failure'`            | ✅     |                                             |
+| Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                             |
+| Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                         |
+| Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                           |
+| Whole-page screenshot                 | `screenshot({ fullPage })`                 | ❌     |                                             |
+| Screenshot of one element             | `locator.screenshot`                       | ❌     |                                             |
+| Reports for other tools (JUnit, HTML) | `reporter`                                 | ❌     |                                             |
+| Custom attachments and annotations    | `testInfo.attach`, annotations             | ➖     | Code                                        |
+
+## Writing tests
+
+| Capability                     | Playwright                           | Status | In Allgreen / notes                    |
+| ------------------------------ | ------------------------------------ | ------ | -------------------------------------- |
+| Record actions in a browser    | `codegen`                            | 🟡     | Chromium at desktop size, actions only |
+| Plans as Playwright code       | —                                    | ✅     | `allgreen export`                      |
+| Readable steps in the report   | `test.step`                          | ✅     | Every step is a sentence               |
+| Record checks too              | `codegen` assertions                 | ❌     |                                        |
+| Pick an element by clicking it | `page.pickLocator`, codegen's picker | ❌     |                                        |
+| UI mode, VS Code extension     | —                                    | ➖     | Allgreen is that interface             |
