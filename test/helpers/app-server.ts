@@ -60,4 +60,3 @@ export async function appServer() {
   }
   return { server, dataDir, base, api }
 }
-

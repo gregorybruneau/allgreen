@@ -9,6 +9,7 @@ import { runRegistry } from '../core/run-registry.js'
 import { browserStatus, installBrowsers, type BrowserTools } from '../core/browsers.js'
 import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
+import { appEvents, type AppEvent } from './app-events.js'
 import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -43,16 +44,26 @@ export async function startServer(
   url: string
   token: string
   recordingPage(): Page | undefined
+  /** Tells the app's window (app mode; nothing otherwise). */
+  emit(e: AppEvent): void
+  /** The window's language as it last said (app mode; `en` otherwise). */
+  locale(): 'en' | 'fr'
   close(): Promise<void>
 }> {
   const viewers = new Set<ChildProcess>()
+  const events = appEvents()
   const context = (store: ProjectStore, name?: string, app?: true): Ctx => ({
     dir: store.dir,
     viewers,
     ...(app && { app }),
     ...(name && { name }),
     store,
-    runs: runRegistry(store, async (e) => (await describeHttp(store, e)).body),
+    runs: runRegistry(
+      store,
+      async (e) => (await describeHttp(store, e)).body,
+      // a run started by the assistant ends: the window showing it reloads
+      app && (() => events.emit({ type: 'changed', dir: store.dir })),
+    ),
     recording: { recorder: createRecorder(opts.recorder) },
   })
   let state: State
@@ -79,6 +90,8 @@ export async function startServer(
           return ctx
         },
         queue: Promise.resolve(),
+        events,
+        locale: 'en',
       },
     }
   } else {
@@ -122,6 +135,8 @@ export async function startServer(
     url: `http://127.0.0.1:${port}/?token=${token}`,
     token,
     recordingPage: () => state.project?.recording.recorder.page(),
+    emit: (e) => events.emit(e),
+    locale: () => state.app?.locale ?? 'en',
     close: async () => {
       for (const v of viewers) killTree(v)
       state.app?.install.stop?.abort()

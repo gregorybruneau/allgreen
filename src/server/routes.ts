@@ -25,6 +25,8 @@ import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
+import type { Locale } from '../core/phrases.js'
+import type { appEvents } from './app-events.js'
 import { decodePath, sendFile } from './static.js'
 import { FILES } from './security.js'
 
@@ -149,6 +151,10 @@ export type State = {
     /** `dir`'s live project, made on first use (its name refreshed when given). */
     live(dir: string, name?: string): Ctx
     queue: Promise<unknown>
+    /** What the window is told (it asks with `GET /api/app/events`). */
+    events: ReturnType<typeof appEvents>
+    /** The window's language, as it last said: the assistant's runs use it. */
+    locale: Locale
   }
 }
 type App = NonNullable<State['app']>
@@ -459,6 +465,22 @@ const appRoutes: Route<State & { app: App }>[] = [
     },
   ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  [
+    'GET',
+    /^\/api\/app\/events$/,
+    async ({ app }, _, __, res) => {
+      const q = new URL(res.req.url ?? '/', 'http://x').searchParams
+      const locale = q.get('locale')
+      if (locale === 'en' || locale === 'fr') app.locale = locale
+      const since = Number(q.get('since'))
+      // first call: no history, just where to start from
+      if (!q.has('since') || !Number.isInteger(since))
+        return { body: { seq: app.events.seq(), events: [] } }
+      const gone = new AbortController()
+      res.once('close', () => gone.abort())
+      return { body: await app.events.after(since, gone.signal) }
+    },
+  ],
   [
     'GET',
     /^\/api\/app\/projects$/,
