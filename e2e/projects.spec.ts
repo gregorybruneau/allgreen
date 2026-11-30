@@ -322,7 +322,8 @@ test('the switcher names the open project and switches to another', async ({ pag
   await twoProjects(page, desktop)
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
   await switcher(page).click()
-  await expect(page.getByRole('menuitem')).toHaveText(['Other shop', 'Demo shop', 'All projects…'])
+  // alphabetical, never by last use: the order stays put from one switch to the next
+  await expect(page.getByRole('menuitem')).toHaveText(['Demo shop', 'Other shop', 'All projects…'])
   await checkA11y(page)
   await page.getByRole('menuitem', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')

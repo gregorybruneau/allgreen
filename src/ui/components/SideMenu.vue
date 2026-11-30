@@ -40,6 +40,10 @@ const menu = computed(() =>
   [
     listed.value
       .filter((p) => p.status === 'ok')
+      // alphabetical, so the order never moves under the eye
+      .sort((a, b) =>
+        projectLabel(a).localeCompare(projectLabel(b), locale.value, { numeric: true }),
+      )
       .map((p) =>
         p.dir === appState.value?.open?.dir
           ? { label: openName.value, icon: 'i-lucide-check', to: '/' }
