@@ -21,7 +21,10 @@
   --ui-error: var(--ui-color-error-400);
 }
 
-/* room for the scrollbar always kept: a page that grows past the window does not shift sideways */
-html {
-  scrollbar-gutter: stable;
+/* room for the scrollbar always kept: a page that grows past the window does not shift sideways. Wide screens only:
+   phones overlay their scrollbars, and there the kept room made 100vw-wide parts overflow sideways */
+@media (min-width: 64rem) {
+  html {
+    scrollbar-gutter: stable;
+  }
 }
