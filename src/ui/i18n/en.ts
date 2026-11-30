@@ -455,6 +455,7 @@ export default {
     nameHelp: 'For example SITE_PASSWORD: spaces become _.',
     badName:
       'Use capital letters, digits and underscores, starting with a letter (for example SITE_PASSWORD).',
+    taken: 'This secret already exists: change its value in its row below.',
     value: 'Value',
     add: 'Add',
     title: 'Secrets',

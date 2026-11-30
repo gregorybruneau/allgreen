@@ -17,9 +17,10 @@ const secrets = inject(SECRETS)
 const badName = ref(false)
 
 // a secret chosen without a value gets one here, saved at once (the plan itself is saved with its own button)
-const missing = computed(
-  () => secret.value && !!name.value && !secrets?.withValue.value.includes(name.value),
-)
+const missing = computed(() => {
+  const known = secrets?.withValue.value
+  return secret.value && !!name.value && !!known && !known.includes(name.value)
+})
 const typed = ref('')
 const savingValue = ref(false)
 const valueFailure = ref('')
@@ -31,7 +32,7 @@ async function saveValue() {
   valueFailure.value = ''
   try {
     await api('PUT', `/api/secrets/${encodeURIComponent(n)}`, { value: typed.value })
-    secrets.withValue.value = [...secrets.withValue.value, n]
+    secrets.withValue.value = [...(secrets.withValue.value ?? []), n]
     typed.value = ''
     justSaved.value = n
   } catch (e) {

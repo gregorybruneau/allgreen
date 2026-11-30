@@ -23,10 +23,12 @@ onMounted(() => load().catch((e: unknown) => (failure.value = errorText(e, i18n)
 // a secret added here, before any plan uses it
 const fresh = reactive({ name: '', value: '' })
 const badName = ref(false)
+const taken = ref(false)
 async function add() {
   const name = toSecretName(fresh.name)
   badName.value = !name
-  if (!name) return
+  taken.value = !!name && !!secrets.value?.some((x) => x.name === name)
+  if (!name || taken.value) return // its value is changed in its own row, not overwritten from here
   if (await put(name, fresh.value)) Object.assign(fresh, { name: '', value: '' })
 }
 
@@ -70,8 +72,8 @@ async function put(name: string, value: string): Promise<boolean> {
   >
     <UFormField
       :label="t('secrets.name')"
-      :help="badName ? undefined : t('secrets.nameHelp')"
-      :error="badName && t('secrets.badName')"
+      :help="badName || taken ? undefined : t('secrets.nameHelp')"
+      :error="(badName && t('secrets.badName')) || (taken && t('secrets.taken'))"
     >
       <UInput v-model="fresh.name" class="w-full" autocomplete="off" spellcheck="false" />
     </UFormField>

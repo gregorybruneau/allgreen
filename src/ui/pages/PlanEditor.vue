@@ -28,6 +28,8 @@ import { reloadProject } from '../project.js'
 type Issue = { path: string; message: string }
 const props = defineProps<{ slug: string }>()
 const route = useRoute()
+/** The plan whose `?step=N` is still to be shown: only when it was opened by that link. */
+let stepAsked = route.query.step ? props.slug : undefined
 const i18n = useI18n()
 const { t } = i18n
 const toast = useToast()
@@ -44,7 +46,7 @@ const failure = ref('')
 const conflict = ref(false)
 const busy = ref(false)
 const secretNames = ref<string[]>([])
-const secretsWithValue = ref<string[]>([])
+const secretsWithValue = ref<string[]>()
 const secretsFailure = ref('')
 provide(SECRETS, { names: secretNames, withValue: secretsWithValue, failure: secretsFailure })
 const nameInput = ref<{ inputRef: HTMLInputElement | null }>()
@@ -83,7 +85,8 @@ async function load() {
     saved.value = JSON.stringify(plan.value)
     loaded.value = true
     // ?step=N (from a failure in a report): that step opens, ready to fix
-    const asked = rows.value[Number(route.query.step) - 1]
+    const asked = stepAsked === props.slug ? rows.value[Number(route.query.step) - 1] : undefined
+    stepAsked = undefined // a reload (after a conflict) leaves the keyboard where it goes
     if (asked) {
       openId.value = asked.id
       await focusIn(asked.id, '[data-edit]')
@@ -210,6 +213,8 @@ function addRecorded(steps: Step[], newSecrets: string[]) {
   )
   issues.value = []
   secretNames.value = [...new Set([...secretNames.value, ...newSecrets])].sort()
+  // the recording saved their values already
+  if (secretsWithValue.value) secretsWithValue.value = [...secretsWithValue.value, ...newSecrets]
 }
 
 const { asking, answer } = useLeaveGuard(dirty)

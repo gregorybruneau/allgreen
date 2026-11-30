@@ -476,6 +476,7 @@ export default {
     nameHelp: 'Par exemple SITE_PASSWORD\u00a0: les espaces deviennent _.',
     badName:
       'Utilisez des majuscules, des chiffres et des tirets bas, en commençant par une lettre (par exemple SITE_PASSWORD).',
+    taken: 'Ce secret existe déjà\u00a0: changez sa valeur sur sa ligne, plus bas.',
     value: 'Valeur',
     add: 'Ajouter',
     title: 'Secrets',

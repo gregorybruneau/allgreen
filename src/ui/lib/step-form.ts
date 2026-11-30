@@ -118,10 +118,13 @@ export function isShown(field: string): boolean {
 }
 
 /** Secret names for the secret pickers of the editor, and why they could not be loaded (translated), if so. */
-/** The project's secret names for the pickers; `withValue` are those that already have a value. */
+/**
+ * The project's secret names for the pickers; `withValue` are those that already have a value, undefined while that is
+ * not known (then no value is ever asked for: it could overwrite one).
+ */
 export const SECRETS: InjectionKey<{
   names: Ref<string[]>
-  withValue: Ref<string[]>
+  withValue: Ref<string[] | undefined>
   failure: Ref<string>
 }> = Symbol('secrets')
 

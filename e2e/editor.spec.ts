@@ -305,6 +305,12 @@ test('the editor opens without secret names and says why', async ({ page, app })
   await edit(page, 2)
   await step(page, 2).getByRole('switch', { name: 'Use a secret' }).click()
   await expect(step(page, 2).getByText('Allgreen is not answering')).toBeVisible()
+  // whether a secret has a value is unknown: never offer to overwrite it
+  await step(page, 2).getByRole('button', { name: 'Secret', exact: true }).click()
+  await page.getByRole('combobox').last().fill('PASSWORD')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await expect(step(page, 2).getByLabel(/^Value of/)).toHaveCount(0)
 })
 
 test('a problem on a field the form does not show is listed and announced', async ({
@@ -437,6 +443,11 @@ test('a secret is added right on the Secrets page, named the way the editor name
   const added = page.getByRole('main').getByRole('listitem').filter({ hasText: 'API_TOKEN' })
   await expect(added).toContainText('Value saved')
   await expect(form.getByLabel('Name')).toHaveValue('')
+  // an existing secret is not overwritten from here
+  await form.getByLabel('Name').fill('API_TOKEN')
+  await form.getByLabel('Value').fill('other')
+  await form.getByRole('button', { name: 'Add' }).click()
+  await expect(form.getByText('This secret already exists')).toBeVisible()
   await checkA11y(page)
 })
 
