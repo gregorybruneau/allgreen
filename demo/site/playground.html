@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playground</title>
+    <style>
+      .menu a {
+        display: none;
+      }
+      .menu:hover a {
+        display: inline;
+      }
+      #spacer {
+        height: 3000px;
+      }
+      [draggable] {
+        display: inline-block;
+        padding: 8px;
+        border: 1px solid;
+      }
+      #done {
+        display: inline-block;
+        min-width: 120px;
+        min-height: 40px;
+        border: 1px dashed;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Playground</h1>
+    <p>Every gesture and state Allgreen can check, for its own tests.</p>
+
+    <nav class="menu" aria-label="Account">
+      <span>Account</span> <a href="orders.html">Orders</a>
+    </nav>
+
+    <button type="button" id="twice">Twice</button>
+    <p id="twice-out" role="status"></p>
+
+    <section aria-label="Board" id="board">Board</section>
+    <p id="board-out" role="status"></p>
+
+    <span draggable="true" id="card">Card</span>
+    <div id="done" aria-label="Done">Done</div>
+    <p id="drop-out" role="status"></p>
+
+    <label>CV <input type="file" id="cv" /></label>
+    <p id="cv-out" role="status"></p>
+
+    <label
+      >Sizes
+      <select multiple id="sizes">
+        <option>S</option>
+        <option>M</option>
+        <option>L</option>
+      </select></label
+    >
+
+    <label>Search <input type="search" id="search" /></label>
+    <p id="keys" role="status"></p>
+
+    <button type="button" disabled>Locked</button>
+    <label><input type="checkbox" checked /> Newsletter</label>
+    <label>Notes <input type="text" /></label>
+    <a href="/help.html">Help</a>
+
+    <ul aria-label="Orders">
+      <li>Order 41 — paid <button type="button">Open</button></li>
+      <li>Order 42 — pending <button type="button">Open</button></li>
+      <li>Order 43 — paid <button type="button">Open</button></li>
+    </ul>
+
+    <div id="spacer"></div>
+    <button type="button">Back to top</button>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      $('twice').addEventListener('dblclick', () => ($('twice-out').textContent = 'Double-clicked'))
+      $('board').addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        $('board-out').textContent = 'Context menu opened'
+      })
+      $('card').addEventListener('dragstart', (e) => e.dataTransfer.setData('text', 'card'))
+      $('done').addEventListener('dragover', (e) => e.preventDefault())
+      $('done').addEventListener('drop', (e) => {
+        e.preventDefault()
+        $('drop-out').textContent = 'Card dropped'
+      })
+      $('cv').addEventListener(
+        'change',
+        () => ($('cv-out').textContent = 'Received ' + $('cv').files[0].name),
+      )
+      // key by key: one input event per key, so the text shows how far the typing went
+      $('search').addEventListener('input', () => ($('keys').textContent = 'Typed ' + $('search').value))
+    </script>
+  </body>
+</html>

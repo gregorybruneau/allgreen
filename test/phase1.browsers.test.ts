@@ -1,0 +1,135 @@
+// Every phase 1 gesture and check, run for real on the demo site's playground (Chromium, Desktop).
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { failureText } from '../src/core/failures.js'
+import { runProject } from '../src/core/run.js'
+import type { Step } from '../src/core/schema.js'
+import { fileStore } from '../src/core/store.js'
+import { serveDemo } from './helpers/serve-demo.js'
+
+const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
+let server: Awaited<ReturnType<typeof serveDemo>>
+const dirs: string[] = []
+beforeAll(async () => {
+  server = await serveDemo()
+})
+afterAll(async () => {
+  await server.close()
+  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })))
+})
+
+const role = (r: string, name?: string) =>
+  ({ by: 'role', role: r, ...(name && { name }) }) as Extract<Step, { target: unknown }>['target']
+const text = (t: string) => ({ by: 'text', text: t }) as const
+const label = (t: string) => ({ by: 'label', text: t }) as const
+
+/** A copy of the demo project on the demo site, Chromium Desktop only, with no sign-in plan, and these plans. */
+async function project(plans: Record<string, Step[]>) {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-phase1-'))
+  dirs.push(dir)
+  await cp(DEMO, join(dir, 'allgreen'), {
+    recursive: true,
+    filter: (src) => !src.endsWith('secrets.local.json'),
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const { loginPlan: _, ...p } = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  await writeFile(
+    file,
+    JSON.stringify({ ...p, baseUrl: server.url, browsers: ['chromium'], devices: ['Desktop'] }),
+  )
+  await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"CODE":"pending"}')
+  await mkdir(join(dir, 'allgreen', 'files'))
+  await writeFile(join(dir, 'allgreen', 'files', 'cv.txt'), 'me')
+  for (const [slug, steps] of Object.entries(plans))
+    await writeFile(
+      join(dir, 'allgreen', 'plans', `${slug}.json`),
+      JSON.stringify({ version: 1, name: slug, steps }),
+    )
+  return dir
+}
+
+const ALL: Step[] = [
+  { action: 'goto', path: '/playground.html' },
+  { action: 'expectUrl', path: '/playground.html', exact: true },
+  { action: 'expectTitle', text: 'Playground', exact: true },
+  { action: 'hover', target: text('Account') },
+  { action: 'expectVisible', target: role('link', 'Orders') },
+  { action: 'click', target: role('button', 'Twice'), double: true },
+  { action: 'expectText', target: text('Double-clicked'), text: 'Double-clicked', exact: true },
+  { action: 'click', target: role('region', 'Board'), button: 'right' },
+  { action: 'expectText', target: { by: 'text', text: 'Context menu' }, text: 'opened' },
+  { action: 'drag', target: text('Card'), to: { by: 'text', text: 'Done', exact: true } },
+  { action: 'expectVisible', target: text('Card dropped') },
+  { action: 'upload', target: label('CV'), files: ['cv.txt'] },
+  { action: 'expectVisible', target: text('Received cv.txt') },
+  { action: 'select', target: label('Sizes'), options: ['S', 'L'] },
+  { action: 'expectValue', target: label('Sizes'), values: ['S', 'L'] },
+  { action: 'fill', target: label('Search'), value: 'abc', sequentially: true },
+  { action: 'expectVisible', target: text('Typed abc') },
+  { action: 'fill', target: label('Search'), value: '' },
+  { action: 'expectEmpty', target: label('Search') },
+  { action: 'expectDisabled', target: role('button', 'Locked') },
+  { action: 'expectEnabled', target: role('button', 'Locked'), not: true },
+  { action: 'expectChecked', target: label('Newsletter') },
+  { action: 'expectEditable', target: label('Notes') },
+  { action: 'expectEmpty', target: label('Notes') },
+  { action: 'expectAttribute', target: role('link', 'Help'), name: 'href', value: '/help.html' },
+  { action: 'expectAttribute', target: role('link', 'Help'), name: 'href', value: '/x', not: true },
+  { action: 'expectCount', target: role('button', 'Open'), count: 3 },
+  { action: 'expectCount', target: role('button', 'Open'), count: 2, not: true },
+  {
+    action: 'expectText',
+    target: { ...role('listitem'), hasText: 'Order 42' },
+    text: '{{CODE}}',
+  },
+  { action: 'expectAttached', target: role('button', 'Back to top') },
+  { action: 'expectInViewport', target: role('button', 'Back to top'), not: true },
+  { action: 'scrollTo', target: role('button', 'Back to top') },
+  { action: 'expectInViewport', target: role('button', 'Back to top') },
+  { action: 'click', target: { ...role('button', 'Open'), last: true } },
+  { action: 'expectFocused', target: { ...role('button', 'Open'), last: true } },
+]
+
+test('every gesture and check passes on the playground', async () => {
+  const dir = await project({ all: ALL })
+  const r = await runProject(fileStore(dir), { plans: ['all'] })
+  const c = r.cells.find((x) => x.plan === 'all')
+  expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
+}, 180_000)
+
+test('a wrong check of each kind fails with what was expected and what was there, secrets hidden', async () => {
+  const wrong: Record<string, Step[]> = {
+    text: [{ action: 'expectText', target: text('Playground'), text: 'Shop', exact: true }],
+    count: [{ action: 'expectCount', target: role('button', 'Open'), count: 2 }],
+    state: [{ action: 'expectEnabled', target: role('button', 'Locked') }],
+    opposite: [{ action: 'expectChecked', target: label('Newsletter'), not: true }],
+    attribute: [
+      { action: 'expectAttribute', target: role('link', 'Help'), name: 'href', value: '/x' },
+    ],
+    secret: [{ action: 'expectText', target: role('heading'), text: '{{CODE}}' }],
+  }
+  const plans = Object.fromEntries(
+    Object.entries(wrong).map(([k, steps]) => [
+      k,
+      [{ action: 'goto', path: '/playground.html' }, ...steps],
+    ]),
+  ) as Record<string, Step[]>
+  const dir = await project(plans)
+  const r = await runProject(fileStore(dir), { plans: Object.keys(plans), locale: 'fr' })
+  const said = (plan: string) => {
+    const f = r.cells.find((x) => x.plan === plan)?.failure
+    expect(f, plan).toBeDefined()
+    return failureText(f!, 'fr')
+  }
+  expect(said('text')).toBe('« Playground » affiche « Playground » au lieu de « Shop ».')
+  expect(said('count')).toBe('3 éléments correspondent à « Open » au lieu de 2.')
+  expect(said('state')).toBe('« Locked » n’est pas activé.')
+  expect(said('opposite')).toBe('« Newsletter » est toujours coché.')
+  expect(said('attribute')).toBe(
+    '« Help » a l’attribut « href » à « /help.html » au lieu de « /x ».',
+  )
+  expect(JSON.stringify(r)).not.toContain('pending')
+}, 180_000)
