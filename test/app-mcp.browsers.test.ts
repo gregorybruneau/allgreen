@@ -94,3 +94,14 @@ test('closing the app interrupts a background run', async () => {
   const runs = await listRuns(appStore(b, dataDir, fileKeyring(dataDir)))
   expect(runs.find((r) => r.id === runId)?.status).toBe('interrupted')
 }, 120_000)
+
+test('a run of some plans says it runs the login plan too', async () => {
+  const { api, b, call } = await setUp()
+  const { runId } = (await call('run_plans', { project: b, plans: ['add-to-cart'] })).body
+  await api('POST', '/api/app/open', { dir: b })
+  const status = await api('GET', `/api/runs/${runId}`, undefined, {
+    'x-allgreen-project': encodeURIComponent(b),
+  })
+  expect(status.body).toEqual({ status: 'running', plans: ['login', 'add-to-cart'] })
+  await call('stop_run', { project: b, runId })
+}, 120_000)

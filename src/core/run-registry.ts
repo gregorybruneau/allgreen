@@ -35,7 +35,7 @@ export function runRegistry(
   onEnd?: (id: string) => void,
 ) {
   let running: string | undefined
-  let plans: string[] | undefined // the plans asked for (all when undefined)
+  let plans: string[] | undefined // the plans running, login plan included (all when undefined)
   let abort: AbortController | undefined
   let ended: Promise<unknown> = Promise.resolve()
   const failed = new Map<string, unknown>()
@@ -48,7 +48,13 @@ export function runRegistry(
       plans = opts.plans
       const controller = (abort = new AbortController())
       try {
-        await prepareRun(store, opts.plans)
+        const prepared = await prepareRun(store, opts.plans)
+        // the plans that will run: those asked for, with the login plan first
+        const login = prepared.project.loginPlan
+        if (opts.plans)
+          plans = prepared.plans
+            .map((p) => p.slug)
+            .sort((a, b) => Number(b === login) - Number(a === login))
       } catch (e) {
         running = abort = undefined
         throw e
