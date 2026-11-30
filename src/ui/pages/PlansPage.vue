@@ -12,7 +12,7 @@ import { useLaunch } from '../lib/launch.js'
 import { inspection, reloadProject } from '../project.js'
 
 const i18n = useI18n()
-const { t } = i18n
+const { t, locale } = i18n
 const toast = useToast()
 const router = useRouter()
 const { errors, other, clear, show } = useFormErrors(['name'])
@@ -25,6 +25,20 @@ const asking = ref(false)
 const newInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText(e, i18n))))
+
+// each plan's last run: the most recent one that included it (a failed read leaves them unsaid)
+const runs = ref<
+  { id: string; startedAt: string; status: string; plans?: Record<string, boolean> }[]
+>([])
+onMounted(
+  async () => (runs.value = await api<typeof runs.value>('GET', '/api/runs').catch(() => [])),
+)
+function lastRun(slug: string) {
+  const run = runs.value.find((r) => r.status === 'done' && r.plans && slug in r.plans)
+  const date = (s: string) =>
+    new Date(s).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
+  return run && { id: run.id, ok: run.plans![slug]!, date: date(run.startedAt) }
+}
 const plans = computed(() =>
   (inspection.value?.plans ?? []).flatMap((p) => ('leftover' in p ? [] : [p])),
 )
@@ -127,11 +141,30 @@ async function remove(ok: boolean) {
             :title="t('plans.loginHelp')"
           />
         </div>
-        <span class="text-sm text-muted">{{
-          p.plan.steps.length === 1
-            ? t('plans.oneStep')
-            : t('plans.steps', { n: p.plan.steps.length })
-        }}</span>
+        <span class="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+          <span>{{
+            p.plan.steps.length === 1
+              ? t('plans.oneStep')
+              : t('plans.steps', { n: p.plan.steps.length })
+          }}</span>
+          <span aria-hidden="true">·</span>
+          <ULink
+            v-if="lastRun(p.slug)"
+            :to="`/runs/${lastRun(p.slug)!.id}`"
+            class="inline-flex items-center gap-1 hover:underline"
+            :class="lastRun(p.slug)!.ok ? 'text-success' : 'text-error'"
+          >
+            <UIcon
+              :name="lastRun(p.slug)!.ok ? 'i-lucide-circle-check' : 'i-lucide-circle-x'"
+              class="size-4"
+            />{{
+              t(lastRun(p.slug)!.ok ? 'plans.lastPassed' : 'plans.lastFailed', {
+                date: lastRun(p.slug)!.date,
+              })
+            }}
+          </ULink>
+          <span v-else>{{ t('plans.neverRun') }}</span>
+        </span>
       </div>
       <div v-else class="grid gap-1">
         <div class="flex flex-wrap items-center gap-2">
@@ -150,16 +183,27 @@ async function remove(ok: boolean) {
           </li>
         </ul>
       </div>
-      <UButton
-        v-if="p.slug !== loginPlan"
-        color="neutral"
-        variant="ghost"
-        icon="i-lucide-trash-2"
-        :aria-label="t('plans.delete', { name: 'plan' in p ? p.plan.name : p.slug })"
-        @click="
-          ((doomed = { slug: p.slug, name: 'plan' in p ? p.plan.name : p.slug }), (asking = true))
-        "
-      />
+      <div class="flex shrink-0 gap-1">
+        <UButton
+          v-if="'plan' in p"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-play"
+          :aria-label="t('plans.runOne', { name: p.plan.name })"
+          :disabled="launching"
+          @click="launch([p.slug])"
+        />
+        <UButton
+          v-if="p.slug !== loginPlan"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-trash-2"
+          :aria-label="t('plans.delete', { name: 'plan' in p ? p.plan.name : p.slug })"
+          @click="
+            ((doomed = { slug: p.slug, name: 'plan' in p ? p.plan.name : p.slug }), (asking = true))
+          "
+        />
+      </div>
     </li>
     <li v-for="l in leftovers" :key="l.slug" class="grid gap-1 p-4">
       <span class="font-medium break-all">{{ l.leftover === 'conflictCopy' ? l.slug : l.of }}</span>

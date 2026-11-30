@@ -36,6 +36,40 @@ describe('runs history', () => {
     expect(list[1]).toMatchObject({ ok: true, summary })
     expect((await readRun(fileStore(dir), done)).projectName).toBe('S')
   })
+  it('tells, per plan run, whether it passed everywhere', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const id = '2026-01-03T10-00-00-000Z'
+    await mkdir(join(dir, '.allgreen/runs', id), { recursive: true })
+    const cell = (plan: string, status: string) => ({
+      plan,
+      browser: 'chromium',
+      device: 'Desktop',
+      status,
+      durationMs: 1,
+    })
+    await writeFile(
+      join(dir, '.allgreen/runs', id, 'result.json'),
+      JSON.stringify({
+        version: 1,
+        id,
+        startedAt: '2026-01-03T10:00:00.000Z',
+        finishedAt: '2026-01-03T10:01:00.000Z',
+        projectName: 'S',
+        // flaky passed in the end; notRun says nothing about the plan
+        cells: [
+          cell('a', 'passed'),
+          cell('a', 'flaky'),
+          cell('b', 'passed'),
+          cell('b', 'failed'),
+          cell('c', 'notRun'),
+        ],
+        summary: { passed: 2, failed: 1, flaky: 1, skipped: 0, notRun: 1, ok: false },
+      }),
+    )
+    const [run] = await listRuns(fileStore(dir))
+    expect(run?.plans).toEqual({ a: true, b: false })
+  })
+
   it('treats a truncated result as interrupted', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     const id = '2026-01-01T10-00-00-000Z'

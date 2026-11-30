@@ -171,6 +171,10 @@ export default {
     downloadVideo: 'Télécharger la vidéo',
   },
   plans: {
+    lastPassed: 'Réussi le {date}',
+    lastFailed: 'En échec le {date}',
+    neverRun: 'Jamais lancé',
+    runOne: 'Lancer {name}',
     title: 'Plans',
     intro:
       'Chaque plan est un court scénario sur votre site, écrit étape par étape en langage clair.',

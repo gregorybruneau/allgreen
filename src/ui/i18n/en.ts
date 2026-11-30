@@ -160,6 +160,10 @@ export default {
     downloadVideo: 'Download the video',
   },
   plans: {
+    lastPassed: 'Passed on {date}',
+    lastFailed: 'Failed on {date}',
+    neverRun: 'Never run',
+    runOne: 'Run {name}',
     title: 'Plans',
     intro: 'Each plan is a short scenario on your site, written step by step in plain words.',
     empty: 'No plans yet. Name the first one above.',

@@ -378,3 +378,45 @@ test('a link to a step opens the plan with that step ready to edit', async ({ pa
   await expect(step(page, 3).getByRole('button', { name: 'Close step 3' })).toBeFocused()
   await expect(step(page, 2).getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
 })
+
+test('each plan says how its last run went, and runs on its own', async ({ page, app }) => {
+  await page.route('**/api/runs', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({
+          json: [
+            {
+              id: '2026-11-30T10-00-00-000Z',
+              startedAt: '2026-11-30T10:00:00.000Z',
+              status: 'done',
+              ok: false,
+              plans: { 'add-to-cart': false },
+            },
+            {
+              id: '2026-11-29T10-00-00-000Z',
+              startedAt: '2026-11-29T10:00:00.000Z',
+              status: 'done',
+              ok: true,
+              plans: { 'add-to-cart': true, checkout: true },
+            },
+          ],
+        })
+      : route.continue(),
+  )
+  await page.goto(app.url)
+  const row = (name: string) => page.locator('[data-plan]').filter({ hasText: name })
+  // the most recent run that included the plan
+  await expect(
+    row('Add a product to the cart').getByRole('link', { name: /^Failed/ }),
+  ).toHaveAttribute('href', '/runs/2026-11-30T10-00-00-000Z')
+  await expect(row('Place an order').getByRole('link', { name: /^Passed/ })).toBeVisible()
+  await expect(row('Sign in')).toContainText('Never run')
+  await checkA11y(page)
+  const sent: unknown[] = []
+  await page.route('**/api/runs', (route) =>
+    route.request().method() === 'POST'
+      ? (sent.push(route.request().postDataJSON()), route.fulfill({ status: 500, json: {} }))
+      : route.fallback(),
+  )
+  await row('Place an order').getByRole('button', { name: 'Run Place an order' }).click()
+  await expect.poll(() => sent).toEqual([{ plans: ['checkout'], locale: 'en' }])
+})
