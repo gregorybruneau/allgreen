@@ -328,7 +328,12 @@ test('the switcher names the open project and switches to another', async ({ pag
   await expect(items.last()).toContainText('Other shop')
   await switcher(page).click()
   // alphabetical, never by last use: the order stays put from one switch to the next
-  await expect(page.getByRole('option')).toHaveText(['Demo shop', 'Other shop', 'All projects…'])
+  // the open one says so in words, not only with its check mark
+  await expect(page.getByRole('option')).toHaveText([
+    'Demo shop',
+    /^Other shop\s*Open now$/,
+    'All projects…',
+  ])
   await checkA11y(page)
   await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
@@ -353,6 +358,21 @@ test('switching during a run asks first', async ({ page, desktop }) => {
   const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
   await dialog.getByRole('button', { name: 'Wait' }).click()
   await expect(dialog).toBeHidden()
+  expect(page.url()).toBe(report)
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
+
+  // a stop that fails is said where the user is, and nothing else changes
+  await page.route('**/api/runs/*/stop', (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: '{"error":"x","message":"x"}',
+    }),
+  )
+  await switcher(page).click()
+  await page.getByRole('option', { name: 'Demo shop' }).click()
+  await dialog.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(page.getByText('Allgreen hit an unexpected problem: x')).toBeVisible()
   expect(page.url()).toBe(report)
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
 })

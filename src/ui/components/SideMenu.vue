@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The navigation and settings, in the sidebar on a wide screen and in the drawer on a phone.
 import { computed, ref, watch } from 'vue'
+import { useToast } from '@nuxt/ui/composables'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { api, type AppProject } from '../api.js'
@@ -11,6 +12,7 @@ import { inspection } from '../project.js'
 const i18n = useI18n()
 const { t, locale } = i18n
 const router = useRouter()
+const toast = useToast()
 const route = useRoute()
 const links = computed(() =>
   appState.value?.open !== null && (inspection.value?.project || inspection.value?.projectError)
@@ -55,6 +57,7 @@ const groups = computed(() =>
         p.dir === appState.value?.open?.dir
           ? {
               label: openName.value,
+              suffix: t('projects.current'),
               icon: 'i-lucide-check',
               onSelect: pick(() => router.push('/')),
             }
@@ -79,13 +82,17 @@ const groups = computed(() =>
 )
 /** Leaves through "My projects", so a run or unsaved changes are asked about first, then opens `dir`. */
 async function switchTo(dir: string) {
-  const failure = await router.push('/projects')
+  // stopping a run on the way out can fail: say so where the user still is
+  const failure = await router.push('/projects').catch((e: unknown) => {
+    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+    return e as Error
+  })
   if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
   try {
     await openProject(dir)
     await router.push('/')
   } catch (e) {
-    notice.value = errorText(e, i18n)
+    notice.value = errorText(e, i18n) // shown on My projects, where this leaves the user
   }
 }
 const appLinks = computed(() => [
@@ -124,6 +131,7 @@ const languages = [
         :placeholder="t('nav.search')"
         :fuse="{ fuseOptions: { threshold: 0, ignoreLocation: true } }"
         :aria-label="t('nav.switcher')"
+        :ui="{ itemLabelSuffix: 'text-muted' }"
         class="max-h-80"
       />
     </template>
