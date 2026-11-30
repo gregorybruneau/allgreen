@@ -200,6 +200,20 @@ const elementCheck = <A extends string, S extends z.ZodRawShape>(action: A, shap
     not: z.literal(true).optional(),
   })
 
+/** A look check's own fields: the reference's name, areas left out of the comparison, how strict it is. */
+const look = {
+  name: z.string().min(1).max(80),
+  mask: z.array(TargetSchema).optional(),
+  tolerance: z.enum(['strict', 'loose']).optional(),
+}
+
+/**
+ * The file name of a look's reference, as Playwright makes it from the name (ASCII punctuation and spaces become
+ * `-`, accents stay): two looks of a plan must not share it.
+ */
+export const lookFile = (name: string): string =>
+  `${name.replace(/[\x00-\x2C\x2E-\x2F\x3A-\x40\x5B-\x60\x7B-\x7F]+/g, '-')}.png`
+
 /** One plan step, discriminated on `action`. */
 export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('goto'), path }),
@@ -269,17 +283,49 @@ export const StepSchema = z.discriminatedUnion('action', [
       message: 'Give one value, or several',
       path: ['value'],
     }),
-  z.strictObject({ action: z.literal('screenshot'), name: z.string().min(1).max(80) }),
+  z
+    .strictObject({
+      action: z.literal('screenshot'),
+      name: z.string().min(1).max(80),
+      full: z.literal(true).optional(),
+      target: TargetSchema.optional(),
+    })
+    .refine((s) => !(s.full && s.target), {
+      message: 'The whole page, or one element: not both',
+      path: ['full'],
+    }),
+  z.strictObject({
+    action: z.literal('expectPageLook'),
+    ...look,
+    full: z.literal(true).optional(),
+  }),
+  z.strictObject({ action: z.literal('expectLook'), target: TargetSchema, ...look }),
 ])
 /** A plan step. */
 export type Step = z.infer<typeof StepSchema>
 
 /** A test plan: a named, ordered list of steps. */
-export const PlanSchema = z.strictObject({
-  version: z.literal(1),
-  name: z.string().min(1).max(120),
-  steps: z.array(StepSchema).min(1),
-})
+export const PlanSchema = z
+  .strictObject({
+    version: z.literal(1),
+    name: z.string().min(1).max(120),
+    steps: z.array(StepSchema).min(1),
+  })
+  .superRefine((plan, ctx) => {
+    // each look keeps its own reference file
+    const seen = new Set<string>()
+    plan.steps.forEach((s, i) => {
+      if (s.action !== 'expectLook' && s.action !== 'expectPageLook') return
+      const file = lookFile(s.name).toLowerCase()
+      if (seen.has(file))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['steps', i, 'name'],
+          message: 'Another look of this plan has the same name',
+        })
+      seen.add(file)
+    })
+  })
 /** A test plan. */
 export type Plan = z.infer<typeof PlanSchema>
 

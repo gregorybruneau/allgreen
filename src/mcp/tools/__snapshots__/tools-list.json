@@ -699,10 +699,89 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 80
+                      },
+                      "full": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
                       }
                     },
                     "required": [
                       "action",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectPageLook"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "mask": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "tolerance": {
+                        "type": "string",
+                        "enum": [
+                          "strict",
+                          "loose"
+                        ]
+                      },
+                      "full": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectLook"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "mask": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "tolerance": {
+                        "type": "string",
+                        "enum": [
+                          "strict",
+                          "loose"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
                       "name"
                     ],
                     "additionalProperties": false

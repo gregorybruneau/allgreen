@@ -181,3 +181,32 @@ describe('phase 1 checks', () => {
     expect(ok({ action: 'expectValue', target: t })).toBe(false)
   })
 })
+
+describe('looks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const ok = (...steps: unknown[]) => PlanSchema.safeParse({ version: 1, name: 'P', steps }).success
+  it('accepts a page look, an element look and screenshots of the whole page or an element', () => {
+    expect(
+      ok({ action: 'expectPageLook', name: 'Home', full: true, mask: [t], tolerance: 'strict' }),
+    ).toBe(true)
+    expect(ok({ action: 'expectLook', target: t, name: 'Cart', tolerance: 'loose' })).toBe(true)
+    expect(ok({ action: 'screenshot', name: 'All', full: true })).toBe(true)
+    expect(ok({ action: 'screenshot', name: 'One', target: t })).toBe(true)
+  })
+  it('refuses what makes no sense', () => {
+    expect(ok({ action: 'screenshot', name: 'x', full: true, target: t })).toBe(false)
+    expect(ok({ action: 'expectPageLook', name: '' })).toBe(false)
+    expect(ok({ action: 'expectPageLook', name: 'x', tolerance: 'normal' })).toBe(false)
+  })
+  it('refuses two looks whose file names would be the same', () => {
+    expect(
+      ok(
+        { action: 'expectPageLook', name: 'Mon en-tête' },
+        { action: 'expectLook', target: t, name: 'mon en tête' },
+      ),
+    ).toBe(false)
+    expect(
+      ok({ action: 'expectPageLook', name: 'A' }, { action: 'expectPageLook', name: 'B' }),
+    ).toBe(true)
+  })
+})

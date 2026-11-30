@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Locale } from './phrases.js'
 import { stepPhrase } from './phrases.js'
-import type { Plan, Step, Target } from './schema.js'
+import { lookFile, type Plan, type Step, type Target } from './schema.js'
 import { secretRefName } from './refs.js'
 
 const J = JSON.stringify
@@ -37,6 +37,13 @@ const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\
 const regex = (s: string): string => `new RegExp(${J(escapeRegExp(s))})`
 
 const not = (n: true | undefined): string => (n ? '.not' : '')
+
+/** How strict a look check is: Playwright's options for each level. */
+const TOLERANCE = {
+  strict: 'maxDiffPixels: 0, threshold: 0',
+  normal: 'maxDiffPixelRatio: 0.01',
+  loose: 'maxDiffPixelRatio: 0.05',
+} as const
 
 /** The Playwright assertion of each state check. */
 const STATE_MATCHERS = {
@@ -171,11 +178,27 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
       return [
         `await expect(${compileTarget(step.target)})${not(step.not)}.${STATE_MATCHERS[step.action]}()`,
       ]
+    case 'expectPageLook':
+    case 'expectLook': {
+      const opts = [
+        ...(step.action === 'expectPageLook' && step.full ? ['fullPage: true'] : []),
+        ...(step.mask?.length
+          ? [`mask: [${step.mask.map((m) => compileTarget(m)).join(', ')}]`]
+          : []),
+        TOLERANCE[step.tolerance ?? 'normal'],
+      ]
+      const subject = step.action === 'expectLook' ? compileTarget(step.target) : 'page'
+      return [
+        `await expect(${subject}).toHaveScreenshot(${J(lookFile(step.name))}, { ${opts.join(', ')} })`,
+      ]
+    }
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
         `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
-        'await page.screenshot({ path })',
+        step.target
+          ? `await ${compileTarget(step.target)}.screenshot({ path })`
+          : `await page.screenshot({ path${step.full ? ', fullPage: true' : ''} })`,
         `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/png" })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]

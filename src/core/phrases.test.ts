@@ -260,3 +260,32 @@ describe('phase 1 checks', () => {
     expect(both(step)).toEqual([en, fr])
   })
 })
+
+describe('looks', () => {
+  const cart: Target = { by: 'role', role: 'region', name: 'Cart' }
+  const both = (step: Step) => [stepPhrase(step, 'en'), stepPhrase(step, 'fr')]
+  it('reads in en and fr', () => {
+    expect(both({ action: 'expectPageLook', name: 'Home' })).toEqual([
+      'Verify that the page looks the same as "Home"',
+      `Vérifier que la page a la même apparence que «${NB}Home${NB}»`,
+    ])
+    expect(
+      both({ action: 'expectPageLook', name: 'Home', full: true, mask: [cart, cart] }),
+    ).toEqual([
+      'Verify that the whole page looks the same as "Home" (ignoring 2 areas)',
+      `Vérifier que toute la page a la même apparence que «${NB}Home${NB}» (en ignorant 2 zones)`,
+    ])
+    expect(both({ action: 'expectLook', target: cart, name: 'Cart', mask: [cart] })).toEqual([
+      'Verify that the "Cart" region looks the same as "Cart" (ignoring 1 area)',
+      `Vérifier que la région «${NB}Cart${NB}» a la même apparence que «${NB}Cart${NB}» (en ignorant 1 zone)`,
+    ])
+    expect(both({ action: 'screenshot', name: 'All', full: true })).toEqual([
+      'Take a screenshot of the whole page "All"',
+      `Prendre une capture de toute la page «${NB}All${NB}»`,
+    ])
+    expect(both({ action: 'screenshot', name: 'One', target: cart })).toEqual([
+      'Take a screenshot of the "Cart" region "One"',
+      `Prendre une capture de la région «${NB}Cart${NB}» «${NB}One${NB}»`,
+    ])
+  })
+})

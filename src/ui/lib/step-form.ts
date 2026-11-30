@@ -29,8 +29,10 @@ export const STEP_ACTIONS = [
   'expectFocused',
   'expectInViewport',
   'expectAttribute',
+  'expectLook',
   'expectUrl',
   'expectTitle',
+  'expectPageLook',
   'expectValue',
 ] as const satisfies readonly Step['action'][]
 
@@ -50,8 +52,9 @@ export const CHECK_FAMILIES = {
     'expectFocused',
     'expectInViewport',
     'expectAttribute',
+    'expectLook',
   ],
-  page: ['expectUrl', 'expectTitle'],
+  page: ['expectUrl', 'expectTitle', 'expectPageLook'],
   field: ['expectValue'],
 } as const satisfies Record<string, readonly Step['action'][]>
 export type CheckFamily = keyof typeof CHECK_FAMILIES
@@ -64,7 +67,7 @@ export const familyOf = (action: Step['action']): CheckFamily | undefined =>
 
 /** The checks with an opposite ("is not…"): not visible / hidden, each the opposite of the other. */
 export const NEGATABLE: readonly Step['action'][] = CHECK_FAMILIES.element.filter(
-  (a) => a !== 'expectVisible' && a !== 'expectHidden',
+  (a) => a !== 'expectVisible' && a !== 'expectHidden' && a !== 'expectLook',
 )
 
 const POINTED = ['click', 'hover', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
@@ -83,6 +86,10 @@ export function emptyStep(action: Step['action']): Step {
     case 'expectVisible':
     case 'expectHidden':
       return { action, target }
+    case 'expectPageLook':
+      return { action, name: '' }
+    case 'expectLook':
+      return { action, target: { by: 'role', role: 'region' }, name: '' }
     case 'upload':
       return { action, target: { by: 'label', text: '' }, files: [] }
     case 'scrollTo':

@@ -316,3 +316,41 @@ describe('phase 1 checks', () => {
     }
   })
 })
+
+describe('looks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => /await (expect|page|.*screenshot)/.test(l) && !l.includes('test.step'))
+      .map((l) => l.trim())
+  it('compiles a page look with its options', () => {
+    expect(
+      lines({
+        action: 'expectPageLook',
+        name: 'Home v1.2',
+        full: true,
+        mask: [t],
+        tolerance: 'strict',
+      }),
+    ).toEqual([
+      'await expect(page).toHaveScreenshot("Home-v1-2.png", { fullPage: true, mask: [page.getByText("X")], maxDiffPixels: 0, threshold: 0 })',
+    ])
+    expect(lines({ action: 'expectPageLook', name: 'Home' })).toEqual([
+      'await expect(page).toHaveScreenshot("Home.png", { maxDiffPixelRatio: 0.01 })',
+    ])
+  })
+  it('compiles an element look', () => {
+    expect(lines({ action: 'expectLook', target: t, name: 'Cart', tolerance: 'loose' })).toEqual([
+      'await expect(page.getByText("X")).toHaveScreenshot("Cart.png", { maxDiffPixelRatio: 0.05 })',
+    ])
+  })
+  it('takes a screenshot of the whole page or of an element', () => {
+    expect(compile(plan([{ action: 'screenshot', name: 'A', full: true }]))).toContain(
+      'await page.screenshot({ path, fullPage: true })',
+    )
+    expect(compile(plan([{ action: 'screenshot', name: 'A', target: t }]))).toContain(
+      'await page.getByText("X").screenshot({ path })',
+    )
+  })
+})

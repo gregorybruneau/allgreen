@@ -251,7 +251,41 @@ export function stepPhrase(step: Step, locale: Locale): string {
     case 'expectFocused':
     case 'expectInViewport':
       return statePhrase(step.action, t, genderOf(step.target), !!step.not, locale)
-    case 'screenshot':
-      return fr ? `Prendre une capture ${q(step.name)}` : `Take a screenshot ${q(step.name)}`
+    case 'screenshot': {
+      const of = step.target
+        ? fr
+          ? ` de ${t}`
+          : ` of ${t}`
+        : step.full
+          ? fr
+            ? ' de toute la page'
+            : ' of the whole page'
+          : ''
+      return fr
+        ? `Prendre une capture${of} ${q(step.name)}`
+        : `Take a screenshot${of} ${q(step.name)}`
+    }
+    case 'expectPageLook':
+    case 'expectLook': {
+      const what =
+        step.action === 'expectLook'
+          ? t
+          : step.full
+            ? fr
+              ? 'toute la page'
+              : 'the whole page'
+            : fr
+              ? 'la page'
+              : 'the page'
+      const n = step.mask?.length ?? 0
+      const ignoring = !n
+        ? ''
+        : fr
+          ? ` (en ignorant ${n} ${n > 1 ? 'zones' : 'zone'})`
+          : ` (ignoring ${n} ${n > 1 ? 'areas' : 'area'})`
+      return fr
+        ? `Vérifier que ${what} a la même apparence que ${q(step.name)}${ignoring}`
+        : `Verify that ${what} looks the same as ${q(step.name)}${ignoring}`
+    }
   }
 }
