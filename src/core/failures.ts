@@ -2,7 +2,15 @@ import type { Locale } from './phrases.js'
 
 /** Why a step failed, in terms a non-developer can act on. */
 export type FailureCode =
-  'notFound' | 'ambiguous' | 'expectationFailed' | 'siteUnreachable' | 'timeout' | 'unknown'
+  | 'notFound'
+  | 'ambiguous'
+  | 'expectationFailed'
+  | 'lookChanged'
+  | 'lookUnstable'
+  | 'lookSize'
+  | 'siteUnreachable'
+  | 'timeout'
+  | 'unknown'
 
 /**
  * A failed cell's diagnosis. `stepPhrase` is the failed step as it ran, in the run's language (absent in older
@@ -17,6 +25,8 @@ export type Failure = {
   screenshot?: string
   trace?: string
   video?: string
+  /** A look check's images, paths relative to the run directory (`expected`: the run's own copy of the reference). */
+  look?: { name: string; expected?: string; actual: string; diff?: string; previous?: string }
 }
 
 // Local ANSI-escape stripper: keeps this module free of node:util so the browser can import it.
@@ -36,6 +46,17 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
     const url =
       /navigating to "([^"]+)"/.exec(text)?.[1] ?? / at (https?:\/\/\S+)/.exec(text)?.[1] ?? ''
     return { code: 'siteUnreachable', params: { url } }
+  }
+  if (/\.toHaveScreenshot\(/.test(text)) {
+    if (/stable screenshots/i.test(text)) return { code: 'lookUnstable', params: {} }
+    const size = /Expected an image (\d+)px by (\d+)px, received (\d+)px by (\d+)px/.exec(text)
+    if (size)
+      return {
+        code: 'lookSize',
+        params: { expected: `${size[1]}×${size[2]}`, received: `${size[3]}×${size[4]}` },
+      }
+    const pixels = /(\d+) pixels \(ratio/.exec(text)
+    return { code: 'lookChanged', params: pixels ? { pixels: Number(pixels[1]) } : {} }
   }
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
   if (/timeout (of )?\d+ms exceeded/i.test(text))
@@ -79,6 +100,12 @@ function stateTexts(locale: Locale, p: Failure['params']): Record<string, string
         ? `«\u00a0${w}\u00a0» a toujours le focus.`
         : `«\u00a0${w}\u00a0» n’a pas le focus.`)
   return out
+}
+
+/** A share (0..1) as a percentage: one decimal at most, French comma and space. */
+const percent = (share: number, locale: Locale): string => {
+  const n = Math.round(share * 1000) / 10
+  return locale === 'fr' ? `${String(n).replace('.', ',')}\u00a0%` : `${n}%`
 }
 
 const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string>> = {
@@ -131,6 +158,12 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
               : `“${p.what}” does not have its “${p.name}” attribute set to “${p.expected}”.`),
         ...stateTexts('en', p),
       })[String(p.check)] || 'The check did not pass: the page is not in the expected state.',
+    lookChanged: (p) =>
+      p.changed === undefined
+        ? 'The look changed.'
+        : `The look changed: ${percent(Number(p.changed), 'en')} of the area differs.`,
+    lookUnstable: () => 'The page kept changing: add the areas that change to the areas to ignore.',
+    lookSize: (p) => `The size is not the same: ${p.received} instead of ${p.expected}.`,
     siteUnreachable: (p) =>
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
     timeout: () => 'The step took too long and was stopped.',
@@ -187,6 +220,13 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
         ...stateTexts('fr', p),
       })[String(p.check)] ||
       'La vérification n’est pas passée\u00a0: la page n’est pas dans l’état attendu.',
+    lookChanged: (p) =>
+      p.changed === undefined
+        ? 'L’apparence a changé.'
+        : `L’apparence a changé\u00a0: ${percent(Number(p.changed), 'fr')} de la zone est différente.`,
+    lookUnstable: () =>
+      'La page n’a pas cessé de bouger\u00a0: ajoutez les zones qui changent aux zones à ignorer.',
+    lookSize: (p) => `La taille n’est plus la même\u00a0: ${p.received} au lieu de ${p.expected}.`,
     siteUnreachable: (p) =>
       `Le site est injoignable à ${p.url}\u00a0: vérifiez qu’il tourne et que l’adresse est la bonne.`,
     timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',

@@ -28,6 +28,10 @@
   </head>
   <body>
     <h1>Playground</h1>
+    <section aria-label="Look">
+      <p id="look">A box that never moves.</p>
+      <p id="clock" aria-label="Clock"></p>
+    </section>
     <p>Every gesture and state Allgreen can check, for its own tests.</p>
 
     <nav class="menu" aria-label="Account">
@@ -75,6 +79,10 @@
 
     <script>
       const $ = (id) => document.getElementById(id)
+      // ?v=2: the same page, changed (look checks); the clock changes all the time (areas to ignore)
+      if (new URLSearchParams(location.search).get('v') === '2')
+        $('look').textContent = 'A box that moved a lot, with much more text in it.'
+      setInterval(() => ($('clock').textContent = String(Date.now())), 50)
       $('twice').addEventListener('dblclick', () => ($('twice-out').textContent = 'Double-clicked'))
       $('board').addEventListener('contextmenu', (e) => {
         e.preventDefault()

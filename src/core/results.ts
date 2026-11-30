@@ -1,4 +1,5 @@
-import { relative, sep } from 'node:path'
+import { existsSync } from 'node:fs'
+import { dirname, join, relative, sep } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import type {
   JSONReport,
@@ -9,6 +10,7 @@ import type {
 import { matrix, projectId, setupProjectId } from './config.js'
 import type { DeviceName } from './devices.js'
 import { classifyFailure, type Failure } from './failures.js'
+import { pngSize } from './png.js'
 import type { BrowserName, Project, Step } from './schema.js'
 import { redactSecrets } from './secrets.js'
 
@@ -25,6 +27,8 @@ export type Cell = {
   failure?: Failure
   /** Screenshot steps of the last attempt, by step index; paths relative to the run directory (absent in older results). */
   captures?: Capture[]
+  /** Look checks whose reference this run saved (they had none). */
+  newReferences?: string[]
 }
 
 /** A screenshot taken by a plan step. */
@@ -150,16 +154,53 @@ function failureOf(
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
     return path ? { [name]: runPath(runDir, path) } : {}
   }
+  const classified = withCheck(classifyFailure(raw), step ? steps[Number(step[1])] : undefined)
+  const look = lookOf(result, runDir)
+  // how much changed: the pixels Playwright counted, over the image obtained
+  const size = look && pngSize(join(runDir, look.actual))
+  if (look && size && typeof classified.params.pixels === 'number')
+    classified.params.changed = classified.params.pixels / (size.width * size.height)
   return {
     stepIndex: step ? Number(step[1]) : null,
     // already masked for secret references by stepPhrase; redacted again in case a value was typed in clear
     ...(step && { stepPhrase: redactSecrets(step[2] ?? '', secrets) }),
-    ...withCheck(classifyFailure(raw), step ? steps[Number(step[1])] : undefined),
+    ...classified,
     raw,
     ...attachment('screenshot'),
     ...attachment('trace'),
     ...attachment('video'),
+    ...(look && { look }),
   }
+}
+
+/**
+ * A look check's images in a result: the one obtained (`<name>-actual.png`), the differences, the last unsettled
+ * one, and the reference as it was — the copy Playwright leaves beside them, never the reference itself, which
+ * "Accept" may replace later.
+ */
+function lookOf(result: JSONReportTestResult, runDir: string): Failure['look'] {
+  const actual = result.attachments.find((a) => a.path && a.name.endsWith('-actual.png'))
+  if (!actual?.path) return undefined
+  const name = actual.name.slice(0, -'-actual.png'.length)
+  const beside = (suffix: string) => {
+    const path = join(dirname(actual.path!), `${name}-${suffix}.png`)
+    return existsSync(path) ? { [suffix]: runPath(runDir, path) } : {}
+  }
+  return {
+    name,
+    actual: runPath(runDir, actual.path),
+    ...beside('expected'),
+    ...beside('diff'),
+    ...beside('previous'),
+  }
+}
+
+/** Looks that passed with an image obtained: their reference did not exist and was just saved. */
+function newReferences(result: JSONReportTestResult): { newReferences?: string[] } {
+  const names = result.attachments
+    .filter((a) => a.name.endsWith('-actual.png'))
+    .map((a) => a.name.slice(0, -'-actual.png'.length))
+  return names.length ? { newReferences: names } : {}
 }
 
 /**
@@ -202,6 +243,7 @@ export function toCells(input: {
           ? { failure: failureOf(last, runDir, secrets, steps[plan] ?? []) }
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
+        ...(status === 'passed' && newReferences(last)),
       }
     }),
   )
