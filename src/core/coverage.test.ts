@@ -46,3 +46,11 @@ test('the coverage summary matches its rows', async () => {
   const plain = (t: string | undefined) => t?.replace(/ +/g, ' ').replace(/-+/g, '-')
   expect(plain(shown)).toBe(plain(summary(doc)))
 })
+
+test('the README gives the same score', async () => {
+  const doc = await readFile(new URL('../../docs/playwright-coverage.md', import.meta.url), 'utf8')
+  const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8')
+  const total = /\| \*\*Total\*\*.*\*\*(\d+) %\*\* \|/.exec(doc)?.[1]
+  expect(total).toBeDefined()
+  expect(readme).toContain(`Allgreen covers ${total} % of what Playwright lets a test do`)
+})
