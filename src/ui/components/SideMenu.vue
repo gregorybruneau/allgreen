@@ -2,7 +2,7 @@
 // The navigation and settings, in the sidebar on a wide screen and in the drawer on a phone.
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, useRouter } from 'vue-router'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { api, type AppProject } from '../api.js'
 import { appState, notice, openProject, projectLabel } from '../app-mode.js'
 import { errorText } from '../errors.js'
@@ -11,6 +11,7 @@ import { inspection } from '../project.js'
 const i18n = useI18n()
 const { t, locale } = i18n
 const router = useRouter()
+const route = useRoute()
 const links = computed(() =>
   appState.value?.open !== null && (inspection.value?.project || inspection.value?.projectError)
     ? [
@@ -33,7 +34,8 @@ async function loadListed() {
   if (appState.value)
     listed.value = await api<AppProject[]>('GET', '/api/app/projects').catch(() => [])
 }
-watch(() => appState.value?.open?.dir, loadListed, { immediate: true })
+// again once the app is known, after each open, and after each page (My projects may have changed the list)
+watch([appState, () => route.path], loadListed, { immediate: true })
 const menu = computed(() =>
   [
     listed.value

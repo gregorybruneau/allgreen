@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { checkA11y, expect, test } from './fixtures.js'
@@ -359,4 +359,41 @@ test('a project gone since the list was read is explained', async ({ page, deskt
   await page.getByRole('menuitem', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('My projects')
   await expect(page.getByRole('status')).toContainText(shop)
+})
+
+test('at launch, with nothing open, the switcher lists the known projects', async ({
+  page,
+  desktop,
+}) => {
+  const shop = await realpath(await desktop.demo(join(desktop.home, 'Sites', 'shop')))
+  await mkdir(desktop.dataDir, { recursive: true })
+  await writeFile(
+    join(desktop.dataDir, 'projects.json'),
+    JSON.stringify({ projects: [{ dir: shop, name: 'Demo shop' }] }),
+  )
+  await page.goto(desktop.url)
+  await expect(heading(page)).toHaveText('My projects')
+  await switcher(page).click()
+  await expect(page.getByRole('menuitem')).toHaveText(['Demo shop', 'All projects…'])
+  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await expect(heading(page)).toHaveText('Plans')
+})
+
+test('a project found at its new place is opened there from the switcher', async ({
+  page,
+  desktop,
+}) => {
+  const { shop } = await twoProjects(page, desktop)
+  await rm(shop, { recursive: true })
+  const moved = await desktop.demo(join(desktop.home, 'Moved', 'shop'))
+  await allProjects(page)
+  const item = projects(page).getByRole('listitem').filter({ hasText: 'Folder not found' })
+  await item.getByRole('button', { name: 'Find it…' }).click()
+  await page.getByRole('textbox', { name: 'Folder path' }).fill(moved)
+  await page.getByRole('button', { name: 'Use this folder' }).click()
+  await expect(projects(page)).not.toContainText('Folder not found')
+  await switcher(page).click()
+  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await expect(heading(page)).toHaveText('Plans')
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
 })
