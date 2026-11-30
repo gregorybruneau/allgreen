@@ -18,7 +18,7 @@ export default {
     search: 'Rechercher un projet',
     app: 'Application',
     browsers: 'Navigateurs',
-    assistant: 'Connecter à Claude',
+    assistant: 'Connecter une IA',
   },
   devices: { desktop: 'Ordinateur' },
   settings: { language: 'Langue', theme: 'Thème' },
@@ -506,28 +506,39 @@ export default {
     created: 'Projet créé',
   },
   assistant: {
-    extensionTitle: 'Installer l’extension Claude Desktop',
-    extensionHelp:
-      'Plutôt que de modifier la configuration, vous pouvez installer Allgreen comme extension, faite pour cet ordinateur.',
+    title: 'Connecter une IA',
+    intro:
+      'Une app d’IA compatible MCP pourra alors lister et créer vos projets, écrire des plans, les lancer et lire les rapports, ici dans l’app.',
+    which: 'Quelle app utilisez-vous\u00a0?',
+    other: 'Autre app (MCP)',
+    extensionTitle: 'Extension (recommandé)',
     extensionStep1: 'Enregistrez l’extension dans votre dossier Téléchargements\u00a0:',
     extension: 'Enregistrer l’extension',
     extensionSaved: 'Enregistrée\u00a0: {path}',
     extensionStep2:
       'Double-cliquez Allgreen.mcpb. Ou dans Claude Desktop\u00a0: Paramètres, Application de bureau, Extensions (Gérer), Paramètres avancés, Installer une extension…, puis choisissez le fichier.',
     extensionStep3: 'Vérifiez ce que Claude Desktop en affiche et confirmez l’installation.',
-    extensionStep4:
-      'Avec l’app Allgreen ouverte, demandez à Claude\u00a0: «\u00a0Liste mes projets Allgreen\u00a0».',
-    title: 'Connecter à Claude',
-    intro:
-      'Claude pourra alors lister et créer vos projets, écrire des plans, les lancer et lire les rapports, ici dans l’app.',
-    desktopHelp:
-      'Dans Claude Desktop\u00a0: Paramètres, Développeur, Modifier la config, ajoutez ceci au fichier qui s’ouvre, puis redémarrez Claude.',
-    codeHelp: 'Dans un terminal\u00a0:',
+    ask: 'Avec l’app Allgreen ouverte, demandez\u00a0: «\u00a0Liste mes projets Allgreen\u00a0».',
+    byHand: 'Autre méthode\u00a0: modifier la configuration à la main',
+    byHandStep1: 'Dans Claude Desktop\u00a0: Paramètres, Développeur, Modifier la config.',
+    byHandStep2: 'Ajoutez ceci au fichier qui s’ouvre\u00a0:',
+    byHandStep3: 'Redémarrez Claude Desktop.',
+    codeStep1: 'Dans un terminal, lancez\u00a0:',
+    codeStep2:
+      'Dans Claude Code, tapez /mcp\u00a0: «\u00a0allgreen\u00a0» doit apparaître connecté.',
+    otherHelp: 'Toute app qui accepte les serveurs MCP locaux («\u00a0stdio\u00a0»).',
+    otherStep1: 'Ouvrez les réglages MCP de votre app.',
+    otherStep2: 'Ajoutez ce serveur\u00a0:',
+    otherApart: 'Si votre app demande la commande et ses arguments séparément\u00a0:',
+    command: 'Commande',
+    arguments: 'Arguments',
+    copyCommand: 'Copier la commande',
+    copyArguments: 'Copier les arguments',
     copy: 'Copier',
     copied: 'Copié',
     copyFailed: 'Copie impossible\u00a0: sélectionnez le texte et copiez-le',
     notes:
-      'Gardez l’app ouverte pendant que Claude s’en sert. Claude ne voit jamais la valeur de vos secrets\u00a0: s’il en manque un, il vous demande de le saisir dans la page Secrets.',
+      'Gardez l’app ouverte pendant que l’IA s’en sert. Elle ne voit jamais la valeur de vos secrets\u00a0: s’il en manque un, elle vous demande de le saisir dans la page Secrets.',
   },
   browsers: {
     title: 'Préparation des navigateurs',

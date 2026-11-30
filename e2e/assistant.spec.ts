@@ -107,7 +107,7 @@ test('saving over a plan the assistant changed meanwhile asks to reload', async 
   await expect(page.getByRole('alert').filter({ hasText: 'Changed elsewhere' })).toBeVisible()
 })
 
-test('the Connect to Claude page gives the commands that reach this app', async ({
+test('the Connect an AI page gives the commands that reach this app', async ({
   page,
   desktop,
   context,
@@ -116,20 +116,42 @@ test('the Connect to Claude page gives the commands that reach this app', async 
   await twoShops(page, desktop)
   await page
     .getByRole('navigation', { name: 'App' })
-    .getByRole('link', { name: 'Connect to Claude' })
+    .getByRole('link', { name: 'Connect an AI' })
     .click()
-  await expect(heading(page)).toHaveText('Connect to Claude')
-  const desktopConfig = page.getByRole('region', { name: 'Claude Desktop' }).locator('pre')
+  await expect(heading(page)).toHaveText('Connect an AI')
+  // Claude Desktop first: the extension, the configuration by hand folded away
+  await expect(page.getByRole('tab', { name: 'Claude Desktop' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  const desktopPanel = page.getByRole('tabpanel', { name: 'Claude Desktop' })
+  await expect(desktopPanel.getByRole('heading', { name: 'Extension (recommended)' })).toBeVisible()
+  const byHand = desktopPanel.getByRole('button', { name: /edit the configuration by hand/ })
+  await expect(desktopPanel.locator('pre')).toBeHidden()
+  await byHand.click()
+  const desktopConfig = desktopPanel.locator('pre')
   await expect(desktopConfig).toContainText('"command": "/opt/allgreen/node/node"')
   await expect(desktopConfig).toContainText(`"${desktop.dataDir}"`)
-  const code = page.getByRole('region', { name: 'Claude Code' }).locator('pre')
-  await expect(code).toHaveText(
+  await checkA11y(page)
+  await page.getByRole('tab', { name: 'Claude Code' }).click()
+  const codePanel = page.getByRole('tabpanel', { name: 'Claude Code' })
+  await expect(codePanel.locator('pre')).toHaveText(
     `claude mcp add --transport stdio allgreen -- "/opt/allgreen/node/node" "/opt/allgreen/app/cli/main.js" mcp --app --data-dir "${desktop.dataDir}"`,
   )
-  await page
-    .getByRole('region', { name: 'Claude Code' })
-    .getByRole('button', { name: 'Copy' })
-    .click()
+  await expect(codePanel).toContainText('/mcp')
+  // any other MCP app: the usual block, or the command and its arguments apart
+  await page.getByRole('tab', { name: 'Other app (MCP)' }).click()
+  const otherPanel = page.getByRole('tabpanel', { name: 'Other app (MCP)' })
+  await expect(otherPanel.locator('pre').first()).toContainText('"mcpServers"')
+  await expect(otherPanel.getByRole('textbox', { name: 'Command' })).toHaveValue(
+    '/opt/allgreen/node/node',
+  )
+  await expect(otherPanel.getByRole('textbox', { name: 'Arguments' })).toHaveValue(
+    `/opt/allgreen/app/cli/main.js mcp --app --data-dir ${desktop.dataDir}`,
+  )
+  await checkA11y(page)
+  await page.getByRole('tab', { name: 'Claude Code' }).click()
+  await codePanel.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByText('Copied')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('mcp --app')
   await checkA11y(page)
@@ -155,27 +177,24 @@ test('the editor shows a plan the assistant changed when it has no edits of its 
   await expect(page.getByText('Plan saved', { exact: true }).first()).toBeVisible()
 })
 
-test('the Connect to Claude page shows with no project open', async ({ page, desktop }) => {
+test('the Connect an AI page shows with no project open', async ({ page, desktop }) => {
   await page.goto(desktop.url)
   await expect(heading(page)).toHaveText('My projects')
   await page
     .getByRole('navigation', { name: 'App' })
-    .getByRole('link', { name: 'Connect to Claude' })
+    .getByRole('link', { name: 'Connect an AI' })
     .click()
-  await expect(heading(page)).toHaveText('Connect to Claude')
-  await expect(page.getByRole('region', { name: 'Claude Desktop' })).toBeVisible()
+  await expect(heading(page)).toHaveText('Connect an AI')
+  await expect(page.getByRole('tabpanel', { name: 'Claude Desktop' })).toBeVisible()
 })
 
-test('Connect to Claude saves a Claude Desktop extension in Downloads', async ({
-  page,
-  desktop,
-}) => {
+test('Connect an AI saves a Claude Desktop extension in Downloads', async ({ page, desktop }) => {
   await page.goto(desktop.url)
   await page
     .getByRole('navigation', { name: 'App' })
-    .getByRole('link', { name: 'Connect to Claude' })
+    .getByRole('link', { name: 'Connect an AI' })
     .click()
-  const steps = page.getByRole('list', { name: 'Install the Claude Desktop extension' })
+  const steps = page.getByRole('list', { name: 'Extension (recommended)' })
   await expect(steps.getByRole('listitem')).toHaveCount(4)
   await expect(steps).toContainText('Install Extension…')
   await steps.getByRole('button', { name: 'Save the extension' }).click()

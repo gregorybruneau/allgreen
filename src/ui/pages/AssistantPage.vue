@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// How to let Claude drive this app: the configuration to copy, with this installation's own paths.
+// How to let an AI app drive this one over MCP: per app, the steps and what to copy, with this installation's paths.
 import { useToast } from '@nuxt/ui/composables'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -20,28 +20,38 @@ onMounted(() =>
 
 // Windows paths keep their backslashes (PowerShell and cmd take them as they are); no folder name holds a quote
 const quote = (s: string) => `"${s}"`
-const blocks = computed(() => {
+const text = computed(() => {
   const l = launch.value
-  if (!l) return []
+  if (!l) return undefined
   const [main, ...rest] = l.args
-  return [
-    {
-      name: 'Claude Desktop',
-      help: t('assistant.desktopHelp'),
-      text: JSON.stringify({ mcpServers: { allgreen: l } }, null, 2),
-    },
-    {
-      name: 'Claude Code',
-      help: t('assistant.codeHelp'),
-      text: [
-        'claude mcp add --transport stdio allgreen --',
-        quote(l.command),
-        quote(main ?? ''),
-        ...rest.map((a) => (a.startsWith('-') || /^[a-z]+$/.test(a) ? a : quote(a))),
-      ].join(' '),
-    },
-  ]
+  return {
+    command: l.command,
+    config: JSON.stringify({ mcpServers: { allgreen: l } }, null, 2),
+    claudeCode: [
+      'claude mcp add --transport stdio allgreen --',
+      quote(l.command),
+      quote(main ?? ''),
+      ...rest.map((a) => (a.startsWith('-') || /^[a-z]+$/.test(a) ? a : quote(a))),
+    ].join(' '),
+    // one line for apps that take the arguments as text: a path with a space is quoted
+    args: l.args.map((a) => (/\s/.test(a) ? quote(a) : a)).join(' '),
+  }
 })
+
+const tabs = computed(() => [
+  { label: 'Claude Desktop', slot: 'desktop' as const, value: 'desktop' },
+  { label: 'Claude Code', slot: 'code' as const, value: 'code' },
+  { label: t('assistant.other'), slot: 'other' as const, value: 'other' },
+])
+
+async function copy(value: string) {
+  try {
+    await navigator.clipboard.writeText(value)
+    toast.add({ title: t('assistant.copied'), color: 'success', icon: 'i-lucide-check' })
+  } catch {
+    toast.add({ title: t('assistant.copyFailed'), color: 'error', icon: 'i-lucide-circle-alert' })
+  }
+}
 
 // a Claude Desktop extension made for this machine, saved where downloads go
 const saving = ref(false)
@@ -56,15 +66,6 @@ async function saveExtension() {
     saveFailure.value = errorText(e, i18n)
   } finally {
     saving.value = false
-  }
-}
-
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    toast.add({ title: t('assistant.copied'), color: 'success', icon: 'i-lucide-check' })
-  } catch {
-    toast.add({ title: t('assistant.copyFailed'), color: 'error', icon: 'i-lucide-circle-alert' })
   }
 }
 </script>
@@ -82,54 +83,164 @@ async function copy(text: string) {
     :description="failure"
     role="alert"
   />
-  <section
-    v-for="b in blocks"
-    :key="b.name"
-    class="mt-8"
-    :aria-labelledby="`assistant-${b.name.replace(' ', '-')}`"
-  >
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 :id="`assistant-${b.name.replace(' ', '-')}`" class="text-lg font-semibold">
-        {{ b.name }}
-      </h2>
-      <UButton color="neutral" variant="outline" icon="i-lucide-copy" @click="copy(b.text)">
-        {{ t('assistant.copy') }}
-      </UButton>
-    </div>
-    <p class="mt-1 text-sm text-muted">{{ b.help }}</p>
-    <pre
-      class="mt-3 overflow-x-auto rounded-lg border border-default bg-elevated p-3 text-sm"
-      tabindex="0"
-      >{{ b.text }}</pre>
-    <template v-if="b.name === 'Claude Desktop'">
-      <h3 id="assistant-extension" class="mt-6 font-semibold">
-        {{ t('assistant.extensionTitle') }}
-      </h3>
-      <p class="mt-1 text-sm text-muted">{{ t('assistant.extensionHelp') }}</p>
-      <ol class="mt-3 grid list-decimal gap-3 pl-5 text-sm" aria-labelledby="assistant-extension">
-        <li>
-          {{ t('assistant.extensionStep1') }}
-          <div class="mt-2 grid gap-2">
-            <UButton
-              class="justify-self-start"
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-download"
-              :loading="saving"
-              @click="saveExtension"
-              >{{ t('assistant.extension') }}</UButton
+  <template v-else-if="text">
+    <h2 class="mt-8 text-lg font-semibold">{{ t('assistant.which') }}</h2>
+    <UTabs :items="tabs" default-value="desktop" variant="link" class="mt-3">
+      <template #desktop>
+        <div class="grid gap-8 pt-4">
+          <section aria-labelledby="assistant-extension">
+            <h3 id="assistant-extension" class="font-semibold">
+              {{ t('assistant.extensionTitle') }}
+            </h3>
+            <ol
+              class="mt-3 grid list-decimal gap-3 pl-5 text-sm"
+              aria-labelledby="assistant-extension"
             >
-            <p role="status">
-              <template v-if="saved">{{ t('assistant.extensionSaved', { path: saved }) }}</template>
-            </p>
-            <p v-if="saveFailure" role="alert" class="text-error">{{ saveFailure }}</p>
-          </div>
-        </li>
-        <li>{{ t('assistant.extensionStep2') }}</li>
-        <li>{{ t('assistant.extensionStep3') }}</li>
-        <li>{{ t('assistant.extensionStep4') }}</li>
-      </ol>
-    </template>
-  </section>
-  <p v-if="blocks.length" class="mt-8 text-sm text-muted">{{ t('assistant.notes') }}</p>
+              <li>
+                {{ t('assistant.extensionStep1') }}
+                <div class="mt-2 grid gap-2">
+                  <UButton
+                    class="justify-self-start"
+                    color="neutral"
+                    variant="outline"
+                    icon="i-lucide-download"
+                    :loading="saving"
+                    @click="saveExtension"
+                    >{{ t('assistant.extension') }}</UButton
+                  >
+                  <p role="status">
+                    <template v-if="saved">{{
+                      t('assistant.extensionSaved', { path: saved })
+                    }}</template>
+                  </p>
+                  <p v-if="saveFailure" role="alert" class="text-error">{{ saveFailure }}</p>
+                </div>
+              </li>
+              <li>{{ t('assistant.extensionStep2') }}</li>
+              <li>{{ t('assistant.extensionStep3') }}</li>
+              <li>{{ t('assistant.ask') }}</li>
+            </ol>
+          </section>
+          <UCollapsible>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              trailing-icon="i-lucide-chevron-down"
+              class="-ml-2.5"
+              >{{ t('assistant.byHand') }}</UButton
+            >
+            <template #content>
+              <ol class="mt-3 grid list-decimal gap-3 pl-5 text-sm">
+                <li>{{ t('assistant.byHandStep1') }}</li>
+                <li>
+                  {{ t('assistant.byHandStep2') }}
+                  <div class="mt-2 grid gap-2">
+                    <UButton
+                      class="justify-self-start"
+                      color="neutral"
+                      variant="outline"
+                      icon="i-lucide-copy"
+                      @click="copy(text.config)"
+                      >{{ t('assistant.copy') }}</UButton
+                    >
+                    <pre
+                      class="overflow-x-auto rounded-lg border border-default bg-elevated p-3"
+                      tabindex="0"
+                      >{{ text.config }}</pre>
+                  </div>
+                </li>
+                <li>{{ t('assistant.byHandStep3') }}</li>
+                <li>{{ t('assistant.ask') }}</li>
+              </ol>
+            </template>
+          </UCollapsible>
+        </div>
+      </template>
+      <template #code>
+        <ol class="grid list-decimal gap-3 pt-4 pl-5 text-sm">
+          <li>
+            {{ t('assistant.codeStep1') }}
+            <div class="mt-2 grid gap-2">
+              <UButton
+                class="justify-self-start"
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-copy"
+                @click="copy(text.claudeCode)"
+                >{{ t('assistant.copy') }}</UButton
+              >
+              <pre
+                class="overflow-x-auto rounded-lg border border-default bg-elevated p-3"
+                tabindex="0"
+                >{{ text.claudeCode }}</pre>
+            </div>
+          </li>
+          <li>{{ t('assistant.codeStep2') }}</li>
+          <li>{{ t('assistant.ask') }}</li>
+        </ol>
+      </template>
+      <template #other>
+        <div class="grid gap-3 pt-4 text-sm">
+          <p class="text-muted">{{ t('assistant.otherHelp') }}</p>
+          <ol class="grid list-decimal gap-3 pl-5">
+            <li>{{ t('assistant.otherStep1') }}</li>
+            <li>
+              {{ t('assistant.otherStep2') }}
+              <div class="mt-2 grid gap-2">
+                <UButton
+                  class="justify-self-start"
+                  color="neutral"
+                  variant="outline"
+                  icon="i-lucide-copy"
+                  @click="copy(text.config)"
+                  >{{ t('assistant.copy') }}</UButton
+                >
+                <pre
+                  class="overflow-x-auto rounded-lg border border-default bg-elevated p-3"
+                  tabindex="0"
+                  >{{ text.config }}</pre>
+                <p class="mt-2">{{ t('assistant.otherApart') }}</p>
+                <UFormField :label="t('assistant.command')">
+                  <UInput :model-value="text.command" readonly class="w-full">
+                    <template #trailing>
+                      <UButton
+                        color="neutral"
+                        variant="link"
+                        size="sm"
+                        icon="i-lucide-copy"
+                        :aria-label="t('assistant.copyCommand')"
+                        @click="copy(text.command)"
+                      />
+                    </template>
+                  </UInput>
+                </UFormField>
+                <UFormField :label="t('assistant.arguments')">
+                  <UInput :model-value="text.args" readonly class="w-full">
+                    <template #trailing>
+                      <UButton
+                        color="neutral"
+                        variant="link"
+                        size="sm"
+                        icon="i-lucide-copy"
+                        :aria-label="t('assistant.copyArguments')"
+                        @click="copy(text.args)"
+                      />
+                    </template>
+                  </UInput>
+                </UFormField>
+              </div>
+            </li>
+            <li>{{ t('assistant.ask') }}</li>
+          </ol>
+        </div>
+      </template>
+    </UTabs>
+    <UAlert
+      class="mt-8"
+      color="neutral"
+      variant="subtle"
+      icon="i-lucide-info"
+      :description="t('assistant.notes')"
+    />
+  </template>
 </template>
