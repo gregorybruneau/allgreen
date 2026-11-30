@@ -157,13 +157,13 @@ const errors = computed(() =>
 )
 
 // one value (several come with the editor's list of values)
+const hasValue = (s: Step) =>
+  s.action === 'fill' || s.action === 'expectValue' || s.action === 'expectAttribute'
 const value = computed({
-  get: () =>
-    step.value.action === 'fill' || step.value.action === 'expectValue'
-      ? (step.value.value ?? '')
-      : '',
-  set: (v: string) =>
-    (step.value.action === 'fill' || step.value.action === 'expectValue') && (step.value.value = v),
+  get: () => (hasValue(step.value) && 'value' in step.value ? (step.value.value ?? '') : ''),
+  set: (v: string) => {
+    if (hasValue(step.value)) (step.value as { value?: string }).value = v
+  },
 })
 // one option (several come with the editor's list of options)
 const option = computed({

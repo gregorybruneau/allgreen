@@ -566,6 +566,18 @@ test.describe('phase 1 in the editor', () => {
     await checkA11y(page)
   })
 
+  test('an attribute check takes the value it expects', async ({ page, app }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await addStep(page, 'Check an element')
+    const s = step(page, 5)
+    await choose(s, 'What is checked', 'has an attribute')
+    await s.getByRole('textbox', { name: 'Name shown' }).fill('Help')
+    await s.getByRole('textbox', { name: 'Its value' }).fill('/docs')
+    await expect(s).toContainText(
+      'Verify that the "Help" button has the attribute "href" set to "/docs"',
+    )
+  })
+
   test('a click can be double or right, and an element dragged onto another', async ({
     page,
     app,

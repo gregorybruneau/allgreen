@@ -72,7 +72,8 @@ export default {
     skipped: 'Not added',
     element: '“{name}”',
     skip: {
-      uploadFile: 'File upload: add this step by hand to choose the file, it is then kept in the project.',
+      uploadFile:
+        'File upload: add this step by hand to choose the file, it is then kept in the project.',
       otherButton: 'Click with another mouse button: not supported.',
       unnamedElement: 'Element with no visible name: add this step by hand.',
       otherTab: 'Done in another tab: only the first tab is followed.',
