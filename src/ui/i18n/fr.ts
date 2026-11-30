@@ -112,6 +112,7 @@ export default {
     notGreen: 'En échec',
   },
   report: {
+    stopFailed: 'Impossible d’arrêter l’exécution',
     runningPlans: 'Plans en cours\u00a0: {plans}.',
     runningAll: 'Tous les plans sont en cours.',
     stop: 'Arrêter l’exécution',

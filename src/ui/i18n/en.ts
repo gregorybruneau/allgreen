@@ -103,6 +103,7 @@ export default {
     notGreen: 'Failed',
   },
   report: {
+    stopFailed: 'Could not stop the run',
     runningPlans: 'Plans running: {plans}.',
     runningAll: 'All the plans are running.',
     stop: 'Stop the run',

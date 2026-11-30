@@ -105,13 +105,16 @@ const planName = (slug: string) => {
   return p && 'plan' in p ? p.plan.name : slug
 }
 const stopping = ref(false)
+const stopFailure = ref('')
 /** Stops the run; answered once it has ended, and the next poll shows it interrupted. */
 async function stopRun() {
   stopping.value = true
+  stopFailure.value = ''
   try {
     await api('POST', `/api/runs/${encodeURIComponent(props.id)}/stop`)
   } catch (e) {
-    failure.value = errorText(e, i18n)
+    // the run itself goes on: said next to it, not as a page that could not load
+    stopFailure.value = errorText(e, i18n)
   } finally {
     stopping.value = false
   }
@@ -207,6 +210,16 @@ const step = computed(() => {
         @click="stopRun"
         >{{ t('report.stop') }}</UButton
       >
+      <UAlert
+        v-if="stopFailure"
+        class="mt-4"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        :title="t('report.stopFailed')"
+        :description="stopFailure"
+        role="alert"
+      />
     </template>
     <template v-else-if="run?.status === 'interrupted'">
       <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight">

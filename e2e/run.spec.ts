@@ -259,3 +259,19 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   await page.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('Interrupted')
 })
+
+test('a stop that fails says so next to the run, which keeps going', async ({ page, app }) => {
+  await page.route(/\/api\/runs\/[^/]+$/, (route) =>
+    route.fulfill({ json: { status: 'running', plans: ['checkout'] } }),
+  )
+  await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) =>
+    route.fulfill({ status: 500, json: { error: 'internal', message: 'x' } }),
+  )
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
+  await page.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(page.getByRole('alert')).toContainText('Could not stop the run')
+  await expect(page.getByText('This page could not be loaded')).toHaveCount(0)
+  await expect(heading(page)).toHaveText('Running…')
+})
