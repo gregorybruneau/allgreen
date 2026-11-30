@@ -25,6 +25,9 @@ async function addStep(page: Page, label: string, button = 'Add a step') {
     .click()
 }
 
+/** Shows step `n` with its fields (the others read as phrases). */
+const edit = (page: Page, n: number) => page.getByRole('button', { name: `Edit step ${n}` }).click()
+
 /** Opens a plan from the list. */
 async function open(page: Page, url: string, name: string) {
   await page.goto(url)
@@ -172,6 +175,7 @@ test('stale save asks to reload', async ({ page, app }) => {
 
 test('a value turned into a secret is saved as a reference and masked', async ({ page, app }) => {
   await open(page, app.url, 'Place an order')
+  await edit(page, 2)
   const fill = step(page, 2)
   await fill.getByRole('switch', { name: 'Use a secret' }).click()
   await fill.getByRole('button', { name: 'Secret', exact: true }).click()
@@ -193,14 +197,25 @@ test('the editor speaks plain words, works from the keyboard and is accessible',
   await expect(step(page, 2)).toContainText('Click the "Add to cart" button in the "Product B"')
   await expect(page.getByRole('button', { name: 'Move step 2 up' })).toBeFocused()
 
-  // a wrong value is caught before saving and takes the keyboard to its field
+  // steps read as phrases; one at a time shows its fields
+  await expect(step(page, 1).getByLabel('Page address')).toHaveCount(0)
+  await edit(page, 1)
+  await expect(step(page, 1).getByRole('combobox', { name: 'What to do' })).toBeFocused()
+  await edit(page, 2)
+  await expect(step(page, 1).getByLabel('Page address')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Close step 2' }).click()
+
+  // a wrong value is caught before saving, opens its step and takes the keyboard to its field
+  await edit(page, 1)
   await step(page, 1).getByLabel('Page address').fill('checkout')
+  await page.getByRole('button', { name: 'Close step 1' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(step(page, 1).getByLabel('Page address')).toBeFocused()
   await expect(step(page, 1).getByText('Start with /')).toBeVisible()
   await step(page, 1).getByRole('combobox', { name: 'What to do' }).click() // menus load their icons offline
   await expect(page.getByRole('option', { name: 'Check the page title' })).toBeVisible()
   await page.keyboard.press('Escape')
+  await edit(page, 2)
   await step(page, 2).getByRole('combobox', { name: 'Kind of element' }).first().click()
   await expect(page.getByRole('option', { name: 'Text box' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -243,6 +258,7 @@ test('a secret switched on without a name is not saved as an empty value', async
 }) => {
   await open(page, app.url, 'Place an order')
   const before = await readFile(planFile(app.dir, 'checkout'), 'utf8')
+  await edit(page, 2)
   await step(page, 2).getByRole('switch', { name: 'Use a secret' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(step(page, 2).getByRole('button', { name: 'Secret', exact: true })).toBeFocused()
@@ -286,6 +302,7 @@ test('closing or reloading with unsaved changes asks the browser to confirm', as
 test('the editor opens without secret names and says why', async ({ page, app }) => {
   await page.route('**/api/secrets', (route) => route.abort())
   await open(page, app.url, 'Place an order')
+  await edit(page, 2)
   await step(page, 2).getByRole('switch', { name: 'Use a secret' }).click()
   await expect(step(page, 2).getByText('Allgreen is not answering')).toBeVisible()
 })

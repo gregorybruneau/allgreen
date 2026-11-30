@@ -198,6 +198,10 @@ export default {
     step: 'Étape {n}',
     stepIssue: 'Étape {n}\u00a0: {text}',
     add: 'Ajouter une étape',
+    edit: 'Modifier',
+    close: 'Fermer',
+    editStep: 'Modifier l’étape {n}',
+    closeStep: 'Fermer l’étape {n}',
     searchAction: 'Rechercher une action\u00a0: cliquer, vérifier, adresse…',
     noAction:
       'Aucune action ne correspond. Essayez «\u00a0cliquer\u00a0» ou «\u00a0vérifier\u00a0».',

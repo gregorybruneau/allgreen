@@ -166,14 +166,22 @@ function remove(i: number) {
   rows.value.splice(i, 1)
   issues.value = []
   const next = rows.value[i] // the step that took its place; after the last one: "Add a step"
-  if (next) return focusIn(next.id, 'button[role="combobox"]')
+  if (next) return focusIn(next.id, '[data-edit]')
   return nextTick(() => document.querySelector<HTMLElement>('main [data-add]')?.focus())
 }
+/** The one step shown with its fields; the others read as phrases. */
+const openId = ref<number>()
+function toggle(id: number) {
+  openId.value = openId.value === id ? undefined : id
+  if (openId.value === id) return focusIn(id, 'button[role="combobox"]')
+}
+
 /** "Add a step" opens the actions window; the step is added once an action is chosen. */
 const picking = ref(false)
 function add(action: Step['action']) {
   const id = nextId++
   rows.value.push({ id, step: emptyStep(action), secret: false })
+  openId.value = id
   // the first field to fill, not the action just chosen
   return focusIn(id, 'input:not([type="checkbox"]):not([role="combobox"])')
 }
@@ -229,8 +237,10 @@ const { asking, answer } = useLeaveGuard(dirty)
             :n="i + 1"
             :count="rows.length"
             :issues="byStep.get(i) ?? []"
+            :open="openId === row.id"
             @move="(by) => move(i, by)"
             @remove="remove(i)"
+            @toggle="toggle(row.id)"
           />
         </li>
       </ol>

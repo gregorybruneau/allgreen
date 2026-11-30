@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// One plan step: what to do, its own fields, and the step read back as a phrase while it is edited.
+// One plan step, read as a phrase; open, it shows its fields too (the phrase follows the edits).
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
@@ -15,8 +15,10 @@ const props = defineProps<{
   n: number
   count: number
   issues: { field: string; message: string }[]
+  /** Its fields are shown; a step with issues is shown open whatever this says. */
+  open: boolean
 }>()
-defineEmits<{ move: [by: -1 | 1]; remove: [] }>()
+defineEmits<{ move: [by: -1 | 1]; remove: []; toggle: [] }>()
 const { t, te, locale } = useI18n()
 
 const CHECKS = STEP_ACTIONS.filter((a) => a.startsWith('expect'))
@@ -38,6 +40,7 @@ const action = computed({
   },
 })
 const phrase = computed(() => stepPhrase(step.value, locale.value as Locale))
+const shown = computed(() => props.open || props.issues.length > 0)
 
 // Translated message per field (the first issue wins); never the checker's own English text.
 const errors = computed(() =>
@@ -86,6 +89,17 @@ function pressIn(on: boolean) {
         <UButton
           color="neutral"
           variant="ghost"
+          :icon="shown ? 'i-lucide-chevron-up' : 'i-lucide-pencil'"
+          data-edit
+          :aria-expanded="shown"
+          :aria-label="t(shown ? 'plan.closeStep' : 'plan.editStep', { n })"
+          :disabled="shown && issues.length > 0"
+          @click="$emit('toggle')"
+          >{{ t(shown ? 'plan.close' : 'plan.edit') }}</UButton
+        >
+        <UButton
+          color="neutral"
+          variant="ghost"
           icon="i-lucide-arrow-up"
           data-move="-1"
           :aria-label="t('plan.moveUp', { n })"
@@ -110,7 +124,7 @@ function pressIn(on: boolean) {
         />
       </div>
     </div>
-    <div class="mt-5 grid gap-5">
+    <div v-if="shown" class="mt-5 grid gap-5">
       <UFormField :label="t('plan.action')" :error="errors.action">
         <USelect v-model="action" :items="actionItems" class="w-full sm:w-80" />
       </UFormField>
