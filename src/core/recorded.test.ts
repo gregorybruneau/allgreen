@@ -92,6 +92,9 @@ describe('convertAction', () => {
     expect(loc({ ...btn, next: { kind: 'first', body: '' } })).toMatchObject({
       step: { target: { nth: 1 } },
     })
+    expect(loc({ ...btn, next: { kind: 'last', body: '' } })).toMatchObject({
+      step: { target: { last: true } },
+    })
     expect(loc({ kind: 'text', body: 'Hi', options: { exact: false } })).toEqual({
       step: { action: 'click', target: { by: 'text', text: 'Hi' } },
     })

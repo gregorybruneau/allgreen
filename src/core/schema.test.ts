@@ -135,3 +135,15 @@ describe('phase 1 gestures', () => {
     expect(ok({ action: 'drag', target: t })).toBe(false)
   })
 })
+
+describe('the last one, the one that contains', () => {
+  it('accepts last and a text to contain, refuses last with a position', () => {
+    expect(
+      TargetSchema.safeParse({ by: 'role', role: 'row', last: true, hasText: 'Order 42' }).success,
+    ).toBe(true)
+    expect(TargetSchema.safeParse({ by: 'role', role: 'row', last: true, nth: 2 }).success).toBe(
+      false,
+    )
+    expect(TargetSchema.safeParse({ by: 'role', role: 'row', hasText: '' }).success).toBe(false)
+  })
+})

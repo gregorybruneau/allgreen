@@ -71,7 +71,14 @@ export function targetPhrase(target: Target, locale: Locale): string {
   }
   if (target.nth !== undefined)
     article = `${fr ? articleFr(gender, '') : 'the '}${ordinal(target.nth, locale, gender)} `
-  const base = article + body
+  if (target.last) article = fr ? (gender === 'f' ? 'la dernière ' : 'le dernier ') : 'the last '
+  const contains =
+    target.hasText === undefined
+      ? ''
+      : fr
+        ? ` qui contient ${q(target.hasText)}`
+        : ` that contains ${q(target.hasText)}`
+  const base = article + body + contains
   return target.within
     ? `${base} ${fr ? 'dans' : 'in'} ${targetPhrase(target.within, locale)}`
     : base

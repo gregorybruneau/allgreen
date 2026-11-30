@@ -146,3 +146,17 @@ describe('phase 1 gestures', () => {
     ])
   })
 })
+
+describe('the last one, the one that contains', () => {
+  it('reads in en and fr, with the French gender', () => {
+    const buy: Target = { by: 'role', role: 'button', name: 'Buy', last: true }
+    expect(targetPhrase(buy, 'en')).toBe('the last "Buy" button')
+    expect(targetPhrase(buy, 'fr')).toBe(`le dernier bouton «${NB}Buy${NB}»`)
+    expect(targetPhrase({ by: 'role', role: 'checkbox', last: true }, 'fr')).toBe(
+      'la dernière case à cocher',
+    )
+    const row: Target = { by: 'role', role: 'listitem', hasText: 'Order 42' }
+    expect(targetPhrase(row, 'en')).toBe('the listitem that contains "Order 42"')
+    expect(targetPhrase(row, 'fr')).toBe(`l'élément de liste qui contient «${NB}Order 42${NB}»`)
+  })
+})

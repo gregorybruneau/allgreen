@@ -544,6 +544,14 @@
                   "minimum": 1,
                   "maximum": 9007199254740991
                 },
+                "last": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "hasText": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "within": {
                   "$ref": "#/$defs/__schema0"
                 }
@@ -576,6 +584,14 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9007199254740991
+                },
+                "last": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "hasText": {
+                  "type": "string",
+                  "minLength": 1
                 },
                 "within": {
                   "$ref": "#/$defs/__schema0"

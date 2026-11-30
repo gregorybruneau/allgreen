@@ -109,7 +109,14 @@ export type AriaRole = Parameters<Page['getByRole']>[0]
 /** Max number of nested `within` levels on a target. */
 export const MAX_WITHIN_DEPTH = 3
 
-const common = { exact: z.boolean().optional(), nth: z.number().int().min(1).optional() }
+const common = {
+  exact: z.boolean().optional(),
+  nth: z.number().int().min(1).optional(),
+  /** The last of several (instead of `nth`). */
+  last: z.literal(true).optional(),
+  /** Only those that contain this text somewhere inside (a row, a card…). */
+  hasText: z.string().min(1).optional(),
+}
 
 const withinDepth = (t: { within?: { within?: unknown } | undefined }): number =>
   t.within ? 1 + withinDepth(t.within as typeof t) : 0
@@ -135,13 +142,23 @@ export const TargetSchema: z.ZodType<Target> = z.lazy(() =>
     .refine(
       (t) => withinDepth(t) <= MAX_WITHIN_DEPTH,
       `within nests at most ${MAX_WITHIN_DEPTH} levels`,
-    ),
+    )
+    .refine((t) => !(t.last && t.nth !== undefined), {
+      message: 'The last one, or one by its position: not both',
+      path: ['nth'],
+    }),
 )
 /** A target (see {@link TargetSchema}). */
 export type Target = (
   | { by: 'role'; role: AriaRole; name?: string | undefined }
   | { by: 'label' | 'text' | 'placeholder'; text: string }
-) & { exact?: boolean | undefined; nth?: number | undefined; within?: Target | undefined }
+) & {
+  exact?: boolean | undefined
+  nth?: number | undefined
+  last?: true | undefined
+  hasText?: string | undefined
+  within?: Target | undefined
+}
 
 const path = z.string().regex(/^\//, 'Path must start with /')
 

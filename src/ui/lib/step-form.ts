@@ -74,11 +74,13 @@ export function changeAction(step: Step, action: Step['action']): Step {
 
 /** `target` recognized another way (`by`): the name becomes the text and back; which one and the area stay. */
 export function changeBy(target: Target, by: Target['by']): Target {
-  const { nth, exact, within } = target
+  const { nth, exact, within, last, hasText } = target
   const text = target.by === 'role' ? (target.name ?? '') : target.text
   const kept = {
     ...(exact !== undefined && { exact }),
     ...(nth !== undefined && { nth }),
+    ...(last && { last }),
+    ...(hasText !== undefined && { hasText }),
     ...(within && { within }),
   }
   return by === 'role'

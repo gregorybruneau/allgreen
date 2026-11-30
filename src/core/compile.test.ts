@@ -238,3 +238,14 @@ describe('phase 1 gestures', () => {
     ])
   })
 })
+
+describe('the last one, the one that contains', () => {
+  it('filters by text first, then takes the last one', () => {
+    expect(compileTarget({ by: 'role', role: 'row', hasText: 'Order 42', last: true })).toBe(
+      'page.getByRole("row").filter({ hasText: "Order 42" }).last()',
+    )
+    expect(compileTarget({ by: 'role', role: 'row', hasText: 'A', nth: 2 })).toBe(
+      'page.getByRole("row").filter({ hasText: "A" }).nth(1)',
+    )
+  })
+})

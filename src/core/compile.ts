@@ -21,7 +21,9 @@ export function compileTarget(target: Target, parent = 'page'): string {
     ]
     call = `${method}(${J(target.text)}${exact ? `, { ${exact} }` : ''})`
   }
-  return `${base}.${call}${target.nth === undefined ? '' : `.nth(${target.nth - 1})`}`
+  const filter = target.hasText === undefined ? '' : `.filter({ hasText: ${J(target.hasText)} })`
+  const which = target.last ? '.last()' : target.nth === undefined ? '' : `.nth(${target.nth - 1})`
+  return `${base}.${call}${filter}${which}`
 }
 
 /** A typed value as an expression: `{{NAME}}` reads `ALLGREEN_NAME` from the environment, anything else is a JSON literal. */

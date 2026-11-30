@@ -60,6 +60,11 @@ function toTarget(locator: RecordedLocator): Target | undefined {
   let target: Target | undefined
   let levels = 0
   for (const { kind, body, options = {} } of chain(locator)) {
+    if (kind === 'last') {
+      if (!target) return undefined
+      target.last = true
+      continue
+    }
     if (kind === 'nth' || kind === 'first') {
       if (!target || (kind === 'nth' && !(typeof body === 'number' && body >= 0))) return undefined
       target.nth = kind === 'first' ? 1 : (body as number) + 1

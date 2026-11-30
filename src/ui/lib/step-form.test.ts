@@ -168,3 +168,11 @@ describe('phase 1 gestures', () => {
       expect(changeAction({ action: 'hover', target }, a)).toMatchObject({ action: a, target })
   })
 })
+
+describe('changeBy keeps which one', () => {
+  it('keeps the last one and the text it contains', () => {
+    expect(
+      changeBy({ by: 'role', role: 'row', name: 'X', last: true, hasText: 'Order' }, 'text'),
+    ).toEqual({ by: 'text', text: 'X', last: true, hasText: 'Order' })
+  })
+})
