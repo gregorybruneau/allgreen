@@ -372,7 +372,10 @@ test('switching during a run asks first', async ({ page, desktop }) => {
   await switcher(page).click()
   await page.getByRole('option', { name: 'Demo shop' }).click()
   await dialog.getByRole('button', { name: 'Stop the run' }).click()
-  await expect(page.getByText('Allgreen hit an unexpected problem: x')).toBeVisible()
+  // the toast's own text (its announcement for screen readers holds it too)
+  await expect(
+    page.getByText('Allgreen hit an unexpected problem: x', { exact: true }),
+  ).toBeVisible()
   expect(page.url()).toBe(report)
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
 })
@@ -454,4 +457,53 @@ test('with a few projects, the switcher has no search box', async ({ page, deskt
   await twoProjects(page, desktop)
   await switcher(page).click()
   await expect(page.getByPlaceholder('Search projects')).toHaveCount(0)
+})
+
+test('in the app, a screenshot opens whole and shows its folder', async ({ page, desktop }) => {
+  const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
+  await page.goto(desktop.url)
+  await openByPath(page, dir)
+  const run = '2026-11-27T10-00-00-000Z'
+  const done = {
+    status: 'done',
+    version: 1,
+    id: run,
+    startedAt: '2026-11-27T10:00:00.000Z',
+    finishedAt: '2026-11-27T10:00:05.000Z',
+    projectName: 'Demo shop',
+    cells: [
+      {
+        plan: 'login',
+        browser: 'chromium',
+        device: 'Desktop',
+        status: 'passed',
+        durationMs: 10,
+        captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
+      },
+    ],
+    summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+  }
+  await page.route(`**/api/runs/${run}`, (route) => route.fulfill({ json: done }))
+  await page.route('**/files/**', (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    }),
+  )
+  const revealed: unknown[] = []
+  await page.route(`**/api/runs/${run}/reveal`, (route) => {
+    revealed.push(route.request().postDataJSON())
+    return route.fulfill({ status: 202, json: {} })
+  })
+  await page.goto(new URL(`/runs/${run}`, page.url()).href)
+  await page.getByRole('button', { name: 'View Home — Chromium · Computer' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Home — Chromium · Computer' })
+  await expect(viewer.getByRole('img')).toBeVisible()
+  await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveCount(0)
+  await viewer.getByRole('button', { name: 'Show in its folder' }).click()
+  await expect.poll(() => revealed).toEqual([{ file: 'artifacts/cell/shot.png' }])
+  await checkA11y(page)
 })

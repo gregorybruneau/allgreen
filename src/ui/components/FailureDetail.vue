@@ -7,6 +7,7 @@ import type { Locale } from '../../core/phrases.js'
 import type { Cell } from '../../core/results.js'
 import { api, fileUrl } from '../api.js'
 import { appState } from '../app-mode.js'
+import ImageViewer from './ImageViewer.vue'
 
 const props = defineProps<{
   runId: string
@@ -40,6 +41,8 @@ async function openTrace() {
   }
 }
 const traceName = computed(() => `${baseName.value}.zip`)
+/** The failure's screenshot shown whole. */
+const viewing = ref(false)
 </script>
 
 <template>
@@ -80,10 +83,24 @@ const traceName = computed(() => `${baseName.value}.zip`)
           }}</pre>
         </div>
         <figure v-if="failure.screenshot" class="grid gap-2">
-          <img
-            :src="fileUrl(runId, failure.screenshot)"
-            :alt="step?.phrase ?? t('detail.screenshot')"
-            class="w-full rounded-md border border-default"
+          <button
+            type="button"
+            class="block cursor-zoom-in rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+            :aria-label="t('viewer.view', { name: step?.phrase ?? t('detail.screenshot') })"
+            @click="viewing = true"
+          >
+            <img
+              :src="fileUrl(runId, failure.screenshot)"
+              :alt="step?.phrase ?? t('detail.screenshot')"
+              class="w-full rounded-md border border-default"
+            />
+          </button>
+          <ImageViewer
+            v-if="viewing"
+            v-model:open="viewing"
+            :run-id="runId"
+            :file="failure.screenshot"
+            :title="step?.phrase ?? t('detail.screenshot')"
           />
           <figcaption class="text-sm text-muted">{{ t('detail.screenshot') }}</figcaption>
         </figure>

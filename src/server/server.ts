@@ -10,6 +10,7 @@ import { browserStatus, installBrowsers, type BrowserTools } from '../core/brows
 import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import { appEvents, type AppEvent } from './app-events.js'
+import { revealInFolder } from './reveal.js'
 import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -48,6 +49,8 @@ export async function startServer(
           launch?: { node: string; main: string }
           /** How long the assistant waits for the window to show a page (tests shorten it). */
           showWaitMs?: number
+          /** Opens the file manager on a run's file (tests stand in another). */
+          reveal?: (file: string) => void
         }
       }
   ),
@@ -66,7 +69,7 @@ export async function startServer(
   const context = (store: ProjectStore, name?: string, app?: true): Ctx => ({
     dir: store.dir,
     viewers,
-    ...(app && { app }),
+    ...(app && { app, reveal: ('app' in opts && opts.app.reveal) || revealInFolder }),
     ...(name && { name }),
     store,
     runs: runRegistry(

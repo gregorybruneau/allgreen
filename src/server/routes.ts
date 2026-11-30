@@ -122,6 +122,8 @@ export type Recording = {
 export type Ctx = {
   /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
   app?: true
+  /** Opens the file manager on a file (the desktop app only). */
+  reveal?: (file: string) => void
   /** The trace viewers opened from this server (shared by its projects): closed with it. */
   viewers: Set<ChildProcess>
   dir: string
@@ -370,6 +372,20 @@ const routes: Route<Ctx>[] = [
       viewers.add(child)
       child.on('error', () => {}) // no viewer is no reason to fail the server
       child.on('close', () => viewers.delete(child))
+      return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/reveal$/,
+    async ({ store, reveal }, [id], body) => {
+      // the desktop app has a file manager to open
+      if (!reveal || !RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const file = str(await body(), 'file')
+      // only a file the report names, by exact path: the run folder also holds signed-in sessions
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
+      reveal(join(store.runsDir, id ?? '', file))
       return { status: 202, body: {} }
     },
   ],

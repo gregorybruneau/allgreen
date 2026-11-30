@@ -133,7 +133,6 @@ export default {
     },
     grid: 'Results by plan, browser and device',
     captures: 'Screenshots',
-    newTab: '(opens in a new tab)',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
     na: 'N/A: Firefox does not emulate mobiles.',
@@ -519,6 +518,12 @@ export default {
     copyFailed: 'Could not copy: select the text and copy it',
     notes:
       'Keep the app open while the AI uses it. It never sees the values of your secrets: when one is missing, it asks you to set it on the Secrets page.',
+  },
+  viewer: {
+    view: 'View {name}',
+    reveal: 'Show in its folder',
+    revealFailed: 'Could not open the folder',
+    newTab: 'Open in a new tab',
   },
   browsers: {
     title: 'Getting the browsers ready',

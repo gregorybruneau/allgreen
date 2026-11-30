@@ -60,12 +60,23 @@ test.describe('with the demo secrets', () => {
     ])
     expect(first?.width).toBeGreaterThanOrEqual(320)
     expect(second?.y).toBe(first?.y)
-    await expect(captures.getByRole('link').first()).toHaveAttribute('target', '_blank')
     for (const shot of await shots.all())
       await expect
         .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
         .toBeGreaterThan(0)
     await checkA11y(page)
+    // a screenshot opens whole, here in the page; a browser tab is one link away
+    await captures.getByRole('button', { name: 'View Full cart — Chromium · Computer' }).click()
+    const viewer = page.getByRole('dialog', { name: 'Full cart — Chromium · Computer' })
+    await expect(viewer.getByRole('img')).toBeVisible()
+    await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
+    await expect(viewer.getByRole('button', { name: 'Show in its folder' })).toHaveCount(0)
+    await checkA11y(page)
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
   })
 
   test('a failing plan opens its detail in French, and the history lists both runs', async ({
@@ -109,6 +120,13 @@ test.describe('with the demo secrets', () => {
     await expect
       .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
       .toBeGreaterThan(0)
+    // the screenshot opens whole over the detail, which stays
+    await detail.getByRole('button', { name: /^Voir Cliquer sur le bouton/ }).click()
+    const viewer = page.getByRole('dialog', { name: /^Cliquer sur le bouton/ })
+    await expect(viewer.getByRole('img')).toBeVisible()
+    await viewer.getByRole('button', { name: 'Fermer', exact: true }).click()
+    await expect(viewer).toBeHidden()
+    await expect(detail).toContainText('3 éléments correspondent')
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
     await expect(detail).toContainText('npx playwright show-trace')
     await expect(detail).toContainText('mots de passe compris')

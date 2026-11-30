@@ -153,7 +153,7 @@ test('the Connect an AI page gives the commands that reach this app', async ({
   await checkA11y(page)
   await page.getByRole('tab', { name: 'Claude Code' }).click()
   await codePanel.getByRole('button', { name: 'Copy' }).click()
-  await expect(page.getByText('Copied')).toBeVisible()
+  await expect(page.getByText('Copied', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('mcp --app')
   await checkA11y(page)
 })

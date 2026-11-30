@@ -44,7 +44,9 @@ export async function demo(site?: string): Promise<string> {
 }
 
 /** The desktop app's server on a fresh data folder, and a JSON client for its API. */
-export async function appServer(opts: { showWaitMs?: number } = {}) {
+export async function appServer(
+  opts: { showWaitMs?: number; reveal?: (file: string) => void } = {},
+) {
   const dataDir = await tmp('allgreen-data-')
   const server = await startServer({
     uiDir: dataDir,

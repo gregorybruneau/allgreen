@@ -143,7 +143,6 @@ export default {
     },
     grid: 'Résultats par plan, navigateur et appareil',
     captures: 'Captures',
-    newTab: '(s’ouvre dans un nouvel onglet)',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
     na: 'N/A\u00a0: Firefox n’émule pas les mobiles.',
@@ -543,6 +542,12 @@ export default {
     copyFailed: 'Copie impossible\u00a0: sélectionnez le texte et copiez-le',
     notes:
       'Gardez l’app ouverte pendant que l’IA s’en sert. Elle ne voit jamais la valeur de vos secrets\u00a0: s’il en manque un, elle vous demande de le saisir dans la page Secrets.',
+  },
+  viewer: {
+    view: 'Voir {name}',
+    reveal: 'Afficher dans son dossier',
+    revealFailed: 'Impossible d’ouvrir le dossier',
+    newTab: 'Ouvrir dans un nouvel onglet',
   },
   browsers: {
     title: 'Préparation des navigateurs',
