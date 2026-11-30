@@ -101,22 +101,35 @@ async function copy(text: string) {
       class="mt-3 overflow-x-auto rounded-lg border border-default bg-elevated p-3 text-sm"
       tabindex="0"
       >{{ b.text }}</pre>
-    <div v-if="b.name === 'Claude Desktop'" class="mt-4 grid gap-2">
-      <p class="text-sm text-muted">{{ t('assistant.extensionHelp') }}</p>
-      <UButton
-        class="justify-self-start"
-        color="neutral"
-        variant="outline"
-        icon="i-lucide-download"
-        :loading="saving"
-        @click="saveExtension"
-        >{{ t('assistant.extension') }}</UButton
-      >
-      <p role="status" class="text-sm">
-        <template v-if="saved">{{ t('assistant.extensionSaved', { path: saved }) }}</template>
-      </p>
-      <p v-if="saveFailure" role="alert" class="text-sm text-error">{{ saveFailure }}</p>
-    </div>
+    <template v-if="b.name === 'Claude Desktop'">
+      <h3 id="assistant-extension" class="mt-6 font-semibold">
+        {{ t('assistant.extensionTitle') }}
+      </h3>
+      <p class="mt-1 text-sm text-muted">{{ t('assistant.extensionHelp') }}</p>
+      <ol class="mt-3 grid list-decimal gap-3 pl-5 text-sm" aria-labelledby="assistant-extension">
+        <li>
+          {{ t('assistant.extensionStep1') }}
+          <div class="mt-2 grid gap-2">
+            <UButton
+              class="justify-self-start"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-download"
+              :loading="saving"
+              @click="saveExtension"
+              >{{ t('assistant.extension') }}</UButton
+            >
+            <p role="status">
+              <template v-if="saved">{{ t('assistant.extensionSaved', { path: saved }) }}</template>
+            </p>
+            <p v-if="saveFailure" role="alert" class="text-error">{{ saveFailure }}</p>
+          </div>
+        </li>
+        <li>{{ t('assistant.extensionStep2') }}</li>
+        <li>{{ t('assistant.extensionStep3') }}</li>
+        <li>{{ t('assistant.extensionStep4') }}</li>
+      </ol>
+    </template>
   </section>
   <p v-if="blocks.length" class="mt-8 text-sm text-muted">{{ t('assistant.notes') }}</p>
 </template>

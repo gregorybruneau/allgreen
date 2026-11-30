@@ -506,11 +506,17 @@ export default {
     created: 'Projet créé',
   },
   assistant: {
-    extension: 'Enregistrer l’extension pour Claude Desktop',
+    extensionTitle: 'Installer l’extension Claude Desktop',
     extensionHelp:
-      'Ou installez Allgreen comme extension de Claude Desktop, faite pour cet ordinateur\u00a0:',
-    extensionSaved:
-      'Enregistrée dans {path}. Double-cliquez-la, ou dans Claude Desktop\u00a0: Paramètres, Application de bureau, Extensions (Gérer), Paramètres avancés, Installer une extension…',
+      'Plutôt que de modifier la configuration, vous pouvez installer Allgreen comme extension, faite pour cet ordinateur.',
+    extensionStep1: 'Enregistrez l’extension dans votre dossier Téléchargements\u00a0:',
+    extension: 'Enregistrer l’extension',
+    extensionSaved: 'Enregistrée\u00a0: {path}',
+    extensionStep2:
+      'Double-cliquez Allgreen.mcpb. Ou dans Claude Desktop\u00a0: Paramètres, Application de bureau, Extensions (Gérer), Paramètres avancés, Installer une extension…, puis choisissez le fichier.',
+    extensionStep3: 'Vérifiez ce que Claude Desktop en affiche et confirmez l’installation.',
+    extensionStep4:
+      'Avec l’app Allgreen ouverte, demandez à Claude\u00a0: «\u00a0Liste mes projets Allgreen\u00a0».',
     title: 'Connecter à Claude',
     intro:
       'Claude pourra alors lister et créer vos projets, écrire des plans, les lancer et lire les rapports, ici dans l’app.',
