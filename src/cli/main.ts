@@ -12,6 +12,8 @@ import type { Locale } from '../core/phrases.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
 import { fileStore } from '../core/store.js'
+import { startAppMcp } from '../mcp/app-relay.js'
+import { removeConnection, writeConnection } from '../mcp/connection.js'
 import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
@@ -177,14 +179,23 @@ program
       port: o.port,
       uiDir,
     })
+    // for `allgreen mcp --app`; written before the app learns the address, removed when the server stops
+    await writeConnection(dataDir, { url: new URL(server.url).origin, token: server.token })
     process.stdout.write(`${JSON.stringify({ url: server.url, token: server.token })}\n`)
     if (o.open === true) openBrowser(server.url)
+    const close = server.close
+    server.close = () => close().finally(() => removeConnection(dataDir))
     stopOnSignals(server, true)
   })
 
 program
   .command('mcp')
   .description('serve the project to an AI assistant over MCP (stdio)')
+  .option('--app', 'serve the projects of the open desktop app instead (needs --data-dir)')
+  .option(
+    '--data-dir <dir>',
+    "the desktop app's data folder, as its Connect to Claude page shows it",
+  )
   .option(
     '--project <dir>',
     'project folder the assistant may use (repeatable; default: the current folder)',
@@ -196,7 +207,17 @@ program
     writeOut: (t) => process.stderr.write(t),
     writeErr: (t) => process.stderr.write(t),
   })
-  .action((o: { project: string[] }) => startMcp({ projects: o.project }))
+  .action((o: { project: string[]; app?: boolean; dataDir?: string }) => {
+    if (!o.app) return startMcp({ projects: o.project })
+    if (!o.dataDir || o.project.length) {
+      process.stderr.write(
+        "Allgreen: --app needs --data-dir <dir> (see the app's Connect to Claude page) and no --project.\n",
+      )
+      process.exitCode = 1
+      return
+    }
+    return startAppMcp({ dataDir: resolve(o.dataDir) })
+  })
 
 program
   .command('demo')
