@@ -14,114 +14,114 @@ the rows.
 
 <!-- coverage-summary:start -->
 
-| Area                         | ✅     | 🟡     | ❌     | ➖     | Coverage |
-| ---------------------------- | ------ | ------ | ------ | ------ | -------- |
-| Navigation                   | 1      | 1      | 3      | 1      | 30 %     |
-| Actions                      | 5      | 1      | 12     | 4      | 31 %     |
-| Finding elements             | 6      | 1      | 6      | 0      | 50 %     |
-| Checks                       | 3      | 2      | 20     | 5      | 16 %     |
-| Pages, tabs, frames, dialogs | 0      | 0      | 7      | 1      | 0 %      |
-| Browser and device           | 3      | 0      | 15     | 3      | 17 %     |
-| Sessions and sign-in         | 1      | 0      | 2      | 0      | 33 %     |
-| Network and APIs             | 0      | 0      | 5      | 1      | 0 %      |
-| Test data and reuse          | 1      | 2      | 3      | 0      | 33 %     |
-| Running                      | 1      | 2      | 5      | 2      | 25 %     |
-| Reports and debugging        | 5      | 0      | 3      | 1      | 63 %     |
-| Writing tests                | 2      | 1      | 2      | 1      | 50 %     |
-| **Total**                    | **28** | **10** | **83** | **19** | **27 %** |
+| Area                         | ✅     | 🟡    | ❌     | ➖     | Coverage |
+| ---------------------------- | ------ | ----- | ------ | ------ | -------- |
+| Navigation                   | 2      | 0     | 3      | 1      | 40 %     |
+| Actions                      | 14     | 1     | 3      | 4      | 81 %     |
+| Finding elements             | 7      | 1     | 5      | 0      | 58 %     |
+| Checks                       | 16     | 1     | 8      | 5      | 66 %     |
+| Pages, tabs, frames, dialogs | 0      | 0     | 7      | 1      | 0 %      |
+| Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
+| Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
+| Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
+| Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
+| Running                      | 1      | 2     | 5      | 2      | 25 %     |
+| Reports and debugging        | 5      | 0     | 3      | 1      | 63 %     |
+| Writing tests                | 2      | 1     | 2      | 1      | 50 %     |
+| **Total**                    | **52** | **8** | **61** | **19** | **46 %** |
 
 <!-- coverage-summary:end -->
 
 ## Navigation
 
-| Capability                          | Playwright                      | Status | In Allgreen / notes                                                                     |
-| ----------------------------------- | ------------------------------- | ------ | --------------------------------------------------------------------------------------- |
-| Open a page                         | `page.goto`                     | ✅     | “Go to” step                                                                            |
-| Check where the browser went        | `page.waitForURL`, `toHaveURL`  | 🟡     | “Check the page address” step: the address contains a text; no exact address or pattern |
-| Go back, go forward                 | `page.goBack`, `page.goForward` | ❌     |                                                                                         |
-| Reload the page                     | `page.reload`                   | ❌     |                                                                                         |
-| Wait for the page to finish loading | `page.waitForLoadState`         | ❌     | Steps already wait for what they act on                                                 |
-| Write the page's HTML               | `page.setContent`               | ➖     | Tests a site, not a snippet                                                             |
+| Capability                          | Playwright                      | Status | In Allgreen / notes                                                       |
+| ----------------------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------- |
+| Open a page                         | `page.goto`                     | ✅     | “Go to” step                                                              |
+| Check where the browser went        | `page.waitForURL`, `toHaveURL`  | ✅     | “Check the page”: the address contains a text, or is exactly that address |
+| Go back, go forward                 | `page.goBack`, `page.goForward` | ❌     |                                                                           |
+| Reload the page                     | `page.reload`                   | ❌     |                                                                           |
+| Wait for the page to finish loading | `page.waitForLoadState`         | ❌     | Steps already wait for what they act on                                   |
+| Write the page's HTML               | `page.setContent`               | ➖     | Tests a site, not a snippet                                               |
 
 ## Actions
 
-| Capability                 | Playwright                             | Status | In Allgreen / notes                                |
-| -------------------------- | -------------------------------------- | ------ | -------------------------------------------------- |
-| Click                      | `click`                                | ✅     | “Click” step                                       |
-| Type a value in a field    | `fill`                                 | ✅     | “Fill in” step, a secret allowed                   |
-| Press a key or a shortcut  | `press`, `keyboard.press`              | ✅     | “Press a key” step, on an element or the page      |
-| Check or uncheck           | `check`, `uncheck`, `setChecked`       | ✅     | “Check a box” step                                 |
-| Choose an option in a list | `selectOption`                         | ✅     | “Choose in a list” step                            |
-| Choose several options     | `selectOption([…])`                    | ❌     | One option only                                    |
-| Wait a moment              | `page.waitForTimeout`                  | 🟡     | “Wait” step, a fixed time only; no “wait until…”   |
-| Double-click               | `dblclick`                             | ❌     |                                                    |
-| Right-click                | `click({ button: 'right' })`           | ❌     |                                                    |
-| Hover                      | `hover`                                | ❌     | Menus that open on hover                           |
-| Type one key at a time     | `pressSequentially`                    | ❌     | Fields that react to each key (search suggestions) |
-| Clear a field              | `clear`                                | ❌     | Filling with an empty value does it, unsaid        |
-| Upload a file              | `setInputFiles`                        | ❌     |                                                    |
-| Drag and drop              | `dragTo`, `page.dragAndDrop`           | ❌     |                                                    |
-| Scroll to an element       | `scrollIntoViewIfNeeded`               | ❌     |                                                    |
-| Scroll the page            | `mouse.wheel`                          | ❌     | Infinite lists                                     |
-| Tap (touch screens)        | `tap`                                  | ❌     |                                                    |
-| Focus a field              | `focus`                                | ❌     |                                                    |
-| Mouse by coordinates       | `mouse.move`, `mouse.down`, `mouse.up` | ➖     | Breaks as soon as the layout moves                 |
-| Send a raw DOM event       | `dispatchEvent`                        | ➖     | Plumbing                                           |
-| Select text, insert text   | `selectText`, `keyboard.insertText`    | ➖     | Rarely what a test means                           |
-| Hold a key down            | `keyboard.down`, `keyboard.up`         | ➖     | Shortcuts are covered by “Press a key”             |
+| Capability                 | Playwright                             | Status | In Allgreen / notes                                 |
+| -------------------------- | -------------------------------------- | ------ | --------------------------------------------------- |
+| Click                      | `click`                                | ✅     | “Click” step                                        |
+| Type a value in a field    | `fill`                                 | ✅     | “Fill in” step, a secret allowed                    |
+| Press a key or a shortcut  | `press`, `keyboard.press`              | ✅     | “Press a key” step, on an element or the page       |
+| Check or uncheck           | `check`, `uncheck`, `setChecked`       | ✅     | “Check a box” step                                  |
+| Choose an option in a list | `selectOption`                         | ✅     | “Choose in a list” step                             |
+| Choose several options     | `selectOption([…])`                    | ✅     | “Several options”                                   |
+| Wait a moment              | `page.waitForTimeout`                  | 🟡     | “Wait” step, a fixed time only; no “wait until…”    |
+| Double-click               | `dblclick`                             | ✅     | “Click”, double                                     |
+| Right-click                | `click({ button: 'right' })`           | ✅     | “Click”, right                                      |
+| Hover                      | `hover`                                | ✅     | “Hover over an element”                             |
+| Type one key at a time     | `pressSequentially`                    | ✅     | “Fill in”, key by key                               |
+| Clear a field              | `clear`                                | ✅     | “Fill in” with nothing reads “Clear”                |
+| Upload a file              | `setInputFiles`                        | ✅     | The file is kept in the project (`allgreen/files/`) |
+| Drag and drop              | `dragTo`, `page.dragAndDrop`           | ✅     | “Drag and drop”                                     |
+| Scroll to an element       | `scrollIntoViewIfNeeded`               | ✅     | “Scroll to an element”                              |
+| Scroll the page            | `mouse.wheel`                          | ❌     | Infinite lists                                      |
+| Tap (touch screens)        | `tap`                                  | ❌     |                                                     |
+| Focus a field              | `focus`                                | ❌     |                                                     |
+| Mouse by coordinates       | `mouse.move`, `mouse.down`, `mouse.up` | ➖     | Breaks as soon as the layout moves                  |
+| Send a raw DOM event       | `dispatchEvent`                        | ➖     | Plumbing                                            |
+| Select text, insert text   | `selectText`, `keyboard.insertText`    | ➖     | Rarely what a test means                            |
+| Hold a key down            | `keyboard.down`, `keyboard.up`         | ➖     | Shortcuts are covered by “Press a key”              |
 
 ## Finding elements
 
-| Capability                            | Playwright                  | Status | In Allgreen / notes                              |
-| ------------------------------------- | --------------------------- | ------ | ------------------------------------------------ |
-| By kind and name (button “Buy”)       | `getByRole`                 | ✅     |                                                  |
-| By field label                        | `getByLabel`                | ✅     |                                                  |
-| By visible text                       | `getByText`                 | ✅     |                                                  |
-| By placeholder                        | `getByPlaceholder`          | ✅     |                                                  |
-| Exact text or containing it           | `{ exact }`                 | ✅     |                                                  |
-| Inside an area (the “Product B” card) | `locator.getBy…` (chaining) | ✅     | “Within”                                         |
-| The n-th of several                   | `nth`, `first`, `last`      | 🟡     | n-th and first; no “last”                        |
-| By image description                  | `getByAltText`              | ❌     |                                                  |
-| By tooltip                            | `getByTitle`                | ❌     |                                                  |
-| By test id                            | `getByTestId`               | ❌     | Ids a team adds for its tests                    |
-| By CSS or XPath                       | `locator('css=…')`          | ❌     | An advanced mode, for when nothing else names it |
-| Among several, the one that contains… | `filter({ hasText, has })`  | ❌     | “The row that contains “Order 42””               |
-| Either one, both                      | `or`, `and`                 | ❌     | A banner that may or may not show                |
+| Capability                            | Playwright                  | Status | In Allgreen / notes                                          |
+| ------------------------------------- | --------------------------- | ------ | ------------------------------------------------------------ |
+| By kind and name (button “Buy”)       | `getByRole`                 | ✅     |                                                              |
+| By field label                        | `getByLabel`                | ✅     |                                                              |
+| By visible text                       | `getByText`                 | ✅     |                                                              |
+| By placeholder                        | `getByPlaceholder`          | ✅     |                                                              |
+| Exact text or containing it           | `{ exact }`                 | ✅     |                                                              |
+| Inside an area (the “Product B” card) | `locator.getBy…` (chaining) | ✅     | “Within”                                                     |
+| The n-th of several                   | `nth`, `first`, `last`      | ✅     | n-th, first, last                                            |
+| By image description                  | `getByAltText`              | ❌     |                                                              |
+| By tooltip                            | `getByTitle`                | ❌     |                                                              |
+| By test id                            | `getByTestId`               | ❌     | Ids a team adds for its tests                                |
+| By CSS or XPath                       | `locator('css=…')`          | ❌     | An advanced mode, for when nothing else names it             |
+| Among several, the one that contains… | `filter({ hasText, has })`  | 🟡     | “That contains the text”; not yet “that contains an element” |
+| Either one, both                      | `or`, `and`                 | ❌     | A banner that may or may not show                            |
 
 ## Checks
 
-| Capability                                  | Playwright                                              | Status | In Allgreen / notes                     |
-| ------------------------------------------- | ------------------------------------------------------- | ------ | --------------------------------------- |
-| Is visible                                  | `toBeVisible`                                           | ✅     |                                         |
-| Is hidden or gone                           | `toBeHidden`                                            | ✅     |                                         |
-| A field's value                             | `toHaveValue`                                           | ✅     | A secret allowed                        |
-| Page address                                | `toHaveURL`                                             | 🟡     | Contains a text only                    |
-| Page title                                  | `toHaveTitle`                                           | 🟡     | Contains a text only                    |
-| An element's text                           | `toHaveText`, `toContainText`                           | ❌     | “The cart shows 3 items”                |
-| How many there are                          | `toHaveCount`                                           | ❌     |                                         |
-| Enabled, disabled                           | `toBeEnabled`, `toBeDisabled`                           | ❌     |                                         |
-| Checked                                     | `toBeChecked`                                           | ❌     |                                         |
-| Editable                                    | `toBeEditable`                                          | ❌     |                                         |
-| Empty                                       | `toBeEmpty`                                             | ❌     |                                         |
-| Has the keyboard focus                      | `toBeFocused`                                           | ❌     |                                         |
-| On screen without scrolling                 | `toBeInViewport`                                        | ❌     |                                         |
-| Present in the page, even hidden            | `toBeAttached`                                          | ❌     |                                         |
-| An attribute (a link's address…)            | `toHaveAttribute`                                       | ❌     |                                         |
-| Several values of a list                    | `toHaveValues`                                          | ❌     |                                         |
-| Accessible name, description, error message | `toHaveAccessibleName`, `…Description`, `…ErrorMessage` | ❌     |                                         |
-| Kind of element                             | `toHaveRole`                                            | ❌     |                                         |
-| Looks the same as before (page)             | `expect(page).toHaveScreenshot`                         | ❌     | Visual comparison                       |
-| Looks the same as before (element)          | `expect(locator).toHaveScreenshot`                      | ❌     |                                         |
-| Structure the same as before                | `toMatchAriaSnapshot`                                   | ❌     |                                         |
-| The opposite of a check                     | `expect(…).not`                                         | ❌     | Only visible / hidden come in both ways |
-| Keep going after a failed check             | `expect.soft`                                           | ❌     |                                         |
-| Wait until a check passes                   | `expect.poll`, `toPass`                                 | ❌     |                                         |
-| A response is OK                            | `toBeOK`                                                | ❌     |                                         |
-| CSS class, CSS property                     | `toHaveClass`, `toContainClass`, `toHaveCSS`            | ➖     | How a page is built, not what it shows  |
-| Id                                          | `toHaveId`                                              | ➖     | Same                                    |
-| JavaScript property                         | `toHaveJSProperty`                                      | ➖     | Plumbing                                |
-| Values in code                              | `toBe`, `toEqual`, `toMatch`…                           | ➖     | Code, not a page                        |
-| Custom matchers                             | `expect.extend`                                         | ➖     | Code                                    |
+| Capability                                  | Playwright                                              | Status | In Allgreen / notes                                    |
+| ------------------------------------------- | ------------------------------------------------------- | ------ | ------------------------------------------------------ |
+| Is visible                                  | `toBeVisible`                                           | ✅     |                                                        |
+| Is hidden or gone                           | `toBeHidden`                                            | ✅     |                                                        |
+| A field's value                             | `toHaveValue`                                           | ✅     | A secret allowed                                       |
+| Page address                                | `toHaveURL`                                             | ✅     | Contains, or exactly                                   |
+| Page title                                  | `toHaveTitle`                                           | ✅     | Contains, or exactly                                   |
+| An element's text                           | `toHaveText`, `toContainText`                           | ✅     | “Check an element”: contains a text, or exactly        |
+| How many there are                          | `toHaveCount`                                           | ✅     |                                                        |
+| Enabled, disabled                           | `toBeEnabled`, `toBeDisabled`                           | ✅     |                                                        |
+| Checked                                     | `toBeChecked`                                           | ✅     |                                                        |
+| Editable                                    | `toBeEditable`                                          | ✅     |                                                        |
+| Empty                                       | `toBeEmpty`                                             | ✅     |                                                        |
+| Has the keyboard focus                      | `toBeFocused`                                           | ✅     |                                                        |
+| On screen without scrolling                 | `toBeInViewport`                                        | ✅     |                                                        |
+| Present in the page, even hidden            | `toBeAttached`                                          | ✅     |                                                        |
+| An attribute (a link's address…)            | `toHaveAttribute`                                       | ✅     |                                                        |
+| Several values of a list                    | `toHaveValues`                                          | ✅     | “Check a field”, several values                        |
+| Accessible name, description, error message | `toHaveAccessibleName`, `…Description`, `…ErrorMessage` | ❌     |                                                        |
+| Kind of element                             | `toHaveRole`                                            | ❌     |                                                        |
+| Looks the same as before (page)             | `expect(page).toHaveScreenshot`                         | ❌     | Visual comparison                                      |
+| Looks the same as before (element)          | `expect(locator).toHaveScreenshot`                      | ❌     |                                                        |
+| Structure the same as before                | `toMatchAriaSnapshot`                                   | ❌     |                                                        |
+| The opposite of a check                     | `expect(…).not`                                         | 🟡     | Every check of an element; not yet the page or a field |
+| Keep going after a failed check             | `expect.soft`                                           | ❌     |                                                        |
+| Wait until a check passes                   | `expect.poll`, `toPass`                                 | ❌     |                                                        |
+| A response is OK                            | `toBeOK`                                                | ❌     |                                                        |
+| CSS class, CSS property                     | `toHaveClass`, `toContainClass`, `toHaveCSS`            | ➖     | How a page is built, not what it shows                 |
+| Id                                          | `toHaveId`                                              | ➖     | Same                                                   |
+| JavaScript property                         | `toHaveJSProperty`                                      | ➖     | Plumbing                                               |
+| Values in code                              | `toBe`, `toEqual`, `toMatch`…                           | ➖     | Code, not a page                                       |
+| Custom matchers                             | `expect.extend`                                         | ➖     | Code                                                   |
 
 ## Pages, tabs, frames, dialogs
 
