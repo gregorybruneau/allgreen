@@ -383,6 +383,7 @@ test('the "Add a step" window explains each action, searches them, and adds noth
   // chosen with the keyboard
   await page.getByRole('button', { name: 'Add a step' }).click()
   await dialog.getByPlaceholder(/^Search an action/).fill('title')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page title')
   await page.keyboard.press('Enter')
   await expect(step(page, 5).getByLabel('Page title')).toBeFocused()
   // an empty title says what is missing
@@ -404,6 +405,21 @@ test('a link to a step opens the plan with that step ready to edit', async ({ pa
   await expect(step(page, 3).getByRole('combobox', { name: 'What to do' })).toBeVisible()
   await expect(step(page, 3).getByRole('button', { name: 'Close step 3' })).toBeFocused()
   await expect(step(page, 2).getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
+})
+
+test('Enter picks the first action found, even with the mouse resting on the list', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Add a product to the cart')
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a step' })
+  // the pointer stays over an action that the search then hides
+  await dialog.getByRole('option', { name: /^Click/ }).hover()
+  await dialog.getByPlaceholder(/^Search an action/).fill('title')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page title')
+  await page.keyboard.press('Enter')
+  await expect(step(page, 5).getByLabel('Page title')).toBeFocused()
 })
 
 test('a link to a step that moved since the run opens the step it named', async ({ page, app }) => {
