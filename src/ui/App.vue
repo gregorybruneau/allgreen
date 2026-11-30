@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
 import { useToast } from '@nuxt/ui/composables'
 import { followApp } from './app-events.js'
-import { appState, loadApp } from './app-mode.js'
+import { APP_PAGES, appState, loadApp } from './app-mode.js'
 import LeaveRunDialog from './components/LeaveRunDialog.vue'
 import SideMenu from './components/SideMenu.vue'
 import InitPage from './pages/InitPage.vue'
@@ -87,7 +87,7 @@ router.afterEach(() => (menuOpen.value = false))
             :description="failure"
             role="alert"
           />
-          <RouterView v-else-if="route.path === '/projects' || route.path === '/browsers'" />
+          <RouterView v-else-if="APP_PAGES.includes(route.path)" />
           <p v-else-if="!inspection" class="text-muted">{{ t('common.loading') }}</p>
           <InitPage v-else-if="!inspection.project && !inspection.projectError" />
           <template v-else>

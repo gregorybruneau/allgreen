@@ -5,7 +5,7 @@ import { createI18n } from 'vue-i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import { captureToken, onProjectGone } from './api.js'
 import { api } from './api.js'
-import { appState, browsersReady, loadApp, notice, opened } from './app-mode.js'
+import { APP_PAGES, appState, browsersReady, loadApp, notice, opened } from './app-mode.js'
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
@@ -65,8 +65,7 @@ router.beforeEach(async (to) => {
     else if (b) return '/browsers'
   }
   if (!appState.value && (to.path === '/browsers' || to.path === '/assistant')) return '/'
-  if (appState.value?.open === null && !['/projects', '/browsers', '/assistant'].includes(to.path))
-    return '/projects'
+  if (appState.value?.open === null && !APP_PAGES.includes(to.path)) return '/projects'
   if (!appState.value && to.path === '/projects') return '/' // served by the CLI: no project list
 })
 onProjectGone(() => {

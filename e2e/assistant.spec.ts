@@ -152,5 +152,16 @@ test('the editor shows a plan the assistant changed when it has no edits of its 
   await expect(heading(page)).toHaveText('Theirs')
   await page.getByRole('textbox', { name: 'Plan name' }).fill('Mine')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Saved')).toBeVisible()
+  await expect(page.getByText('Plan saved', { exact: true }).first()).toBeVisible()
+})
+
+test('the Connect to Claude page shows with no project open', async ({ page, desktop }) => {
+  await page.goto(desktop.url)
+  await expect(heading(page)).toHaveText('My projects')
+  await page
+    .getByRole('navigation', { name: 'App' })
+    .getByRole('link', { name: 'Connect to Claude' })
+    .click()
+  await expect(heading(page)).toHaveText('Connect to Claude')
+  await expect(page.getByRole('region', { name: 'Claude Desktop' })).toBeVisible()
 })
