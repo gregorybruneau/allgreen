@@ -43,6 +43,22 @@ const blocks = computed(() => {
   ]
 })
 
+// a Claude Desktop extension made for this machine, saved where downloads go
+const saving = ref(false)
+const saved = ref('')
+const saveFailure = ref('')
+async function saveExtension() {
+  saving.value = true
+  saveFailure.value = ''
+  try {
+    saved.value = (await api<{ path: string }>('POST', '/api/app/assistant/mcpb', {})).path
+  } catch (e) {
+    saveFailure.value = errorText(e, i18n)
+  } finally {
+    saving.value = false
+  }
+}
+
 async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text)
@@ -85,6 +101,22 @@ async function copy(text: string) {
       class="mt-3 overflow-x-auto rounded-lg border border-default bg-elevated p-3 text-sm"
       tabindex="0"
       >{{ b.text }}</pre>
+    <div v-if="b.name === 'Claude Desktop'" class="mt-4 grid gap-2">
+      <p class="text-sm text-muted">{{ t('assistant.extensionHelp') }}</p>
+      <UButton
+        class="justify-self-start"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-download"
+        :loading="saving"
+        @click="saveExtension"
+        >{{ t('assistant.extension') }}</UButton
+      >
+      <p role="status" class="text-sm">
+        <template v-if="saved">{{ t('assistant.extensionSaved', { path: saved }) }}</template>
+      </p>
+      <p v-if="saveFailure" role="alert" class="text-sm text-error">{{ saveFailure }}</p>
+    </div>
   </section>
   <p v-if="blocks.length" class="mt-8 text-sm text-muted">{{ t('assistant.notes') }}</p>
 </template>

@@ -165,3 +165,21 @@ test('the Connect to Claude page shows with no project open', async ({ page, des
   await expect(heading(page)).toHaveText('Connect to Claude')
   await expect(page.getByRole('region', { name: 'Claude Desktop' })).toBeVisible()
 })
+
+test('Connect to Claude saves a Claude Desktop extension in Downloads', async ({
+  page,
+  desktop,
+}) => {
+  await page.goto(desktop.url)
+  await page
+    .getByRole('navigation', { name: 'App' })
+    .getByRole('link', { name: 'Connect to Claude' })
+    .click()
+  await page.getByRole('button', { name: 'Save the extension for Claude Desktop' }).click()
+  const file = join(desktop.home, 'Downloads', 'Allgreen.mcpb')
+  await expect(page.getByRole('status')).toContainText(file)
+  const zip = await readFile(file)
+  expect(zip.subarray(0, 4).toString('hex')).toBe('504b0304')
+  expect(zip.toString('utf8')).toContain('"--data-dir"')
+  await checkA11y(page)
+})

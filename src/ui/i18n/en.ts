@@ -484,6 +484,10 @@ export default {
     created: 'Project created',
   },
   assistant: {
+    extension: 'Save the extension for Claude Desktop',
+    extensionHelp: 'Or install Allgreen as a Claude Desktop extension, made for this computer:',
+    extensionSaved:
+      'Saved as {path}. Double-click it, or in Claude Desktop: Settings, Desktop app, Extensions (Manage), Advanced settings, Install Extension…',
     title: 'Connect to Claude',
     intro:
       'Claude can then list and create your projects, write plans, run them and read the reports, here in the app.',

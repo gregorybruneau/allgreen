@@ -1,12 +1,14 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { realpath } from 'node:fs/promises'
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
 import { z } from 'zod'
 import { BrowserInstallError, type BrowserTools } from '../core/browsers.js'
 import { addProject, listProjects, relocateProject, removeProject } from '../core/app-projects.js'
 import { describeFileError, describeWithSecrets } from '../core/describe.js'
+import { mcpbBundle } from '../core/mcpb.js'
 import {
   createPlan,
   deletePlan,
@@ -484,6 +486,29 @@ const appRoutes: Route<State & { app: App }>[] = [
           args: [app.launch.main, 'mcp', '--app', '--data-dir', app.dataDir],
         },
       }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/assistant\/mcpb$/,
+    async ({ app }) => {
+      if (!app.launch) throw new HttpError(404, 'notFound', 'Unknown here')
+      const { version } = JSON.parse(
+        await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
+      ) as { version: string }
+      const bundle = mcpbBundle(
+        {
+          command: app.launch.node,
+          args: [app.launch.main, 'mcp', '--app', '--data-dir', app.dataDir],
+        },
+        { version, platform: app.syncEnv?.platform ?? process.platform },
+      )
+      // where the user looks for what they just got; double-clicked from there
+      const dir = join(app.syncEnv?.home ?? homedir(), 'Downloads')
+      await mkdir(dir, { recursive: true })
+      const path = join(dir, 'Allgreen.mcpb')
+      await writeFile(path, bundle)
+      return { body: { path } }
     },
   ],
   [

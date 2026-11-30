@@ -154,7 +154,7 @@ Limit: a screenshot shows what the page displays, so the assistant sees it too. 
 
 ### Drive the desktop app
 
-With the Allgreen desktop app, Claude can work on the app's own projects, with the secrets and run history you see in the app: list and create projects, write plans, run them, read the reports, and show you a project, a plan or a report in the app window. Open **Connect to Claude** in the app's sidebar and copy the configuration it shows for Claude Desktop or Claude Code; it runs `allgreen mcp --app --data-dir <the app's data folder>` with the app's own Node. Keep the app open while Claude uses it. As with `allgreen mcp`, Claude never reads or writes secret values.
+With the Allgreen desktop app, Claude can work on the app's own projects, with the secrets and run history you see in the app: list and create projects, write plans, run them, read the reports, and show you a project, a plan or a report in the app window. Open **Connect to Claude** in the app's sidebar and copy the configuration it shows for Claude Desktop or Claude Code; it runs `allgreen mcp --app --data-dir <the app's data folder>` with the app's own Node. The page can also save `Allgreen.mcpb` in your Downloads folder: a Claude Desktop extension made for this computer, installed by double-clicking it. Keep the app open while Claude uses it. As with `allgreen mcp`, Claude never reads or writes secret values.
 
 ## Development
 
