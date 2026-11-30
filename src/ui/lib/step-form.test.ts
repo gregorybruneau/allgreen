@@ -151,3 +151,20 @@ describe('appendRecorded', () => {
     expect(appendRecorded([button], [home])).toEqual([button, home])
   })
 })
+
+describe('phase 1 gestures', () => {
+  it('start with an element, and drag with a place to drop it', () => {
+    expect(emptyStep('hover')).toEqual({ action: 'hover', target: { by: 'role', role: 'button' } })
+    expect(emptyStep('scrollTo')).toEqual({ action: 'scrollTo', target: { by: 'text', text: '' } })
+    expect(emptyStep('drag')).toEqual({
+      action: 'drag',
+      target: { by: 'text', text: '' },
+      to: { by: 'text', text: '' },
+    })
+  })
+  it('keep the element from one gesture to another', () => {
+    const target = { by: 'role', role: 'link', name: 'Menu' } as const
+    for (const a of ['hover', 'scrollTo', 'drag', 'click'] as const)
+      expect(changeAction({ action: 'hover', target }, a)).toMatchObject({ action: a, target })
+  })
+})

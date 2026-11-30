@@ -207,3 +207,34 @@ describe('existing plans', () => {
     await expect(compiled).toMatchFileSnapshot('./__snapshots__/existing-plans.spec.txt')
   })
 })
+
+describe('phase 1 gestures', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const body = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.includes('await ') && l.includes('getByText("X")'))
+      .map((l) => l.trim())
+  it('compiles each gesture to its Playwright call', () => {
+    expect(body({ action: 'click', target: t, double: true })).toEqual([
+      'await page.getByText("X").dblclick()',
+    ])
+    expect(body({ action: 'click', target: t, button: 'right' })).toEqual([
+      'await page.getByText("X").click({ button: "right" })',
+    ])
+    expect(body({ action: 'hover', target: t })).toEqual(['await page.getByText("X").hover()'])
+    expect(body({ action: 'scrollTo', target: t })).toEqual([
+      'await page.getByText("X").scrollIntoViewIfNeeded()',
+    ])
+    expect(body({ action: 'drag', target: t, to: { by: 'text', text: 'Bin' } })).toEqual([
+      'await page.getByText("X").dragTo(page.getByText("Bin"))',
+    ])
+    expect(body({ action: 'fill', target: t, value: 'ab', sequentially: true })).toEqual([
+      'await page.getByText("X").fill("")',
+      'await page.getByText("X").pressSequentially("ab")',
+    ])
+    expect(body({ action: 'select', target: t, options: ['a', '{{S}}'] })).toEqual([
+      'await page.getByText("X").selectOption(["a", process.env.ALLGREEN_S ?? ""])',
+    ])
+  })
+})

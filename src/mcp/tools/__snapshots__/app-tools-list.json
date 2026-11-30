@@ -173,11 +173,74 @@
                       },
                       "target": {
                         "$ref": "#/$defs/__schema0"
+                      },
+                      "double": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "button": {
+                        "type": "string",
+                        "const": "right"
                       }
                     },
                     "required": [
                       "action",
                       "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "hover"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "scrollTo"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "drag"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "to": {
+                        "$ref": "#/$defs/__schema0"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
+                      "to"
                     ],
                     "additionalProperties": false
                   },
@@ -193,6 +256,10 @@
                       },
                       "value": {
                         "type": "string"
+                      },
+                      "sequentially": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -215,12 +282,19 @@
                       "option": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "options": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
                       }
                     },
                     "required": [
                       "action",
-                      "target",
-                      "option"
+                      "target"
                     ],
                     "additionalProperties": false
                   },

@@ -113,3 +113,25 @@ describe('zodIssues', () => {
     expect(issues(target).map((i) => i.path)).toEqual(['steps.0.target.within.within.text'])
   })
 })
+
+describe('phase 1 gestures', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const ok = (step: unknown) =>
+    PlanSchema.safeParse({ version: 1, name: 'P', steps: [step] }).success
+  it('accepts the new gestures', () => {
+    expect(ok({ action: 'click', target: t, double: true })).toBe(true)
+    expect(ok({ action: 'click', target: t, button: 'right' })).toBe(true)
+    expect(ok({ action: 'hover', target: t })).toBe(true)
+    expect(ok({ action: 'scrollTo', target: t })).toBe(true)
+    expect(ok({ action: 'drag', target: t, to: { by: 'text', text: 'Bin' } })).toBe(true)
+    expect(ok({ action: 'fill', target: t, value: 'a', sequentially: true })).toBe(true)
+    expect(ok({ action: 'select', target: t, options: ['a', 'b'] })).toBe(true)
+  })
+  it('refuses what makes no sense', () => {
+    expect(ok({ action: 'click', target: t, double: true, button: 'right' })).toBe(false)
+    expect(ok({ action: 'select', target: t, options: ['a'] })).toBe(false)
+    expect(ok({ action: 'select', target: t, option: 'a', options: ['a', 'b'] })).toBe(false)
+    expect(ok({ action: 'select', target: t })).toBe(false)
+    expect(ok({ action: 'drag', target: t })).toBe(false)
+  })
+})

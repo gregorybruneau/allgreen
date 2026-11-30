@@ -6,10 +6,13 @@ import { stepValue } from '../../core/refs.js'
 export const STEP_ACTIONS = [
   'goto',
   'click',
+  'hover',
   'fill',
   'select',
   'check',
   'press',
+  'drag',
+  'scrollTo',
   'wait',
   'screenshot',
   'expectVisible',
@@ -19,7 +22,7 @@ export const STEP_ACTIONS = [
   'expectValue',
 ] as const satisfies readonly Step['action'][]
 
-const POINTED = ['click', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
+const POINTED = ['click', 'hover', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
 
 /** A new step of `action` with starting values; texts start empty (the plan check flags those that must not be). */
 export function emptyStep(action: Step['action']): Step {
@@ -31,9 +34,14 @@ export function emptyStep(action: Step['action']): Step {
     case 'expectUrl':
       return { action, path: '/' }
     case 'click':
+    case 'hover':
     case 'expectVisible':
     case 'expectHidden':
       return { action, target }
+    case 'scrollTo':
+      return { action, target: { by: 'text', text: '' } }
+    case 'drag':
+      return { action, target: { by: 'text', text: '' }, to: { by: 'text', text: '' } }
     case 'fill':
     case 'expectValue':
       return { action, target, value: '' }

@@ -102,3 +102,47 @@ describe('phrases', () => {
     )
   })
 })
+
+describe('phase 1 gestures', () => {
+  const x: Target = { by: 'role', role: 'button', name: 'Buy' }
+  const bin: Target = { by: 'text', text: 'Bin' }
+  const both = (step: Step) => [stepPhrase(step, 'en'), stepPhrase(step, 'fr')]
+  it('reads each gesture in en and fr', () => {
+    expect(both({ action: 'click', target: x, double: true })).toEqual([
+      'Double-click the "Buy" button',
+      `Double-cliquer sur le bouton «${NB}Buy${NB}»`,
+    ])
+    expect(both({ action: 'click', target: x, button: 'right' })).toEqual([
+      'Right-click the "Buy" button',
+      `Faire un clic droit sur le bouton «${NB}Buy${NB}»`,
+    ])
+    expect(both({ action: 'hover', target: x })).toEqual([
+      'Hover over the "Buy" button',
+      `Survoler le bouton «${NB}Buy${NB}»`,
+    ])
+    expect(both({ action: 'scrollTo', target: x })).toEqual([
+      'Scroll to the "Buy" button',
+      `Faire défiler jusqu’au bouton «${NB}Buy${NB}»`,
+    ])
+    expect(both({ action: 'drag', target: x, to: bin })).toEqual([
+      'Drag the "Buy" button onto "Bin"',
+      `Glisser le bouton «${NB}Buy${NB}» sur «${NB}Bin${NB}»`,
+    ])
+    expect(
+      both({ action: 'fill', target: { by: 'label', text: 'Q' }, value: 'ab', sequentially: true }),
+    ).toEqual([
+      `Type "ab" into "Q" key by key`,
+      `Taper «${NB}ab${NB}» dans «${NB}Q${NB}» touche par touche`,
+    ])
+    expect(both({ action: 'fill', target: { by: 'label', text: 'Q' }, value: '' })).toEqual([
+      'Clear "Q"',
+      `Vider «${NB}Q${NB}»`,
+    ])
+    expect(
+      both({ action: 'select', target: { by: 'label', text: 'Sizes' }, options: ['S', '{{M}}'] }),
+    ).toEqual([
+      'Select "S", •••• in "Sizes"',
+      `Sélectionner «${NB}S${NB}», •••• dans «${NB}Sizes${NB}»`,
+    ])
+  })
+})

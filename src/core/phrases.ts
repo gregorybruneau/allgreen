@@ -77,6 +77,10 @@ export function targetPhrase(target: Target, locale: Locale): string {
     : base
 }
 
+/** « jusqu’à » + a French noun phrase: à + le → au, à + les → aux. */
+const toFr = (t: string): string =>
+  t.startsWith('le ') ? `au ${t.slice(3)}` : t.startsWith('les ') ? `aux ${t.slice(4)}` : `à ${t}`
+
 /** Readable phrase for a step; secret values show as `••••` (neither value nor name). */
 export function stepPhrase(step: Step, locale: Locale): string {
   const fr = locale === 'fr'
@@ -88,11 +92,40 @@ export function stepPhrase(step: Step, locale: Locale): string {
     case 'goto':
       return fr ? `Aller à ${step.path}` : `Go to ${step.path}`
     case 'click':
-      return fr ? `Cliquer sur ${t}` : `Click ${t}`
+      return step.double
+        ? fr
+          ? `Double-cliquer sur ${t}`
+          : `Double-click ${t}`
+        : step.button === 'right'
+          ? fr
+            ? `Faire un clic droit sur ${t}`
+            : `Right-click ${t}`
+          : fr
+            ? `Cliquer sur ${t}`
+            : `Click ${t}`
+    case 'hover':
+      return fr ? `Survoler ${t}` : `Hover over ${t}`
+    case 'scrollTo':
+      return fr ? `Faire défiler jusqu’${toFr(t)}` : `Scroll to ${t}`
+    case 'drag':
+      return fr
+        ? `Glisser ${t} sur ${targetPhrase(step.to, locale)}`
+        : `Drag ${t} onto ${targetPhrase(step.to, locale)}`
     case 'fill':
-      return fr ? `Remplir ${t} avec ${v}` : `Fill ${t} with ${v}`
-    case 'select':
-      return fr ? `Sélectionner ${v} dans ${t}` : `Select ${v} in ${t}`
+      if (step.value === '') return fr ? `Vider ${t}` : `Clear ${t}`
+      return step.sequentially
+        ? fr
+          ? `Taper ${v} dans ${t} touche par touche`
+          : `Type ${v} into ${t} key by key`
+        : fr
+          ? `Remplir ${t} avec ${v}`
+          : `Fill ${t} with ${v}`
+    case 'select': {
+      const vs = step.options
+        ? step.options.map((o) => (secretRefName(o) ? MASK : q(o))).join(', ')
+        : v
+      return fr ? `Sélectionner ${vs} dans ${t}` : `Select ${vs} in ${t}`
+    }
     case 'check':
       return fr
         ? `${step.checked ? 'Cocher' : 'Décocher'} ${t}`

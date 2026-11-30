@@ -148,9 +148,37 @@ const path = z.string().regex(/^\//, 'Path must start with /')
 /** One plan step, discriminated on `action`. */
 export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('goto'), path }),
-  z.strictObject({ action: z.literal('click'), target: TargetSchema }),
-  z.strictObject({ action: z.literal('fill'), target: TargetSchema, value: z.string() }),
-  z.strictObject({ action: z.literal('select'), target: TargetSchema, option: z.string().min(1) }),
+  z
+    .strictObject({
+      action: z.literal('click'),
+      target: TargetSchema,
+      double: z.literal(true).optional(),
+      button: z.literal('right').optional(),
+    })
+    .refine((s) => !(s.double && s.button), {
+      message: 'A double click is a left click',
+      path: ['button'],
+    }),
+  z.strictObject({ action: z.literal('hover'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('scrollTo'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('drag'), target: TargetSchema, to: TargetSchema }),
+  z.strictObject({
+    action: z.literal('fill'),
+    target: TargetSchema,
+    value: z.string(),
+    sequentially: z.literal(true).optional(),
+  }),
+  z
+    .strictObject({
+      action: z.literal('select'),
+      target: TargetSchema,
+      option: z.string().min(1).optional(),
+      options: z.array(z.string().min(1)).min(2).optional(),
+    })
+    .refine((s) => (s.option === undefined) !== (s.options === undefined), {
+      message: 'Give one option, or several',
+      path: ['option'],
+    }),
   z.strictObject({ action: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
   z.strictObject({
     action: z.literal('press'),

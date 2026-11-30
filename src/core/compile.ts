@@ -38,11 +38,27 @@ function compileStep(step: Step, i: number): string[] {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
     case 'click':
-      return [`await ${compileTarget(step.target)}.click()`]
+      return [
+        `await ${compileTarget(step.target)}.${step.double ? 'dblclick()' : step.button ? `click({ button: ${J(step.button)} })` : 'click()'}`,
+      ]
+    case 'hover':
+      return [`await ${compileTarget(step.target)}.hover()`]
+    case 'scrollTo':
+      return [`await ${compileTarget(step.target)}.scrollIntoViewIfNeeded()`]
+    case 'drag':
+      return [`await ${compileTarget(step.target)}.dragTo(${compileTarget(step.to)})`]
     case 'fill':
-      return [`await ${compileTarget(step.target)}.fill(${value(step.value)})`]
+      // key by key replaces the text like fill does: emptied first
+      return step.sequentially
+        ? [
+            `await ${compileTarget(step.target)}.fill("")`,
+            `await ${compileTarget(step.target)}.pressSequentially(${value(step.value)})`,
+          ]
+        : [`await ${compileTarget(step.target)}.fill(${value(step.value)})`]
     case 'select':
-      return [`await ${compileTarget(step.target)}.selectOption(${value(step.option)})`]
+      return [
+        `await ${compileTarget(step.target)}.selectOption(${step.options ? `[${step.options.map(value).join(', ')}]` : value(step.option ?? '')})`,
+      ]
     case 'check':
       return [`await ${compileTarget(step.target)}.setChecked(${step.checked ? 'true' : 'false'})`]
     case 'press':
