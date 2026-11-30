@@ -35,7 +35,8 @@ async function project(plans: Record<string, Step[]>) {
     filter: (src) => !src.endsWith('secrets.local.json'),
   })
   const file = join(dir, 'allgreen', 'project.json')
-  const { loginPlan: _, ...p } = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  const p = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  delete p.loginPlan // nothing here needs to sign in
   await writeFile(
     file,
     JSON.stringify({ ...p, baseUrl: server.url, browsers: ['chromium'], devices: ['Desktop'] }),
