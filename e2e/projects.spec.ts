@@ -12,7 +12,7 @@ const switcher = (page: Page) => page.getByRole('button', { name: /^Switch proje
 /** Asks for "My projects" from the project switcher at the top of the sidebar (a run may hold it back). */
 async function toAllProjects(page: Page) {
   await switcher(page).click()
-  await page.getByRole('menuitem', { name: 'All projects…' }).click()
+  await page.getByRole('option', { name: 'All projects…' }).click()
 }
 async function allProjects(page: Page) {
   await toAllProjects(page)
@@ -40,7 +40,7 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   // nothing open yet: the switcher asks to choose, and leads to the list
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Choose a project')
   await switcher(page).click()
-  await expect(page.getByRole('menuitem')).toHaveText(['All projects…'])
+  await expect(page.getByRole('option')).toHaveText(['All projects…'])
   await page.keyboard.press('Escape')
   await openByPath(page, dir)
   await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
@@ -291,7 +291,7 @@ test.describe('on a phone', () => {
       .getByRole('dialog')
       .getByRole('button', { name: /^Switch project/ })
       .click()
-    await page.getByRole('menuitem', { name: 'All projects…' }).click()
+    await page.getByRole('option', { name: 'All projects…' }).click()
     await expect(projects(page).getByRole('listitem')).toContainText('Demo shop')
     await page.getByRole('button', { name: 'New' }).click()
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -328,9 +328,9 @@ test('the switcher names the open project and switches to another', async ({ pag
   await expect(items.last()).toContainText('Other shop')
   await switcher(page).click()
   // alphabetical, never by last use: the order stays put from one switch to the next
-  await expect(page.getByRole('menuitem')).toHaveText(['Demo shop', 'Other shop', 'All projects…'])
+  await expect(page.getByRole('option')).toHaveText(['Demo shop', 'Other shop', 'All projects…'])
   await checkA11y(page)
-  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
   await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
@@ -349,7 +349,7 @@ test('switching during a run asks first', async ({ page, desktop }) => {
   const report = page.url()
 
   await switcher(page).click()
-  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await page.getByRole('option', { name: 'Demo shop' }).click()
   const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
   await dialog.getByRole('button', { name: 'Wait' }).click()
   await expect(dialog).toBeHidden()
@@ -360,9 +360,9 @@ test('switching during a run asks first', async ({ page, desktop }) => {
 test('a project gone since the list was read is explained', async ({ page, desktop }) => {
   const { shop } = await twoProjects(page, desktop)
   await switcher(page).click()
-  await expect(page.getByRole('menuitem', { name: 'Demo shop' })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Demo shop' })).toBeVisible()
   await rm(shop, { recursive: true })
-  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('My projects')
   await expect(page.getByRole('status')).toContainText(shop)
 })
@@ -380,8 +380,8 @@ test('at launch, with nothing open, the switcher lists the known projects', asyn
   await page.goto(desktop.url)
   await expect(heading(page)).toHaveText('My projects')
   await switcher(page).click()
-  await expect(page.getByRole('menuitem')).toHaveText(['Demo shop', 'All projects…'])
-  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await expect(page.getByRole('option')).toHaveText(['Demo shop', 'All projects…'])
+  await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
 })
 
@@ -399,7 +399,39 @@ test('a project found at its new place is opened there from the switcher', async
   await page.getByRole('button', { name: 'Use this folder' }).click()
   await expect(projects(page)).not.toContainText('Folder not found')
   await switcher(page).click()
-  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
+})
+
+test('with many projects, the switcher can be searched and scrolls', async ({ page, desktop }) => {
+  const listed = []
+  for (let i = 1; i <= 12; i++) {
+    const dir = await realpath(await desktop.demo(join(desktop.home, 'Sites', `shop-${i}`)))
+    const settings = join(dir, 'allgreen', 'project.json')
+    await writeFile(settings, (await readFile(settings, 'utf8')).replace('Demo shop', `Shop ${i}`))
+    listed.push({ dir, name: `Shop ${i}` })
+  }
+  await mkdir(desktop.dataDir, { recursive: true })
+  await writeFile(join(desktop.dataDir, 'projects.json'), JSON.stringify({ projects: listed }))
+  await page.goto(desktop.url)
+  await switcher(page).click()
+  const menu = page.getByRole('listbox')
+  // numbers in their natural order
+  await expect(menu.getByRole('option').nth(1)).toHaveText('Shop 2')
+  const viewport = page.locator('[data-slot=viewport]:has([role=option])')
+  expect(await viewport.evaluate((v) => v.scrollHeight > v.clientHeight)).toBe(true)
+  await checkA11y(page)
+  await page.getByPlaceholder('Search projects').fill('11')
+  await expect(menu.getByRole('option')).toHaveText(['Shop 11'])
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(heading(page)).toHaveText('Plans')
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Shop 11')
+})
+
+test('with a few projects, the switcher has no search box', async ({ page, desktop }) => {
+  await twoProjects(page, desktop)
+  await switcher(page).click()
+  await expect(page.getByPlaceholder('Search projects')).toHaveCount(0)
 })

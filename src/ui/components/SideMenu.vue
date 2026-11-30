@@ -29,6 +29,8 @@ const openName = computed(() => {
   return open ? (inspection.value?.project?.name ?? projectLabel(open)) : undefined
 })
 const listed = ref<AppProject[]>([])
+/** From this many projects the menu offers a search box; under it, a glance is enough. */
+const SEARCH_FROM = 8
 // read ahead, so the menu does not change under the pointer as it opens
 async function loadListed() {
   if (appState.value)
@@ -36,18 +38,44 @@ async function loadListed() {
 }
 // again once the app is known, after each open, and after each page (My projects may have changed the list)
 watch([appState, () => route.path], loadListed, { immediate: true })
-const menu = computed(() =>
+const switcherOpen = ref(false)
+/** Closes the switcher, then does `then`. */
+const pick = (then: () => unknown) => () => {
+  switcherOpen.value = false
+  void then()
+}
+const groups = computed(() =>
   [
-    byName(
-      listed.value.filter((p) => p.status === 'ok'),
-      locale.value,
-    ).map((p) =>
-      p.dir === appState.value?.open?.dir
-        ? { label: openName.value, icon: 'i-lucide-check', to: '/' }
-        : { label: projectLabel(p), icon: 'i-lucide-folder', onSelect: () => switchTo(p.dir) },
-    ),
-    [{ label: t('nav.allProjects'), icon: 'i-lucide-folders', to: '/projects' }],
-  ].filter((group) => group.length),
+    {
+      id: 'projects',
+      items: byName(
+        listed.value.filter((p) => p.status === 'ok'),
+        locale.value,
+      ).map((p) =>
+        p.dir === appState.value?.open?.dir
+          ? {
+              label: openName.value,
+              icon: 'i-lucide-check',
+              onSelect: pick(() => router.push('/')),
+            }
+          : {
+              label: projectLabel(p),
+              icon: 'i-lucide-folder',
+              onSelect: pick(() => switchTo(p.dir)),
+            },
+      ),
+    },
+    {
+      id: 'app',
+      items: [
+        {
+          label: t('nav.allProjects'),
+          icon: 'i-lucide-folders',
+          onSelect: pick(() => router.push('/projects')),
+        },
+      ],
+    },
+  ].filter((group) => group.items.length),
 )
 /** Leaves through "My projects", so a run or unsaved changes are asked about first, then opens `dir`. */
 async function switchTo(dir: string) {
@@ -71,12 +99,12 @@ const languages = [
 </script>
 
 <template>
-  <UDropdownMenu
+  <UPopover
     v-if="appState"
-    :items="menu"
+    v-model:open="switcherOpen"
     :modal="false"
     :content="{ align: 'start' }"
-    :ui="{ content: 'w-(--reka-dropdown-menu-trigger-width)' }"
+    :ui="{ content: 'w-(--reka-popover-trigger-width)' }"
   >
     <UButton
       color="neutral"
@@ -88,7 +116,18 @@ const languages = [
     >
       <span class="truncate">{{ openName ?? t('nav.choose') }}</span>
     </UButton>
-  </UDropdownMenu>
+    <template #content>
+      <!-- a search box once the list is long; exact substrings, not fuzzy matches -->
+      <UCommandPalette
+        :groups="groups"
+        :input="listed.length >= SEARCH_FROM"
+        :placeholder="t('nav.search')"
+        :fuse="{ fuseOptions: { threshold: 0, ignoreLocation: true } }"
+        :aria-label="t('nav.switcher')"
+        class="max-h-80"
+      />
+    </template>
+  </UPopover>
   <UNavigationMenu
     v-if="links.length"
     orientation="vertical"

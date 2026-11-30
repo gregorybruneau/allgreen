@@ -11,6 +11,7 @@ export default {
     switcher: 'Switch project',
     choose: 'Choose a project',
     allProjects: 'All projects…',
+    search: 'Search projects',
     app: 'App',
     browsers: 'Browsers',
   },

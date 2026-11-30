@@ -15,6 +15,7 @@ export default {
     switcher: 'Changer de projet',
     choose: 'Choisir un projet',
     allProjects: 'Tous les projets…',
+    search: 'Rechercher un projet',
     app: 'Application',
     browsers: 'Navigateurs',
   },
