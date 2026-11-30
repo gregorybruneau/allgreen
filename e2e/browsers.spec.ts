@@ -30,7 +30,10 @@ function fake(steps: (() => Promise<void>)[]): { tools: BrowserTools; done: () =
   return {
     done: hold.open,
     tools: {
-      status: async () => [{ name: 'Chromium 140', dir: '', installed }],
+      status: async () => [
+        { name: 'Chromium 140', dir: '', installed, browser: true },
+        { name: 'FFmpeg', dir: '', installed },
+      ],
       install: async ({ onProgress }) => {
         onProgress({ name: 'Chromium 140', percent: 40 })
         await attempts.shift()?.()

@@ -5,8 +5,11 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { killTree, playwrightPaths } from './run.js'
 
-/** One browser package Playwright needs (a browser, FFmpeg for videos…) and whether it is in the browsers folder. */
-export type BrowserPackage = { name: string; dir: string; installed: boolean }
+/**
+ * One browser package Playwright needs (a browser, FFmpeg for videos…) and whether it is in the browsers folder;
+ * `browser` marks the three the plans run in, not the tools installed with them.
+ */
+export type BrowserPackage = { name: string; dir: string; installed: boolean; browser?: boolean }
 
 /** Why an install failed, as far as its output tells. */
 export type BrowserInstallCause = 'network' | 'disk' | 'permission' | 'lock' | 'unknown'
@@ -24,7 +27,7 @@ export class BrowserInstallError extends Error {
 
 type Opts = { env?: NodeJS.ProcessEnv; cli?: string; signal?: AbortSignal }
 const PACKAGES = ['chromium', 'firefox', 'webkit']
-const HEADER = /^(?:Downloading )?(.+?) \(playwright [^)]*\)/
+const HEADER = /^(?:Downloading )?(.+?) \(playwright (\S+)[^)]*\)/
 
 /**
  * Runs the Playwright CLI and gives its output lines; `onLine` sees each as it comes. Aborting `signal` kills it
@@ -70,12 +73,14 @@ export async function browserStatus(opts: Opts = {}): Promise<BrowserPackage[]> 
   const { code, lines } = await runCli(['install', '--dry-run', ...PACKAGES], opts)
   const packages: BrowserPackage[] = []
   let name: string | undefined
+  let id: string | undefined
   for (const line of lines) {
     const header = HEADER.exec(line)
-    if (header) name = header[1]
+    if (header) [, name, id] = header
     const dir = /^\s*Install location:\s*(.+?)\s*$/.exec(line)?.[1]
     if (dir && name) {
-      packages.push({ name, dir, installed: existsSync(join(dir, 'INSTALLATION_COMPLETE')) })
+      const installed = existsSync(join(dir, 'INSTALLATION_COMPLETE'))
+      packages.push({ name, dir, installed, ...(PACKAGES.includes(id ?? '') && { browser: true }) })
       name = undefined
     }
   }

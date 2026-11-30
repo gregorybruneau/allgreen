@@ -28,6 +28,14 @@ test('an empty browsers folder lists every package, none installed', async () =>
   expect(status.every((p) => !p.installed && p.dir.startsWith(PLAYWRIGHT_BROWSERS_PATH))).toBe(true)
 })
 
+test('only the three browsers are flagged as browsers, not the tools installed with them', async () => {
+  const PLAYWRIGHT_BROWSERS_PATH = await temp()
+  const status = await browserStatus({ env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH } })
+  const browsers = status.filter((p) => p.browser).map((p) => p.name.replace(/ [\d.]+$/, ''))
+  // FFmpeg, Chrome Headless Shell and (on Windows) winldd are helpers
+  expect(browsers.sort()).toEqual(['Chrome for Testing', 'Firefox', 'WebKit'])
+})
+
 async function failure(word: string) {
   const progress: { name: string; percent: number }[] = []
   const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: await temp(), FAKE_INSTALL_FAIL: word }

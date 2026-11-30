@@ -429,8 +429,8 @@ const appRoutes: Route<State & { app: App }>[] = [
       const packages = await app.browsers.status()
       const missing = packages.filter((p) => !p.installed).map((p) => p.name)
       if (missing.length) return { body: { state: 'missing', missing } }
-      // Playwright names each package with its version ("Firefox 159.0")
-      const installed = packages.map((p) => p.name)
+      // the browsers only, not the tools installed with them; Playwright names each with its version
+      const installed = packages.filter((p) => p.browser).map((p) => p.name)
       return { body: { state: 'ready', missing, installed, playwright: playwrightVersion() } }
     },
   ],
