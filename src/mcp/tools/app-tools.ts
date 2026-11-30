@@ -1,0 +1,182 @@
+// The tools the desktop app gives an assistant (`allgreen mcp --app`): the folder server's project tools over the
+// app's own projects, plus the app's list, stop_run and show_in_app. They run in the app's server; the relay only
+// lists them, so a factory must not touch `deps` until a tool runs.
+import { isAbsolute } from 'node:path'
+import { z } from 'zod'
+import { describeWithSecrets } from '../../core/describe.js'
+import type { Locale } from '../../core/phrases.js'
+import { RUN_ID } from '../../core/run.js'
+import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
+import { runIdArg, toolContext, type McpProject } from './context.js'
+import { getImage } from './get-image.js'
+import { getRun } from './get-run.js'
+import { listPlans } from './list-plans.js'
+import { listRuns } from './list-runs.js'
+import { readPlan } from './read-plan.js'
+import { runPlans } from './run-plans.js'
+import { savePlanTool } from './save-plan.js'
+
+export type AppToolDeps = {
+  /** The app's projects whose folder is there; `shown`: the one its window shows. */
+  list(): Promise<{ dir: string; name?: string; baseUrl?: string; shown: boolean }[]>
+  /** The live project of a listed folder (the only one when `path` is undefined and the list has one). */
+  resolve(path: string | undefined): Promise<McpProject | undefined>
+  /** Lists `dir` in the app, making the project first with `create`. */
+  add(
+    dir: string,
+    create?: { name: string; baseUrl: string; locale?: Locale },
+  ): Promise<{ dir: string; name?: string }>
+  /** Asks the window to show `path` of `dir`'s project. */
+  show(dir: string, path: string): void
+  /** Tells the window `dir`'s plans or runs changed. */
+  changed(dir: string): void
+  locale(): Locale
+}
+
+export const APP_HINTS: Record<string, string> = {
+  browsersMissing: 'Ask the user to install the browsers from the Allgreen app, Browsers page.',
+  missingSecrets:
+    'Ask the user to set these secrets in the Allgreen app, Secrets page; you cannot read or set secret values.',
+  runInProgress:
+    'Poll get_run with this runId until it is no longer running, then start a new run.',
+  installInProgress: 'The browsers are being installed: try again in a minute.',
+}
+
+const absolute = z
+  .string()
+  .refine(isAbsolute, 'Must be an absolute path')
+  .describe('Absolute path of the project folder')
+
+/** An error of the app's list (not of one project) as the agent sees it. */
+const listError = async (e: unknown): Promise<ToolResult> => {
+  const { code, message, details } = await describeWithSecrets(undefined, e)
+  return jsonResult({ error: code, message, ...details }, true)
+}
+
+export function appMcpTools(deps: AppToolDeps): Tool[] {
+  const ctx = toolContext({
+    resolve: (path) => deps.resolve(path),
+    unknownMessage: (path) =>
+      path === undefined
+        ? 'The app has several projects: pass project (see list_projects)'
+        : 'This folder is not one of the app projects: pass a folder from list_projects, or add it with add_project',
+    hints: APP_HINTS,
+    locale: () => deps.locale(),
+  })
+  /** The window showing the project reloads once the tool has changed it. */
+  const changing = (tool: Tool): Tool => ({
+    ...tool,
+    async run(args: { project?: string }) {
+      const r = await tool.run(args)
+      const p = r.isError ? undefined : await deps.resolve(args.project)
+      if (p) deps.changed(p.dir)
+      return r
+    },
+  })
+  const listProjects: Tool = {
+    name: 'list_projects',
+    description:
+      "The Allgreen app's projects: folder (pass it as project to the other tools), name, site address, and " +
+      'whether the app window shows it now.',
+    input: z.object({}),
+    annotations: { readOnlyHint: true },
+    run: async () =>
+      jsonResult({
+        projects: (await deps.list()).map((p) => ({
+          project: p.dir,
+          name: p.name ?? null,
+          baseUrl: p.baseUrl ?? null,
+          shownInApp: p.shown,
+        })),
+      }),
+  }
+  const createProject: Tool = {
+    name: 'create_project',
+    description:
+      'Creates an Allgreen project in a folder (made if missing; refused if it already holds one) with a first ' +
+      'example plan, and adds it to the app. The app window stays where it is.',
+    input: z.object({
+      project: absolute,
+      name: z.string().describe('Project name'),
+      baseUrl: z.string().describe('Address of the site to test, e.g. https://example.com'),
+      locale: z.enum(['en', 'fr']).optional().describe('Language of the example plan'),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false },
+    async run({ project, ...create }: { project: string; name: string; baseUrl: string }) {
+      try {
+        const entry = await deps.add(project, create)
+        return jsonResult({ project: entry.dir, name: entry.name ?? null })
+      } catch (e) {
+        return listError(e)
+      }
+    },
+  }
+  const addProject: Tool = {
+    name: 'add_project',
+    description: 'Adds a folder that already holds an Allgreen project to the app.',
+    input: z.object({ project: absolute }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    async run({ project }: { project: string }) {
+      try {
+        const entry = await deps.add(project)
+        return jsonResult({ project: entry.dir, name: entry.name ?? null })
+      } catch (e) {
+        return listError(e)
+      }
+    },
+  }
+  const stopRun = ctx.onProject({
+    name: 'stop_run',
+    description:
+      'Stops a run going (it ends interrupted). stopped is false when that run was not going.',
+    input: z.object({ runId: runIdArg }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    async run({ runs }, { runId }) {
+      const going = runs.running() === runId
+      if (going) await runs.abort()
+      return jsonResult({ stopped: going })
+    },
+  })
+  const showInApp = ctx.onProject({
+    name: 'show_in_app',
+    description:
+      'Shows the user a project in the app window: its plans, one plan, or one run report. The window switches ' +
+      'unless the user has unsaved changes or a run to stop; they decide.',
+    input: z.object({
+      plan: z.string().optional().describe('A plan slug to open'),
+      runId: runIdArg.optional(),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    async run({ dir }, { plan, runId }) {
+      if (plan !== undefined && runId !== undefined)
+        return jsonResult({ error: 'invalid', message: 'Pass plan or runId, not both' }, true)
+      if (runId !== undefined && !RUN_ID.test(runId))
+        return jsonResult({ error: 'notFound', message: 'No such run' }, true)
+      const path =
+        plan !== undefined
+          ? `/plans/${encodeURIComponent(plan)}`
+          : runId !== undefined
+            ? `/runs/${runId}`
+            : '/'
+      deps.show(dir, path)
+      return jsonResult({
+        requested: true,
+        note: 'The window switches unless the user has unsaved changes or a run to stop; they decide.',
+      })
+    },
+  })
+  return [
+    listProjects,
+    createProject,
+    addProject,
+    listPlans(ctx),
+    readPlan(ctx),
+    changing(savePlanTool(ctx)),
+    changing(runPlans(ctx)),
+    changing(stopRun),
+    getRun(ctx),
+    listRuns(ctx),
+    getImage(ctx),
+    showInApp,
+  ]
+}

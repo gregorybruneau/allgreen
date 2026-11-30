@@ -27,6 +27,9 @@ import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import type { Locale } from '../core/phrases.js'
 import type { appEvents } from './app-events.js'
+import { appTools } from './app-mcp.js'
+import { callTool, jsonResult } from '../mcp/protocol.js'
+import { APP_HINTS } from '../mcp/tools/app-tools.js'
 import { decodePath, sendFile } from './static.js'
 import { FILES } from './security.js'
 
@@ -465,6 +468,24 @@ const appRoutes: Route<State & { app: App }>[] = [
     },
   ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  [
+    'POST',
+    /^\/api\/app\/mcp$/,
+    async (state, _, body) => {
+      const b = await body()
+      const name = str(b, 'name')
+      const tools = appTools(state, (change) => serial(state.app, change))
+      if (!tools.some((t) => t.name === name)) throw new HttpError(404, 'notFound', 'No such tool')
+      if (state.app.install.running && name === 'run_plans')
+        return {
+          body: jsonResult(
+            { error: 'installInProgress', message: INSTALLING, hint: APP_HINTS.installInProgress },
+            true,
+          ),
+        }
+      return { body: await callTool(tools, name, b.arguments) }
+    },
+  ],
   [
     'GET',
     /^\/api\/app\/events$/,

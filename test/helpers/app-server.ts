@@ -1,4 +1,4 @@
-import { cp, mkdtemp, realpath, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,13 +25,21 @@ export const tmp = async (prefix = 'allgreen-app-') => {
   return d
 }
 
-/** A copy of the demo project (no local secrets file). */
-export async function demo(): Promise<string> {
+/** A copy of the demo project (no local secrets file); with `site`, on that site, chromium Desktop only. */
+export async function demo(site?: string): Promise<string> {
   const dir = await tmp('allgreen-proj-')
   await cp(DEMO, join(dir, 'allgreen'), {
     recursive: true,
     filter: (s) => !s.endsWith('secrets.local.json'),
   })
+  if (site) {
+    const file = join(dir, 'allgreen', 'project.json')
+    const project = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+    await writeFile(
+      file,
+      JSON.stringify({ ...project, baseUrl: site, browsers: ['chromium'], devices: ['Desktop'] }),
+    )
+  }
   return dir
 }
 
@@ -42,7 +50,7 @@ export async function appServer() {
     uiDir: dataDir,
     app: { dataDir, keyring: fileKeyring(dataDir), browsers: INSTALLED },
   })
-  cleanup.push(() => server.close())
+  cleanup.push(() => server.close().catch(() => undefined)) // a test may have closed it
   const base = new URL(server.url).origin
   const api = async (method: string, path: string, body?: unknown, headers = {}) => {
     const res = await fetch(base + path, {
