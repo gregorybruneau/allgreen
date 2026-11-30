@@ -63,6 +63,16 @@ const groups = computed(() =>
     })),
   })),
 )
+/** Enter with no action highlighted (the list dropped it): the first one shown, as when nothing moved the pointer. */
+function pickFirstIfNone(event: KeyboardEvent) {
+  const list = event.currentTarget as HTMLElement
+  if (list.querySelector('[role="option"][data-highlighted]')) return
+  const first = list.querySelector<HTMLElement>('[role="option"]')
+  if (!first) return
+  event.preventDefault()
+  event.stopPropagation()
+  first.click()
+}
 </script>
 
 <template>
@@ -73,6 +83,7 @@ const groups = computed(() =>
     :ui="{ body: 'p-0 sm:p-0' }"
   >
     <template #body>
+      <!-- the list drops its highlight when it shrinks away from a resting pointer: Enter then takes the first action -->
       <UCommandPalette
         :groups="groups"
         :placeholder="t('plan.searchAction')"
@@ -85,6 +96,7 @@ const groups = computed(() =>
         }"
         :ui="{ itemDescription: 'text-muted whitespace-normal' }"
         class="max-h-[70vh]"
+        @keydown.enter.capture="pickFirstIfNone"
       >
         <template #empty>
           <p class="p-4 text-sm text-muted">{{ t('plan.noAction') }}</p>
