@@ -2,6 +2,7 @@
 import { useToast } from '@nuxt/ui/composables'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
@@ -26,6 +27,7 @@ import { reloadProject } from '../project.js'
 
 type Issue = { path: string; message: string }
 const props = defineProps<{ slug: string }>()
+const route = useRoute()
 const i18n = useI18n()
 const { t } = i18n
 const toast = useToast()
@@ -79,6 +81,13 @@ async function load() {
     version.value = r.version
     saved.value = JSON.stringify(plan.value)
     loaded.value = true
+    // ?step=N (from a failure in a report): that step opens, ready to fix
+    const asked = rows.value[Number(route.query.step) - 1]
+    if (asked) {
+      openId.value = asked.id
+      await focusIn(asked.id, '[data-edit]')
+      document.querySelector(`[data-row="${asked.id}"]`)?.scrollIntoView({ block: 'center' })
+    }
   } catch (e) {
     loadIssues.value =
       e instanceof ApiError && e.code === 'invalid'

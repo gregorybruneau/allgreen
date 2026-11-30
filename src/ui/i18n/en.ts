@@ -100,6 +100,7 @@ export default {
     notGreen: 'Failed',
   },
   report: {
+    rerunFailed: 'Run the failed plans again',
     back: 'All runs',
     running: 'Running…',
     runningText: 'The plans are running in real browsers. This page updates by itself.',
@@ -141,6 +142,8 @@ export default {
     },
   },
   detail: {
+    editStep: 'Edit step {n}',
+    rerun: 'Run this plan again',
     step: 'Step {n}: {phrase}',
     unknownStep: 'The step that failed could not be identified.',
     flaky:

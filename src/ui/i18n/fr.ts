@@ -110,6 +110,7 @@ export default {
     notGreen: 'En échec',
   },
   report: {
+    rerunFailed: 'Relancer les plans en échec',
     back: 'Toutes les exécutions',
     running: 'En cours…',
     runningText:
@@ -152,6 +153,8 @@ export default {
     },
   },
   detail: {
+    editStep: 'Modifier l’étape {n}',
+    rerun: 'Relancer ce plan',
     step: 'Étape {n}\u00a0: {phrase}',
     unknownStep: 'L’étape en échec n’a pas pu être identifiée.',
     flaky:

@@ -125,6 +125,22 @@ test.describe('with the demo secrets', () => {
       /.webm$/,
     )
     await checkA11y(page)
+    // from the failure to the fix: the step to edit, or the plan to run again
+    await expect(detail.getByRole('link', { name: 'Modifier l’étape 4' })).toHaveAttribute(
+      'href',
+      '/plans/add-to-cart?step=4',
+    )
+    await expect(page.getByRole('button', { name: 'Relancer les plans en échec' })).toBeVisible()
+    const report = page.url()
+    const sent: unknown[] = []
+    await page.route('**/api/runs', async (route) => {
+      sent.push(route.request().postDataJSON())
+      await route.fulfill({ json: { id: report.split('/').pop() } })
+    })
+    await detail.getByRole('button', { name: 'Relancer ce plan' }).click()
+    await expect.poll(() => sent).toEqual([{ plans: ['add-to-cart'], locale: 'fr' }])
+    await page.unroute('**/api/runs')
+    await failed.click()
     await page.keyboard.press('Escape')
     await expect(detail).toBeHidden()
     await expect(failed).toBeFocused()

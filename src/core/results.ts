@@ -83,10 +83,49 @@ function capturesOf(
   return captures.length ? { captures: captures.sort((a, b) => a.stepIndex - b.stepIndex) } : {}
 }
 
+const CHECKS = ['expectVisible', 'expectHidden', 'expectUrl', 'expectTitle', 'expectValue']
+
+/**
+ * For a failed check: which check, what it looked for and, when Playwright says, what the page had instead; so the
+ * failure can be told precisely. Empty for any other step. Secret values and references never appear.
+ */
+export function checkParams(
+  step: Step | undefined,
+  raw: string,
+  secrets: Record<string, string>,
+): Failure['params'] {
+  if (!step || !CHECKS.includes(step.action)) return {}
+  const hide = (v: string) => redactSecrets(v.replace(/\{\{\w+\}\}/g, '••••'), secrets)
+  const received = /Received(?: string)?:\s+"((?:[^"\\]|\\.)*)"/.exec(
+    stripVTControlCharacters(raw),
+  )?.[1]
+  const expected =
+    step.action === 'expectUrl'
+      ? step.path
+      : step.action === 'expectTitle'
+        ? step.text
+        : step.action === 'expectValue'
+          ? step.value
+          : undefined
+  const what =
+    'target' in step && step.target
+      ? step.target.by === 'role'
+        ? step.target.name
+        : step.target.text
+      : undefined
+  return {
+    check: step.action,
+    ...(what && { what: hide(what) }),
+    ...(expected !== undefined && { expected: hide(expected) }),
+    ...(received !== undefined && { received: hide(received) }),
+  }
+}
+
 function failureOf(
   result: JSONReportTestResult,
   runDir: string,
   secrets: Record<string, string>,
+  steps: Step[],
 ): Failure {
   const raw = redactSecrets(
     stripVTControlCharacters(result.errors.map((e) => e.message).join('\n\n')),
@@ -95,6 +134,10 @@ function failureOf(
   const step = /^\[(\d+)\] (.*)$/s.exec(
     result.steps?.find((s) => s.error && /^\[\d+\] /.test(s.title))?.title ?? '',
   )
+  const withCheck = (f: Pick<Failure, 'code' | 'params'>, ran: Step | undefined) =>
+    f.code === 'expectationFailed'
+      ? { ...f, params: { ...f.params, ...checkParams(ran, raw, secrets) } }
+      : f
   const attachment = (name: string) => {
     const path = result.attachments.find((a) => a.name === name && a.path)?.path
     return path ? { [name]: runPath(runDir, path) } : {}
@@ -103,7 +146,7 @@ function failureOf(
     stepIndex: step ? Number(step[1]) : null,
     // already masked for secret references by stepPhrase; redacted again in case a value was typed in clear
     ...(step && { stepPhrase: redactSecrets(step[2] ?? '', secrets) }),
-    ...classifyFailure(raw),
+    ...withCheck(classifyFailure(raw), step ? steps[Number(step[1])] : undefined),
     raw,
     ...attachment('screenshot'),
     ...attachment('trace'),
@@ -147,7 +190,9 @@ export function toCells(input: {
         device,
         status,
         durationMs,
-        ...(status === 'failed' ? { failure: failureOf(last, runDir, secrets) } : {}),
+        ...(status === 'failed'
+          ? { failure: failureOf(last, runDir, secrets, steps[plan] ?? []) }
+          : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
       }
     }),

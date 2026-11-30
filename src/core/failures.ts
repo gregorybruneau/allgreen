@@ -51,7 +51,25 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
     notFound: () => 'No element matches this target: check its text or role on the page.',
     ambiguous: (p) =>
       `${p.count} elements match this target: say which one (its position or the region it is in).`,
-    expectationFailed: () => 'The check did not pass: the page is not in the expected state.',
+    expectationFailed: (p) =>
+      ({
+        expectVisible: p.what && `“${p.what}” is not shown on the page.`,
+        expectHidden: p.what && `“${p.what}” is still shown on the page.`,
+        expectUrl:
+          p.expected &&
+          (p.received
+            ? `The page address was ${p.received}: it does not contain ${p.expected}.`
+            : `The page address does not contain ${p.expected}.`),
+        expectTitle:
+          p.expected &&
+          (p.received !== undefined
+            ? `The page title was “${p.received}”: it does not contain “${p.expected}”.`
+            : `The page title does not contain “${p.expected}”.`),
+        expectValue:
+          p.expected !== undefined &&
+          p.received !== undefined &&
+          `The field holds “${p.received}” instead of “${p.expected}”.`,
+      })[String(p.check)] || 'The check did not pass: the page is not in the expected state.',
     siteUnreachable: (p) =>
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
     timeout: () => 'The step took too long and was stopped.',
@@ -62,7 +80,25 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
       'Aucun élément ne correspond à cette cible : vérifiez son texte ou son rôle sur la page.',
     ambiguous: (p) =>
       `${p.count} éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).`,
-    expectationFailed: () =>
+    expectationFailed: (p) =>
+      ({
+        expectVisible: p.what && `«\u00a0${p.what}\u00a0» n’est pas affiché sur la page.`,
+        expectHidden: p.what && `«\u00a0${p.what}\u00a0» est toujours affiché sur la page.`,
+        expectUrl:
+          p.expected &&
+          (p.received
+            ? `L’adresse de la page était ${p.received}\u00a0: elle ne contient pas ${p.expected}.`
+            : `L’adresse de la page ne contient pas ${p.expected}.`),
+        expectTitle:
+          p.expected &&
+          (p.received !== undefined
+            ? `Le titre de la page était «\u00a0${p.received}\u00a0»\u00a0: il ne contient pas «\u00a0${p.expected}\u00a0».`
+            : `Le titre de la page ne contient pas «\u00a0${p.expected}\u00a0».`),
+        expectValue:
+          p.expected !== undefined &&
+          p.received !== undefined &&
+          `Le champ contient «\u00a0${p.received}\u00a0» au lieu de «\u00a0${p.expected}\u00a0».`,
+      })[String(p.check)] ||
       "La vérification n'est pas passée : la page n'est pas dans l'état attendu.",
     siteUnreachable: (p) =>
       `Le site est injoignable à ${p.url} : vérifiez qu'il tourne et que l'adresse est la bonne.`,

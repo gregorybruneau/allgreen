@@ -6,10 +6,12 @@ import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
+import LaunchAlert from '../components/LaunchAlert.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
 import { errorText } from '../errors.js'
 import { groupCaptures } from '../lib/captures.js'
+import { useLaunch } from '../lib/launch.js'
 import { columnLabel, planCounts, toGrid, type Grid } from '../lib/grid.js'
 import { inspection } from '../project.js'
 
@@ -93,6 +95,11 @@ const plans = computed(() =>
   ),
 )
 const done = computed(() => (run.value?.status === 'done' ? run.value : undefined))
+/** The plans with a failure, each once, to run again. */
+const failedPlans = computed(() => [
+  ...new Set(done.value?.cells.filter((c) => c.status === 'failed').map((c) => c.plan)),
+])
+const { launching, failure: launchFailure, launch } = useLaunch()
 const grid = computed(() =>
   done.value
     ? toGrid(
@@ -201,6 +208,15 @@ const step = computed(() => {
         />{{ headline }}
       </h1>
       <p v-if="done.summary.ok" class="mt-2 text-muted">{{ t('report.greenText') }}</p>
+      <UButton
+        v-else-if="failedPlans.length"
+        class="mt-4"
+        icon="i-lucide-rotate-cw"
+        :loading="launching"
+        @click="launch(failedPlans)"
+        >{{ t('report.rerunFailed') }}</UButton
+      >
+      <LaunchAlert v-if="launchFailure" class="mt-4" :failure="launchFailure" />
       <p v-if="counts?.flaky" class="mt-2 flex gap-2">
         <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0 text-warning" />
         {{ t('report.flaky', counts.flaky) }}
@@ -235,6 +251,7 @@ const step = computed(() => {
       :title="picked.row.name"
       :where="picked.where"
       :step="step"
+      @rerun="(plan) => ((detailOpen = false), launch([plan]))"
     />
   </template>
 </template>

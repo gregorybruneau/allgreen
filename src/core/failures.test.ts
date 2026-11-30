@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { classifyFailure, failureText, type Failure } from './failures.js'
+import { checkParams } from './results.js'
 
 // Real Playwright 1.65.1 error messages (JSON reporter, ANSI codes kept), captured on the demo site.
 const STRICT_MODE =
@@ -100,5 +101,52 @@ describe('classifyFailure ANSI handling', () => {
     const raw =
       '\u001b[31mError:\u001b[39m locator.click: Timeout 5000ms exceeded.\n  - waiting for \u001b[2mgetByRole\u001b[22m'
     expect(classifyFailure(raw).code).toBe('notFound')
+  })
+})
+
+// Real shape of Playwright's message for a failed toHaveURL (1.65.1).
+const URL_MISMATCH =
+  'Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/shop\\.html/\nReceived string:  "http://127.0.0.1:4173/login.html"\nTimeout: 5000ms\n'
+
+describe('a failed check says what was expected and what was there', () => {
+  const failed = (params: Failure['params']): Failure => ({
+    stepIndex: 1,
+    code: 'expectationFailed',
+    params,
+    raw: '',
+  })
+  test('the element looked for, by its text', () => {
+    const params = checkParams(
+      { action: 'expectVisible', target: { by: 'text', text: 'Free delivery' } },
+      NOT_VISIBLE,
+      {},
+    )
+    expect(failureText(failed(params), 'en')).toBe('“Free delivery” is not shown on the page.')
+    expect(failureText(failed(params), 'fr')).toBe(
+      '«\u00a0Free delivery\u00a0» n’est pas affiché sur la page.',
+    )
+  })
+  test('the address received against the one expected', () => {
+    const params = checkParams({ action: 'expectUrl', path: '/shop.html' }, URL_MISMATCH, {})
+    expect(params).toMatchObject({ received: 'http://127.0.0.1:4173/login.html' })
+    expect(failureText(failed(params), 'fr')).toBe(
+      'L’adresse de la page était http://127.0.0.1:4173/login.html\u00a0: elle ne contient pas /shop.html.',
+    )
+  })
+  test('a secret is never written out, expected or received', () => {
+    const params = checkParams(
+      { action: 'expectValue', target: { by: 'label', text: 'Code' }, value: '{{CODE}}' },
+      'Error: expect(locator).toHaveValue(expected) failed\n\nExpected string: "s3cret"\nReceived string: "s3cret-old"\n',
+      { CODE: 's3cret' },
+    )
+    expect(JSON.stringify(params)).not.toContain('s3cret')
+  })
+  test('a step that is not a check, or no step, keeps the general sentence', () => {
+    expect(
+      checkParams({ action: 'click', target: { by: 'text', text: 'x' } }, NOT_VISIBLE, {}),
+    ).toEqual({})
+    expect(failureText(failed({}), 'en')).toBe(
+      'The check did not pass: the page is not in the expected state.',
+    )
   })
 })

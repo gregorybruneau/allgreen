@@ -18,6 +18,7 @@ const props = defineProps<{
   step?: { n: number; phrase: string }
 }>()
 const open = defineModel<boolean>('open', { required: true })
+defineEmits<{ rerun: [plan: string] }>()
 const { t, locale } = useI18n()
 
 const failure = computed(() => props.cell.failure)
@@ -56,6 +57,22 @@ const traceName = computed(() => `${baseName.value}.zip`)
           <UIcon name="i-lucide-circle-x" class="mt-0.5 size-5 shrink-0 text-error" />
           {{ failureText(failure, locale as Locale) }}
         </p>
+        <!-- from the failure to the fix -->
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            v-if="step"
+            icon="i-lucide-pencil"
+            :to="`/plans/${encodeURIComponent(cell.plan)}?step=${step.n}`"
+            >{{ t('detail.editStep', { n: step.n }) }}</UButton
+          >
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-rotate-cw"
+            @click="$emit('rerun', cell.plan)"
+            >{{ t('detail.rerun') }}</UButton
+          >
+        </div>
         <div v-if="failure.code === 'unknown' && raw">
           <p class="text-sm text-muted">{{ t('detail.raw') }}</p>
           <pre class="mt-1 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">{{

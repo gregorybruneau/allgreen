@@ -369,3 +369,12 @@ test('a new plan is named above the list', async ({ page, app }) => {
   const list = await page.locator('[data-plan]').first().boundingBox()
   expect(name!.y).toBeLessThan(list!.y)
 })
+
+test('a link to a step opens the plan with that step ready to edit', async ({ page, app }) => {
+  await page.goto(app.url) // takes the token in
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  await page.goto(new URL('/plans/add-to-cart?step=3', page.url()).href)
+  await expect(step(page, 3).getByRole('combobox', { name: 'What to do' })).toBeVisible()
+  await expect(step(page, 3).getByRole('button', { name: 'Close step 3' })).toBeFocused()
+  await expect(step(page, 2).getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
+})
