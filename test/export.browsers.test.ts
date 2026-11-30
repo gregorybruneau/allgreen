@@ -35,6 +35,21 @@ beforeAll(async () => {
   const plan = JSON.parse(await readFile(cart, 'utf8'))
   plan.steps.push({ action: 'screenshot', name: 'Cart' })
   await writeFile(cart, JSON.stringify(plan))
+  // An exported upload finds its file beside the tests, even with a # in its name and Playwright started elsewhere.
+  await mkdir(join(dir, 'allgreen', 'files'))
+  await writeFile(join(dir, 'allgreen', 'files', 'photo #1.txt'), 'me')
+  await writeFile(
+    join(dir, 'allgreen', 'plans', 'apply.json'),
+    JSON.stringify({
+      version: 1,
+      name: 'Apply',
+      steps: [
+        { action: 'goto', path: '/playground.html' },
+        { action: 'upload', target: { by: 'label', text: 'CV' }, files: ['photo #1.txt'] },
+        { action: 'expectVisible', target: { by: 'text', text: 'Received photo #1.txt' } },
+      ],
+    }),
+  )
   await rm(OUT, { recursive: true, force: true })
 })
 afterAll(async () => {
@@ -47,8 +62,10 @@ test('exports standard Playwright tests that pass in CI conditions', async () =>
   expect(files.map((f) => posix(f.slice(OUT.length + 1))).sort()).toEqual([
     '.gitignore',
     'README.md',
+    'files/photo #1.txt',
     'playwright.config.ts',
     'tests/add-to-cart.spec.ts',
+    'tests/apply.spec.ts',
     'tests/checkout.spec.ts',
     'tests/login.spec.ts',
   ])

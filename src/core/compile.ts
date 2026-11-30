@@ -191,21 +191,22 @@ export function compilePlan(input: {
   plan: Plan
   locale: Locale
   importFrom: string
-  /** The project's files folder (absolute) on a run; absent: `../files/` beside the generated tests (an export). */
+  /** The project's files folder (absolute) on a run; absent: `files/` beside the exported tests' folder. */
   filesDir?: string
 }): string {
   const { plan, locale, importFrom, filesDir } = input
-  const uploads = plan.steps.some((s) => s.action === 'upload')
   const file = (name: string) =>
     filesDir === undefined
-      ? `fileURLToPath(new URL(${J(`../files/${name}`)}, import.meta.url))`
+      ? // beside the exported tests' folder, wherever Playwright is started from and whatever the module system
+        `join(test.info().project.testDir, "..", "files", ${J(name)})`
       : J(join(filesDir, name))
+  const uploads = plan.steps.some((s) => s.action === 'upload')
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
+    ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
     ...(plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
-    ...(uploads && filesDir === undefined ? ['import { fileURLToPath } from "node:url"'] : []),
     '',
     `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
   ]

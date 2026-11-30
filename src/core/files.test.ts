@@ -73,7 +73,59 @@ describe('a file to upload', () => {
     await exportProject(dir, out, { plans: ['apply'] })
     expect(existsSync(join(out, 'files', 'cv.pdf'))).toBe(true)
     const spec = await readFile(join(out, 'tests', 'apply.spec.ts'), 'utf8')
-    expect(spec).toContain('import { fileURLToPath } from "node:url"')
-    expect(spec).toContain('fileURLToPath(new URL("../files/cv.pdf", import.meta.url))')
+    expect(spec).toContain(
+      '.setInputFiles([join(test.info().project.testDir, "..", "files", "cv.pdf")])',
+    )
+  })
+})
+
+describe('file names Windows and macOS would not keep as typed', () => {
+  it('are refused', () => {
+    for (const bad of [
+      'a:b',
+      'C:x',
+      'NUL',
+      'con.txt',
+      'COM1',
+      'lpt9.log',
+      'report.pdf.',
+      'x ',
+      'a<b',
+      'a|b',
+      'a?b',
+      'a*b',
+      'a"b',
+      'a\u0001b',
+      '.env',
+    ])
+      expect(PlanSchema.safeParse(upload([bad])).success, JSON.stringify(bad)).toBe(false)
+    expect(
+      PlanSchema.safeParse(upload(['console.log', 'nullable.txt', 'my cv (2).pdf'])).success,
+    ).toBe(true)
+  })
+
+  it('a name that differs only by case is the file already kept', async () => {
+    expect(await addProjectFile(dir, 'cv.pdf', Buffer.from('one'))).toBe('cv.pdf')
+    expect(await addProjectFile(dir, 'CV.pdf', Buffer.from('one'))).toBe('cv.pdf')
+    expect(await addProjectFile(dir, 'CV.pdf', Buffer.from('two'))).toBe('CV-2.pdf')
+  })
+
+  it('two files with the same name sent at once both get kept', async () => {
+    const names = await Promise.all([
+      addProjectFile(dir, 'a.txt', Buffer.from('1')),
+      addProjectFile(dir, 'a.txt', Buffer.from('2')),
+    ])
+    expect(names.sort()).toEqual(['a-2.txt', 'a.txt'])
+  })
+
+  it('an export finds a file whose name holds # or %', async () => {
+    const spec = compilePlan({
+      isLoginPlan: false,
+      plan: upload(['photo #1 100%.jpg']),
+      locale: 'en',
+      importFrom: '@playwright/test',
+    })
+    expect(spec).toContain('"files", "photo #1 100%.jpg")])')
+    expect(spec).not.toContain('import.meta')
   })
 })

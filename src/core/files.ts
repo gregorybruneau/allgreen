@@ -25,14 +25,25 @@ export async function addProjectFile(dir: string, name: string, data: Buffer): P
   await mkdir(filesDir(dir), { recursive: true })
   const ext = extname(name)
   const stem = name.slice(0, name.length - ext.length)
+  // the names kept, by their lower case: Windows and macOS see CV.pdf and cv.pdf as one file
+  const kept = new Map((await listProjectFiles(dir)).map((n) => [n.toLowerCase(), n]))
   for (let i = 1; ; i++) {
     const candidate = i === 1 ? name : `${stem}-${i}${ext}`
-    const path = join(filesDir(dir), candidate)
-    const existing = await readFile(path).catch(() => undefined)
-    if (existing?.equals(data)) return candidate
-    if (existing) continue
-    await writeFile(path, data, { flag: 'wx' })
-    return candidate
+    const onDisk = kept.get(candidate.toLowerCase())
+    if (onDisk) {
+      const existing = await readFile(join(filesDir(dir), onDisk)).catch(() => undefined)
+      if (existing?.equals(data)) return onDisk
+      continue
+    }
+    try {
+      await writeFile(join(filesDir(dir), candidate), data, { flag: 'wx' })
+      return candidate
+    } catch (e) {
+      // another upload took this name meanwhile: the next one
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+      const existing = await readFile(join(filesDir(dir), candidate)).catch(() => undefined)
+      if (existing?.equals(data)) return candidate
+    }
   }
 }
 

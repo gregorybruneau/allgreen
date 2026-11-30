@@ -168,6 +168,16 @@ export const FileNameSchema = z
   .min(1)
   .max(120)
   .refine((n) => !/[/\\]/.test(n) && n !== '.' && n !== '..', 'A file name, not a path')
+  // kept as typed on every system: Windows forbids these characters and names, drops a trailing dot or space, and
+  // a name starting with a dot is hidden
+  .refine(
+    (n) =>
+      !/[<>:"|?*\u0000-\u001f]/.test(n) &&
+      !/[. ]$/.test(n) &&
+      !n.startsWith('.') &&
+      !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(n),
+    'A name every system keeps as it is',
+  )
 
 /** Checks of an element's state, with no value: each one a Playwright assertion (`toBeEnabled`…). */
 export const ELEMENT_STATES = [
