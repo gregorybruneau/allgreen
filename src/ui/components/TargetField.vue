@@ -24,7 +24,13 @@ const BY = ['role', 'label', 'text', 'placeholder'] as const
 
 const target = defineModel<Target>({ required: true })
 // `errors`: translated messages by field path inside the step; `prefix`: this target's path (`target.within`).
-const props = defineProps<{ depth: number; prefix: string; errors: Record<string, string> }>()
+const props = defineProps<{
+  depth: number
+  prefix: string
+  errors: Record<string, string>
+  /** The fieldset's title when it is not "The element" (a drop target). */
+  legend?: string
+}>()
 const { t } = useI18n()
 const err = (field?: string) => props.errors[field ? `${props.prefix}.${field}` : props.prefix]
 
@@ -54,6 +60,17 @@ const nth = computed({
   get: () => target.value.nth?.toString() ?? '',
   set: (v: string) => (target.value.nth = v === '' ? undefined : Number(v)),
 })
+const last = computed({
+  get: () => !!target.value.last,
+  set: (v: boolean) => {
+    target.value.last = v || undefined
+    if (v) target.value.nth = undefined // the last one, not a position
+  },
+})
+const hasText = computed({
+  get: () => target.value.hasText ?? '',
+  set: (v: string) => (target.value.hasText = v || undefined),
+})
 const exact = computed({
   get: () => !!target.value.exact,
   set: (v: boolean) => (target.value.exact = v || undefined),
@@ -66,7 +83,7 @@ const exact = computed({
     :class="depth > 0 && 'mt-1 rounded-md border-l-2 border-primary/50 bg-muted/40 py-3 pr-3 pl-4'"
   >
     <legend class="mb-1 text-sm font-medium text-toned">
-      {{ t(depth ? 'plan.area' : 'plan.element') }}
+      {{ legend ?? t(depth ? 'plan.area' : 'plan.element') }}
     </legend>
     <div class="grid gap-4 sm:grid-cols-2">
       <UFormField :label="t('plan.by')" :error="err()">
@@ -89,9 +106,26 @@ const exact = computed({
         <UInput v-model="target.text" class="w-full" autocomplete="off" />
       </UFormField>
       <UFormField :label="t('plan.nth')" :help="t('plan.nthHelp')" :error="err('nth')">
-        <UInput v-model="nth" type="number" min="1" step="1" inputmode="numeric" class="w-28" />
+        <UInput
+          v-model="nth"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          class="w-28"
+          :disabled="last"
+        />
       </UFormField>
+      <UCheckbox v-model="last" :label="t('plan.last')" class="self-center" />
       <UCheckbox v-model="exact" :label="t('plan.exact')" class="self-center" />
+      <UFormField
+        :label="t('plan.hasText')"
+        :help="t('plan.hasTextHelp')"
+        class="sm:col-span-2"
+        :error="err('hasText')"
+      >
+        <UInput v-model="hasText" class="w-full" autocomplete="off" />
+      </UFormField>
     </div>
     <template v-if="target.within">
       <TargetField

@@ -15,45 +15,62 @@ const keepFocus = (e: Event) => {
   chosen = false
 }
 
-const GROUPS: [string, [Step['action'], string][]][] = [
+/** By intent: [i18n key, the action it adds, icon]; a check family adds its first check (what is checked comes next). */
+const GROUPS: [string, [string, Step['action'], string][]][] = [
   [
     'go',
     [
-      ['goto', 'i-lucide-globe'],
-      ['wait', 'i-lucide-timer'],
+      ['actions.goto', 'goto', 'i-lucide-globe'],
+      ['actions.wait', 'wait', 'i-lucide-timer'],
     ],
   ],
   [
     'act',
     [
-      ['click', 'i-lucide-mouse-pointer-click'],
-      ['fill', 'i-lucide-text-cursor-input'],
-      ['select', 'i-lucide-list'],
-      ['check', 'i-lucide-square-check'],
-      ['press', 'i-lucide-keyboard'],
+      ['actions.click', 'click', 'i-lucide-mouse-pointer-click'],
+      ['actions.hover', 'hover', 'i-lucide-mouse-pointer-2'],
+      ['actions.fill', 'fill', 'i-lucide-text-cursor-input'],
+      ['actions.select', 'select', 'i-lucide-list'],
+      ['actions.check', 'check', 'i-lucide-square-check'],
+      ['actions.press', 'press', 'i-lucide-keyboard'],
+      ['actions.upload', 'upload', 'i-lucide-paperclip'],
+      ['actions.drag', 'drag', 'i-lucide-move'],
+      ['actions.scrollTo', 'scrollTo', 'i-lucide-arrow-down-to-line'],
     ],
   ],
   [
     'check',
     [
-      ['expectVisible', 'i-lucide-eye'],
-      ['expectHidden', 'i-lucide-eye-off'],
-      ['expectUrl', 'i-lucide-link'],
-      ['expectTitle', 'i-lucide-heading'],
-      ['expectValue', 'i-lucide-text-search'],
+      ['families.element', 'expectVisible', 'i-lucide-scan-eye'],
+      ['families.page', 'expectUrl', 'i-lucide-link'],
+      ['families.field', 'expectValue', 'i-lucide-text-search'],
     ],
   ],
-  ['keep', [['screenshot', 'i-lucide-camera']]],
+  ['keep', [['actions.screenshot', 'screenshot', 'i-lucide-camera']]],
 ]
 
+/** Label, sentence and synonyms of an entry: `actions.x` reads `actionHelp.x`; a family has its own. */
+const texts = (key: string) => {
+  const [kind, id] = key.split('.') as [string, string]
+  return kind === 'families'
+    ? {
+        label: t(`families.${id}.label`),
+        description: t(`families.${id}.help`),
+        keywords: t(`families.${id}.keywords`),
+      }
+    : {
+        label: t(key),
+        description: t(`actionHelp.${id}`),
+        keywords: te(`actionKeywords.${id}`) ? t(`actionKeywords.${id}`) : '',
+      }
+}
+
 const groups = computed(() =>
-  GROUPS.map(([id, actions]) => ({
+  GROUPS.map(([id, entries]) => ({
     id,
     label: t(`actionGroups.${id}`),
-    items: actions.map(([action, icon]) => ({
-      label: t(`actions.${action}`),
-      description: t(`actionHelp.${action}`),
-      keywords: te(`actionKeywords.${action}`) ? t(`actionKeywords.${action}`) : '',
+    items: entries.map(([key, action, icon]) => ({
+      ...texts(key),
       icon,
       onSelect: () => {
         chosen = true

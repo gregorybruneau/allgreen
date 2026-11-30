@@ -74,7 +74,7 @@ test('a plan written without code is saved, reloaded and read back in English an
   await third.getByRole('button', { name: 'Only look inside an area' }).click()
   await third.getByRole('group', { name: 'Area' }).getByLabel('Name shown').fill('Product B')
 
-  await addStep(page, 'Check that an element is shown')
+  await addStep(page, 'Check an element') // what is checked starts at "is shown"
   await choose(step(page, 4), 'Recognize it by', 'Its visible text')
   await step(page, 4).getByLabel('Text to look for').fill('1 item')
 
@@ -213,7 +213,7 @@ test('the editor speaks plain words, works from the keyboard and is accessible',
   await expect(step(page, 1).getByLabel('Page address')).toBeFocused()
   await expect(step(page, 1).getByText('Start with /')).toBeVisible()
   await step(page, 1).getByRole('combobox', { name: 'What to do' }).click() // menus load their icons offline
-  await expect(page.getByRole('option', { name: 'Check the page title' })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Check the page' })).toBeVisible()
   await page.keyboard.press('Escape')
   await edit(page, 2)
   await step(page, 2).getByRole('combobox', { name: 'Kind of element' }).first().click()
@@ -367,14 +367,14 @@ test('the "Add a step" window explains each action, searches them, and adds noth
   // grouped by intent, each with a sentence
   for (const group of ['Go somewhere', 'Act on the page', 'Check', 'Keep a record'])
     await expect(dialog.getByText(group, { exact: true })).toBeVisible()
-  await expect(dialog.getByRole('option')).toHaveCount(13)
+  await expect(dialog.getByRole('option')).toHaveCount(15)
   await expect(dialog.getByRole('option', { name: /^Wait a moment/ })).toContainText(
     'only as a last resort',
   )
   await checkA11y(page)
   // the search reads descriptions and synonyms too
   await dialog.getByPlaceholder(/^Search an action/).fill('url')
-  await expect(dialog.getByRole('option').first()).toContainText('Check the page address')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page')
   // closed without a choice: no step added, the keyboard back on the button
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -383,10 +383,11 @@ test('the "Add a step" window explains each action, searches them, and adds noth
   // chosen with the keyboard
   await page.getByRole('button', { name: 'Add a step' }).click()
   await dialog.getByPlaceholder(/^Search an action/).fill('title')
-  await expect(dialog.getByRole('option').first()).toContainText('Check the page title')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page')
   await page.keyboard.press('Enter')
-  await expect(step(page, 5).getByLabel('Page title')).toBeFocused()
+  await expect(step(page, 5).getByLabel('Page address')).toBeFocused()
   // an empty title says what is missing
+  await choose(step(page, 5), 'What is checked', 'its title')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(step(page, 5).getByText('Type the title expected, or part of it.')).toBeVisible()
 })
@@ -417,9 +418,9 @@ test('Enter picks the first action found, even with the mouse resting on the lis
   // the pointer stays over an action that the search then hides
   await dialog.getByRole('option', { name: /^Click/ }).hover()
   await dialog.getByPlaceholder(/^Search an action/).fill('title')
-  await expect(dialog.getByRole('option').first()).toContainText('Check the page title')
+  await expect(dialog.getByRole('option').first()).toContainText('Check the page')
   await page.keyboard.press('Enter')
-  await expect(step(page, 5).getByLabel('Page title')).toBeFocused()
+  await expect(step(page, 5).getByLabel('Page address')).toBeFocused()
 })
 
 test('a link to a step that moved since the run opens the step it named', async ({ page, app }) => {
@@ -531,4 +532,78 @@ test('a secret chosen without a value gets one right in the step', async ({ page
   await expect(
     page.getByRole('main').getByRole('listitem').filter({ hasText: 'SHOP_PASS' }),
   ).toContainText('Value saved')
+})
+
+test.describe('phase 1 in the editor', () => {
+  test('checks come in three, and a search finds the right one', async ({ page, app }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await page.getByRole('button', { name: 'Add a step' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Add a step' })
+    for (const name of ['Check an element', 'Check the page', 'Check a field'])
+      await expect(dialog.getByRole('option', { name: new RegExp(`^${name}`) })).toBeVisible()
+    await expect(dialog.getByRole('option', { name: /^Check that/ })).toHaveCount(0)
+    await dialog.getByPlaceholder(/^Search an action/).fill('disabled')
+    await expect(dialog.getByRole('option').first()).toContainText('Check an element')
+    await checkA11y(page)
+  })
+
+  test('an element check: what is checked, its opposite, the element kept', async ({
+    page,
+    app,
+  }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await addStep(page, 'Check an element')
+    const s = step(page, 5)
+    await s.getByRole('textbox', { name: 'Name shown' }).fill('Order')
+    await choose(s, 'What is checked', 'is enabled')
+    await s.getByRole('switch', { name: /^The opposite/ }).click()
+    await expect(s).toContainText('Verify that the "Order" button is not enabled')
+    await choose(s, 'What is checked', 'contains a text')
+    await s.getByRole('textbox', { name: 'Text expected' }).fill('Hi')
+    await expect(s).toContainText('Verify that the "Order" button does not contain the text "Hi"')
+    await choose(s, 'What is checked', 'is shown')
+    await expect(s.getByRole('switch', { name: /^The opposite/ })).toHaveCount(0)
+    await checkA11y(page)
+  })
+
+  test('a click can be double or right, and an element dragged onto another', async ({
+    page,
+    app,
+  }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await edit(page, 2)
+    await choose(step(page, 2), 'Kind of click', 'Double click')
+    await expect(step(page, 2)).toContainText('Double-click the "Shop" link')
+    await addStep(page, 'Drag and drop')
+    const s = step(page, 5)
+    await expect(s.getByRole('group', { name: 'The element to drag' })).toBeVisible()
+    await s
+      .getByRole('group', { name: 'Drop it on' })
+      .getByRole('textbox', { name: 'Text to look for' })
+      .fill('Bin')
+    await expect(s).toContainText('onto "Bin"')
+    await checkA11y(page)
+  })
+
+  test('a file to upload is chosen once and kept in the project', async ({ page, app }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await addStep(page, 'Upload a file')
+    const s = step(page, 5)
+    await s.getByRole('textbox', { name: 'Text to look for' }).fill('CV')
+    await s
+      .getByLabel('Choose a file…')
+      .setInputFiles({ name: 'cv.txt', mimeType: 'text/plain', buffer: Buffer.from('me') })
+    await expect(s).toContainText('Upload "cv.txt" in "CV"')
+    expect(await readFile(join(app.dir, 'allgreen', 'files', 'cv.txt'), 'utf8')).toBe('me')
+    await checkA11y(page)
+  })
+
+  test('the last one, the one that contains a text', async ({ page, app }) => {
+    await open(page, app.url, 'Add a product to the cart')
+    await edit(page, 3)
+    const s = step(page, 3)
+    await s.getByRole('checkbox', { name: 'The last one' }).first().check()
+    await s.getByRole('textbox', { name: 'That contains the text' }).first().fill('B')
+    await expect(s).toContainText('the last "Add to cart" button that contains "B"')
+  })
 })

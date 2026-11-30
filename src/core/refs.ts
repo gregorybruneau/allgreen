@@ -20,7 +20,9 @@ export function toSecretName(typed: string): SecretName | undefined {
 
 /** The user-typed value of a step (fill value, select option, expected value), if it has one. */
 export function stepValue(step: Step): string | undefined {
-  return step.action === 'fill' || step.action === 'expectValue'
+  return step.action === 'fill' ||
+    step.action === 'expectValue' ||
+    step.action === 'expectAttribute'
     ? step.value
     : step.action === 'select'
       ? step.option

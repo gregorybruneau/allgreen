@@ -72,7 +72,13 @@ export function captureToken(): void {
 const token = () => sessionStorage.getItem(KEY) ?? ''
 
 /** Calls the local API with the session token; resolves to the parsed answer (undefined if empty), throws {@link ApiError}. */
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  /** Bytes to send as they are (a file) instead of a JSON body. */
+  raw?: Blob,
+): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: {
@@ -80,8 +86,10 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
       ...(shown !== undefined &&
         !path.startsWith('/api/app') && { 'x-allgreen-project': encodeURIComponent(shown) }),
       ...(body !== undefined && { 'content-type': 'application/json' }),
+      ...(raw && { 'content-type': 'application/octet-stream' }),
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(raw && { body: raw }),
   }).catch(() => {
     throw new NetworkError()
   })
@@ -126,4 +134,15 @@ export function fieldErrors(
     else result.other.push(issue)
   }
   return result
+}
+
+/** Keeps `file` in the open project's files; resolves to the name it is kept under. */
+export async function uploadFile(file: File): Promise<string> {
+  const { name } = await api<{ name: string }>(
+    'POST',
+    `/api/files?name=${encodeURIComponent(file.name)}`,
+    undefined,
+    file,
+  )
+  return name
 }

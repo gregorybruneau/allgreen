@@ -96,6 +96,7 @@ test('saving over a plan the assistant changed meanwhile asks to reload', async 
 }) => {
   const { a } = await twoShops(page, desktop)
   await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(heading(page)).toHaveText('Sign in') // loaded: a later load would undo the edit
   await page.getByRole('textbox', { name: 'Plan name' }).fill('Mine')
   const read = await tool(desktop, 'read_plan', { project: a, slug: 'login' })
   await tool(desktop, 'save_plan', {

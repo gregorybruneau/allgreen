@@ -131,6 +131,8 @@ export function changeAction(step: Step, action: Step['action']): Step {
   if (value !== undefined && 'value' in next) next.value = value
   if (value !== undefined && 'option' in next) next.option = value
   if ('path' in step && 'path' in next) next.path = step.path
+  // the opposite stays the opposite from one check of an element to another
+  if ('not' in step && step.not && NEGATABLE.includes(action)) Object.assign(next, { not: true })
   return next
 }
 
