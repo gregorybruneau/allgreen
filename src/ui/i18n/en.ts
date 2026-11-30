@@ -15,6 +15,7 @@ export default {
     app: 'App',
     browsers: 'Browsers',
   },
+  devices: { desktop: 'Computer' },
   settings: { language: 'Language', theme: 'Theme' },
   common: {
     save: 'Save',
@@ -59,7 +60,8 @@ export default {
   recording: {
     start: 'Record in browser',
     title: 'Recording',
-    intro: 'Do your journey in the window that just opened. The checks are added here afterwards.',
+    intro:
+      'Do your journey in the window that just opened: every click and every typing becomes a step. Add the checks afterwards.',
     signedIn: 'Signed in with the session of the run of {date}.',
     noSession: 'No session: start a run first to begin signed in.',
     steps: 'Steps so far',

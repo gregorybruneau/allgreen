@@ -68,7 +68,7 @@ test('formats the grid and failures in English', () => {
 
     ✗ checkout (chromium Desktop)
       Step 2: Click the "Pay" button
-      2 elements match this target: say which one (its position or the region it is in).
+      2 elements match: say which one (its position, or the area it is in).
       Screenshot: .allgreen/runs/2026-01-01T00-00-00-000Z/test-results/pay/shot.png
     "
   `)
@@ -86,7 +86,7 @@ test('formats the grid and failures in French', () => {
 
     ✗ checkout (chromium Desktop)
       Étape 2: Cliquer sur le bouton « Pay »
-      2 éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).
+      2 éléments correspondent : précisez lequel (sa position, ou la zone où il se trouve).
       Capture: .allgreen/runs/2026-01-01T00-00-00-000Z/test-results/pay/shot.png
     "
   `)

@@ -88,7 +88,10 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
       await load()
       return
     }
-    const create = mode === 'new' ? { name: state.name, baseUrl: state.baseUrl } : undefined
+    const create =
+      mode === 'new'
+        ? { name: state.name, baseUrl: state.baseUrl, locale: locale.value }
+        : undefined
     const { open } = await api<{ open: AppOpen | null }>('POST', '/api/app/projects', {
       dir: state.dir,
       ...(create && { create }),

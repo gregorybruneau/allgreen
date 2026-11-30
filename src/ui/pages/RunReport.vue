@@ -154,7 +154,7 @@ function openDetail(row: Grid['rows'][number], i: number) {
   const cell = row.cells[i]
   const col = grid.value?.columns[i]
   if (!cell || !col) return
-  picked.value = { cell, row, where: columnLabel(col) }
+  picked.value = { cell, row, where: columnLabel(col, t('devices.desktop')) }
   detailOpen.value = true
 }
 // the step as it ran; older results lack it, then the plan as it is now

@@ -48,9 +48,9 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
 
 const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string>> = {
   en: {
-    notFound: () => 'No element matches this target: check its text or role on the page.',
+    notFound: () => 'No element matches: check its text or its kind of element on the page.',
     ambiguous: (p) =>
-      `${p.count} elements match this target: say which one (its position or the region it is in).`,
+      `${p.count} elements match: say which one (its position, or the area it is in).`,
     expectationFailed: (p) =>
       ({
         expectVisible: p.what && `“${p.what}” is not shown on the page.`,
@@ -77,9 +77,9 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
   },
   fr: {
     notFound: () =>
-      'Aucun élément ne correspond à cette cible : vérifiez son texte ou son rôle sur la page.',
+      'Aucun élément ne correspond\u00a0: vérifiez son texte ou son type d’élément sur la page.',
     ambiguous: (p) =>
-      `${p.count} éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).`,
+      `${p.count} éléments correspondent\u00a0: précisez lequel (sa position, ou la zone où il se trouve).`,
     expectationFailed: (p) =>
       ({
         expectVisible: p.what && `«\u00a0${p.what}\u00a0» n’est pas affiché sur la page.`,
@@ -99,11 +99,11 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
           p.received !== undefined &&
           `Le champ contient «\u00a0${p.received}\u00a0» au lieu de «\u00a0${p.expected}\u00a0».`,
       })[String(p.check)] ||
-      "La vérification n'est pas passée : la page n'est pas dans l'état attendu.",
+      'La vérification n’est pas passée\u00a0: la page n’est pas dans l’état attendu.',
     siteUnreachable: (p) =>
-      `Le site est injoignable à ${p.url} : vérifiez qu'il tourne et que l'adresse est la bonne.`,
-    timeout: () => "L'étape a pris trop de temps et a été arrêtée.",
-    unknown: () => "L'étape a échoué sur une erreur inattendue (détails ci-dessous).",
+      `Le site est injoignable à ${p.url}\u00a0: vérifiez qu’il tourne et que l’adresse est la bonne.`,
+    timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',
+    unknown: () => 'L’étape a échoué sur une erreur inattendue (détails ci-dessous).',
   },
 }
 

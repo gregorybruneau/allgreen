@@ -194,6 +194,7 @@ const routes: Route<Ctx>[] = [
       await initProject(dir, {
         name: str(b, 'name'),
         baseUrl: str(b, 'baseUrl'),
+        ...(b.locale === 'fr' && { locale: 'fr' as const }),
         ...(app && { secretsFile: false }),
       })
       return { status: 204 }
@@ -377,7 +378,9 @@ const absolute = z.string().refine(isAbsolute, 'Must be an absolute path')
 const AddBody = z.object({
   dir: absolute,
   // checked by the project's own schema, whose issues name the form's fields
-  create: z.object({ name: z.string(), baseUrl: z.string() }).optional(),
+  create: z
+    .object({ name: z.string(), baseUrl: z.string(), locale: z.enum(['en', 'fr']).optional() })
+    .optional(),
 })
 const RelocateBody = z.object({ from: absolute, to: absolute })
 const RemoveBody = z.object({ dir: absolute, deleteData: z.boolean() })

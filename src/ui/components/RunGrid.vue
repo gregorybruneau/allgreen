@@ -36,7 +36,7 @@ const LOOK: Record<Cell['status'] | 'missing', { icon: string; color: string }> 
             scope="col"
             class="min-w-24 p-3 text-left font-medium"
           >
-            {{ columnLabel(col) }}
+            {{ columnLabel(col, t('devices.desktop')) }}
           </th>
         </tr>
       </thead>

@@ -106,13 +106,15 @@ export function stepPhrase(step: Step, locale: Locale): string {
     case 'expectVisible':
       return fr ? `Vérifier que ${t} est visible` : `Verify that ${t} is visible`
     case 'expectHidden':
-      return fr ? `Vérifier que ${t} n'est pas visible` : `Verify that ${t} is not visible`
+      return fr ? `Vérifier que ${t} n’est pas visible` : `Verify that ${t} is not visible`
     case 'expectUrl':
-      return fr ? `Vérifier que l'URL est ${step.path}` : `Verify that the URL is ${step.path}`
+      return fr
+        ? `Vérifier que l’adresse contient ${step.path}`
+        : `Verify that the address contains ${step.path}`
     case 'expectTitle':
       return fr
-        ? `Vérifier que le titre est ${q(step.text)}`
-        : `Verify that the title is ${q(step.text)}`
+        ? `Vérifier que le titre contient ${q(step.text)}`
+        : `Verify that the title contains ${q(step.text)}`
     case 'expectValue':
       return fr ? `Vérifier que ${t} a la valeur ${v}` : `Verify that ${t} has the value ${v}`
     case 'screenshot':

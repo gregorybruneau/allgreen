@@ -49,9 +49,9 @@ const BROWSERS: Record<BrowserName, string> = {
   webkit: 'WebKit',
 }
 
-/** A column's header, named as the project page names browsers: `WebKit · iPhone 15`. */
-export const columnLabel = (col: Grid['columns'][number]): string =>
-  `${BROWSERS[col.browser]} · ${col.device}`
+/** A column's header, named as the project page names browsers: `WebKit · iPhone 15`; `desktop` names the Desktop device. */
+export const columnLabel = (col: Grid['columns'][number], desktop = 'Desktop'): string =>
+  `${BROWSERS[col.browser]} · ${col.device === 'Desktop' ? desktop : col.device}`
 
 /** Plans (not cells) with a failure; the others with a cell not run; and those with a cell passed only on a retry. */
 export function planCounts(grid: Grid): { failed: number; notRun: number; flaky: number } {

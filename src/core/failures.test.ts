@@ -66,10 +66,10 @@ describe('failureText', () => {
 
   test('ambiguous', () => {
     expect(failureText(failure('ambiguous', { count: 3 }), 'en')).toBe(
-      '3 elements match this target: say which one (its position or the region it is in).',
+      '3 elements match: say which one (its position, or the area it is in).',
     )
     expect(failureText(failure('ambiguous', { count: 3 }), 'fr')).toBe(
-      '3 éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).',
+      '3 éléments correspondent\u00a0: précisez lequel (sa position, ou la zone où il se trouve).',
     )
   })
 

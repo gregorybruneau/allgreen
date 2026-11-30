@@ -1,3 +1,4 @@
+import type { Locale } from './phrases.js'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
@@ -163,7 +164,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
 /** Validates the project, then creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore` (both left out with `secretsFile: false`); rejects if it already exists. */
 export async function initProject(
   dir: string,
-  opts: { name: string; baseUrl: string; secretsFile?: boolean },
+  opts: { name: string; baseUrl: string; secretsFile?: boolean; locale?: Locale },
 ): Promise<void> {
   const parsed = ProjectSchema.safeParse({
     version: 1,
@@ -181,7 +182,7 @@ export async function initProject(
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.
   const plan: Plan = {
     version: 1,
-    name: 'Home page loads',
+    name: opts.locale === 'fr' ? 'La page d’accueil s’affiche' : 'Home page loads',
     steps: [
       { action: 'goto', path: '/' },
       { action: 'expectVisible', target: { by: 'role', role: 'heading', nth: 1 } },

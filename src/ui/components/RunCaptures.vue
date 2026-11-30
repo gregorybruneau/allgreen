@@ -30,12 +30,14 @@ const { t } = useI18n()
               >
                 <img
                   :src="fileUrl(runId, image.path)"
-                  :alt="`${shot.name} — ${columnLabel(image.column)}`"
+                  :alt="`${shot.name} — ${columnLabel(image.column, t('devices.desktop'))}`"
                   class="aspect-4/3 w-full rounded-md border border-default object-cover object-left-top"
                 />
                 <span class="sr-only">{{ t('report.newTab') }}</span>
               </a>
-              <figcaption class="text-sm text-muted">{{ columnLabel(image.column) }}</figcaption>
+              <figcaption class="text-sm text-muted">
+                {{ columnLabel(image.column, t('devices.desktop')) }}
+              </figcaption>
             </figure>
           </li>
         </ul>

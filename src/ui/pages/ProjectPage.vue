@@ -90,7 +90,7 @@ const browserItems = computed(() =>
 )
 const deviceItems = computed(() => [
   ...devices.value.map((d) => ({
-    label: d.name,
+    label: d.name === 'Desktop' ? t('devices.desktop') : d.name,
     value: d.name,
     icon: d.mobile ? 'i-lucide-smartphone' : 'i-lucide-monitor',
   })),

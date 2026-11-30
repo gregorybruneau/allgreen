@@ -30,11 +30,11 @@ test.describe('with the demo secrets', () => {
     await expect(heading(page)).toHaveText('All green', { timeout: RUN })
     const headers = await page.getByRole('columnheader').allInnerTexts()
     expect(headers.slice(1)).toEqual([
-      'Chromium · Desktop',
+      'Chromium · Computer',
       'Chromium · iPhone 15',
-      'Firefox · Desktop',
+      'Firefox · Computer',
       'Firefox · iPhone 15',
-      'WebKit · Desktop',
+      'WebKit · Computer',
       'WebKit · iPhone 15',
     ])
     for (const plan of ['Sign in', 'Add a product to the cart', 'Place an order']) {
@@ -52,7 +52,7 @@ test.describe('with the demo secrets', () => {
     await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
     const shots = captures.getByRole('img')
     await expect(shots).toHaveCount(5)
-    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Desktop')
+    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Computer')
     // large enough to judge a rendering, several per row on a desktop
     const [first, second] = await Promise.all([
       shots.nth(0).boundingBox(),
@@ -104,7 +104,7 @@ test.describe('with the demo secrets', () => {
     const detail = page.getByRole('dialog')
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
-    await expect(detail).toContainText('3 éléments correspondent à cette cible')
+    await expect(detail).toContainText('3 éléments correspondent')
     const shot = detail.getByRole('img', { name: phrase })
     await expect
       .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
@@ -145,7 +145,9 @@ test.describe('with the demo secrets', () => {
     await expect(detail).toBeHidden()
     await expect(failed).toBeFocused()
     const captures = page.getByRole('region', { name: 'Captures' })
-    await expect(captures.getByRole('img', { name: 'Boutique — Chromium · Desktop' })).toBeVisible()
+    await expect(
+      captures.getByRole('img', { name: 'Boutique — Chromium · Ordinateur' }),
+    ).toBeVisible()
 
     await page.setViewportSize({ width: 390, height: 844 })
     const overflow = await page.evaluate(

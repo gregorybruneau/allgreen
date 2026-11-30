@@ -9,7 +9,7 @@ import ProjectFields from '../components/ProjectFields.vue'
 import { useFormErrors } from '../form-errors.js'
 import { reloadProject } from '../project.js'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const toast = useToast()
 const state = reactive({ name: '', baseUrl: '' })
@@ -19,7 +19,7 @@ const busy = ref(false)
 async function create() {
   busy.value = true
   try {
-    await api('POST', '/api/project/init', state)
+    await api('POST', '/api/project/init', { ...state, locale: locale.value })
     await router.push('/project')
     await reloadProject()
     toast.add({ title: t('init.created'), color: 'success', icon: 'i-lucide-circle-check' })

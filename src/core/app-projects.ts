@@ -1,3 +1,4 @@
+import type { Locale } from './phrases.js'
 import { mkdir, readFile, realpath, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { writeFileAtomic } from './atomic.js'
@@ -109,7 +110,7 @@ export async function listProjects(dataDir: string, env?: SyncEnv): Promise<Proj
 export async function addProject(
   dataDir: string,
   dir: string,
-  opts: { create?: { name: string; baseUrl: string } } = {},
+  opts: { create?: { name: string; baseUrl: string; locale?: Locale } } = {},
 ): Promise<AppProject> {
   if (opts.create) await initProject(dir, { ...opts.create, secretsFile: false })
   else if (!(await hasProject(dir)))

@@ -6,7 +6,7 @@ import { checkA11y, expect, test } from './fixtures.js'
 const NB = ' '
 const PASSWORD = 'allgreen-demo'
 const step = (page: Page, n: number) => page.getByRole('group', { name: `Step ${n}`, exact: true })
-const panel = (page: Page) => page.getByRole('region', { name: /^(Recording|Création en cours)$/ })
+const panel = (page: Page) => page.getByRole('region', { name: /^(Recording|Parcours en cours)$/ })
 // launching the recording browser is the slow part, longest on Windows
 const LAUNCH = { timeout: 30_000 }
 const readPlan = async (dir: string, slug: string) =>
@@ -34,7 +34,9 @@ test('a journey clicked in the browser becomes steps of the plan', async ({ page
   const slug = await newPlan(page, app.url, 'Clicked')
   const session = await record(page, app)
   await expect(page.getByRole('button', { name: 'Record in browser' })).toBeDisabled()
-  await expect(panel(page)).toContainText('Do your journey in the window that just opened.')
+  await expect(panel(page)).toContainText(
+    'Do your journey in the window that just opened: every click',
+  )
   await expect(panel(page)).toContainText('start a run first')
   await session.getByRole('link', { name: 'Shop' }).click()
   await expect(panel(page)).toContainText('Click the "Shop" link')
@@ -112,11 +114,11 @@ test('the recording panel speaks plain French and is accessible', async ({ page,
   await newPlan(page, app.url, 'Accessible')
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'Français' }).click()
-  await page.getByRole('button', { name: 'Créer en cliquant' }).click()
+  await page.getByRole('button', { name: 'Créer en naviguant' }).click()
   const p = panel(page)
-  await expect(p.getByRole('button', { name: 'Terminer' })).toBeVisible(LAUNCH)
+  await expect(p.getByRole('button', { name: 'Terminer le parcours' })).toBeVisible(LAUNCH)
   await expect(p).toContainText(
-    'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
+    'Faites votre parcours dans la fenêtre qui vient de s’ouvrir\u00a0: chaque clic et chaque saisie devient une étape.',
   )
   const session = app.recordingPage()
   // a heading, not a link: a link's first click navigates and the second could land before the recorder re-attaches
@@ -127,7 +129,7 @@ test('the recording panel speaks plain French and is accessible', async ({ page,
   await checkA11y(page)
   const text = await p.innerText()
   expect(text).not.toMatch(/enregistr|s[ée]lecteur|selector|locator|codegen/i)
-  await p.getByRole('button', { name: 'Terminer' }).click()
+  await p.getByRole('button', { name: 'Terminer le parcours' }).click()
   await expect(p).toContainText('étape')
   expect(await p.innerText()).not.toMatch(/enregistr|s[ée]lecteur|selector|locator|codegen/i)
   await checkA11y(page)

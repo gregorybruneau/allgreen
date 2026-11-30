@@ -19,6 +19,7 @@ export default {
     app: 'Application',
     browsers: 'Navigateurs',
   },
+  devices: { desktop: 'Ordinateur' },
   settings: { language: 'Langue', theme: 'Thème' },
   common: {
     save: 'Enregistrer',
@@ -53,8 +54,8 @@ export default {
     keychainEntryUnreadable:
       'Les secrets enregistrés pour ce projet sont illisibles. Saisissez-les de nouveau dans la page Secrets.',
     recordingInProgress:
-      'Une création en cliquant est déjà en cours, peut-être dans un autre onglet. Terminez-la, puis réessayez.',
-    noRecording: 'Cette création en cliquant est déjà terminée. Rechargez la page.',
+      'Un parcours est déjà en cours, peut-être dans un autre onglet. Terminez-le, puis réessayez.',
+    noRecording: 'Ce parcours est déjà terminé. Rechargez la page.',
     recorderFailedToStart:
       'Allgreen n’a pas pu ouvrir de fenêtre de navigateur sur votre site. Vérifiez l’adresse du site dans Réglages du projet, puis réessayez.',
     offSitePath:
@@ -63,13 +64,13 @@ export default {
     field: 'Ce réglage n’est pas valide\u00a0: {field}.',
   },
   recording: {
-    start: 'Créer en cliquant',
-    title: 'Création en cours',
+    start: 'Créer en naviguant',
+    title: 'Parcours en cours',
     intro:
-      'Faites votre parcours dans la fenêtre qui vient de s’ouvrir. Les vérifications s’ajoutent ensuite ici.',
+      'Faites votre parcours dans la fenêtre qui vient de s’ouvrir\u00a0: chaque clic et chaque saisie devient une étape. Les vérifications, vous les ajouterez ensuite.',
     signedIn: 'Connecté avec la session de l’exécution du {date}.',
     noSession: 'Pas de session\u00a0: lancez d’abord une exécution pour démarrer connecté.',
-    steps: 'Étapes créées',
+    steps: 'Étapes du parcours',
     none: 'Rien pour l’instant.',
     skipped: 'Non ajoutées',
     element: '«\u00a0{name}\u00a0»',
@@ -81,9 +82,9 @@ export default {
       otherSite: 'Page d’un autre site\u00a0: un plan reste sur le site du projet.',
       unsupported: 'Action non prise en charge\u00a0: ajoutez cette étape à la main.',
     },
-    finish: 'Terminer',
-    finished: 'Création terminée',
-    started: 'Création commencée dans une nouvelle fenêtre.',
+    finish: 'Terminer le parcours',
+    finished: 'Parcours terminé',
+    started: 'Parcours commencé dans une nouvelle fenêtre.',
     added: 'Étape ajoutée\u00a0: {phrase}',
     done: 'Aucune étape ajoutée. | {n} étape ajoutée. | {n} étapes ajoutées.',
     review:
@@ -91,7 +92,7 @@ export default {
     newSecrets:
       'Ce que vous avez tapé dans des champs de mot de passe est rangé en secrets\u00a0: {names}.',
     close: 'Fermer',
-    otherPlan: 'Une création en cliquant attend dans le plan «\u00a0{name}\u00a0».',
+    otherPlan: 'Un parcours attend dans le plan «\u00a0{name}\u00a0».',
     openPlan: 'Ouvrir «\u00a0{name}\u00a0»',
   },
   conflict: {
@@ -522,7 +523,7 @@ export default {
       notListed: '{path} n’est plus dans Mes projets. Rechargez la page.',
       alreadyListed: '{path} est déjà dans Mes projets.',
       hasOwnData:
-        '{path} a déjà ses propres runs ou secrets dans Allgreen. Retirez-le d’abord de Mes projets, ou choisissez un autre dossier.',
+        '{path} a déjà ses propres exécutions ou secrets dans Allgreen. Retirez-le d’abord de Mes projets, ou choisissez un autre dossier.',
     },
     intro:
       'Chaque projet est un dossier de plans sur cet ordinateur. Un seul est ouvert à la fois.',
@@ -547,27 +548,27 @@ export default {
     cancel: 'Annuler',
     plans: '{n} plans',
     onePlan: '1 plan',
-    green: 'Dernier run\u00a0: tout vert',
-    red: 'Dernier run\u00a0: pas tout vert',
+    green: 'Dernière exécution\u00a0: tout vert',
+    red: 'Dernière exécution\u00a0: pas tout vert',
     missing: 'Dossier introuvable',
     find: 'Retrouver…',
     remove: 'Retirer',
     removeTitle: 'Retirer «\u00a0{name}\u00a0»\u00a0?',
     removeText: 'Il quitte Mes projets\u00a0; son dossier et ses plans restent où ils sont.',
-    deleteData: 'Effacer aussi ses runs, sessions de connexion et secrets',
+    deleteData: 'Effacer aussi ses exécutions, sessions de connexion et secrets',
     confirmRemove: 'Retirer',
     removed: 'Projet retiré',
     gone: 'Ce projet n’est plus ouvert, peut-être parce qu’un autre a été ouvert entre-temps. Choisissez-le à nouveau ci-dessous.',
     synced:
-      'Ce dossier est synchronisé par {service}. Vos plans y sont en sécurité\u00a0; Allgreen garde les runs et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
+      'Ce dossier est synchronisé par {service}. Vos plans y sont en sécurité\u00a0; Allgreen garde les exécutions et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
     maybeSynced:
-      'Ce dossier est peut-être synchronisé par iCloud. Vos plans y sont en sécurité\u00a0; Allgreen garde les runs et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
+      'Ce dossier est peut-être synchronisé par iCloud. Vos plans y sont en sécurité\u00a0; Allgreen garde les exécutions et les secrets sur cet ordinateur uniquement. Si deux ordinateurs modifient le même plan, des copies de conflit peuvent apparaître.',
   },
   leave: {
-    title: 'Un run est en cours',
-    text: 'Arrêtez-le pour aller à Mes projets, ou attendez ici qu’il se termine.',
-    stop: 'Arrêter le run',
+    title: 'Une exécution est en cours',
+    text: 'Arrêtez-la pour changer de projet, ou attendez ici qu’elle se termine.',
+    stop: 'Arrêter l’exécution',
     wait: 'Attendre',
-    stopping: 'Arrêt du run…',
+    stopping: 'Arrêt de l’exécution…',
   },
 } satisfies typeof en

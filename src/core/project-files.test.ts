@@ -28,6 +28,11 @@ const loadErrors = async () => {
 }
 
 describe('project files', () => {
+  it('names the first plan in the language the project was created in', async () => {
+    await initProject(dir, { name: 'Boutique', baseUrl: 'https://example.com', locale: 'fr' })
+    expect((await loadProject(dir)).plans[0]?.plan.name).toBe('La page d’accueil s’affiche')
+  })
+
   it('round-trips initProject then loadProject', async () => {
     await init()
     const loaded = await loadProject(dir)
