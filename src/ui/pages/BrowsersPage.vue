@@ -10,6 +10,9 @@ type Status = {
   state: 'missing' | 'installing' | 'ready' | 'failed'
   progress?: { name: string; percent: number }
   failure?: { cause: string; tail: string[] }
+  /** When ready: each package as Playwright names it, version included, and Playwright's version. */
+  installed?: string[]
+  playwright?: string
 }
 
 const { t } = useI18n()
@@ -68,6 +71,19 @@ onUnmounted(() => {
       icon="i-lucide-circle-check"
       :title="t('browsers.ready')"
     />
+    <ul
+      v-if="status.installed?.length"
+      class="mt-6 divide-y divide-default rounded-lg border border-default"
+      :aria-label="t('browsers.installed')"
+    >
+      <li v-for="name in status.installed" :key="name" class="flex items-center gap-3 p-3">
+        <UIcon name="i-lucide-circle-check" class="size-4 shrink-0 text-success" />
+        {{ name }}
+      </li>
+    </ul>
+    <p v-if="status.playwright" class="mt-4 text-sm text-muted">
+      {{ t('browsers.playwright', { version: status.playwright }) }}
+    </p>
   </template>
   <template v-else-if="status">
     <h1 class="text-2xl font-semibold tracking-tight">{{ t('browsers.title') }}</h1>

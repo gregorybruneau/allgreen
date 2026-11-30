@@ -4,7 +4,17 @@ const { BrowserInstallError } = (await import(
   new URL('../dist/core/browsers.js', import.meta.url).href
 )) as typeof import('../src/core/browsers.js')
 
+import { readFile } from 'node:fs/promises'
 import { checkA11y, expect, test } from './fixtures.js'
+
+const playwrightVersion = (
+  JSON.parse(
+    await readFile(
+      new URL('../node_modules/@playwright/test/package.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { version: string }
+).version
 
 const gate = () => {
   let open!: () => void
@@ -20,7 +30,7 @@ function fake(steps: (() => Promise<void>)[]): { tools: BrowserTools; done: () =
   return {
     done: hold.open,
     tools: {
-      status: async () => [{ name: 'chromium', dir: '', installed }],
+      status: async () => [{ name: 'Chromium 140', dir: '', installed }],
       install: async ({ onProgress }) => {
         onProgress({ name: 'Chromium 140', percent: 40 })
         await attempts.shift()?.()
@@ -56,6 +66,9 @@ test.describe('first launch', () => {
     await expect(
       page.getByText('Chromium, Firefox and WebKit are installed on this computer.'),
     ).toBeVisible()
+    // each browser with its version, as Playwright names it, and Playwright's own version
+    await expect(page.getByRole('list', { name: 'Installed browsers' })).toHaveText('Chromium 140')
+    await expect(page.getByText(`Playwright ${playwrightVersion}`)).toBeVisible()
     await page.waitForTimeout(1000)
     await expect(heading(page)).toHaveText('Browsers')
     await checkA11y(page)

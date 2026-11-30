@@ -443,6 +443,8 @@ export default {
     readyTitle: 'Navigateurs',
     ready:
       'Chromium, Firefox et WebKit sont installés sur cet ordinateur. Vos plans s’exécutent dedans.',
+    installed: 'Navigateurs installés',
+    playwright: 'Exécutés avec Playwright {version}',
     retry: 'Réessayer',
     details: 'Détails techniques',
     cause: {

@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
@@ -38,6 +39,14 @@ export class RunAbortedError extends Error {
 export function playwrightPaths(): { importFrom: string; cli: string } {
   const entry = fileURLToPath(import.meta.resolve('@playwright/test'))
   return { importFrom: pathToFileURL(entry).href, cli: join(dirname(entry), 'cli.js') }
+}
+
+/** The version of Playwright Allgreen runs plans with, from its package.json beside its entry point. */
+export function playwrightVersion(): string {
+  const entry = fileURLToPath(import.meta.resolve('@playwright/test'))
+  return (
+    JSON.parse(readFileSync(join(dirname(entry), 'package.json'), 'utf8')) as { version: string }
+  ).version
 }
 
 /**

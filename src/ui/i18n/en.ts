@@ -425,6 +425,8 @@ export default {
     intro: 'Allgreen downloads Chromium, Firefox and WebKit once (about 500 MB).',
     readyTitle: 'Browsers',
     ready: 'Chromium, Firefox and WebKit are installed on this computer. Your plans run in them.',
+    installed: 'Installed browsers',
+    playwright: 'Run with Playwright {version}',
     retry: 'Try again',
     details: 'Technical details',
     cause: {

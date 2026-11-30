@@ -19,7 +19,7 @@ import {
 } from '../core/project-write.js'
 import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
-import { playwrightPaths, RUN_ID } from '../core/run.js'
+import { playwrightPaths, playwrightVersion, RUN_ID } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import type { SecretName } from '../core/schema.js'
@@ -426,8 +426,12 @@ const appRoutes: Route<State & { app: App }>[] = [
       const { running, progress, failure } = app.install
       if (running) return { body: { state: 'installing', missing: [], progress } }
       if (failure) return { body: { state: 'failed', missing: [], failure } }
-      const missing = (await app.browsers.status()).filter((p) => !p.installed).map((p) => p.name)
-      return { body: { state: missing.length ? 'missing' : 'ready', missing } }
+      const packages = await app.browsers.status()
+      const missing = packages.filter((p) => !p.installed).map((p) => p.name)
+      if (missing.length) return { body: { state: 'missing', missing } }
+      // Playwright names each package with its version ("Firefox 159.0")
+      const installed = packages.map((p) => p.name)
+      return { body: { state: 'ready', missing, installed, playwright: playwrightVersion() } }
     },
   ],
   [
