@@ -170,3 +170,40 @@ describe('compilePlan', () => {
     expect(source).toContain('new RegExp("T \\\\(1\\\\)")')
   })
 })
+
+describe('existing plans', () => {
+  it('compile the same as before (the demo plans, every step kind)', async () => {
+    const { readdir, readFile } = await import('node:fs/promises')
+    const dir = new URL('../../demo/allgreen/plans/', import.meta.url)
+    const files = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort()
+    const all: Plan['steps'] = [
+      { action: 'goto', path: '/a?b#c' },
+      { action: 'click', target: { by: 'role', role: 'button', name: 'Go', nth: 2, exact: true } },
+      { action: 'fill', target: { by: 'label', text: 'Email' }, value: '{{EMAIL}}' },
+      { action: 'select', target: { by: 'label', text: 'Size' }, option: 'M' },
+      { action: 'check', target: { by: 'label', text: 'Terms' }, checked: false },
+      { action: 'press', key: 'Enter' },
+      { action: 'press', key: 'Tab', target: { by: 'placeholder', text: 'Search' } },
+      { action: 'wait', ms: 500 },
+      {
+        action: 'expectVisible',
+        target: { by: 'text', text: 'Hi', within: { by: 'role', role: 'dialog' } },
+      },
+      { action: 'expectHidden', target: { by: 'text', text: 'Bye' } },
+      { action: 'expectUrl', path: '/thanks' },
+      { action: 'expectTitle', text: 'Shop' },
+      { action: 'expectValue', target: { by: 'label', text: 'Zip' }, value: '75001' },
+      { action: 'expectValue', target: { by: 'label', text: 'Pwd' }, value: '{{PASSWORD}}' },
+      { action: 'screenshot', name: 'End' },
+    ]
+    const compiled = [
+      ...(await Promise.all(
+        files.map(async (f) =>
+          compile(JSON.parse(await readFile(new URL(f, dir), 'utf8')) as Plan),
+        ),
+      )),
+      compile(plan(all)),
+    ].join('\n// ----\n')
+    await expect(compiled).toMatchFileSnapshot('./__snapshots__/existing-plans.spec.txt')
+  })
+})

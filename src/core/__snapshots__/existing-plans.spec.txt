@@ -1,0 +1,107 @@
+import { test, expect } from "@playwright/test"
+
+test("Add a product to the cart", async ({ page }) => {
+  await test.step("[0] Go to /", async () => {
+    await page.goto("/")
+  }, { box: true })
+  await test.step("[1] Click the \"Shop\" link", async () => {
+    await page.getByRole("link", { name: "Shop" }).click()
+  }, { box: true })
+  await test.step("[2] Click the \"Add to cart\" button in the \"Product B\" region", async () => {
+    await page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" }).click()
+  }, { box: true })
+  await test.step("[3] Verify that \"1 item\" is visible", async () => {
+    await expect(page.getByText("1 item", { exact: true })).toBeVisible()
+  }, { box: true })
+})
+
+// ----
+import { test, expect } from "@playwright/test"
+
+test("Place an order", async ({ page }) => {
+  await test.step("[0] Go to /checkout.html", async () => {
+    await page.goto("/checkout.html")
+  }, { box: true })
+  await test.step("[1] Fill \"Email\" with \"buyer@example.com\"", async () => {
+    await page.getByLabel("Email").fill("buyer@example.com")
+  }, { box: true })
+  await test.step("[2] Click the \"Order\" button", async () => {
+    await page.getByRole("button", { name: "Order" }).click()
+  }, { box: true })
+  await test.step("[3] Verify that the \"Thanks\" heading is visible", async () => {
+    await expect(page.getByRole("heading", { name: "Thanks" })).toBeVisible()
+  }, { box: true })
+})
+
+// ----
+import { test, expect } from "@playwright/test"
+
+test("Sign in", async ({ page }) => {
+  await test.step("[0] Go to /login.html", async () => {
+    await page.goto("/login.html")
+  }, { box: true })
+  await test.step("[1] Fill \"Password\" with ••••", async () => {
+    await page.getByLabel("Password").fill(process.env.ALLGREEN_PASSWORD ?? "")
+  }, { box: true })
+  await test.step("[2] Click the \"Sign in\" button", async () => {
+    await page.getByRole("button", { name: "Sign in" }).click()
+  }, { box: true })
+  await test.step("[3] Verify that the address contains /shop.html", async () => {
+    await expect(page).toHaveURL(new RegExp("\\/shop\\.html"))
+  }, { box: true })
+})
+
+// ----
+import { test, expect } from "@playwright/test"
+import { rm } from "node:fs/promises"
+
+test("P", async ({ page }) => {
+  await test.step("[0] Go to /a?b#c", async () => {
+    await page.goto("/a?b#c")
+  }, { box: true })
+  await test.step("[1] Click the 2nd \"Go\" button", async () => {
+    await page.getByRole("button", { name: "Go", exact: true }).nth(1).click()
+  }, { box: true })
+  await test.step("[2] Fill \"Email\" with ••••", async () => {
+    await page.getByLabel("Email").fill(process.env.ALLGREEN_EMAIL ?? "")
+  }, { box: true })
+  await test.step("[3] Select \"M\" in \"Size\"", async () => {
+    await page.getByLabel("Size").selectOption("M")
+  }, { box: true })
+  await test.step("[4] Uncheck \"Terms\"", async () => {
+    await page.getByLabel("Terms").setChecked(false)
+  }, { box: true })
+  await test.step("[5] Press \"Enter\"", async () => {
+    await page.keyboard.press("Enter")
+  }, { box: true })
+  await test.step("[6] Press \"Tab\" in the field with placeholder \"Search\"", async () => {
+    await page.getByPlaceholder("Search").press("Tab")
+  }, { box: true })
+  await test.step("[7] Wait 500 ms", async () => {
+    await page.waitForTimeout(500)
+  }, { box: true })
+  await test.step("[8] Verify that \"Hi\" in the dialog is visible", async () => {
+    await expect(page.getByRole("dialog").getByText("Hi")).toBeVisible()
+  }, { box: true })
+  await test.step("[9] Verify that \"Bye\" is not visible", async () => {
+    await expect(page.getByText("Bye")).toBeHidden()
+  }, { box: true })
+  await test.step("[10] Verify that the address contains /thanks", async () => {
+    await expect(page).toHaveURL(new RegExp("\\/thanks"))
+  }, { box: true })
+  await test.step("[11] Verify that the title contains \"Shop\"", async () => {
+    await expect(page).toHaveTitle(new RegExp("Shop"))
+  }, { box: true })
+  await test.step("[12] Verify that \"Zip\" has the value \"75001\"", async () => {
+    await expect(page.getByLabel("Zip")).toHaveValue("75001")
+  }, { box: true })
+  await test.step("[13] Verify that \"Pwd\" has the value ••••", async () => {
+    await expect.poll(async () => (await page.getByLabel("Pwd").inputValue()) === (process.env.ALLGREEN_PASSWORD ?? ""), { message: "value matches secret PASSWORD" }).toBe(true)
+  }, { box: true })
+  await test.step("[14] Take a screenshot \"End\"", async () => {
+    const path = test.info().outputPath("capture-14.png")
+    await page.screenshot({ path })
+    await test.info().attach("allgreen-capture:14", { path, contentType: "image/png" })
+    await rm(path) // the report keeps Playwright's copy
+  }, { box: true })
+})
