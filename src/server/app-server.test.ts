@@ -93,3 +93,57 @@ test('a file sent to the open project is kept in it, by a safe name', async () =
   expect((await send('../cv.pdf', 'x')).status).toBe(400)
   expect((await send('big.bin', new Blob([new Uint8Array(50 * 1024 * 1024 + 1)]))).status).toBe(413)
 })
+
+test('a new look is accepted through the run, one or all', async () => {
+  const { api, dataDir } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const run = '2026-11-27T10-00-00-000Z'
+  await mkdir(join(store.runsDir, run, 'artifacts', 'c'), { recursive: true })
+  await writeFile(join(store.runsDir, run, 'artifacts', 'c', 'Box-actual.png'), 'new')
+  const look = (browser: string) => ({
+    plan: 'add-to-cart',
+    browser,
+    device: 'Desktop',
+    status: 'failed',
+    durationMs: 1,
+    failure: {
+      stepIndex: 1,
+      code: 'lookChanged',
+      params: {},
+      raw: '',
+      look: { name: 'Box', actual: 'artifacts/c/Box-actual.png' },
+    },
+  })
+  await writeFile(
+    join(store.runsDir, run, 'result.json'),
+    JSON.stringify({
+      version: 1,
+      id: run,
+      startedAt: '2026-11-27T10:00:00.000Z',
+      finishedAt: '2026-11-27T10:00:05.000Z',
+      projectName: 'Demo shop',
+      cells: [look('chromium'), look('firefox')],
+      summary: { passed: 0, failed: 2, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+    }),
+  )
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const one = await api(
+    'POST',
+    `/api/runs/${run}/accept`,
+    { plan: 'add-to-cart', browser: 'chromium', device: 'Desktop', name: 'Box' },
+    header,
+  )
+  expect(one.status).toBe(204)
+  const bad = await api(
+    'POST',
+    `/api/runs/${run}/accept`,
+    { plan: 'add-to-cart', browser: 'chromium', device: 'Desktop', name: 'Nope' },
+    header,
+  )
+  expect(bad.body.error).toBe('notFound')
+  const all = await api('POST', `/api/runs/${run}/accept-all`, {}, header)
+  // the one accepted already is newer than the run now: left as it is
+  expect(all.body).toEqual({ accepted: 1 })
+})

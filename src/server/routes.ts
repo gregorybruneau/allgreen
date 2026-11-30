@@ -20,12 +20,18 @@ import {
   setSecret,
 } from '../core/project-write.js'
 import { addProjectFile, listProjectFiles } from '../core/files.js'
+import { acceptAllLooks, acceptLook } from '../core/looks.js'
 import { initProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
 import { playwrightPaths, playwrightVersion, RUN_ID } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
-import { FileNameSchema, type SecretName } from '../core/schema.js'
+import {
+  BrowserNameSchema,
+  FileNameSchema,
+  type BrowserName,
+  type SecretName,
+} from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import type { Locale } from '../core/phrases.js'
@@ -412,6 +418,32 @@ const routes: Route<Ctx>[] = [
       if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
       reveal(join(store.runsDir, id ?? '', file))
       return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/accept$/,
+    async ({ store }, [id], body) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const b = await body()
+      const browser = str(b, 'browser')
+      if (!BrowserNameSchema.safeParse(browser).success)
+        throw new HttpError(400, 'badRequest', '"browser" must be a browser')
+      await acceptLook(
+        store,
+        id ?? '',
+        { plan: str(b, 'plan'), browser: browser as BrowserName, device: str(b, 'device') },
+        str(b, 'name'),
+      )
+      return { status: 204 }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/accept-all$/,
+    async ({ store }, [id]) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      return { body: { accepted: await acceptAllLooks(store, id ?? '') } }
     },
   ],
   [

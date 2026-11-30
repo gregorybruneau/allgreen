@@ -78,6 +78,10 @@ export function runFiles(result: RunResult): string[] {
       c.failure?.trace,
       c.failure?.video,
       ...(c.captures ?? []).map((x) => x.path),
+      c.failure?.look?.expected,
+      c.failure?.look?.actual,
+      c.failure?.look?.diff,
+      c.failure?.look?.previous,
     ].filter((f) => f !== undefined),
   )
 }

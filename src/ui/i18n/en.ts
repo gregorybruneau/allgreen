@@ -33,6 +33,8 @@ export default {
     tooLarge: 'This is too large to save (over 1 MB).',
     request: 'Allgreen could not understand this request. Reload the page and try again.',
     runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
+    referenceNewer:
+      'A newer reference exists since this run: run the plan again to compare with it.',
     missingFiles:
       'Files to upload are missing from the project: {names}. Choose them again in the steps that upload them.',
     missingSecrets: 'Some secrets have no value yet: {names}. Give them one on the Secrets page.',
