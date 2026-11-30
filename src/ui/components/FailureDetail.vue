@@ -62,7 +62,7 @@ const traceName = computed(() => `${baseName.value}.zip`)
           <UButton
             v-if="step"
             icon="i-lucide-pencil"
-            :to="`/plans/${encodeURIComponent(cell.plan)}?step=${step.n}`"
+            :to="`/plans/${encodeURIComponent(cell.plan)}?step=${step.n}&phrase=${encodeURIComponent(step.phrase)}`"
             >{{ t('detail.editStep', { n: step.n }) }}</UButton
           >
           <UButton

@@ -263,6 +263,8 @@ export default {
     title: 'Titre de la page',
     shotName: 'Nom de la capture',
     shotNameHelp: 'Pour la retrouver dans le rapport, par exemple Panier rempli',
+    stepGone:
+      'Ce plan a changé depuis l’exécution\u00a0: l’étape «\u00a0{phrase}\u00a0» n’y est plus.',
     leaveTitle: 'Quitter sans enregistrer\u00a0?',
     leaveText: 'Vos modifications de ce plan seront perdues.',
     stay: 'Rester',

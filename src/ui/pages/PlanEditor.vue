@@ -3,6 +3,7 @@ import { useToast } from '@nuxt/ui/composables'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { stepPhrase } from '../../core/phrases.js'
 import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
@@ -85,8 +86,8 @@ async function load() {
     version.value = r.version
     saved.value = JSON.stringify(plan.value)
     loaded.value = true
-    // ?step=N (from a failure in a report): that step opens, ready to fix
-    const asked = stepAsked === props.slug ? rows.value[Number(route.query.step) - 1] : undefined
+    // ?step=N&phrase=… (from a failure in a report): that step opens, ready to fix
+    const asked = stepAsked === props.slug ? askedStep() : undefined
     stepAsked = undefined // a reload (after a conflict) leaves the keyboard where it goes
     if (asked) {
       openId.value = asked.id
@@ -99,6 +100,21 @@ async function load() {
         ? ((e.details.issues ?? []) as Issue[]).map((i) => planIssueText(i, i18n))
         : [errorText(e, i18n)]
   }
+}
+/**
+ * The step a report's link names: number N, unless the plan changed since the run, then the step with the phrase it
+ * ran as (in either language); none when the plan no longer has it, which `stepGone` says.
+ */
+const stepGone = ref('')
+function askedStep() {
+  const at = rows.value[Number(route.query.step) - 1]
+  const phrase = route.query.phrase
+  if (typeof phrase !== 'string') return at
+  const ranAs = (r: { step: Step }) =>
+    (['en', 'fr'] as const).some((l) => stepPhrase(r.step, l) === phrase)
+  const found = at && ranAs(at) ? at : rows.value.find(ranAs)
+  if (!found) stepGone.value = phrase
+  return found
 }
 watch(() => props.slug, load, { immediate: true })
 // changed elsewhere (the assistant): shown at once when nothing here is unsaved; otherwise saving tells (conflict)
@@ -251,6 +267,15 @@ const { asking, answer } = useLeaveGuard(dirty)
     </template>
   </UAlert>
   <p v-else-if="!loaded" class="mt-6 text-muted">{{ t('common.loading') }}</p>
+  <UAlert
+    v-if="stepGone"
+    class="mt-6"
+    color="warning"
+    variant="subtle"
+    icon="i-lucide-search-x"
+    :description="t('plan.stepGone', { phrase: stepGone })"
+    role="status"
+  />
   <form v-else class="mt-8 grid gap-8" novalidate @submit.prevent="save">
     <ReloadBanner v-if="conflict" data-conflict @reload="reload" />
     <UFormField :label="t('plan.name')" :error="nameError && t('plan.invalid.name')" required>

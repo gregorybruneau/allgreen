@@ -385,6 +385,27 @@ test('a link to a step opens the plan with that step ready to edit', async ({ pa
   await expect(step(page, 2).getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
 })
 
+test('a link to a step that moved since the run opens the step it named', async ({ page, app }) => {
+  await page.goto(app.url)
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  // the run failed at step 3, "Click the "Shop" link", which is step 2 now (a step was removed before it since)
+  const phrase = encodeURIComponent('Cliquer sur le lien «\u00a0Shop\u00a0»')
+  await page.goto(new URL(`/plans/add-to-cart?step=3&phrase=${phrase}`, page.url()).href)
+  await expect(step(page, 2).getByRole('button', { name: 'Close step 2' })).toBeFocused()
+  await expect(step(page, 3).getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
+})
+
+test('a link to a step the plan no longer has says so', async ({ page, app }) => {
+  await page.goto(app.url)
+  await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
+  const phrase = encodeURIComponent('Click the "Gone" button')
+  await page.goto(new URL(`/plans/add-to-cart?step=3&phrase=${phrase}`, page.url()).href)
+  await expect(page.getByRole('status')).toContainText(
+    'This plan changed since the run: the step “Click the "Gone" button” is no longer in it.',
+  )
+  await expect(page.getByRole('combobox', { name: 'What to do' })).toHaveCount(0)
+})
+
 test('each plan says how its last run went, and runs on its own', async ({ page, app }) => {
   await page.route('**/api/runs', (route) =>
     route.request().method() === 'GET'

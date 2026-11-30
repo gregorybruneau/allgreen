@@ -248,6 +248,7 @@ export default {
     title: 'Page title',
     shotName: 'Screenshot name',
     shotNameHelp: 'To find it in the report, for example Full cart',
+    stepGone: 'This plan changed since the run: the step “{phrase}” is no longer in it.',
     leaveTitle: 'Leave without saving?',
     leaveText: 'Your changes to this plan will be lost.',
     stay: 'Stay',

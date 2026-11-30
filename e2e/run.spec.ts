@@ -128,7 +128,7 @@ test.describe('with the demo secrets', () => {
     // from the failure to the fix: the step to edit, or the plan to run again
     await expect(detail.getByRole('link', { name: 'Modifier l’étape 4' })).toHaveAttribute(
       'href',
-      '/plans/add-to-cart?step=4',
+      `/plans/add-to-cart?step=4&phrase=${encodeURIComponent('Cliquer sur le bouton «\u00a0Add to cart\u00a0»')}`,
     )
     await expect(page.getByRole('button', { name: 'Relancer les plans en échec' })).toBeVisible()
     const report = page.url()
