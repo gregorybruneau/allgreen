@@ -19,16 +19,16 @@ the rows.
 | Navigation                   | 2      | 0     | 3      | 1      | 40 %     |
 | Actions                      | 14     | 1     | 3      | 4      | 81 %     |
 | Finding elements             | 7      | 1     | 5      | 0      | 58 %     |
-| Checks                       | 16     | 1     | 8      | 5      | 66 %     |
+| Checks                       | 18     | 1     | 6      | 5      | 74 %     |
 | Pages, tabs, frames, dialogs | 0      | 0     | 7      | 1      | 0 %      |
 | Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
 | Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
 | Running                      | 1      | 2     | 5      | 2      | 25 %     |
-| Reports and debugging        | 5      | 0     | 3      | 1      | 63 %     |
+| Reports and debugging        | 7      | 0     | 1      | 1      | 88 %     |
 | Writing tests                | 2      | 1     | 2      | 1      | 50 %     |
-| **Total**                    | **52** | **8** | **61** | **19** | **46 %** |
+| **Total**                    | **56** | **8** | **57** | **19** | **50 %** |
 
 <!-- coverage-summary:end -->
 
@@ -90,38 +90,38 @@ the rows.
 
 ## Checks
 
-| Capability                                  | Playwright                                              | Status | In Allgreen / notes                                    |
-| ------------------------------------------- | ------------------------------------------------------- | ------ | ------------------------------------------------------ |
-| Is visible                                  | `toBeVisible`                                           | ✅     |                                                        |
-| Is hidden or gone                           | `toBeHidden`                                            | ✅     |                                                        |
-| A field's value                             | `toHaveValue`                                           | ✅     | A secret allowed                                       |
-| Page address                                | `toHaveURL`                                             | ✅     | Contains, or exactly                                   |
-| Page title                                  | `toHaveTitle`                                           | ✅     | Contains, or exactly                                   |
-| An element's text                           | `toHaveText`, `toContainText`                           | ✅     | “Check an element”: contains a text, or exactly        |
-| How many there are                          | `toHaveCount`                                           | ✅     |                                                        |
-| Enabled, disabled                           | `toBeEnabled`, `toBeDisabled`                           | ✅     |                                                        |
-| Checked                                     | `toBeChecked`                                           | ✅     |                                                        |
-| Editable                                    | `toBeEditable`                                          | ✅     |                                                        |
-| Empty                                       | `toBeEmpty`                                             | ✅     |                                                        |
-| Has the keyboard focus                      | `toBeFocused`                                           | ✅     |                                                        |
-| On screen without scrolling                 | `toBeInViewport`                                        | ✅     |                                                        |
-| Present in the page, even hidden            | `toBeAttached`                                          | ✅     |                                                        |
-| An attribute (a link's address…)            | `toHaveAttribute`                                       | ✅     |                                                        |
-| Several values of a list                    | `toHaveValues`                                          | ✅     | “Check a field”, several values                        |
-| Accessible name, description, error message | `toHaveAccessibleName`, `…Description`, `…ErrorMessage` | ❌     |                                                        |
-| Kind of element                             | `toHaveRole`                                            | ❌     |                                                        |
-| Looks the same as before (page)             | `expect(page).toHaveScreenshot`                         | ❌     | Visual comparison                                      |
-| Looks the same as before (element)          | `expect(locator).toHaveScreenshot`                      | ❌     |                                                        |
-| Structure the same as before                | `toMatchAriaSnapshot`                                   | ❌     |                                                        |
-| The opposite of a check                     | `expect(…).not`                                         | 🟡     | Every check of an element; not yet the page or a field |
-| Keep going after a failed check             | `expect.soft`                                           | ❌     |                                                        |
-| Wait until a check passes                   | `expect.poll`, `toPass`                                 | ❌     |                                                        |
-| A response is OK                            | `toBeOK`                                                | ❌     |                                                        |
-| CSS class, CSS property                     | `toHaveClass`, `toContainClass`, `toHaveCSS`            | ➖     | How a page is built, not what it shows                 |
-| Id                                          | `toHaveId`                                              | ➖     | Same                                                   |
-| JavaScript property                         | `toHaveJSProperty`                                      | ➖     | Plumbing                                               |
-| Values in code                              | `toBe`, `toEqual`, `toMatch`…                           | ➖     | Code, not a page                                       |
-| Custom matchers                             | `expect.extend`                                         | ➖     | Code                                                   |
+| Capability                                  | Playwright                                              | Status | In Allgreen / notes                                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Is visible                                  | `toBeVisible`                                           | ✅     |                                                                                                                                          |
+| Is hidden or gone                           | `toBeHidden`                                            | ✅     |                                                                                                                                          |
+| A field's value                             | `toHaveValue`                                           | ✅     | A secret allowed                                                                                                                         |
+| Page address                                | `toHaveURL`                                             | ✅     | Contains, or exactly                                                                                                                     |
+| Page title                                  | `toHaveTitle`                                           | ✅     | Contains, or exactly                                                                                                                     |
+| An element's text                           | `toHaveText`, `toContainText`                           | ✅     | “Check an element”: contains a text, or exactly                                                                                          |
+| How many there are                          | `toHaveCount`                                           | ✅     |                                                                                                                                          |
+| Enabled, disabled                           | `toBeEnabled`, `toBeDisabled`                           | ✅     |                                                                                                                                          |
+| Checked                                     | `toBeChecked`                                           | ✅     |                                                                                                                                          |
+| Editable                                    | `toBeEditable`                                          | ✅     |                                                                                                                                          |
+| Empty                                       | `toBeEmpty`                                             | ✅     |                                                                                                                                          |
+| Has the keyboard focus                      | `toBeFocused`                                           | ✅     |                                                                                                                                          |
+| On screen without scrolling                 | `toBeInViewport`                                        | ✅     |                                                                                                                                          |
+| Present in the page, even hidden            | `toBeAttached`                                          | ✅     |                                                                                                                                          |
+| An attribute (a link's address…)            | `toHaveAttribute`                                       | ✅     |                                                                                                                                          |
+| Several values of a list                    | `toHaveValues`                                          | ✅     | “Check a field”, several values                                                                                                          |
+| Accessible name, description, error message | `toHaveAccessibleName`, `…Description`, `…ErrorMessage` | ❌     |                                                                                                                                          |
+| Kind of element                             | `toHaveRole`                                            | ❌     |                                                                                                                                          |
+| Looks the same as before (page)             | `expect(page).toHaveScreenshot`                         | ✅     | “Check the page”: looks the same, the whole page or what is on screen, areas to ignore, how strict; references in `allgreen/references/` |
+| Looks the same as before (element)          | `expect(locator).toHaveScreenshot`                      | ✅     | “Check an element”: looks the same                                                                                                       |
+| Structure the same as before                | `toMatchAriaSnapshot`                                   | ❌     |                                                                                                                                          |
+| The opposite of a check                     | `expect(…).not`                                         | 🟡     | Every check of an element; not yet the page or a field                                                                                   |
+| Keep going after a failed check             | `expect.soft`                                           | ❌     |                                                                                                                                          |
+| Wait until a check passes                   | `expect.poll`, `toPass`                                 | ❌     |                                                                                                                                          |
+| A response is OK                            | `toBeOK`                                                | ❌     |                                                                                                                                          |
+| CSS class, CSS property                     | `toHaveClass`, `toContainClass`, `toHaveCSS`            | ➖     | How a page is built, not what it shows                                                                                                   |
+| Id                                          | `toHaveId`                                              | ➖     | Same                                                                                                                                     |
+| JavaScript property                         | `toHaveJSProperty`                                      | ➖     | Plumbing                                                                                                                                 |
+| Values in code                              | `toBe`, `toEqual`, `toMatch`…                           | ➖     | Code, not a page                                                                                                                         |
+| Custom matchers                             | `expect.extend`                                         | ➖     | Code                                                                                                                                     |
 
 ## Pages, tabs, frames, dialogs
 
@@ -216,8 +216,8 @@ the rows.
 | Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                             |
 | Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                         |
 | Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                           |
-| Whole-page screenshot                 | `screenshot({ fullPage })`                 | ❌     |                                             |
-| Screenshot of one element             | `locator.screenshot`                       | ❌     |                                             |
+| Whole-page screenshot                 | `screenshot({ fullPage })`                 | ✅     | “Take a screenshot”: the whole page         |
+| Screenshot of one element             | `locator.screenshot`                       | ✅     | “Take a screenshot”: one element            |
 | Reports for other tools (JUnit, HTML) | `reporter`                                 | ❌     |                                             |
 | Custom attachments and annotations    | `testInfo.attach`, annotations             | ➖     | Code                                        |
 
