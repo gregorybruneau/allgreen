@@ -20,3 +20,8 @@
   --ui-warning: var(--ui-color-warning-400);
   --ui-error: var(--ui-color-error-400);
 }
+
+/* room for the scrollbar always kept: a page that grows past the window does not shift sideways */
+html {
+  scrollbar-gutter: stable;
+}
