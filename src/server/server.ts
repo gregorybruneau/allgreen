@@ -44,8 +44,10 @@ export async function startServer(
           keyring: Keyring
           syncEnv?: SyncEnv
           browsers?: BrowserTools
-          /** How to run this Allgreen again (`allgreen mcp --app`), for the Connect to Claude page. */
+          /** How to run this Allgreen again (`allgreen mcp --app`), for the Connect an AI page. */
           launch?: { node: string; main: string }
+          /** How long the assistant waits for the window to show a page (tests shorten it). */
+          showWaitMs?: number
         }
       }
   ),
@@ -84,6 +86,7 @@ export async function startServer(
       syncEnv,
       browsers = { status: browserStatus, install: installBrowsers },
       launch,
+      showWaitMs,
     } = opts.app
     state = {
       app: {
@@ -103,6 +106,7 @@ export async function startServer(
         events,
         locale: 'en',
         ...(launch && { launch }),
+        ...(showWaitMs !== undefined && { showWaitMs }),
       },
     }
   } else {

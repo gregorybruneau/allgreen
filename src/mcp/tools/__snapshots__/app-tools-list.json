@@ -708,7 +708,7 @@
   },
   {
     "name": "show_in_app",
-    "description": "Shows the user a project in the app window: its plans, one plan, or one run report. The window switches unless the user has unsaved changes or a run to stop; they decide.",
+    "description": "Shows the user a project in the app window, brought to the front: its plans, one plan, or one run report. Answers once the window has: shown, or not (the user kept a page with unsaved changes or a run going).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

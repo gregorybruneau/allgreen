@@ -26,8 +26,8 @@ export type AppToolDeps = {
     dir: string,
     create?: { name: string; baseUrl: string; locale?: Locale },
   ): Promise<{ dir: string; name?: string }>
-  /** Asks the window to show `path` of `dir`'s project. */
-  show(dir: string, path: string): void
+  /** Asks the window to show `path` of `dir`'s project: whether it did, or that no window answered. */
+  show(dir: string, path: string): Promise<'shown' | 'declined' | 'noWindow'>
   /** Tells the window `dir`'s plans or runs changed. */
   changed(dir: string): void
   locale(): Locale
@@ -140,8 +140,8 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
   const showInApp = ctx.onProject({
     name: 'show_in_app',
     description:
-      'Shows the user a project in the app window: its plans, one plan, or one run report. The window switches ' +
-      'unless the user has unsaved changes or a run to stop; they decide.',
+      'Shows the user a project in the app window, brought to the front: its plans, one plan, or one run report. ' +
+      'Answers once the window has: shown, or not (the user kept a page with unsaved changes or a run going).',
     input: z.object({
       plan: z.string().optional().describe('A plan slug to open'),
       runId: runIdArg.optional(),
@@ -158,11 +158,18 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
           : runId !== undefined
             ? `/runs/${runId}`
             : '/'
-      deps.show(dir, path)
-      return jsonResult({
-        requested: true,
-        note: 'The window switches unless the user has unsaved changes or a run to stop; they decide.',
-      })
+      const shown = await deps.show(dir, path)
+      return jsonResult(
+        shown === 'shown'
+          ? { shown: true }
+          : {
+              shown: false,
+              reason:
+                shown === 'declined'
+                  ? 'The user kept their page (unsaved changes or a run going): tell them where to find it.'
+                  : 'The app window did not answer: ask the user to look at the Allgreen app.',
+            },
+      )
     },
   })
   return [

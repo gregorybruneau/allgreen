@@ -3,12 +3,12 @@
 import type { Ref } from 'vue'
 import type { Router } from 'vue-router'
 import { api } from './api.js'
-import { appState, projectChanged, projectsChanged, switchProject } from './app-mode.js'
+import { appState, projectChanged, projectsChanged, shownAt, switchProject } from './app-mode.js'
 import type { Translate } from './errors.js'
 import { reloadProject } from './project.js'
 
 type AppEvent =
-  | { type: 'show'; dir: string; path: string }
+  | { type: 'show'; id: number; dir: string; path: string }
   | { type: 'projects' }
   | { type: 'changed'; dir: string }
 
@@ -27,8 +27,15 @@ export function followApp(
       if (e.dir !== open) return
       projectChanged.value++
       await reloadProject().catch(() => undefined) // the page says why if it cannot read it
-    } else if (e.dir === open) await router.push(e.path)
-    else await switchProject(router, e.dir, e.path, i18n, toast)
+    } else {
+      // asked to show: in front, then the page (the leave guards may keep the user where they are)
+      await window.allgreenShell?.bringToFront?.().catch(() => undefined)
+      const shown =
+        e.dir === open
+          ? await router.push(e.path).then(shownAt, () => false)
+          : await switchProject(router, e.dir, e.path, i18n, toast)
+      await api('POST', '/api/app/events/shown', { id: e.id, shown }).catch(() => undefined)
+    }
   }
   void (async () => {
     let since: number | undefined

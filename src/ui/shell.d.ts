@@ -6,6 +6,8 @@ declare global {
     allgreenShell?: {
       /** The system's folder dialog: the chosen folder's absolute path, or undefined if cancelled. */
       pickFolder(): Promise<string | undefined>
+      /** Brings the app window to the front (restored if minimized); absent in older shells. */
+      bringToFront?(): Promise<void>
     }
   }
 }

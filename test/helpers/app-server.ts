@@ -44,11 +44,11 @@ export async function demo(site?: string): Promise<string> {
 }
 
 /** The desktop app's server on a fresh data folder, and a JSON client for its API. */
-export async function appServer() {
+export async function appServer(opts: { showWaitMs?: number } = {}) {
   const dataDir = await tmp('allgreen-data-')
   const server = await startServer({
     uiDir: dataDir,
-    app: { dataDir, keyring: fileKeyring(dataDir), browsers: INSTALLED },
+    app: { dataDir, keyring: fileKeyring(dataDir), browsers: INSTALLED, ...opts },
   })
   cleanup.push(() => server.close().catch(() => undefined)) // a test may have closed it
   const base = new URL(server.url).origin

@@ -160,6 +160,8 @@ export type State = {
     events: ReturnType<typeof appEvents>
     /** The window's language, as it last said: the assistant's runs use it. */
     locale: Locale
+    /** How long the assistant waits for the window to show a page (tests shorten it). */
+    showWaitMs?: number
     /** How to run this Allgreen again, for `allgreen mcp --app` (unknown in tests). */
     launch?: { node: string; main: string }
   }
@@ -398,6 +400,7 @@ const AddBody = z.object({
 })
 const RelocateBody = z.object({ from: absolute, to: absolute })
 const RemoveBody = z.object({ dir: absolute, deleteData: z.boolean() })
+const ShownBody = z.object({ id: z.number().int(), shown: z.boolean() })
 
 /** Refuses while the open project has a run going. */
 const idle = (project: Ctx | undefined) => {
@@ -434,8 +437,11 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
 
 const INSTALLING = 'The browsers are being installed'
 
-/** The assistant's tools that write to a project or show it: queued with the window's changes of the list. */
-const QUEUED_TOOLS = new Set(['save_plan', 'run_plans', 'stop_run', 'show_in_app'])
+/**
+ * The assistant's tools that write to a project: queued with the window's changes of the list. Not show_in_app: it
+ * waits for the window, whose switch of project goes through that queue.
+ */
+const QUEUED_TOOLS = new Set(['save_plan', 'run_plans', 'stop_run'])
 
 const appRoutes: Route<State & { app: App }>[] = [
   [
@@ -475,6 +481,15 @@ const appRoutes: Route<State & { app: App }>[] = [
     },
   ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  [
+    'POST',
+    /^\/api\/app\/events\/shown$/,
+    async ({ app }, _, body) => {
+      const { id, shown } = ShownBody.parse(await body())
+      app.events.answer(id, shown)
+      return { status: 204 }
+    },
+  ],
   [
     'GET',
     /^\/api\/app\/assistant$/,

@@ -294,6 +294,14 @@ async fn pick_folder(window: WebviewWindow) -> Result<Option<String>, String> {
         .map_err(|_| "the folder's path is not valid Unicode".to_string())
 }
 
+/// An assistant asked the app to show something: the window comes to the front, restored if minimized.
+#[tauri::command]
+fn bring_to_front(window: WebviewWindow) -> Result<(), String> {
+    window.unminimize().map_err(|e| e.to_string())?;
+    window.show().map_err(|e| e.to_string())?;
+    window.set_focus().map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn open_external(app: AppHandle, url: String) -> Result<(), String> {
     open_in_browser(&app, &url)
@@ -304,7 +312,10 @@ fn init_script() -> String {
     let script = r#"(() => {
   if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return
   const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args)
-  window.allgreenShell = { pickFolder: async () => (await invoke('pick_folder')) ?? undefined }
+  window.allgreenShell = {
+    pickFolder: async () => (await invoke('pick_folder')) ?? undefined,
+    bringToFront: () => invoke('bring_to_front'),
+  }
   const external = (href) => {
     try {
       const url = new URL(href, location.href)
@@ -396,7 +407,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Shell::default())
-        .invoke_handler(tauri::generate_handler![pick_folder, open_external])
+        .invoke_handler(tauri::generate_handler![pick_folder, open_external, bring_to_front])
         .setup(|app| {
             let handle = app.handle().clone();
             let opener = app.handle().clone();

@@ -7,8 +7,8 @@ import { appServer, demo, tmp } from '../../test/helpers/app-server.js'
 const PLAN = { version: 1, name: 'New', steps: [{ action: 'goto', path: '/' }] }
 
 /** The app with projects A (open in the window) and B, and a client for its tools. */
-async function twoProjects() {
-  const app = await appServer()
+async function twoProjects(opts: { showWaitMs?: number } = {}) {
+  const app = await appServer(opts)
   const a = await demo()
   const b = await demo()
   await app.api('POST', '/api/app/open', { dir: b })
@@ -109,19 +109,43 @@ test('add_project adds an existing project and refuses a plain folder', async ()
   })
 })
 
-test('show_in_app asks the window to show a plan or a run of a project', async () => {
-  const { b, call, events } = await twoProjects()
-  expect(await call('show_in_app', { project: b, plan: 'login' })).toMatchObject({
+test('show_in_app says the page is shown once the window has shown it', async () => {
+  const { b, api, call } = await twoProjects()
+  const asked = call('show_in_app', { project: b, plan: 'login' })
+  // the window: reads the event, shows the page, says so
+  let show: Record<string, unknown> | undefined
+  while (!show) {
+    const { events } = (await api('GET', '/api/app/events?since=0')).body
+    show = events.find((e: { type: string }) => e.type === 'show')
+  }
+  expect(show).toEqual({ type: 'show', id: expect.any(Number), dir: b, path: '/plans/login' })
+  await api('POST', '/api/app/events/shown', { id: show.id, shown: true })
+  expect(await asked).toMatchObject({ isError: false, body: { shown: true } })
+})
+
+test('show_in_app says when the user kept their page', async () => {
+  const { b, api, call } = await twoProjects()
+  const asked = call('show_in_app', { project: b })
+  let id: unknown
+  while (id === undefined)
+    id = (await api('GET', '/api/app/events?since=0')).body.events.find(
+      (e: { type: string }) => e.type === 'show',
+    )?.id
+  await api('POST', '/api/app/events/shown', { id, shown: false })
+  expect(await asked).toMatchObject({
     isError: false,
-    body: { requested: true },
+    body: { shown: false, reason: expect.stringContaining('unsaved changes') },
   })
-  await call('show_in_app', { project: b })
-  expect(await events()).toEqual(
-    expect.arrayContaining([
-      { type: 'show', dir: b, path: '/plans/login' },
-      { type: 'show', dir: b, path: '/' },
-    ]),
-  )
+})
+
+test('show_in_app says when no window answered', async () => {
+  const { b, call } = await twoProjects({ showWaitMs: 50 })
+  expect(
+    await call('show_in_app', { project: b, runId: '2026-11-27T10-00-00-000Z' }),
+  ).toMatchObject({
+    isError: false,
+    body: { shown: false, reason: expect.stringContaining('did not answer') },
+  })
   const both = await call('show_in_app', {
     project: b,
     plan: 'login',

@@ -62,7 +62,7 @@ export const byName = <T extends AppOpen>(list: T[], locale: string): T[] =>
   )
 
 /**
- * Opens `dir` and shows its page `to`, leaving through "My projects" so a run or unsaved changes are asked about
+ * Opens `dir` and shows its page `to` (true once it is on screen), leaving through "My projects" so a run or unsaved changes are asked about
  * first (a refusal changes nothing). A failure to leave is `toast`ed where the user still is; one to open is the
  * notice of "My projects", where it leaves them.
  */
@@ -72,17 +72,22 @@ export async function switchProject(
   to: string,
   i18n: Translate,
   toast: (text: string) => void,
-): Promise<void> {
+): Promise<boolean> {
   // stopping a run on the way out can fail: say so where the user still is
   const failure = await router.push('/projects').catch((e: unknown) => {
     toast(errorText(e, i18n))
     return e as Error
   })
-  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return false
   try {
     await openProject(dir)
-    await router.push(to)
+    return shownAt(await router.push(to))
   } catch (e) {
     notice.value = errorText(e, i18n)
+    return false
   }
 }
+
+/** Whether a navigation's outcome left the page asked for on screen (it may have been there already). */
+export const shownAt = (failure: unknown): boolean =>
+  !failure || isNavigationFailure(failure, NavigationFailureType.duplicated)

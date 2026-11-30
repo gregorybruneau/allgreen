@@ -40,7 +40,7 @@ async function twoShops(page: Page, desktop: Desktop) {
 
 test('show_in_app takes the window to a plan of another project', async ({ page, desktop }) => {
   const { b } = await twoShops(page, desktop)
-  await tool(desktop, 'show_in_app', { project: b, plan: 'login' })
+  expect(await tool(desktop, 'show_in_app', { project: b, plan: 'login' })).toEqual({ shown: true })
   await expect(heading(page)).toHaveText('Sign in')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Second shop')
   await checkA11y(page)
@@ -50,10 +50,11 @@ test('show_in_app asks first when the editor has unsaved changes', async ({ page
   const { b } = await twoShops(page, desktop)
   await page.getByRole('link', { name: 'Sign in' }).click()
   await page.getByRole('textbox', { name: 'Plan name' }).fill('Sign in again')
-  await tool(desktop, 'show_in_app', { project: b })
+  const asked = tool(desktop, 'show_in_app', { project: b })
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Stay' }).click()
+  expect(await asked).toMatchObject({ shown: false, reason: expect.stringContaining('unsaved') })
   await expect(heading(page)).toHaveText('Sign in again')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
 })
@@ -204,4 +205,42 @@ test('Connect an AI saves a Claude Desktop extension in Downloads', async ({ pag
   expect(zip.subarray(0, 4).toString('hex')).toBe('504b0304')
   expect(zip.toString('utf8')).toContain('"--data-dir"')
   await checkA11y(page)
+})
+
+test('show_in_app on the project already open shows the page asked for', async ({
+  page,
+  desktop,
+}) => {
+  const { a } = await twoShops(page, desktop)
+  expect(await tool(desktop, 'show_in_app', { project: a, plan: 'login' })).toEqual({ shown: true })
+  await expect(heading(page)).toHaveText('Sign in')
+})
+
+test('show_in_app shows the report of a run the assistant just made', async ({ page, desktop }) => {
+  const { a } = await twoShops(page, desktop)
+  // the demo's login plan runs first: its secret needs a value
+  await fetch(`${new URL(desktop.url).origin}/api/secrets/PASSWORD`, {
+    method: 'PUT',
+    headers: {
+      'x-allgreen-token': desktop.token,
+      'x-allgreen-project': encodeURIComponent(a),
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ value: 'allgreen-demo' }),
+  })
+  await tool(desktop, 'save_plan', {
+    project: a,
+    slug: 'home',
+    plan: { version: 1, name: 'Home', steps: [{ action: 'goto', path: '/' }] },
+  })
+  const { runId } = (await tool(desktop, 'run_plans', { project: a, plans: ['home'] })) as {
+    runId: string
+  }
+  await expect
+    .poll(async () => (await tool(desktop, 'get_run', { project: a, runId })).status, {
+      timeout: 60_000,
+    })
+    .not.toBe('running')
+  expect(await tool(desktop, 'show_in_app', { project: a, runId })).toEqual({ shown: true })
+  await expect(page).toHaveURL(new RegExp(`/runs/${runId}$`))
 })

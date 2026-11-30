@@ -54,7 +54,7 @@ export function appTools(
       app.events.emit({ type: 'projects' })
       return entry as Awaited<ReturnType<typeof addProject>>
     },
-    show: (dir, path) => app.events.emit({ type: 'show', dir, path }),
+    show: (dir, path) => app.events.show(dir, path, app.showWaitMs),
     changed: (dir) => app.events.emit({ type: 'changed', dir }),
     locale: () => app.locale,
   })
