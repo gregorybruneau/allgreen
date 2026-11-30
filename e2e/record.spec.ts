@@ -83,18 +83,15 @@ test('recorded password never reaches the page or the plan', async ({ page, app 
   for (const b of await Promise.all(bodies)) expect(b).not.toContain(PASSWORD)
 })
 
-test('double click is reported, not lost', async ({ page, app }) => {
+test('a double click becomes a step', async ({ page, app }) => {
   await newPlan(page, app.url, 'Twice')
   const session = await record(page, app)
   // not a link: its first click would navigate, and the second could land on the next page before it is recorded
   await session.getByRole('heading', { name: 'Demo shop' }).dblclick()
-  const skipped = panel(page).getByRole('list', { name: 'Not added' })
-  await expect(skipped).toContainText('Double click')
-  await expect(skipped).toContainText('“Demo shop”')
+  await expect(panel(page)).toContainText('Double-click the "Demo shop" heading')
+  await expect(panel(page).getByRole('list', { name: 'Not added' })).toHaveCount(0)
   await panel(page).getByRole('button', { name: 'Finish' }).click()
-  await expect(skipped).toContainText('Double click') // kept until the panel is closed
-  await panel(page).getByRole('button', { name: 'Close' }).click()
-  await expect(panel(page)).toHaveCount(0)
+  await expect(step(page, 2)).toContainText('Double-click the "Demo shop" heading')
 })
 
 test('reload during recording shows the session', async ({ page, app }) => {

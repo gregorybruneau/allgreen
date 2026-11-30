@@ -66,17 +66,13 @@ describe('convertAction', () => {
   })
 
   it('skips with a reason', () => {
-    expect(at(12)).toEqual({ skip: 'doubleClick', action: 'click', hint: 'Twice' })
     expect(at(11)).toMatchObject({ skip: 'unnamedElement', action: 'click' })
     expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
       skip: 'otherTab',
       hint: 'Sign in',
     })
-    expect(convertAction({ ...lines[3]!, button: 'right' }, ctx)).toMatchObject({
+    expect(convertAction({ ...lines[3]!, button: 'middle' }, ctx)).toMatchObject({
       skip: 'otherButton',
-    })
-    expect(convertAction({ ...lines[7]!, options: ['M', 'L'] }, ctx)).toMatchObject({
-      skip: 'unsupported',
     })
     expect(convertAction({ ...lines[3]!, name: 'drag' }, ctx)).toMatchObject({
       skip: 'unsupported',
@@ -115,5 +111,24 @@ describe('convertAction', () => {
     expect(compileTarget(step.target)).toBe(
       'page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" })',
     )
+  })
+})
+
+describe('phase 1 in the recorder', () => {
+  it('keeps double and right clicks, and several options', () => {
+    expect(at(12)).toMatchObject({ step: { action: 'click', double: true } })
+    expect(convertAction({ ...lines[3]!, button: 'right' }, ctx)).toMatchObject({
+      step: { action: 'click', button: 'right' },
+    })
+    expect(convertAction({ ...lines[7]!, options: ['M', 'L'] }, ctx)).toMatchObject({
+      step: { action: 'select', options: ['M', 'L'] },
+    })
+  })
+  it('keeps an upload of files the project has, and says how to add the others', () => {
+    const upload = { ...lines[3]!, name: 'setInputFiles', files: ['cv.pdf'] }
+    expect(convertAction(upload, { ...ctx, files: ['cv.pdf'] })).toMatchObject({
+      step: { action: 'upload', files: ['cv.pdf'] },
+    })
+    expect(convertAction(upload, { ...ctx, files: [] })).toMatchObject({ skip: 'uploadFile' })
   })
 })

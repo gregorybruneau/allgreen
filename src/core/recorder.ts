@@ -5,6 +5,7 @@ import { projectId } from './config.js'
 import { resolveDevice } from './devices.js'
 import { loadProject } from './project-files.js'
 import { setSecret } from './project-write.js'
+import { listProjectFiles } from './files.js'
 import { convertAction, type SkipReason } from './recorded.js'
 import { startRecording } from './recorder-api.js'
 import { BrowsersMissingError } from './results.js'
@@ -149,6 +150,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
         const url = new URL(path, project.baseUrl)
         if (url.origin !== origin) throw new OffSitePathError()
         const secrets = await store.secrets.load()
+        const files = await listProjectFiles(store.dir) // an upload of one of them becomes a step
         let storageState: string | undefined
         if (project.loginPlan)
           for (const run of await listRuns(store)) {
@@ -187,7 +189,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
           // shortcut: an action made while Playwright re-attaches its recorder after a navigation is not recorded, upgrade: install the recorder before the page's first input
           await startRecording(context, (kind, _page, action) => {
             if (action.name === 'openPage' && !mainPage) mainPage = action.pageGuid
-            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage })
+            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage, files })
             const prev = kind === 'updated' && lastCounted ? s.entries.pop() : undefined
             lastCounted = c !== null
             if (!c) return

@@ -18,6 +18,8 @@ export type RecordedAction = {
   clickCount?: number
   button?: string
   options?: string[]
+  /** File names (not paths) of a file input. */
+  files?: string[]
   pageGuid: string
   signals: unknown[]
   locator?: RecordedLocator
@@ -25,7 +27,7 @@ export type RecordedAction = {
 
 /** Why an action could not become a step. */
 export type SkipReason =
-  'doubleClick' | 'otherButton' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
+  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
 
 /** A step, a skipped action (with the element's visible name when known), or `null` for an action ignored on purpose. */
 export type Converted = { step: Step } | { skip: SkipReason; action: string; hint?: string } | null
@@ -93,7 +95,8 @@ function toTarget(locator: RecordedLocator): Target | undefined {
  */
 export function convertAction(
   action: RecordedAction,
-  ctx: { baseUrl: string; mainPage: string },
+  /** `files`: the project's files, those an upload may name. */
+  ctx: { baseUrl: string; mainPage: string; files?: string[] },
 ): Converted {
   if (action.name === 'openPage') return null
   const hint = hintOf(action.locator)
@@ -120,14 +123,30 @@ export function convertAction(
         return { action: 'goto', path: u.pathname + u.search + u.hash }
       }
       case 'click':
-        if ((action.clickCount ?? 1) >= 2) return skip('doubleClick')
-        if (action.button !== 'left' || action.modifiers) return skip('otherButton')
-        return { action: 'click', target: target! }
+        if (action.modifiers || (action.button !== 'left' && action.button !== 'right'))
+          return skip('otherButton')
+        return {
+          action: 'click',
+          target: target!,
+          ...((action.clickCount ?? 1) >= 2 &&
+            action.button === 'left' && { double: true as const }),
+          ...(action.button === 'right' && { button: 'right' as const }),
+        }
+      case 'setInputFiles': {
+        // the recorder gives the files' names only: a file the project already has, or one to choose by hand
+        const files = action.files ?? []
+        if (!files.length || files.some((f) => !ctx.files?.includes(f))) return skip('uploadFile')
+        return { action: 'upload', target: target!, files }
+      }
       case 'fill':
         return { action: 'fill', target: target!, value: action.text ?? '' }
-      case 'select':
-        if (action.options?.length !== 1) return skip('unsupported')
-        return { action: 'select', target: target!, option: action.options[0]! }
+      case 'select': {
+        const options = action.options ?? []
+        if (!options.length) return skip('unsupported')
+        return options.length === 1
+          ? { action: 'select', target: target!, option: options[0]! }
+          : { action: 'select', target: target!, options }
+      }
       case 'check':
       case 'uncheck':
         return { action: 'check', target: target!, checked: action.name === 'check' }

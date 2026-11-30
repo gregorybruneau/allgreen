@@ -78,7 +78,7 @@ export default {
     skipped: 'Non ajoutées',
     element: '«\u00a0{name}\u00a0»',
     skip: {
-      doubleClick: 'Double-clic\u00a0: non pris en charge, ajoutez un clic à la main si besoin.',
+      uploadFile: 'Envoi de fichier\u00a0: ajoutez cette étape à la main pour choisir le fichier, il est ensuite gardé dans le projet.',
       otherButton: 'Clic avec un autre bouton de la souris\u00a0: non pris en charge.',
       unnamedElement: 'Élément sans nom visible\u00a0: ajoutez cette étape à la main.',
       otherTab: 'Fait dans un autre onglet\u00a0: seul le premier onglet est suivi.',
