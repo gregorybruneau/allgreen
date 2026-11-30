@@ -366,7 +366,11 @@ test('a full run goes from running to done, and serves failure screenshots', asy
   const good = await call('POST', '/api/runs', {
     body: { locale: 'en', plans: ['add-to-cart', 'checkout'] },
   })
-  expect((await call('GET', `/api/runs/${good.body.id}`)).body).toEqual({ status: 'running' })
+  // the plans running are named, the sign-in plan first when the project has one
+  expect((await call('GET', `/api/runs/${good.body.id}`)).body).toMatchObject({
+    status: 'running',
+    plans: expect.arrayContaining(['add-to-cart', 'checkout']),
+  })
   const done = (await settle(call, good.body.id)).body
   expect(done).toMatchObject({ status: 'done', id: good.body.id, summary: { ok: true } })
   expect((await call('GET', '/api/runs')).body[0]).toMatchObject({
@@ -816,7 +820,11 @@ test('app mode: browsers go missing, installing, ready, or failed with a cause',
   await call('POST', '/api/app/browsers/install')
   release()
   await vi.waitFor(async () =>
-    expect((await call('GET', '/api/app/browsers')).body).toEqual({ state: 'ready', missing: [] }),
+    // ready also lists the browsers installed and Playwright's version
+    expect((await call('GET', '/api/app/browsers')).body).toMatchObject({
+      state: 'ready',
+      missing: [],
+    }),
   )
 })
 
