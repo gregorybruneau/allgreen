@@ -1,5 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { PassThrough } from 'node:stream'
 import { expect, test } from 'vitest'
 import { appServer, demo, tmp } from '../../test/helpers/app-server.js'
@@ -7,7 +9,7 @@ import { startAppMcp } from './app-relay.js'
 import { readConnection, removeConnection, writeConnection } from './connection.js'
 
 /** A relay on `dataDir`, driven over its stdio as a client would; `raw` is everything it wrote. */
-function relay(dataDir: string) {
+function relay(dataDir: string, timeoutMs?: number) {
   const input = new PassThrough()
   const output = new PassThrough()
   let raw = ''
@@ -19,7 +21,7 @@ function relay(dataDir: string) {
       waiting.get(m.id as number)?.(m)
     }
   })
-  startAppMcp({ dataDir, input, output })
+  startAppMcp({ dataDir, input, output, ...(timeoutMs !== undefined && { timeoutMs }) })
   let id = 0
   const send = (method: string, params: Record<string, unknown> = {}) =>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests read any answer
@@ -94,4 +96,70 @@ test('a connection file left by a process that is gone is ignored, and only its 
   expect(await readConnection(dataDir)).toEqual({ url: 'http://127.0.0.1:1', token: 'y' })
   await removeConnection(dataDir)
   expect(await readConnection(dataDir)).toBeUndefined()
+})
+
+/** A stand-in for the app on a free port, answering every call with `answer` (or never). */
+async function fakeApp(dataDir: string, answer?: { status: number; body: unknown }) {
+  const server = createServer((_, res) => {
+    if (!answer) return // never answers
+    res.writeHead(answer.status, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(answer.body))
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const { port } = server.address() as AddressInfo
+  await writeConnection(dataDir, { url: `http://127.0.0.1:${port}`, token: 't' })
+  return () => {
+    server.closeAllConnections()
+    server.close()
+  }
+}
+
+test('an app that does not know the tool says it needs updating, not that it is closed', async () => {
+  const dataDir = await tmp()
+  const close = await fakeApp(dataDir, {
+    status: 404,
+    body: { error: 'notFound', message: 'No such tool' },
+  })
+  const r = relay(dataDir)
+  expect(await r.call('list_projects')).toEqual({
+    isError: true,
+    body: {
+      error: 'appOutdated',
+      message: 'The Allgreen app does not know this tool',
+      hint: 'Ask the user to update the Allgreen app.',
+    },
+  })
+  r.close()
+  close()
+})
+
+test('another refusal of the app is passed on as it is', async () => {
+  const dataDir = await tmp()
+  const close = await fakeApp(dataDir, {
+    status: 400,
+    body: { error: 'badRequest', message: '"name" must be a string' },
+  })
+  const r = relay(dataDir)
+  expect(await r.call('list_projects')).toEqual({
+    isError: true,
+    body: { error: 'badRequest', message: '"name" must be a string' },
+  })
+  r.close()
+  close()
+})
+
+test('an app that does not answer in time is reported, and the relay answers', async () => {
+  const dataDir = await tmp()
+  const close = await fakeApp(dataDir)
+  const r = relay(dataDir, 100)
+  expect(await r.call('list_projects')).toEqual({
+    isError: true,
+    body: {
+      error: 'appNotResponding',
+      message: 'The Allgreen app did not answer',
+      hint: 'Ask the user whether the Allgreen app is still working, then try again.',
+    },
+  })
+  r.close()
+  close()
 })

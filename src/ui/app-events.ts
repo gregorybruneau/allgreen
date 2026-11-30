@@ -47,6 +47,7 @@ export function followApp(
         since = r.seq
         for (const e of r.events) await handle(e).catch(() => undefined)
       } catch {
+        // for as long as the page lives: when the server stops, the desktop shell replaces this page
         await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
       }
     }
