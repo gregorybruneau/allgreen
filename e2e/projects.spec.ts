@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { checkA11y, expect, test } from './fixtures.js'
@@ -7,6 +7,17 @@ import { checkA11y, expect, test } from './fixtures.js'
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 const projects = (page: Page) => page.getByRole('list', { name: 'My projects' })
+const switcher = (page: Page) => page.getByRole('button', { name: /^Switch project/ })
+
+/** Asks for "My projects" from the project switcher at the top of the sidebar (a run may hold it back). */
+async function toAllProjects(page: Page) {
+  await switcher(page).click()
+  await page.getByRole('menuitem', { name: 'All projects…' }).click()
+}
+async function allProjects(page: Page) {
+  await toAllProjects(page)
+  await expect(heading(page)).toHaveText('My projects')
+}
 
 /** Opens the project in `dir` from "My projects" by typing its path, as in a browser without the app's shell. */
 async function openByPath(page: Page, dir: string) {
@@ -26,6 +37,11 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await page.goto(desktop.url)
   await expect(heading(page)).toHaveText('My projects')
   await expect(page.getByText('No projects yet.')).toBeVisible()
+  // nothing open yet: the switcher asks to choose, and leads to the list
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Choose a project')
+  await switcher(page).click()
+  await expect(page.getByRole('menuitem')).toHaveText(['All projects…'])
+  await page.keyboard.press('Escape')
   await openByPath(page, dir)
   await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
   await expect(
@@ -35,7 +51,7 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   ).toBeVisible()
   await expect(page.getByText('To fix')).toHaveCount(0)
 
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await allProjects(page)
   await expect(heading(page)).toHaveText('My projects')
   const item = projects(page).getByRole('listitem')
   await expect(item).toHaveCount(1)
@@ -43,9 +59,9 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(item).toContainText(dir)
   await expect(item).toContainText('3 plans')
   await expect(item).toContainText('just now') // never a count of seconds, so never flaky
-  // the project open is marked, and named above the menu
+  // the project open is marked, and named by the switcher
   await expect(item).toContainText('Open now')
-  await expect(page.getByText('Current project')).toBeVisible()
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
   await expect(item.getByRole('button', { name: 'Open Demo shop' })).toHaveCount(0)
   await item.getByRole('link', { name: 'Show Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
@@ -74,7 +90,7 @@ async function startRun(
 test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   const report = await startRun(page, desktop)
   const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await toAllProjects(page)
   await expect(dialog).toBeVisible()
   await checkA11y(page)
   await dialog.getByRole('button', { name: 'Wait' }).click()
@@ -82,13 +98,13 @@ test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   expect(page.url()).toBe(report)
   await expect(heading(page)).toHaveText('Running…')
 
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await toAllProjects(page)
   await expect(dialog).toBeVisible()
   await page.keyboard.press('Escape') // Escape waits
   await expect(dialog).toBeHidden()
   expect(page.url()).toBe(report)
 
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await toAllProjects(page)
   await dialog.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('My projects')
   await expect(projects(page).getByRole('listitem')).toContainText('Demo shop')
@@ -96,7 +112,7 @@ test('leaving during a run offers stop or wait', async ({ page, desktop }) => {
   const other = await desktop.demo(join(desktop.home, 'Sites', 'other'))
   await openByPath(page, other)
   // and switched back from the list
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await allProjects(page)
   await projects(page).getByRole('button', { name: 'Open Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
 })
@@ -111,7 +127,7 @@ test('stopping a run shows progress', async ({ page, desktop }) => {
     await route.continue()
   })
   const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await toAllProjects(page)
   await dialog.getByRole('button', { name: 'Stop the run' }).click()
   await expect(dialog.getByRole('status')).toHaveText('Stopping the run…')
   await expect(dialog.getByRole('button', { name: 'Wait' })).toBeDisabled()
@@ -164,7 +180,7 @@ test('a project whose folder is gone can be removed, keeping its data unless ask
   const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
   await page.goto(desktop.url)
   await openByPath(page, dir)
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await allProjects(page)
   await expect(projects(page).getByRole('listitem')).toContainText('3 plans')
   // its runs, sessions and data live in the app's folder
   const listed = await page.request.get(new URL('/api/app/projects', desktop.url).href, {
@@ -215,10 +231,10 @@ test('My projects is accessible in light and dark, in English and French', async
   const gone = await desktop.demo(join(desktop.home, 'Sites', 'old'))
   await page.goto(desktop.url)
   await openByPath(page, gone)
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await allProjects(page)
   await openByPath(page, join(desktop.home, 'Sites', 'shop'))
   await rm(gone, { recursive: true })
-  await nav(page).getByRole('link', { name: 'My projects' }).click()
+  await allProjects(page)
   await expect(projects(page).getByRole('listitem')).toHaveCount(2)
   await expect(projects(page)).toContainText('Folder not found')
   await page.getByRole('button', { name: 'New' }).click()
@@ -271,7 +287,11 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Open', exact: true }).click()
     await expect(heading(page)).toHaveText('Plans')
     await page.getByRole('button', { name: 'Menu' }).click()
-    await page.getByRole('dialog').getByRole('link', { name: 'My projects' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Switch project/ })
+      .click()
+    await page.getByRole('menuitem', { name: 'All projects…' }).click()
     await expect(projects(page).getByRole('listitem')).toContainText('Demo shop')
     await page.getByRole('button', { name: 'New' }).click()
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -280,4 +300,63 @@ test.describe('on a phone', () => {
       expect(width, `${colorScheme} page width`).toBeLessThanOrEqual(390)
     }
   })
+})
+
+/** Two demo projects, `shop` (Demo shop) then `other` (Other shop) opened last. */
+async function twoProjects(
+  page: Page,
+  desktop: { url: string; home: string; demo(d: string): Promise<string> },
+) {
+  const shop = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
+  const other = await desktop.demo(join(desktop.home, 'Sites', 'other'))
+  const settings = join(other, 'allgreen', 'project.json')
+  await writeFile(settings, (await readFile(settings, 'utf8')).replace('Demo shop', 'Other shop'))
+  await page.goto(desktop.url)
+  await openByPath(page, shop)
+  await allProjects(page)
+  await openByPath(page, other)
+  return { shop, other }
+}
+
+test('the switcher names the open project and switches to another', async ({ page, desktop }) => {
+  await twoProjects(page, desktop)
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
+  await switcher(page).click()
+  await expect(page.getByRole('menuitem')).toHaveText(['Other shop', 'Demo shop', 'All projects…'])
+  await checkA11y(page)
+  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await expect(heading(page)).toHaveText('Plans')
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
+  await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
+})
+
+test('switching during a run asks first', async ({ page, desktop }) => {
+  await twoProjects(page, desktop)
+  await nav(page).getByRole('link', { name: 'Secrets' }).click()
+  const secret = page.getByRole('listitem').filter({ hasText: 'PASSWORD' })
+  await secret.getByLabel('New value for PASSWORD').fill('allgreen-demo')
+  await secret.getByRole('button', { name: 'Set' }).click()
+  await expect(secret.getByText('Value saved')).toBeVisible()
+  await nav(page).getByRole('link', { name: 'Plans' }).click()
+  await page.getByRole('button', { name: 'Run all' }).click()
+  await expect(page).toHaveURL(/\/runs\/[^/]+$/)
+  const report = page.url()
+
+  await switcher(page).click()
+  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  const dialog = page.getByRole('dialog', { name: 'A run is in progress' })
+  await dialog.getByRole('button', { name: 'Wait' }).click()
+  await expect(dialog).toBeHidden()
+  expect(page.url()).toBe(report)
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Other shop')
+})
+
+test('a project gone since the list was read is explained', async ({ page, desktop }) => {
+  const { shop } = await twoProjects(page, desktop)
+  await switcher(page).click()
+  await expect(page.getByRole('menuitem', { name: 'Demo shop' })).toBeVisible()
+  await rm(shop, { recursive: true })
+  await page.getByRole('menuitem', { name: 'Demo shop' }).click()
+  await expect(heading(page)).toHaveText('My projects')
+  await expect(page.getByRole('status')).toContainText(shop)
 })

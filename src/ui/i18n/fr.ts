@@ -12,8 +12,11 @@ export default {
     runs: 'Exécutions',
     project: 'Réglages du projet',
     secrets: 'Secrets',
-    projects: 'Mes projets',
-    openProject: 'Projet ouvert',
+    switcher: 'Changer de projet',
+    choose: 'Choisir un projet',
+    allProjects: 'Tous les projets…',
+    app: 'Application',
+    browsers: 'Navigateurs',
   },
   settings: { language: 'Langue', theme: 'Thème' },
   common: {
@@ -450,7 +453,6 @@ export default {
   },
   projects: {
     title: 'Mes projets',
-    browsersLink: 'Navigateurs',
     now: 'à l’instant',
     refused: {
       badList:

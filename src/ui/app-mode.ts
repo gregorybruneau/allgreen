@@ -30,3 +30,19 @@ export async function opened(open: AppOpen | null, synced?: AppProject['synced']
   inspection.value = undefined
   if (open) await reloadProject()
 }
+
+/** Opens a project of the list (`POST /api/app/open`), warned about first if a sync service keeps its folder. */
+export async function openProject(dir: string): Promise<void> {
+  const { open } = await api<{ open: AppOpen | null }>('POST', '/api/app/open', { dir })
+  await enter(open)
+}
+
+/** Takes a project just opened in, with what the list knows of its folder's sync service. */
+export async function enter(open: AppOpen | null): Promise<void> {
+  const listed = await api<AppProject[]>('GET', '/api/app/projects').catch(() => [])
+  await opened(open, listed.find((p) => p.dir === open?.dir)?.synced)
+}
+
+/** A project's name, or its folder's when it has none. */
+export const projectLabel = (p: AppOpen) =>
+  p.name ?? p.dir.split(/[\\/]/).filter(Boolean).pop() ?? p.dir

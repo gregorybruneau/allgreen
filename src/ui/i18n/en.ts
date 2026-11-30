@@ -8,8 +8,11 @@ export default {
     runs: 'Runs',
     project: 'Project settings',
     secrets: 'Secrets',
-    projects: 'My projects',
-    openProject: 'Current project',
+    switcher: 'Switch project',
+    choose: 'Choose a project',
+    allProjects: 'All projects…',
+    app: 'App',
+    browsers: 'Browsers',
   },
   settings: { language: 'Language', theme: 'Theme' },
   common: {
@@ -431,7 +434,6 @@ export default {
   },
   projects: {
     title: 'My projects',
-    browsersLink: 'Browsers',
     now: 'just now',
     refused: {
       badList:

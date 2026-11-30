@@ -29,7 +29,7 @@ export function useLaunch() {
         code === 'missingSecrets'
           ? { to: '/secrets', label: i18n.t('errors.secretsLink') }
           : code === 'browsersMissing' && appState.value
-            ? { to: '/browsers', label: i18n.t('projects.browsersLink') }
+            ? { to: '/browsers', label: i18n.t('nav.browsers') }
             : code === 'runInProgress' && e instanceof ApiError
               ? { to: `/runs/${String(e.details.runId)}`, label: i18n.t('errors.runLink') }
               : undefined

@@ -45,7 +45,9 @@ test.describe('first launch', () => {
     await checkA11y(page)
     first.done()
     await expect(heading(page)).toHaveText('My projects')
-    await expect(page.getByRole('link', { name: 'Browsers' })).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Browsers' }),
+    ).toBeVisible()
     await checkA11y(page)
   })
 })

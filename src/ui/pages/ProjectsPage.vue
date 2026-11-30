@@ -5,7 +5,7 @@ import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, ApiError, type AppOpen, type AppProject } from '../api.js'
-import { appState, notice, opened } from '../app-mode.js'
+import { appState, enter, notice, opened, openProject, projectLabel } from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ProjectFields from '../components/ProjectFields.vue'
 import { errorText, focusFailure } from '../errors.js'
@@ -37,7 +37,7 @@ onMounted(load)
 onUnmounted(() => (notice.value = ''))
 
 const isOpen = (p: AppProject) => p.dir === appState.value?.open?.dir
-const label = (p: AppProject) => p.name ?? p.dir.split(/[\\/]/).filter(Boolean).pop() ?? p.dir
+const label = projectLabel
 
 /** "2 hours ago", in the interface language. */
 function ago(iso: string) {
@@ -93,7 +93,7 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
       dir: state.dir,
       ...(create && { create }),
     })
-    await enter(open)
+    await showOpened(open)
   } catch (e) {
     // New on a folder that is already a project: in the app, that is what Open a folder… is for
     if (mode === 'new' && e instanceof ApiError && e.code === 'exists') {
@@ -105,17 +105,17 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
   }
 }
 
-/** Shows the project just opened, warned about first if a sync service keeps its folder. */
-async function enter(open: AppOpen | null) {
-  const listed = await api<AppProject[]>('GET', '/api/app/projects').catch(() => [])
-  await opened(open, listed.find((p) => p.dir === open?.dir)?.synced)
+/** Shows the project just opened. */
+async function showOpened(open: AppOpen | null) {
+  await enter(open)
   await router.push('/')
 }
 
 async function openListed(p: AppProject) {
   failure.value = ''
   try {
-    await enter((await api<{ open: AppOpen | null }>('POST', '/api/app/open', { dir: p.dir })).open)
+    await openProject(p.dir)
+    await router.push('/')
   } catch (e) {
     failure.value = errorText(e, i18n)
     await focusFailure()
@@ -224,11 +224,6 @@ async function remove(ok: boolean) {
     tabindex="-1"
     data-failure
   />
-  <p class="mt-8 text-sm">
-    <RouterLink to="/browsers" class="text-muted underline">{{
-      t('projects.browsersLink')
-    }}</RouterLink>
-  </p>
   <p v-if="!projects" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="!projects.length" class="mt-8 text-muted">{{ t('projects.empty') }}</p>
   <ul
