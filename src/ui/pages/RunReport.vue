@@ -16,7 +16,7 @@ import { columnLabel, planCounts, toGrid, type Grid } from '../lib/grid.js'
 import { inspection } from '../project.js'
 
 type Status =
-  | { status: 'running' }
+  | { status: 'running'; plans?: string[] }
   | { status: 'failedToStart'; error: { error?: string; message?: string } }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
@@ -100,6 +100,22 @@ const failedPlans = computed(() => [
   ...new Set(done.value?.cells.filter((c) => c.status === 'failed').map((c) => c.plan)),
 ])
 const { launching, failure: launchFailure, launch } = useLaunch()
+const planName = (slug: string) => {
+  const p = inspection.value?.plans.find((x) => x.slug === slug)
+  return p && 'plan' in p ? p.plan.name : slug
+}
+const stopping = ref(false)
+/** Stops the run; answered once it has ended, and the next poll shows it interrupted. */
+async function stopRun() {
+  stopping.value = true
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(props.id)}/stop`)
+  } catch (e) {
+    failure.value = errorText(e, i18n)
+  } finally {
+    stopping.value = false
+  }
+}
 const grid = computed(() =>
   done.value
     ? toGrid(
@@ -175,6 +191,22 @@ const step = computed(() => {
         }}
       </h1>
       <p class="mt-2 text-muted">{{ t('report.runningText') }}</p>
+      <p class="mt-4">
+        {{
+          run.plans
+            ? t('report.runningPlans', { plans: run.plans.map(planName).join(', ') })
+            : t('report.runningAll')
+        }}
+      </p>
+      <UButton
+        class="mt-4"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-circle-stop"
+        :loading="stopping"
+        @click="stopRun"
+        >{{ t('report.stop') }}</UButton
+      >
     </template>
     <template v-else-if="run?.status === 'interrupted'">
       <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight">

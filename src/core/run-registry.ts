@@ -20,7 +20,7 @@ export class RunInProgressError extends Error {
 
 /** What {@link runRegistry}'s `status` reports. */
 export type RunStatus =
-  | { status: 'running' }
+  | { status: 'running'; plans?: string[] }
   | { status: 'failedToStart'; error: unknown }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
@@ -28,6 +28,7 @@ export type RunStatus =
 /** A front end's runs: at most one at a time, in the background; start failures are kept for the registry's lifetime. */
 export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promise<unknown>) {
   let running: string | undefined
+  let plans: string[] | undefined // the plans asked for (all when undefined)
   let abort: AbortController | undefined
   let ended: Promise<unknown> = Promise.resolve()
   const failed = new Map<string, unknown>()
@@ -37,6 +38,7 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
       if (running) throw new RunInProgressError(running)
       const id = newRunId()
       running = id // claimed before the first await: two concurrent starts cannot both pass
+      plans = opts.plans
       const controller = (abort = new AbortController())
       try {
         await prepareRun(store, opts.plans)
@@ -69,7 +71,7 @@ export function runRegistry(store: ProjectStore, describe: (e: unknown) => Promi
     },
     /** One run's status (`interrupted` when `listRuns` says so); rejects (ENOENT or invalid id) for an unknown run. */
     async status(id: string): Promise<RunStatus> {
-      if (id === running) return { status: 'running' }
+      if (id === running) return { status: 'running', ...(plans && { plans }) }
       if (failed.has(id)) return { status: 'failedToStart', error: failed.get(id) }
       try {
         return { ...(await readRun(store, id)), status: 'done' }

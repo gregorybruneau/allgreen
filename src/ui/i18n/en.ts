@@ -100,6 +100,9 @@ export default {
     notGreen: 'Failed',
   },
   report: {
+    runningPlans: 'Plans running: {plans}.',
+    runningAll: 'All the plans are running.',
+    stop: 'Stop the run',
     rerunFailed: 'Run the failed plans again',
     back: 'All runs',
     running: 'Running…',

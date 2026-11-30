@@ -110,6 +110,9 @@ export default {
     notGreen: 'En échec',
   },
   report: {
+    runningPlans: 'Plans en cours\u00a0: {plans}.',
+    runningAll: 'Tous les plans sont en cours.',
+    stop: 'Arrêter l’exécution',
     rerunFailed: 'Relancer les plans en échec',
     back: 'Toutes les exécutions',
     running: 'En cours…',

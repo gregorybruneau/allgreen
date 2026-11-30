@@ -233,3 +233,27 @@ test('a run that could not start reads as an error with the fix', async ({ page,
   await expect(alert).toContainText('webkit')
   await expect(alert).toContainText('npx allgreen install-browsers')
 })
+
+test('a run in progress lists its plans and can be stopped from its report', async ({
+  page,
+  app,
+}) => {
+  let stopped = false
+  await page.route(/\/api\/runs\/[^/]+$/, (route) =>
+    route.fulfill({
+      json: stopped ? { status: 'interrupted' } : { status: 'running', plans: ['checkout'] },
+    }),
+  )
+  await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) => {
+    stopped = true
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
+  await expect(heading(page)).toHaveText('Running…')
+  await expect(page.getByRole('main')).toContainText('Place an order')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(heading(page)).toHaveText('Interrupted')
+})
