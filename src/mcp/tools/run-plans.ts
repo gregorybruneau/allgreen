@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { jsonResult, type Tool } from '../protocol.js'
 import type { McpContext } from './context.js'
 
-export const runPlans = ({ onProject }: McpContext): Tool =>
+export const runPlans = ({ onProject, locale }: McpContext): Tool =>
   onProject({
     name: 'run_plans',
     description:
@@ -13,5 +13,5 @@ export const runPlans = ({ onProject }: McpContext): Tool =>
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async ({ runs }, { plans }) =>
-      jsonResult({ runId: await runs.start({ plans, locale: 'en' }) }),
+      jsonResult({ runId: await runs.start({ plans, locale: locale() }) }),
   })

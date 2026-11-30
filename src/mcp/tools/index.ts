@@ -12,7 +12,8 @@ import { readPlan } from './read-plan.js'
 import { runPlans } from './run-plans.js'
 import { savePlanTool } from './save-plan.js'
 
-export { mcpProject, type McpProject } from './context.js'
+export { mcpProject, toolContext, type McpContext, type McpProject } from './context.js'
+export { getImage, getRun, listPlans, listRuns, readPlan, runPlans, savePlanTool }
 
 /** The tools over `projects` (real paths): nothing outside them is read or written. */
 export function mcpTools(projects: McpProject[]): Tool[] {

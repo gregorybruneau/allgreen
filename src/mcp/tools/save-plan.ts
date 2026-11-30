@@ -2,14 +2,14 @@ import { z } from 'zod'
 import { inspectProject, savePlan, VersionConflictError } from '../../core/project-write.js'
 import { PlanSchema } from '../../core/schema.js'
 import { jsonResult, type Tool } from '../protocol.js'
-import { errorBody, type McpContext } from './context.js'
+import type { McpContext } from './context.js'
 
 const currentVersion = async (dir: string, slug: string) => {
   const p = (await inspectProject(dir)).plans.find((p) => p.slug === slug)
   return p && 'version' in p ? p.version : undefined
 }
 
-export const savePlanTool = ({ onProject }: McpContext): Tool =>
+export const savePlanTool = ({ onProject, errorBody }: McpContext): Tool =>
   onProject({
     name: 'save_plan',
     description:
