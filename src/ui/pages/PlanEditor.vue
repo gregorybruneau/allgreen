@@ -6,6 +6,7 @@ import { useRoute } from 'vue-router'
 import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
+import { projectChanged } from '../app-mode.js'
 import ActionPicker from '../components/ActionPicker.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
@@ -100,6 +101,15 @@ async function load() {
   }
 }
 watch(() => props.slug, load, { immediate: true })
+// changed elsewhere (the assistant): shown at once when nothing here is unsaved; otherwise saving tells (conflict)
+watch(projectChanged, async () => {
+  if (!loaded.value || dirty.value || busy.value) return
+  const r = await api<{ version: string }>(
+    'GET',
+    `/api/plans/${encodeURIComponent(props.slug)}`,
+  ).catch(() => undefined)
+  if (r && r.version !== version.value && !dirty.value) await load()
+})
 // the secret pickers only: a failure here must not block the editor
 api<{ name: string; set: boolean }[]>('GET', '/api/secrets').then(
   (s) => {

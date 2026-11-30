@@ -134,3 +134,23 @@ test('the Connect to Claude page gives the commands that reach this app', async 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('mcp --app')
   await checkA11y(page)
 })
+
+test('the editor shows a plan the assistant changed when it has no edits of its own', async ({
+  page,
+  desktop,
+}) => {
+  const { a } = await twoShops(page, desktop)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(heading(page)).toHaveText('Sign in')
+  const read = await tool(desktop, 'read_plan', { project: a, slug: 'login' })
+  await tool(desktop, 'save_plan', {
+    project: a,
+    slug: 'login',
+    plan: { ...(read.plan as object), name: 'Theirs' },
+    version: read.version,
+  })
+  await expect(heading(page)).toHaveText('Theirs')
+  await page.getByRole('textbox', { name: 'Plan name' }).fill('Mine')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Saved')).toBeVisible()
+})

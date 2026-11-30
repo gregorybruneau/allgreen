@@ -432,6 +432,9 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
 
 const INSTALLING = 'The browsers are being installed'
 
+/** The assistant's tools that write to a project or show it: queued with the window's changes of the list. */
+const QUEUED_TOOLS = new Set(['save_plan', 'run_plans', 'stop_run', 'show_in_app'])
+
 const appRoutes: Route<State & { app: App }>[] = [
   [
     'GET',
@@ -498,7 +501,11 @@ const appRoutes: Route<State & { app: App }>[] = [
             true,
           ),
         }
-      return { body: await callTool(tools, name, b.arguments) }
+      if (!QUEUED_TOOLS.has(name)) return { body: await callTool(tools, name, b.arguments) }
+      // after the window's list changes (remove, relocate): never a run or a write on a project just taken out
+      let result: Awaited<ReturnType<typeof callTool>> | undefined
+      await serial(state.app, async () => void (result = await callTool(tools, name, b.arguments)))
+      return { body: result }
     },
   ],
   [

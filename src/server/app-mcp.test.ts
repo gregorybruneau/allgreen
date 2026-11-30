@@ -142,3 +142,13 @@ test('an unknown tool is a 404', async () => {
   const { call } = await twoProjects()
   expect((await call('nope')).status).toBe(404)
 })
+
+test('a tool call sent while the window removes its project finds it gone', async () => {
+  const { b, api, call } = await twoProjects()
+  const [, saved] = await Promise.all([
+    api('POST', '/api/app/remove', { dir: b, deleteData: false }),
+    call('save_plan', { project: b, slug: 'late', plan: PLAN }),
+  ])
+  expect(saved.body.error).toBe('unknownProject')
+  expect(existsSync(join(b, 'allgreen', 'plans', 'late.json'))).toBe(false)
+})
