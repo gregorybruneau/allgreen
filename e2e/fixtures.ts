@@ -101,6 +101,7 @@ export const test = base.extend<
         },
         syncEnv: { home, platform: 'darwin', vars: {} },
         browsers,
+        launch: { node: '/opt/allgreen/node/node', main: '/opt/allgreen/app/cli/main.js' },
       },
       port: 0,
       uiDir: UI_DIR,

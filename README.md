@@ -152,6 +152,10 @@ Tools: `list_projects`, `list_plans` (plans, and secret names with whether they 
 
 Limit: a screenshot shows what the page displays, so the assistant sees it too. A password field shows dots, but a secret typed into an ordinary field is readable in a capture.
 
+### Drive the desktop app
+
+With the Allgreen desktop app, Claude can work on the app's own projects, with the secrets and run history you see in the app: list and create projects, write plans, run them, read the reports, and show you a project, a plan or a report in the app window. Open **Connect to Claude** in the app's sidebar and copy the configuration it shows for Claude Desktop or Claude Code; it runs `allgreen mcp --app --data-dir <the app's data folder>` with the app's own Node. Keep the app open while Claude uses it. As with `allgreen mcp`, Claude never reads or writes secret values.
+
 ## Development
 
 Requires Node 22.18 or later (`pnpm demo:site` runs the built `dist/`, so run `pnpm build` first). Enable pnpm with `corepack enable` (or prefix commands with `corepack pnpm`).

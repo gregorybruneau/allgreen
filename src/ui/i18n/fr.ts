@@ -18,6 +18,7 @@ export default {
     search: 'Rechercher un projet',
     app: 'Application',
     browsers: 'Navigateurs',
+    assistant: 'Connecter à Claude',
   },
   devices: { desktop: 'Ordinateur' },
   settings: { language: 'Langue', theme: 'Thème' },
@@ -503,6 +504,19 @@ export default {
       'Ce dossier n’a pas encore de projet Allgreen. Donnez-lui un nom et l’adresse du site à tester : un premier plan qui vérifie la page d’accueil est ajouté pour vous.',
     create: 'Créer le projet',
     created: 'Projet créé',
+  },
+  assistant: {
+    title: 'Connecter à Claude',
+    intro:
+      'Claude pourra alors lister et créer vos projets, écrire des plans, les lancer et lire les rapports, ici dans l’app.',
+    desktopHelp:
+      'Dans Claude Desktop\u00a0: Paramètres, Développeur, Modifier la config, ajoutez ceci au fichier qui s’ouvre, puis redémarrez Claude.',
+    codeHelp: 'Dans un terminal\u00a0:',
+    copy: 'Copier',
+    copied: 'Copié',
+    copyFailed: 'Copie impossible\u00a0: sélectionnez le texte et copiez-le',
+    notes:
+      'Gardez l’app ouverte pendant que Claude s’en sert. Claude ne voit jamais la valeur de vos secrets\u00a0: s’il en manque un, il vous demande de le saisir dans la page Secrets.',
   },
   browsers: {
     title: 'Préparation des navigateurs',

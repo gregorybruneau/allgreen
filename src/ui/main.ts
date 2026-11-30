@@ -9,6 +9,7 @@ import { appState, browsersReady, loadApp, notice, opened } from './app-mode.js'
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
+import AssistantPage from './pages/AssistantPage.vue'
 import BrowsersPage from './pages/BrowsersPage.vue'
 import PlanEditor from './pages/PlanEditor.vue'
 import PlansPage from './pages/PlansPage.vue'
@@ -51,6 +52,7 @@ const router = createRouter({
     { path: '/runs/:id', component: RunReport, props: true },
     { path: '/projects', component: ProjectsPage },
     { path: '/browsers', component: BrowsersPage },
+    { path: '/assistant', component: AssistantPage },
   ],
 })
 // in the desktop app, "My projects" is all there is until a project is open
@@ -62,8 +64,8 @@ router.beforeEach(async (to) => {
     if (b?.state === 'ready') browsersReady.value = true
     else if (b) return '/browsers'
   }
-  if (!appState.value && to.path === '/browsers') return '/'
-  if (appState.value?.open === null && to.path !== '/projects' && to.path !== '/browsers')
+  if (!appState.value && (to.path === '/browsers' || to.path === '/assistant')) return '/'
+  if (appState.value?.open === null && !['/projects', '/browsers', '/assistant'].includes(to.path))
     return '/projects'
   if (!appState.value && to.path === '/projects') return '/' // served by the CLI: no project list
 })

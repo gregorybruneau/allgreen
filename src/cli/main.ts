@@ -175,7 +175,12 @@ program
       }
     }
     const server = await startServer({
-      app: { dataDir, keyring },
+      // this very Node and script: the installed app's own, or the ones a debug build was given
+      app: {
+        dataDir,
+        keyring,
+        launch: { node: process.execPath, main: fileURLToPath(import.meta.url) },
+      },
       port: o.port,
       uiDir,
     })

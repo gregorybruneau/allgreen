@@ -85,6 +85,7 @@ const switchTo = (dir: string) =>
   )
 const appLinks = computed(() => [
   { label: t('nav.browsers'), icon: 'i-lucide-app-window', to: '/browsers' },
+  { label: t('nav.assistant'), icon: 'i-lucide-bot', to: '/assistant' },
 ])
 
 const languages = [

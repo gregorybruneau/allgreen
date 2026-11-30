@@ -14,6 +14,7 @@ export default {
     search: 'Search projects',
     app: 'App',
     browsers: 'Browsers',
+    assistant: 'Connect to Claude',
   },
   devices: { desktop: 'Computer' },
   settings: { language: 'Language', theme: 'Theme' },
@@ -481,6 +482,19 @@ export default {
       'This folder has no Allgreen project yet. Name it and give the address of the site to test: a first plan that checks the home page is added for you.',
     create: 'Create project',
     created: 'Project created',
+  },
+  assistant: {
+    title: 'Connect to Claude',
+    intro:
+      'Claude can then list and create your projects, write plans, run them and read the reports, here in the app.',
+    desktopHelp:
+      'In Claude Desktop: Settings, Developer, Edit Config, then add this to the file that opens and restart Claude.',
+    codeHelp: 'In a terminal:',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Could not copy: select the text and copy it',
+    notes:
+      'Keep the app open while Claude uses it. Claude never sees the values of your secrets: when one is missing, it asks you to set it on the Secrets page.',
   },
   browsers: {
     title: 'Getting the browsers ready',

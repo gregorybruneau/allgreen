@@ -158,6 +158,8 @@ export type State = {
     events: ReturnType<typeof appEvents>
     /** The window's language, as it last said: the assistant's runs use it. */
     locale: Locale
+    /** How to run this Allgreen again, for `allgreen mcp --app` (unknown in tests). */
+    launch?: { node: string; main: string }
   }
 }
 type App = NonNullable<State['app']>
@@ -468,6 +470,19 @@ const appRoutes: Route<State & { app: App }>[] = [
     },
   ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  [
+    'GET',
+    /^\/api\/app\/assistant$/,
+    async ({ app }) => {
+      if (!app.launch) throw new HttpError(404, 'notFound', 'Unknown here')
+      return {
+        body: {
+          command: app.launch.node,
+          args: [app.launch.main, 'mcp', '--app', '--data-dir', app.dataDir],
+        },
+      }
+    },
+  ],
   [
     'POST',
     /^\/api\/app\/mcp$/,

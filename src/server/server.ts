@@ -38,7 +38,16 @@ export async function startServer(
     recorder?: { headless: boolean }
   } & (
     | { dir: string; store?: ProjectStore }
-    | { app: { dataDir: string; keyring: Keyring; syncEnv?: SyncEnv; browsers?: BrowserTools } }
+    | {
+        app: {
+          dataDir: string
+          keyring: Keyring
+          syncEnv?: SyncEnv
+          browsers?: BrowserTools
+          /** How to run this Allgreen again (`allgreen mcp --app`), for the Connect to Claude page. */
+          launch?: { node: string; main: string }
+        }
+      }
   ),
 ): Promise<{
   url: string
@@ -74,6 +83,7 @@ export async function startServer(
       keyring,
       syncEnv,
       browsers = { status: browserStatus, install: installBrowsers },
+      launch,
     } = opts.app
     state = {
       app: {
@@ -92,6 +102,7 @@ export async function startServer(
         queue: Promise.resolve(),
         events,
         locale: 'en',
+        ...(launch && { launch }),
       },
     }
   } else {

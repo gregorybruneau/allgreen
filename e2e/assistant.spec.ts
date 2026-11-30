@@ -106,3 +106,31 @@ test('saving over a plan the assistant changed meanwhile asks to reload', async 
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Changed elsewhere' })).toBeVisible()
 })
+
+test('the Connect to Claude page gives the commands that reach this app', async ({
+  page,
+  desktop,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await twoShops(page, desktop)
+  await page
+    .getByRole('navigation', { name: 'App' })
+    .getByRole('link', { name: 'Connect to Claude' })
+    .click()
+  await expect(heading(page)).toHaveText('Connect to Claude')
+  const desktopConfig = page.getByRole('region', { name: 'Claude Desktop' }).locator('pre')
+  await expect(desktopConfig).toContainText('"command": "/opt/allgreen/node/node"')
+  await expect(desktopConfig).toContainText(`"${desktop.dataDir}"`)
+  const code = page.getByRole('region', { name: 'Claude Code' }).locator('pre')
+  await expect(code).toHaveText(
+    `claude mcp add --transport stdio allgreen -- "/opt/allgreen/node/node" "/opt/allgreen/app/cli/main.js" mcp --app --data-dir "${desktop.dataDir}"`,
+  )
+  await page
+    .getByRole('region', { name: 'Claude Code' })
+    .getByRole('button', { name: 'Copy' })
+    .click()
+  await expect(page.getByText('Copied')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('mcp --app')
+  await checkA11y(page)
+})
