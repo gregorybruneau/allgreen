@@ -15,8 +15,8 @@ const links = computed(() => [
     ? [
         { label: t('nav.plans'), icon: 'i-lucide-list-checks', to: '/' },
         { label: t('nav.runs'), icon: 'i-lucide-history', to: '/runs' },
-        { label: t('nav.project'), icon: 'i-lucide-globe', to: '/project' },
         { label: t('nav.secrets'), icon: 'i-lucide-key-round', to: '/secrets' },
+        { label: t('nav.project'), icon: 'i-lucide-settings', to: '/project' },
       ]
     : []),
 ])

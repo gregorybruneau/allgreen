@@ -10,7 +10,7 @@ export default {
     menu: 'Menu',
     plans: 'Plans',
     runs: 'Exécutions',
-    project: 'Projet',
+    project: 'Réglages du projet',
     secrets: 'Secrets',
     projects: 'Mes projets',
     openProject: 'Projet ouvert',
@@ -52,7 +52,7 @@ export default {
       'Une création en cliquant est déjà en cours, peut-être dans un autre onglet. Terminez-la, puis réessayez.',
     noRecording: 'Cette création en cliquant est déjà terminée. Rechargez la page.',
     recorderFailedToStart:
-      'Allgreen n’a pas pu ouvrir de fenêtre de navigateur sur votre site. Vérifiez l’adresse du site dans la page Projet, puis réessayez.',
+      'Allgreen n’a pas pu ouvrir de fenêtre de navigateur sur votre site. Vérifiez l’adresse du site dans Réglages du projet, puis réessayez.',
     offSitePath:
       'Cette page n’est pas sur le site du projet. Commencez le plan par une page de ce site, puis réessayez.',
     internal: 'Allgreen a rencontré un problème inattendu\u00a0: {message}',
@@ -366,7 +366,7 @@ export default {
     treeitem: 'Élément d’arborescence',
   },
   project: {
-    title: 'Projet',
+    title: 'Réglages du projet',
     intro: 'Le site testé, et les navigateurs et appareils sur lesquels chaque plan s’exécute.',
     name: 'Nom du projet',
     baseUrl: 'Adresse du site',

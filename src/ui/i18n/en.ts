@@ -6,7 +6,7 @@ export default {
     menu: 'Menu',
     plans: 'Plans',
     runs: 'Runs',
-    project: 'Project',
+    project: 'Project settings',
     secrets: 'Secrets',
     projects: 'My projects',
     openProject: 'Current project',
@@ -46,7 +46,7 @@ export default {
       'A recording is already in progress, maybe in another tab. Finish it there, then try again.',
     noRecording: 'This recording has already ended. Reload the page.',
     recorderFailedToStart:
-      'Allgreen could not open a browser window on your site. Check the site address on the Project page, then try again.',
+      'Allgreen could not open a browser window on your site. Check the site address in Project settings, then try again.',
     offSitePath:
       'This page is not on the project’s site. Start the plan on a page of that site, then try again.',
     internal: 'Allgreen hit an unexpected problem: {message}',
@@ -352,7 +352,7 @@ export default {
     treeitem: 'Tree item',
   },
   project: {
-    title: 'Project',
+    title: 'Project settings',
     intro: 'The site under test, and the browsers and devices every plan runs on.',
     name: 'Project name',
     baseUrl: 'Site address',

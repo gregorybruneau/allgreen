@@ -29,7 +29,7 @@ test('sync leftovers in plans/ do not break the plans page', async ({ page, app 
   await page.goto(app.url)
   await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Place an order', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Project', exact: true }).first().click()
+  await page.getByRole('link', { name: 'Project settings', exact: true }).first().click()
   await page.getByRole('combobox', { name: 'Sign-in plan' }).first().click()
   await expect(page.getByRole('option', { name: 'checkout 2' })).toHaveCount(0)
   await expect(page.getByRole('option', { name: 'Place an order' })).toBeVisible()
@@ -204,15 +204,15 @@ test('the editor speaks plain words, works from the keyboard and is accessible',
   await expect(page.getByRole('button', { name: 'Add a step' })).toBeFocused()
 
   // leaving with unsaved changes asks first, in the page
-  await page.getByRole('link', { name: 'Project' }).click()
+  await page.getByRole('link', { name: 'Project settings' }).click()
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
   await expect(dialog).toBeVisible()
   await checkA11y(page)
   await dialog.getByRole('button', { name: 'Stay' }).click()
   await expect(page.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
-  await page.getByRole('link', { name: 'Project' }).click()
+  await page.getByRole('link', { name: 'Project settings' }).click()
   await dialog.getByRole('button', { name: 'Leave' }).click()
-  await expect(page.getByRole('heading', { name: 'Project', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Project settings', level: 1 })).toBeVisible()
 })
 
 test('a plan is deleted after confirming; the sign-in plan cannot be', async ({ page, app }) => {
@@ -254,7 +254,7 @@ test('edits typed while a save is on its way stay unsaved', async ({ page, app }
   release()
   await expect(toast(page).getByText('Plan saved')).toBeVisible()
   expect((await readPlan(app.dir, 'checkout')).name).toBe('First')
-  await page.getByRole('link', { name: 'Project' }).click()
+  await page.getByRole('link', { name: 'Project settings' }).click()
   await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
 })
 
