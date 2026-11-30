@@ -423,6 +423,8 @@ export default {
   browsers: {
     title: 'Getting the browsers ready',
     intro: 'Allgreen downloads Chromium, Firefox and WebKit once (about 500 MB).',
+    readyTitle: 'Browsers',
+    ready: 'Chromium, Firefox and WebKit are installed on this computer. Your plans run in them.',
     retry: 'Try again',
     details: 'Technical details',
     cause: {

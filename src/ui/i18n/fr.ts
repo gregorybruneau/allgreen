@@ -440,6 +440,9 @@ export default {
   browsers: {
     title: 'Préparation des navigateurs',
     intro: 'Allgreen télécharge Chromium, Firefox et WebKit une seule fois (environ 500\u00a0Mo).',
+    readyTitle: 'Navigateurs',
+    ready:
+      'Chromium, Firefox et WebKit sont installés sur cet ordinateur. Vos plans s’exécutent dedans.',
     retry: 'Réessayer',
     details: 'Détails techniques',
     cause: {

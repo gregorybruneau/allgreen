@@ -45,9 +45,19 @@ test.describe('first launch', () => {
     await checkA11y(page)
     first.done()
     await expect(heading(page)).toHaveText('My projects')
+    const link = page
+      .getByRole('navigation', { name: 'App' })
+      .getByRole('link', { name: 'Browsers' })
+    await expect(link).toBeVisible()
+    await checkA11y(page)
+    // once installed, the page says so and stays: it no longer bounces back to My projects
+    await link.click()
+    await expect(heading(page)).toHaveText('Browsers')
     await expect(
-      page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Browsers' }),
+      page.getByText('Chromium, Firefox and WebKit are installed on this computer.'),
     ).toBeVisible()
+    await page.waitForTimeout(1000)
+    await expect(heading(page)).toHaveText('Browsers')
     await checkA11y(page)
   })
 })
