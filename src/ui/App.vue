@@ -4,6 +4,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
+import { useToast } from '@nuxt/ui/composables'
+import { followApp } from './app-events.js'
 import { appState, loadApp } from './app-mode.js'
 import LeaveRunDialog from './components/LeaveRunDialog.vue'
 import SideMenu from './components/SideMenu.vue'
@@ -14,10 +16,19 @@ const i18n = useI18n()
 const { t, locale } = i18n
 const failure = ref('')
 const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 onMounted(() =>
   loadApp()
-    // in the desktop app with nothing open there is no project to read
-    .then(() => (appState.value?.open === null ? undefined : reloadProject()))
+    .then(() => {
+      // in the desktop app, the window follows what the assistant does
+      if (appState.value)
+        followApp(router, i18n, (title) =>
+          toast.add({ title, color: 'error', icon: 'i-lucide-circle-alert' }),
+        )
+      // with nothing open there is no project to read
+      return appState.value?.open === null ? undefined : reloadProject()
+    })
     .catch((e: unknown) => (failure.value = errorText(e, i18n))),
 )
 const synced = computed(() => appState.value?.open?.synced)
@@ -25,7 +36,7 @@ const syncSeen = ref('')
 
 const menuOpen = ref(false)
 // a chosen page closes the drawer, even the one already shown
-useRouter().afterEach(() => (menuOpen.value = false))
+router.afterEach(() => (menuOpen.value = false))
 </script>
 
 <template>

@@ -1,5 +1,7 @@
 import { ref } from 'vue'
+import { isNavigationFailure, NavigationFailureType, type Router } from 'vue-router'
 import { api, ApiError, showProject, type AppOpen, type AppProject } from './api.js'
+import { errorText, type Translate } from './errors.js'
 import { inspection, reloadProject } from './project.js'
 
 /** In the desktop app, the project open (`null`: none); `undefined` when served by the CLI or not yet known. */
@@ -8,6 +10,10 @@ export const appState = ref<{ open: (AppOpen & { synced?: AppProject['synced'] }
 export const browsersReady = ref(false)
 /** Why the interface came back to "My projects" by itself, shown there. */
 export const notice = ref('')
+/** Bumped when the app's project list changed elsewhere (the assistant): lists of it read it again. */
+export const projectsChanged = ref(0)
+/** Bumped when the open project's plans or runs changed elsewhere: its pages read them again. */
+export const projectChanged = ref(0)
 
 let loaded: Promise<void> | undefined
 /** Learns once whether the server is the desktop app's (`GET /api/app`; 404 outside app mode). */
@@ -52,3 +58,29 @@ export const byName = <T extends AppOpen>(list: T[], locale: string): T[] =>
   [...list].sort((a, b) =>
     projectLabel(a).localeCompare(projectLabel(b), locale, { numeric: true }),
   )
+
+/**
+ * Opens `dir` and shows its page `to`, leaving through "My projects" so a run or unsaved changes are asked about
+ * first (a refusal changes nothing). A failure to leave is `toast`ed where the user still is; one to open is the
+ * notice of "My projects", where it leaves them.
+ */
+export async function switchProject(
+  router: Router,
+  dir: string,
+  to: string,
+  i18n: Translate,
+  toast: (text: string) => void,
+): Promise<void> {
+  // stopping a run on the way out can fail: say so where the user still is
+  const failure = await router.push('/projects').catch((e: unknown) => {
+    toast(errorText(e, i18n))
+    return e as Error
+  })
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+  try {
+    await openProject(dir)
+    await router.push(to)
+  } catch (e) {
+    notice.value = errorText(e, i18n)
+  }
+}

@@ -1,11 +1,20 @@
 <script setup lang="ts">
 // "My projects" in the desktop app: the folders opened so far, one open at a time, and adding one.
 import { useToast } from '@nuxt/ui/composables'
-import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, ApiError, type AppOpen, type AppProject } from '../api.js'
-import { appState, byName, enter, notice, opened, openProject, projectLabel } from '../app-mode.js'
+import {
+  appState,
+  byName,
+  enter,
+  notice,
+  opened,
+  openProject,
+  projectLabel,
+  projectsChanged,
+} from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ProjectFields from '../components/ProjectFields.vue'
 import { errorText, focusFailure } from '../errors.js'
@@ -34,6 +43,7 @@ async function load() {
   }
 }
 onMounted(load)
+watch(projectsChanged, load)
 onUnmounted(() => (notice.value = ''))
 
 const isOpen = (p: AppProject) => p.dir === appState.value?.open?.dir

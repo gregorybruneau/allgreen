@@ -3,10 +3,9 @@
 import { computed, ref, watch } from 'vue'
 import { useToast } from '@nuxt/ui/composables'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, type AppProject } from '../api.js'
-import { appState, byName, notice, openProject, projectLabel } from '../app-mode.js'
-import { errorText } from '../errors.js'
+import { appState, byName, projectLabel, projectsChanged, switchProject } from '../app-mode.js'
 import { inspection } from '../project.js'
 
 const i18n = useI18n()
@@ -39,7 +38,7 @@ async function loadListed() {
     listed.value = await api<AppProject[]>('GET', '/api/app/projects').catch(() => [])
 }
 // again once the app is known, after each open, and after each page (My projects may have changed the list)
-watch([appState, () => route.path], loadListed, { immediate: true })
+watch([appState, () => route.path, projectsChanged], loadListed, { immediate: true })
 const switcherOpen = ref(false)
 /** Closes the switcher, then does `then`. */
 const pick = (then: () => unknown) => () => {
@@ -80,21 +79,10 @@ const groups = computed(() =>
     },
   ].filter((group) => group.items.length),
 )
-/** Leaves through "My projects", so a run or unsaved changes are asked about first, then opens `dir`. */
-async function switchTo(dir: string) {
-  // stopping a run on the way out can fail: say so where the user still is
-  const failure = await router.push('/projects').catch((e: unknown) => {
-    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
-    return e as Error
-  })
-  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
-  try {
-    await openProject(dir)
-    await router.push('/')
-  } catch (e) {
-    notice.value = errorText(e, i18n) // shown on My projects, where this leaves the user
-  }
-}
+const switchTo = (dir: string) =>
+  switchProject(router, dir, '/', i18n, (title) =>
+    toast.add({ title, color: 'error', icon: 'i-lucide-circle-alert' }),
+  )
 const appLinks = computed(() => [
   { label: t('nav.browsers'), icon: 'i-lucide-app-window', to: '/browsers' },
 ])

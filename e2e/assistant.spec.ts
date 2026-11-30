@@ -1,0 +1,108 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+import { checkA11y, expect, test } from './fixtures.js'
+
+const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+const switcher = (page: Page) => page.getByRole('button', { name: /^Switch project/ })
+
+type Desktop = { url: string; token: string; home: string; demo(dir: string): Promise<string> }
+
+/** Calls an assistant tool of the app, as `allgreen mcp --app` does; the answer's JSON. */
+async function tool(desktop: Desktop, name: string, args: Record<string, unknown> = {}) {
+  const res = await fetch(`${new URL(desktop.url).origin}/api/app/mcp`, {
+    method: 'POST',
+    headers: { 'x-allgreen-token': desktop.token, 'content-type': 'application/json' },
+    body: JSON.stringify({ name, arguments: args }),
+  })
+  const r = (await res.json()) as { content: { text: string }[]; isError?: boolean }
+  expect(r.isError ?? false, JSON.stringify(r)).toBe(false)
+  return JSON.parse(r.content[0]?.text ?? '{}') as Record<string, unknown>
+}
+
+/** "Demo shop" open in the window, "Second shop" added by the assistant. */
+async function twoShops(page: Page, desktop: Desktop) {
+  const a = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
+  const b = await desktop.demo(join(desktop.home, 'Sites', 'second'))
+  const file = join(b, 'allgreen', 'project.json')
+  await writeFile(
+    file,
+    JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), name: 'Second shop' }),
+  )
+  await page.goto(desktop.url)
+  await page.getByRole('button', { name: 'Open a folder…' }).click()
+  await page.getByRole('textbox', { name: 'Folder path' }).fill(a)
+  await page.getByRole('button', { name: 'Open', exact: true }).click()
+  await expect(heading(page)).toHaveText('Plans')
+  await tool(desktop, 'add_project', { project: b })
+  return { a, b }
+}
+
+test('show_in_app takes the window to a plan of another project', async ({ page, desktop }) => {
+  const { b } = await twoShops(page, desktop)
+  await tool(desktop, 'show_in_app', { project: b, plan: 'login' })
+  await expect(heading(page)).toHaveText('Sign in')
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Second shop')
+  await checkA11y(page)
+})
+
+test('show_in_app asks first when the editor has unsaved changes', async ({ page, desktop }) => {
+  const { b } = await twoShops(page, desktop)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('textbox', { name: 'Plan name' }).fill('Sign in again')
+  await tool(desktop, 'show_in_app', { project: b })
+  const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Stay' }).click()
+  await expect(heading(page)).toHaveText('Sign in again')
+  await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
+})
+
+test('a plan the assistant saves shows in the plans list without a click', async ({
+  page,
+  desktop,
+}) => {
+  const { a } = await twoShops(page, desktop)
+  await tool(desktop, 'save_plan', {
+    project: a,
+    slug: 'about',
+    plan: { version: 1, name: 'About page', steps: [{ action: 'goto', path: '/about' }] },
+  })
+  await expect(page.getByRole('link', { name: 'About page' })).toBeVisible()
+})
+
+test('a project the assistant creates shows in My projects without a click', async ({
+  page,
+  desktop,
+}) => {
+  await twoShops(page, desktop)
+  await switcher(page).click()
+  await page.getByRole('option', { name: 'All projects…' }).click()
+  await expect(heading(page)).toHaveText('My projects')
+  const dir = join(desktop.home, 'Sites', 'new')
+  await mkdir(dir)
+  await tool(desktop, 'create_project', {
+    project: dir,
+    name: 'New shop',
+    baseUrl: 'http://x.test',
+  })
+  await expect(page.getByRole('list', { name: 'My projects' })).toContainText('New shop')
+})
+
+test('saving over a plan the assistant changed meanwhile asks to reload', async ({
+  page,
+  desktop,
+}) => {
+  const { a } = await twoShops(page, desktop)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('textbox', { name: 'Plan name' }).fill('Mine')
+  const read = await tool(desktop, 'read_plan', { project: a, slug: 'login' })
+  await tool(desktop, 'save_plan', {
+    project: a,
+    slug: 'login',
+    plan: { ...(read.plan as object), name: 'Theirs' },
+    version: read.version,
+  })
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Changed elsewhere' })).toBeVisible()
+})

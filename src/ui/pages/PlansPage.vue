@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
+import { projectChanged } from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
@@ -30,9 +31,10 @@ onMounted(() => reloadProject().catch((e: unknown) => (failure.value = errorText
 const runs = ref<
   { id: string; startedAt: string; status: string; plans?: Record<string, boolean> }[]
 >([])
-onMounted(
-  async () => (runs.value = await api<typeof runs.value>('GET', '/api/runs').catch(() => [])),
-)
+const loadRuns = async () =>
+  (runs.value = await api<typeof runs.value>('GET', '/api/runs').catch(() => []))
+onMounted(loadRuns)
+watch(projectChanged, loadRuns) // the plans themselves come with reloadProject
 function lastRun(slug: string) {
   const run = runs.value.find((r) => r.status === 'done' && r.plans && slug in r.plans)
   const date = (s: string) =>
