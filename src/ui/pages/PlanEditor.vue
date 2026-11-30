@@ -44,8 +44,9 @@ const failure = ref('')
 const conflict = ref(false)
 const busy = ref(false)
 const secretNames = ref<string[]>([])
+const secretsWithValue = ref<string[]>([])
 const secretsFailure = ref('')
-provide(SECRETS, { names: secretNames, failure: secretsFailure })
+provide(SECRETS, { names: secretNames, withValue: secretsWithValue, failure: secretsFailure })
 const nameInput = ref<{ inputRef: HTMLInputElement | null }>()
 
 const plan = computed<Plan>(() => ({
@@ -97,8 +98,11 @@ async function load() {
 }
 watch(() => props.slug, load, { immediate: true })
 // the secret pickers only: a failure here must not block the editor
-api<{ name: string }[]>('GET', '/api/secrets').then(
-  (s) => (secretNames.value = s.map((x) => x.name)),
+api<{ name: string; set: boolean }[]>('GET', '/api/secrets').then(
+  (s) => {
+    secretNames.value = s.map((x) => x.name)
+    secretsWithValue.value = s.filter((x) => x.set).map((x) => x.name)
+  },
   (e: unknown) => (secretsFailure.value = errorText(e, i18n)),
 )
 

@@ -118,8 +118,12 @@ export function isShown(field: string): boolean {
 }
 
 /** Secret names for the secret pickers of the editor, and why they could not be loaded (translated), if so. */
-export const SECRETS: InjectionKey<{ names: Ref<string[]>; failure: Ref<string> }> =
-  Symbol('secrets')
+/** The project's secret names for the pickers; `withValue` are those that already have a value. */
+export const SECRETS: InjectionKey<{
+  names: Ref<string[]>
+  withValue: Ref<string[]>
+  failure: Ref<string>
+}> = Symbol('secrets')
 
 /** `steps` then `recorded`, without the recorded start page when the plan already ends on that same page. */
 export function appendRecorded(steps: Step[], recorded: Step[]): Step[] {

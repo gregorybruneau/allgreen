@@ -420,3 +420,46 @@ test('each plan says how its last run went, and runs on its own', async ({ page,
   await row('Place an order').getByRole('button', { name: 'Run Place an order' }).click()
   await expect.poll(() => sent).toEqual([{ plans: ['checkout'], locale: 'en' }])
 })
+
+test('a secret is added right on the Secrets page, named the way the editor names them', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Secrets', exact: true }).click()
+  const form = page.getByRole('form', { name: 'Add a secret' })
+  await form.getByLabel('Name').fill('1 bad')
+  await form.getByLabel('Value').fill('x')
+  await form.getByRole('button', { name: 'Add' }).click()
+  await expect(form.getByText('Use capital letters')).toBeVisible()
+  await form.getByLabel('Name').fill('api token')
+  await form.getByRole('button', { name: 'Add' }).click()
+  const added = page.getByRole('main').getByRole('listitem').filter({ hasText: 'API_TOKEN' })
+  await expect(added).toContainText('Value saved')
+  await expect(form.getByLabel('Name')).toHaveValue('')
+  await checkA11y(page)
+})
+
+test('a secret chosen without a value gets one right in the step', async ({ page, app }) => {
+  await open(page, app.url, 'Place an order')
+  await edit(page, 2)
+  const fill = step(page, 2)
+  await fill.getByRole('switch', { name: 'Use a secret' }).click()
+  await fill.getByRole('button', { name: 'Secret', exact: true }).click()
+  await page.getByRole('combobox').last().fill('shop pass')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  const value = fill.getByLabel('Value of SHOP_PASS')
+  await value.fill('s3cret')
+  await value.press('Enter') // saves the value, not the plan
+  await expect(fill.getByText('Value saved')).toBeVisible()
+  await expect(value).toHaveCount(0)
+  await page.getByRole('link', { name: 'Secrets', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Leave without saving?' })
+    .getByRole('button', { name: 'Leave' })
+    .click()
+  await expect(
+    page.getByRole('main').getByRole('listitem').filter({ hasText: 'SHOP_PASS' }),
+  ).toContainText('Value saved')
+})

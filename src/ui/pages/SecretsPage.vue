@@ -3,6 +3,7 @@
 import { useToast } from '@nuxt/ui/composables'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toSecretName } from '../../core/refs.js'
 import { api, ApiError } from '../api.js'
 import { appState } from '../app-mode.js'
 import { errorText, focusFailure } from '../errors.js'
@@ -19,19 +20,31 @@ const load = async () => {
 }
 onMounted(() => load().catch((e: unknown) => (failure.value = errorText(e, i18n))))
 
-async function put(name: string, value: string) {
+// a secret added here, before any plan uses it
+const fresh = reactive({ name: '', value: '' })
+const badName = ref(false)
+async function add() {
+  const name = toSecretName(fresh.name)
+  badName.value = !name
+  if (!name) return
+  if (await put(name, fresh.value)) Object.assign(fresh, { name: '', value: '' })
+}
+
+async function put(name: string, value: string): Promise<boolean> {
   failure.value = ''
   try {
     await api('PUT', `/api/secrets/${encodeURIComponent(name)}`, { value })
     drafts[name] = ''
     await load()
     toast.add({ title: t(value ? 'secrets.saved' : 'secrets.cleared', { name }), color: 'success' })
+    return true
   } catch (e) {
     const badValue =
       e instanceof ApiError &&
       (e.details.issues as { path: string }[] | undefined)?.some((i) => i.path === 'value')
     failure.value = badValue ? t('secrets.invalidValue') : errorText(e, i18n)
     await focusFailure()
+    return false
   }
 }
 </script>
@@ -49,6 +62,30 @@ async function put(name: string, value: string) {
     tabindex="-1"
     data-failure
   />
+  <form
+    class="mt-6 grid gap-3 rounded-lg border border-default p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+    :aria-label="t('secrets.addTitle')"
+    novalidate
+    @submit.prevent="add"
+  >
+    <UFormField
+      :label="t('secrets.name')"
+      :help="badName ? undefined : t('secrets.nameHelp')"
+      :error="badName && t('secrets.badName')"
+    >
+      <UInput v-model="fresh.name" class="w-full" autocomplete="off" spellcheck="false" />
+    </UFormField>
+    <UFormField :label="t('secrets.value')">
+      <UInput v-model="fresh.value" class="w-full" type="password" autocomplete="new-password" />
+    </UFormField>
+    <UButton
+      type="submit"
+      icon="i-lucide-plus"
+      class="sm:mt-6"
+      :disabled="!fresh.name || !fresh.value"
+      >{{ t('secrets.add') }}</UButton
+    >
+  </form>
   <p v-if="!secrets" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="!secrets.length" class="mt-8 text-muted">{{ t('secrets.empty') }}</p>
   <ul v-else class="mt-8 divide-y divide-default rounded-lg border border-default">

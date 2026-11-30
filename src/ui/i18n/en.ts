@@ -202,6 +202,9 @@ export default {
     close: 'Close',
     editStep: 'Edit step {n}',
     closeStep: 'Close step {n}',
+    secretValue: 'Value of {name}',
+    secretValueHelp: 'Saved at once, on this computer only; never shown again.',
+    saveValue: 'Set',
     searchAction: 'Search an action: click, check, address…',
     noAction: 'No action matches. Try “click” or “check”.',
     saved: 'Plan saved',
@@ -447,12 +450,19 @@ export default {
     },
   },
   secrets: {
+    addTitle: 'Add a secret',
+    name: 'Name',
+    nameHelp: 'For example SITE_PASSWORD: spaces become _.',
+    badName:
+      'Use capital letters, digits and underscores, starting with a letter (for example SITE_PASSWORD).',
+    value: 'Value',
+    add: 'Add',
     title: 'Secrets',
     intro:
       'Passwords and other private values your plans use. They stay in a file on this computer that Allgreen never sends anywhere, and are never shown again once saved. The traces of failed runs can contain them.',
     introApp:
       'Passwords and other private values your plans use. They stay on this computer, Allgreen never sends them anywhere, and they are never shown again once saved. The traces of failed runs can contain them.',
-    empty: 'No secrets yet. A secret appears here as soon as a plan or the project uses one.',
+    empty: 'No secrets yet. Add one above, or turn on “Use a secret” on a plan step.',
     isSet: 'Value saved',
     unset: 'No value yet',
     newValue: 'New value for {name}',

@@ -213,6 +213,10 @@ export default {
     close: 'Fermer',
     editStep: 'Modifier l’étape {n}',
     closeStep: 'Fermer l’étape {n}',
+    secretValue: 'Valeur de {name}',
+    secretValueHelp:
+      'Enregistrée tout de suite, sur cet ordinateur seulement\u00a0; jamais réaffichée.',
+    saveValue: 'Définir',
     searchAction: 'Rechercher une action\u00a0: cliquer, vérifier, adresse…',
     noAction:
       'Aucune action ne correspond. Essayez «\u00a0cliquer\u00a0» ou «\u00a0vérifier\u00a0».',
@@ -467,13 +471,20 @@ export default {
     },
   },
   secrets: {
+    addTitle: 'Ajouter un secret',
+    name: 'Nom',
+    nameHelp: 'Par exemple SITE_PASSWORD\u00a0: les espaces deviennent _.',
+    badName:
+      'Utilisez des majuscules, des chiffres et des tirets bas, en commençant par une lettre (par exemple SITE_PASSWORD).',
+    value: 'Valeur',
+    add: 'Ajouter',
     title: 'Secrets',
     intro:
       'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent dans un fichier sur cet ordinateur, qu’Allgreen n’envoie jamais nulle part, et ne sont plus jamais affichés une fois enregistrés. Les traces des exécutions en échec peuvent les contenir.',
     introApp:
       'Les mots de passe et autres valeurs privées utilisés par vos plans. Ils restent sur cet ordinateur, Allgreen ne les envoie jamais nulle part, et ils ne sont plus jamais affichés une fois enregistrés. Les traces des exécutions en échec peuvent les contenir.',
     empty:
-      'Aucun secret pour l’instant. Un secret apparaît ici dès qu’un plan ou le projet en utilise un.',
+      'Aucun secret pour l’instant. Ajoutez-en un ci-dessus, ou activez «\u00a0Utiliser un secret\u00a0» sur une étape d’un plan.',
     isSet: 'Valeur enregistrée',
     unset: 'Pas encore de valeur',
     newValue: 'Nouvelle valeur pour {name}',
