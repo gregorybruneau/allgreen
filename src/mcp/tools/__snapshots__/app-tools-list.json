@@ -398,11 +398,270 @@
                     "properties": {
                       "action": {
                         "type": "string",
+                        "const": "expectAttached"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectEnabled"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectDisabled"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectChecked"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectEditable"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectEmpty"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectFocused"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectInViewport"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectText"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "exact": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectCount"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectAttribute"
+                      },
+                      "target": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "not": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "target",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
                         "const": "expectUrl"
                       },
                       "path": {
                         "type": "string",
                         "pattern": "^\\/"
+                      },
+                      "exact": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -421,6 +680,10 @@
                       "text": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "exact": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -441,12 +704,18 @@
                       },
                       "value": {
                         "type": "string"
+                      },
+                      "values": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": [
                       "action",
-                      "target",
-                      "value"
+                      "target"
                     ],
                     "additionalProperties": false
                   },

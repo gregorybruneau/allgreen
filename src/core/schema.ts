@@ -162,6 +162,27 @@ export type Target = (
 
 const path = z.string().regex(/^\//, 'Path must start with /')
 
+/** Checks of an element's state, with no value: each one a Playwright assertion (`toBeEnabled`…). */
+export const ELEMENT_STATES = [
+  'expectAttached',
+  'expectEnabled',
+  'expectDisabled',
+  'expectChecked',
+  'expectEditable',
+  'expectEmpty',
+  'expectFocused',
+  'expectInViewport',
+] as const
+
+/** A check of an element; `not` checks the opposite. */
+const elementCheck = <A extends string, S extends z.ZodRawShape>(action: A, shape: S) =>
+  z.strictObject({
+    action: z.literal(action),
+    target: TargetSchema,
+    ...shape,
+    not: z.literal(true).optional(),
+  })
+
 /** One plan step, discriminated on `action`. */
 export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('goto'), path }),
@@ -205,9 +226,27 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('wait'), ms: z.number().int().min(1).max(30_000) }),
   z.strictObject({ action: z.literal('expectVisible'), target: TargetSchema }),
   z.strictObject({ action: z.literal('expectHidden'), target: TargetSchema }),
-  z.strictObject({ action: z.literal('expectUrl'), path }),
-  z.strictObject({ action: z.literal('expectTitle'), text: z.string().min(1) }),
-  z.strictObject({ action: z.literal('expectValue'), target: TargetSchema, value: z.string() }),
+  ...ELEMENT_STATES.map((action) => elementCheck(action, {})),
+  elementCheck('expectText', { text: z.string().min(1), exact: z.literal(true).optional() }),
+  elementCheck('expectCount', { count: z.number().int().min(0) }),
+  elementCheck('expectAttribute', { name: z.string().min(1), value: z.string() }),
+  z.strictObject({ action: z.literal('expectUrl'), path, exact: z.literal(true).optional() }),
+  z.strictObject({
+    action: z.literal('expectTitle'),
+    text: z.string().min(1),
+    exact: z.literal(true).optional(),
+  }),
+  z
+    .strictObject({
+      action: z.literal('expectValue'),
+      target: TargetSchema,
+      value: z.string().optional(),
+      values: z.array(z.string()).min(1).optional(),
+    })
+    .refine((s) => (s.value === undefined) !== (s.values === undefined), {
+      message: 'Give one value, or several',
+      path: ['value'],
+    }),
   z.strictObject({ action: z.literal('screenshot'), name: z.string().min(1).max(80) }),
 ])
 /** A plan step. */

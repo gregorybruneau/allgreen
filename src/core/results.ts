@@ -83,7 +83,7 @@ function capturesOf(
   return captures.length ? { captures: captures.sort((a, b) => a.stepIndex - b.stepIndex) } : {}
 }
 
-const CHECKS = ['expectVisible', 'expectHidden', 'expectUrl', 'expectTitle', 'expectValue']
+const isCheck = (action: Step['action']) => action.startsWith('expect')
 
 /**
  * For a failed check: which check, what it looked for and, when Playwright says, what the page had instead; so the
@@ -94,19 +94,24 @@ export function checkParams(
   raw: string,
   secrets: Record<string, string>,
 ): Failure['params'] {
-  if (!step || !CHECKS.includes(step.action)) return {}
+  if (!step || !isCheck(step.action)) return {}
   const hide = (v: string) => redactSecrets(v.replace(/\{\{\w+\}\}/g, '••••'), secrets)
-  const received = /Received(?: string)?:\s+"((?:[^"\\]|\\.)*)"/.exec(
+  const got = /Received(?: string)?:\s+(?:"((?:[^"\\]|\\.)*)"|(\d+)\s*$)/m.exec(
     stripVTControlCharacters(raw),
-  )?.[1]
+  )
+  const received = got?.[1] ?? got?.[2]
   const expected =
     step.action === 'expectUrl'
       ? step.path
-      : step.action === 'expectTitle'
+      : step.action === 'expectTitle' || step.action === 'expectText'
         ? step.text
         : step.action === 'expectValue'
-          ? step.value
-          : undefined
+          ? (step.value ?? step.values?.join(', '))
+          : step.action === 'expectCount'
+            ? String(step.count)
+            : step.action === 'expectAttribute'
+              ? step.value
+              : undefined
   const what =
     'target' in step && step.target
       ? step.target.by === 'role'
@@ -115,6 +120,9 @@ export function checkParams(
       : undefined
   return {
     check: step.action,
+    ...('not' in step && step.not && { not: 1 }),
+    ...('exact' in step && step.exact && { exact: 1 }),
+    ...(step.action === 'expectAttribute' && { name: hide(step.name) }),
     ...(what && { what: hide(what) }),
     ...(expected !== undefined && { expected: hide(expected) }),
     ...(received !== undefined && { received: hide(received) }),

@@ -17,10 +17,54 @@ export const STEP_ACTIONS = [
   'screenshot',
   'expectVisible',
   'expectHidden',
+  'expectAttached',
+  'expectText',
+  'expectCount',
+  'expectEnabled',
+  'expectDisabled',
+  'expectChecked',
+  'expectEditable',
+  'expectEmpty',
+  'expectFocused',
+  'expectInViewport',
+  'expectAttribute',
   'expectUrl',
   'expectTitle',
   'expectValue',
 ] as const satisfies readonly Step['action'][]
+
+/** The checks, as the editor groups them: what is checked of an element, of the page, of a field. */
+export const CHECK_FAMILIES = {
+  element: [
+    'expectVisible',
+    'expectHidden',
+    'expectAttached',
+    'expectText',
+    'expectCount',
+    'expectEnabled',
+    'expectDisabled',
+    'expectChecked',
+    'expectEditable',
+    'expectEmpty',
+    'expectFocused',
+    'expectInViewport',
+    'expectAttribute',
+  ],
+  page: ['expectUrl', 'expectTitle'],
+  field: ['expectValue'],
+} as const satisfies Record<string, readonly Step['action'][]>
+export type CheckFamily = keyof typeof CHECK_FAMILIES
+
+/** The family of a check, or undefined for an action. */
+export const familyOf = (action: Step['action']): CheckFamily | undefined =>
+  (Object.keys(CHECK_FAMILIES) as CheckFamily[]).find((f) =>
+    (CHECK_FAMILIES[f] as readonly string[]).includes(action),
+  )
+
+/** The checks with an opposite ("is not…"): not visible / hidden, each the opposite of the other. */
+export const NEGATABLE: readonly Step['action'][] = CHECK_FAMILIES.element.filter(
+  (a) => a !== 'expectVisible' && a !== 'expectHidden',
+)
 
 const POINTED = ['click', 'hover', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
 
@@ -55,6 +99,21 @@ export function emptyStep(action: Step['action']): Step {
       return { action, ms: 1000 }
     case 'expectTitle':
       return { action, text: '' }
+    case 'expectText':
+      return { action, target: { by: 'text', text: '' }, text: '' }
+    case 'expectCount':
+      return { action, target: { by: 'text', text: '' }, count: 1 }
+    case 'expectAttribute':
+      return { action, target: { by: 'role', role: 'link' }, name: 'href', value: '' }
+    case 'expectAttached':
+    case 'expectEnabled':
+    case 'expectDisabled':
+    case 'expectChecked':
+    case 'expectEditable':
+    case 'expectEmpty':
+    case 'expectFocused':
+    case 'expectInViewport':
+      return { action, target: { by: 'label', text: '' } }
     case 'screenshot':
       return { action, name: '' }
   }

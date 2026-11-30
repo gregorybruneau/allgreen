@@ -1,4 +1,4 @@
-import type { Step, Target } from './schema.js'
+import type { ELEMENT_STATES, Step, Target } from './schema.js'
 import { secretRefName, stepValue } from './refs.js'
 
 /** Supported phrase languages. */
@@ -84,6 +84,45 @@ export function targetPhrase(target: Target, locale: Locale): string {
     : base
 }
 
+/** The grammatical gender of a target's French phrase (the role's noun; a quoted text reads as masculine). */
+const genderOf = (target: Target): Gender =>
+  target.by === 'role' ? (roleFr[target.role]?.[0] ?? 'm') : 'm'
+
+/** A state check's phrase: "is enabled" / "est activé(e)", its opposite in plain negation. */
+function statePhrase(
+  action: (typeof ELEMENT_STATES)[number],
+  t: string,
+  g: Gender,
+  not: boolean,
+  locale: Locale,
+): string {
+  const e = g === 'f' ? 'e' : ''
+  if (locale === 'fr') {
+    const [yes, no] = {
+      expectAttached: [`est dans la page, même caché${e}`, `n’est pas dans la page`],
+      expectEnabled: [`est activé${e}`, `n’est pas activé${e}`],
+      expectDisabled: [`est désactivé${e}`, `n’est pas désactivé${e}`],
+      expectChecked: [`est coché${e}`, `n’est pas coché${e}`],
+      expectEditable: ['est modifiable', 'n’est pas modifiable'],
+      expectEmpty: ['est vide', 'n’est pas vide'],
+      expectFocused: ['a le focus', 'n’a pas le focus'],
+      expectInViewport: ['est à l’écran sans défiler', 'n’est pas à l’écran sans défiler'],
+    }[action]
+    return `Vérifier que ${t} ${not ? no : yes}`
+  }
+  const [yes, no] = {
+    expectAttached: ['is in the page, even hidden', 'is not in the page'],
+    expectEnabled: ['is enabled', 'is not enabled'],
+    expectDisabled: ['is disabled', 'is not disabled'],
+    expectChecked: ['is checked', 'is not checked'],
+    expectEditable: ['is editable', 'is not editable'],
+    expectEmpty: ['is empty', 'is not empty'],
+    expectFocused: ['has the focus', 'does not have the focus'],
+    expectInViewport: ['is on screen without scrolling', 'is not on screen without scrolling'],
+  }[action]
+  return `Verify that ${t} ${not ? no : yes}`
+}
+
 /** « jusqu’à » + a French noun phrase: à + le → au, à + les → aux. */
 const toFr = (t: string): string =>
   t.startsWith('le ') ? `au ${t.slice(3)}` : t.startsWith('les ') ? `aux ${t.slice(4)}` : `à ${t}`
@@ -148,15 +187,66 @@ export function stepPhrase(step: Step, locale: Locale): string {
     case 'expectHidden':
       return fr ? `Vérifier que ${t} n’est pas visible` : `Verify that ${t} is not visible`
     case 'expectUrl':
-      return fr
-        ? `Vérifier que l’adresse contient ${step.path}`
-        : `Verify that the address contains ${step.path}`
+      return step.exact
+        ? fr
+          ? `Vérifier que l’adresse est exactement ${step.path}`
+          : `Verify that the address is exactly ${step.path}`
+        : fr
+          ? `Vérifier que l’adresse contient ${step.path}`
+          : `Verify that the address contains ${step.path}`
     case 'expectTitle':
-      return fr
-        ? `Vérifier que le titre contient ${q(step.text)}`
-        : `Verify that the title contains ${q(step.text)}`
-    case 'expectValue':
+      return step.exact
+        ? fr
+          ? `Vérifier que le titre est exactement ${q(step.text)}`
+          : `Verify that the title is exactly ${q(step.text)}`
+        : fr
+          ? `Vérifier que le titre contient ${q(step.text)}`
+          : `Verify that the title contains ${q(step.text)}`
+    case 'expectValue': {
+      if (step.values) {
+        const vs = step.values.map((o) => (secretRefName(o) ? MASK : q(o))).join(', ')
+        return fr
+          ? `Vérifier que ${t} a les valeurs ${vs}`
+          : `Verify that ${t} has the values ${vs}`
+      }
       return fr ? `Vérifier que ${t} a la valeur ${v}` : `Verify that ${t} has the value ${v}`
+    }
+    case 'expectText': {
+      const text = secretRefName(step.text) ? MASK : q(step.text)
+      const what = fr
+        ? step.exact
+          ? [`a exactement le texte ${text}`, `n’a pas exactement le texte ${text}`]
+          : [`contient le texte ${text}`, `ne contient pas le texte ${text}`]
+        : step.exact
+          ? [`has exactly the text ${text}`, `does not have exactly the text ${text}`]
+          : [`contains the text ${text}`, `does not contain the text ${text}`]
+      return `${fr ? 'Vérifier que' : 'Verify that'} ${t} ${what[step.not ? 1 : 0]}`
+    }
+    case 'expectCount': {
+      const n = step.count
+      if (fr)
+        return step.not
+          ? `Vérifier que le nombre d’éléments correspondant ${toFr(t)} n’est pas ${n}`
+          : `Vérifier que ${n} ${n > 1 ? 'éléments correspondent' : 'élément correspond'} ${toFr(t)}`
+      return step.not
+        ? `Verify that the number of elements matching ${t} is not ${n}`
+        : `Verify that ${n} ${n === 1 ? 'element matches' : 'elements match'} ${t}`
+    }
+    case 'expectAttribute': {
+      const val = secretRefName(step.value) ? MASK : q(step.value)
+      return fr
+        ? `Vérifier que ${t} ${step.not ? 'n’a pas' : 'a'} l’attribut ${q(step.name)} à ${val}`
+        : `Verify that ${t} ${step.not ? 'does not have' : 'has'} the attribute ${q(step.name)} set to ${val}`
+    }
+    case 'expectAttached':
+    case 'expectEnabled':
+    case 'expectDisabled':
+    case 'expectChecked':
+    case 'expectEditable':
+    case 'expectEmpty':
+    case 'expectFocused':
+    case 'expectInViewport':
+      return statePhrase(step.action, t, genderOf(step.target), !!step.not, locale)
     case 'screenshot':
       return fr ? `Prendre une capture ${q(step.name)}` : `Take a screenshot ${q(step.name)}`
   }

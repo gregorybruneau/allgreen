@@ -60,6 +60,15 @@ const errors = computed(() =>
   ),
 )
 
+// one value (several come with the editor's list of values)
+const value = computed({
+  get: () =>
+    step.value.action === 'fill' || step.value.action === 'expectValue'
+      ? (step.value.value ?? '')
+      : '',
+  set: (v: string) =>
+    (step.value.action === 'fill' || step.value.action === 'expectValue') && (step.value.value = v),
+})
 // one option (several come with the editor's list of options)
 const option = computed({
   get: () => (step.value.action === 'select' ? (step.value.option ?? '') : ''),
@@ -167,7 +176,7 @@ function pressIn(on: boolean) {
       />
       <ValueField
         v-if="step.action === 'fill' || step.action === 'expectValue'"
-        v-model="step.value"
+        v-model="value"
         v-model:secret="secret"
         :label="t(step.action === 'fill' ? 'plan.value' : 'plan.expected')"
         :error="errors.value || errors.secret"

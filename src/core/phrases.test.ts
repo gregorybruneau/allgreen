@@ -160,3 +160,103 @@ describe('the last one, the one that contains', () => {
     expect(targetPhrase(row, 'fr')).toBe(`l'élément de liste qui contient «${NB}Order 42${NB}»`)
   })
 })
+
+describe('phase 1 checks', () => {
+  const btn: Target = { by: 'role', role: 'button', name: 'Buy' }
+  const box: Target = { by: 'role', role: 'checkbox', name: 'Terms' }
+  const both = (step: Step) => [stepPhrase(step, 'en'), stepPhrase(step, 'fr')]
+  it.each([
+    [
+      { action: 'expectEnabled', target: btn },
+      'Verify that the "Buy" button is enabled',
+      `Vérifier que le bouton «${NB}Buy${NB}» est activé`,
+    ],
+    [
+      { action: 'expectEnabled', target: box, not: true },
+      'Verify that the "Terms" checkbox is not enabled',
+      `Vérifier que la case à cocher «${NB}Terms${NB}» n’est pas activée`,
+    ],
+    [
+      { action: 'expectDisabled', target: btn },
+      'Verify that the "Buy" button is disabled',
+      `Vérifier que le bouton «${NB}Buy${NB}» est désactivé`,
+    ],
+    [
+      { action: 'expectChecked', target: box },
+      'Verify that the "Terms" checkbox is checked',
+      `Vérifier que la case à cocher «${NB}Terms${NB}» est cochée`,
+    ],
+    [
+      { action: 'expectEditable', target: btn },
+      'Verify that the "Buy" button is editable',
+      `Vérifier que le bouton «${NB}Buy${NB}» est modifiable`,
+    ],
+    [
+      { action: 'expectEmpty', target: btn },
+      'Verify that the "Buy" button is empty',
+      `Vérifier que le bouton «${NB}Buy${NB}» est vide`,
+    ],
+    [
+      { action: 'expectFocused', target: btn, not: true },
+      'Verify that the "Buy" button does not have the focus',
+      `Vérifier que le bouton «${NB}Buy${NB}» n’a pas le focus`,
+    ],
+    [
+      { action: 'expectInViewport', target: btn },
+      'Verify that the "Buy" button is on screen without scrolling',
+      `Vérifier que le bouton «${NB}Buy${NB}» est à l’écran sans défiler`,
+    ],
+    [
+      { action: 'expectAttached', target: btn },
+      'Verify that the "Buy" button is in the page, even hidden',
+      `Vérifier que le bouton «${NB}Buy${NB}» est dans la page, même caché`,
+    ],
+    [
+      { action: 'expectText', target: btn, text: 'Hi' },
+      'Verify that the "Buy" button contains the text "Hi"',
+      `Vérifier que le bouton «${NB}Buy${NB}» contient le texte «${NB}Hi${NB}»`,
+    ],
+    [
+      { action: 'expectText', target: btn, text: 'Hi', exact: true, not: true },
+      'Verify that the "Buy" button does not have exactly the text "Hi"',
+      `Vérifier que le bouton «${NB}Buy${NB}» n’a pas exactement le texte «${NB}Hi${NB}»`,
+    ],
+    [
+      { action: 'expectText', target: btn, text: '{{CODE}}' },
+      'Verify that the "Buy" button contains the text ••••',
+      `Vérifier que le bouton «${NB}Buy${NB}» contient le texte ••••`,
+    ],
+    [
+      { action: 'expectCount', target: btn, count: 3 },
+      'Verify that 3 elements match the "Buy" button',
+      `Vérifier que 3 éléments correspondent au bouton «${NB}Buy${NB}»`,
+    ],
+    [
+      { action: 'expectCount', target: btn, count: 1, not: true },
+      'Verify that the number of elements matching the "Buy" button is not 1',
+      `Vérifier que le nombre d’éléments correspondant au bouton «${NB}Buy${NB}» n’est pas 1`,
+    ],
+    [
+      { action: 'expectAttribute', target: btn, name: 'href', value: '/a' },
+      'Verify that the "Buy" button has the attribute "href" set to "/a"',
+      `Vérifier que le bouton «${NB}Buy${NB}» a l’attribut «${NB}href${NB}» à «${NB}/a${NB}»`,
+    ],
+    [
+      { action: 'expectUrl', path: '/a', exact: true },
+      'Verify that the address is exactly /a',
+      'Vérifier que l’adresse est exactement /a',
+    ],
+    [
+      { action: 'expectTitle', text: 'Shop', exact: true },
+      'Verify that the title is exactly "Shop"',
+      `Vérifier que le titre est exactement «${NB}Shop${NB}»`,
+    ],
+    [
+      { action: 'expectValue', target: btn, values: ['a', '{{S}}'] },
+      'Verify that the "Buy" button has the values "a", ••••',
+      `Vérifier que le bouton «${NB}Buy${NB}» a les valeurs «${NB}a${NB}», ••••`,
+    ],
+  ] as [Step, string, string][])('%o', (step, en, fr) => {
+    expect(both(step)).toEqual([en, fr])
+  })
+})

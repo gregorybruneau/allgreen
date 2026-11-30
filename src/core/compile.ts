@@ -35,6 +35,27 @@ function value(v: string): string {
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const regex = (s: string): string => `new RegExp(${J(escapeRegExp(s))})`
 
+const not = (n: true | undefined): string => (n ? '.not' : '')
+
+/** The Playwright assertion of each state check. */
+const STATE_MATCHERS = {
+  expectAttached: 'toBeAttached',
+  expectEnabled: 'toBeEnabled',
+  expectDisabled: 'toBeDisabled',
+  expectChecked: 'toBeChecked',
+  expectEditable: 'toBeEditable',
+  expectEmpty: 'toBeEmpty',
+  expectFocused: 'toBeFocused',
+  expectInViewport: 'toBeInViewport',
+} as const
+
+/**
+ * A check on a secret: a failed Playwright assertion prints expected and received values, so the condition is
+ * polled with a fixed message instead (`opposite`: it must turn false).
+ */
+const polled = (condition: string, message: string, opposite?: true): string =>
+  `await expect.poll(async () => ${condition}, { message: ${J(message)} }).toBe(${opposite ? 'false' : 'true'})`
+
 function compileStep(step: Step, i: number): string[] {
   switch (step.action) {
     case 'goto':
@@ -76,18 +97,75 @@ function compileStep(step: Step, i: number): string[] {
     case 'expectHidden':
       return [`await expect(${compileTarget(step.target)}).toBeHidden()`]
     case 'expectUrl':
-      return [`await expect(page).toHaveURL(${regex(step.path)})`]
+      return [
+        `await expect(page).toHaveURL(${step.exact ? `new RegExp(${J(`^https?://[^/]+${escapeRegExp(step.path)}$`)})` : regex(step.path)})`,
+      ]
     case 'expectTitle':
-      return [`await expect(page).toHaveTitle(${regex(step.text)})`]
+      return [`await expect(page).toHaveTitle(${step.exact ? J(step.text) : regex(step.text)})`]
     case 'expectValue': {
-      const name = secretRefName(step.value)
-      // A failed toHaveValue prints expected/received; poll with a fixed message keeps secrets out of reports.
+      const loc = compileTarget(step.target)
+      if (step.values) {
+        const secret = step.values.map(secretRefName).find(Boolean)
+        return secret
+          ? [
+              polled(
+                `JSON.stringify(await ${loc}.evaluate((el) => [...el.selectedOptions].map((o) => o.value))) === JSON.stringify([${step.values.map(value).join(', ')}])`,
+                `values match secret ${secret}`,
+              ),
+            ]
+          : [`await expect(${loc}).toHaveValues([${step.values.map((v) => J(v)).join(', ')}])`]
+      }
+      const v = step.value ?? ''
+      const name = secretRefName(v)
       if (name)
         return [
-          `await expect.poll(async () => (await ${compileTarget(step.target)}.inputValue()) === (${value(step.value)}), { message: ${J(`value matches secret ${name}`)} }).toBe(true)`,
+          polled(`(await ${loc}.inputValue()) === (${value(v)})`, `value matches secret ${name}`),
         ]
-      return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
+      return [`await expect(${loc}).toHaveValue(${J(v)})`]
     }
+    case 'expectText': {
+      const loc = compileTarget(step.target)
+      const name = secretRefName(step.text)
+      if (name) {
+        const has = step.exact
+          ? `(await ${loc}.innerText()).trim() === (${value(step.text)})`
+          : `(await ${loc}.innerText()).includes(${value(step.text)})`
+        return [polled(has, `text matches secret ${name}`, step.not)]
+      }
+      return [
+        `await expect(${loc})${not(step.not)}.${step.exact ? 'toHaveText' : 'toContainText'}(${J(step.text)})`,
+      ]
+    }
+    case 'expectCount':
+      return [
+        `await expect(${compileTarget(step.target)})${not(step.not)}.toHaveCount(${Number(step.count)})`,
+      ]
+    case 'expectAttribute': {
+      const loc = compileTarget(step.target)
+      const name = secretRefName(step.value)
+      if (name)
+        return [
+          polled(
+            `(await ${loc}.getAttribute(${J(step.name)})) === (${value(step.value)})`,
+            `attribute matches secret ${name}`,
+            step.not,
+          ),
+        ]
+      return [
+        `await expect(${loc})${not(step.not)}.toHaveAttribute(${J(step.name)}, ${J(step.value)})`,
+      ]
+    }
+    case 'expectAttached':
+    case 'expectEnabled':
+    case 'expectDisabled':
+    case 'expectChecked':
+    case 'expectEditable':
+    case 'expectEmpty':
+    case 'expectFocused':
+    case 'expectInViewport':
+      return [
+        `await expect(${compileTarget(step.target)})${not(step.not)}.${STATE_MATCHERS[step.action]}()`,
+      ]
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [

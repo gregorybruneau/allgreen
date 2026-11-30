@@ -150,3 +150,75 @@ describe('a failed check says what was expected and what was there', () => {
     )
   })
 })
+
+describe('phase 1 checks say what was expected and what was there', () => {
+  const failed = (params: Failure['params']): Failure => ({
+    stepIndex: 1,
+    code: 'expectationFailed',
+    params,
+    raw: '',
+  })
+  const t = { by: 'text', text: 'Total' } as const
+  const say = (step: Parameters<typeof checkParams>[0], raw: string, secrets = {}) => {
+    const p = checkParams(step, raw, secrets)
+    return [failureText(failed(p), 'en'), failureText(failed(p), 'fr')]
+  }
+  test('a text', () => {
+    expect(
+      say(
+        { action: 'expectText', target: t, text: '3 items' },
+        'Error: expect(locator).toContainText(expected) failed\n\nExpected substring: "3 items"\nReceived string: "2 items"\n',
+      ),
+    ).toEqual([
+      '“Total” shows “2 items”: it does not contain “3 items”.',
+      '« Total » affiche « 2 items » : il ne contient pas « 3 items ».',
+    ])
+    expect(
+      say(
+        { action: 'expectText', target: t, text: '3 items', not: true },
+        'Error: expect(locator).not.toContainText(expected) failed\n',
+      ),
+    ).toEqual(['“Total” still contains “3 items”.', '« Total » contient toujours « 3 items ».'])
+  })
+  test('a count', () => {
+    expect(
+      say(
+        { action: 'expectCount', target: t, count: 3 },
+        'Error: expect(locator).toHaveCount(expected) failed\n\nExpected: 3\nReceived: 2\n',
+      ),
+    ).toEqual([
+      '2 elements match “Total” instead of 3.',
+      '2 éléments correspondent à « Total » au lieu de 3.',
+    ])
+  })
+  test('a state, and its opposite', () => {
+    expect(
+      say({ action: 'expectEnabled', target: t }, 'Error: expect(locator).toBeEnabled() failed\n'),
+    ).toEqual(['“Total” is not enabled.', '« Total » n’est pas activé.'])
+    expect(
+      say(
+        { action: 'expectChecked', target: t, not: true },
+        'Error: expect(locator).not.toBeChecked() failed\n',
+      ),
+    ).toEqual(['“Total” is still checked.', '« Total » est toujours coché.'])
+  })
+  test('an attribute', () => {
+    expect(
+      say(
+        { action: 'expectAttribute', target: t, name: 'href', value: '/a' },
+        'Error: expect(locator).toHaveAttribute(expected) failed\n\nExpected string: "/a"\nReceived string: "/b"\n',
+      ),
+    ).toEqual([
+      '“Total” has its “href” attribute set to “/b” instead of “/a”.',
+      '« Total » a l’attribut « href » à « /b » au lieu de « /a ».',
+    ])
+  })
+  test('a secret text is never written out', () => {
+    const p = checkParams(
+      { action: 'expectText', target: t, text: '{{CODE}}' },
+      'Error: expect.poll(…) failed\nExpected: true\nReceived: false\n\ns3cret\n',
+      { CODE: 's3cret' },
+    )
+    expect(JSON.stringify(p)).not.toContain('s3cret')
+  })
+})

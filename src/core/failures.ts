@@ -46,6 +46,41 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   return { code: 'unknown', params: {} }
 }
 
+/** The state checks' sentences: "is not enabled", or with `not` "is still enabled". */
+function stateTexts(locale: Locale, p: Failure['params']): Record<string, string | false> {
+  const states: Record<string, [string, string]> = {
+    expectAttached: ['in the page', 'dans la page'],
+    expectEnabled: ['enabled', 'activé'],
+    expectDisabled: ['disabled', 'désactivé'],
+    expectChecked: ['checked', 'coché'],
+    expectEditable: ['editable', 'modifiable'],
+    expectEmpty: ['empty', 'vide'],
+    expectInViewport: ['on screen without scrolling', 'à l’écran sans défiler'],
+  }
+  const out: Record<string, string | false> = {}
+  const w = p.what
+  for (const [check, [en, fr]] of Object.entries(states))
+    out[check] =
+      !!w &&
+      (locale === 'en'
+        ? p.not
+          ? `“${w}” is still ${en}.`
+          : `“${w}” is not ${en}.`
+        : p.not
+          ? `«\u00a0${w}\u00a0» est toujours ${fr}.`
+          : `«\u00a0${w}\u00a0» n’est pas ${fr}.`)
+  out.expectFocused =
+    !!w &&
+    (locale === 'en'
+      ? p.not
+        ? `“${w}” still has the focus.`
+        : `“${w}” does not have the focus.`
+      : p.not
+        ? `«\u00a0${w}\u00a0» a toujours le focus.`
+        : `«\u00a0${w}\u00a0» n’a pas le focus.`)
+  return out
+}
+
 const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string>> = {
   en: {
     notFound: () => 'No element matches: check its text or its kind of element on the page.',
@@ -69,6 +104,32 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
           p.expected !== undefined &&
           p.received !== undefined &&
           `The field holds “${p.received}” instead of “${p.expected}”.`,
+        expectText:
+          p.what &&
+          p.expected !== undefined &&
+          (p.not
+            ? `“${p.what}” still ${p.exact ? 'has exactly' : 'contains'} “${p.expected}”.`
+            : p.received !== undefined
+              ? p.exact
+                ? `“${p.what}” shows “${p.received}” instead of “${p.expected}”.`
+                : `“${p.what}” shows “${p.received}”: it does not contain “${p.expected}”.`
+              : `“${p.what}” does not ${p.exact ? 'have exactly' : 'contain'} “${p.expected}”.`),
+        expectCount:
+          p.what &&
+          (p.not
+            ? `Exactly ${p.expected} elements match “${p.what}”.`
+            : p.received !== undefined
+              ? `${p.received} elements match “${p.what}” instead of ${p.expected}.`
+              : `The number of elements matching “${p.what}” is not ${p.expected}.`),
+        expectAttribute:
+          p.what &&
+          p.name &&
+          (p.not
+            ? `“${p.what}” still has its “${p.name}” attribute set to “${p.expected}”.`
+            : p.received !== undefined
+              ? `“${p.what}” has its “${p.name}” attribute set to “${p.received}” instead of “${p.expected}”.`
+              : `“${p.what}” does not have its “${p.name}” attribute set to “${p.expected}”.`),
+        ...stateTexts('en', p),
       })[String(p.check)] || 'The check did not pass: the page is not in the expected state.',
     siteUnreachable: (p) =>
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
@@ -98,6 +159,32 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
           p.expected !== undefined &&
           p.received !== undefined &&
           `Le champ contient «\u00a0${p.received}\u00a0» au lieu de «\u00a0${p.expected}\u00a0».`,
+        expectText:
+          p.what &&
+          p.expected !== undefined &&
+          (p.not
+            ? `«\u00a0${p.what}\u00a0» ${p.exact ? 'a toujours exactement' : 'contient toujours'} «\u00a0${p.expected}\u00a0».`
+            : p.received !== undefined
+              ? p.exact
+                ? `«\u00a0${p.what}\u00a0» affiche «\u00a0${p.received}\u00a0» au lieu de «\u00a0${p.expected}\u00a0».`
+                : `«\u00a0${p.what}\u00a0» affiche «\u00a0${p.received}\u00a0»\u00a0: il ne contient pas «\u00a0${p.expected}\u00a0».`
+              : `«\u00a0${p.what}\u00a0» ${p.exact ? 'n’a pas exactement' : 'ne contient pas'} «\u00a0${p.expected}\u00a0».`),
+        expectCount:
+          p.what &&
+          (p.not
+            ? `Exactement ${p.expected} éléments correspondent à «\u00a0${p.what}\u00a0».`
+            : p.received !== undefined
+              ? `${p.received} éléments correspondent à «\u00a0${p.what}\u00a0» au lieu de ${p.expected}.`
+              : `Le nombre d’éléments correspondant à «\u00a0${p.what}\u00a0» n’est pas ${p.expected}.`),
+        expectAttribute:
+          p.what &&
+          p.name &&
+          (p.not
+            ? `«\u00a0${p.what}\u00a0» a toujours l’attribut «\u00a0${p.name}\u00a0» à «\u00a0${p.expected}\u00a0».`
+            : p.received !== undefined
+              ? `«\u00a0${p.what}\u00a0» a l’attribut «\u00a0${p.name}\u00a0» à «\u00a0${p.received}\u00a0» au lieu de «\u00a0${p.expected}\u00a0».`
+              : `«\u00a0${p.what}\u00a0» n’a pas l’attribut «\u00a0${p.name}\u00a0» à «\u00a0${p.expected}\u00a0».`),
+        ...stateTexts('fr', p),
       })[String(p.check)] ||
       'La vérification n’est pas passée\u00a0: la page n’est pas dans l’état attendu.',
     siteUnreachable: (p) =>

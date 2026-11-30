@@ -147,3 +147,37 @@ describe('the last one, the one that contains', () => {
     expect(TargetSchema.safeParse({ by: 'role', role: 'row', hasText: '' }).success).toBe(false)
   })
 })
+
+describe('phase 1 checks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const ok = (step: unknown) =>
+    PlanSchema.safeParse({ version: 1, name: 'P', steps: [step] }).success
+  it('accepts every element check, with its opposite', () => {
+    for (const action of [
+      'expectAttached',
+      'expectEnabled',
+      'expectDisabled',
+      'expectChecked',
+      'expectEditable',
+      'expectEmpty',
+      'expectFocused',
+      'expectInViewport',
+    ])
+      expect(ok({ action, target: t, not: true }), action).toBe(true)
+    expect(ok({ action: 'expectText', target: t, text: 'Hi', exact: true, not: true })).toBe(true)
+    expect(ok({ action: 'expectCount', target: t, count: 0 })).toBe(true)
+    expect(ok({ action: 'expectAttribute', target: t, name: 'href', value: '/x' })).toBe(true)
+    expect(ok({ action: 'expectUrl', path: '/x', exact: true })).toBe(true)
+    expect(ok({ action: 'expectTitle', text: 'T', exact: true })).toBe(true)
+    expect(ok({ action: 'expectValue', target: t, values: ['a', 'b'] })).toBe(true)
+  })
+  it('refuses what makes no sense', () => {
+    expect(ok({ action: 'expectVisible', target: t, not: true })).toBe(false)
+    expect(ok({ action: 'expectHidden', target: t, not: true })).toBe(false)
+    expect(ok({ action: 'expectCount', target: t, count: -1 })).toBe(false)
+    expect(ok({ action: 'expectText', target: t, text: '' })).toBe(false)
+    expect(ok({ action: 'expectAttribute', target: t, name: '', value: 'x' })).toBe(false)
+    expect(ok({ action: 'expectValue', target: t, value: 'a', values: ['b'] })).toBe(false)
+    expect(ok({ action: 'expectValue', target: t })).toBe(false)
+  })
+})

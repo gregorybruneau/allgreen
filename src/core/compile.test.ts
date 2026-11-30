@@ -249,3 +249,70 @@ describe('the last one, the one that contains', () => {
     )
   })
 })
+
+describe('phase 1 checks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.includes('await expect'))
+      .map((l) => l.trim())
+  it.each([
+    [{ action: 'expectAttached', target: t }, 'await expect(page.getByText("X")).toBeAttached()'],
+    [
+      { action: 'expectEnabled', target: t, not: true },
+      'await expect(page.getByText("X")).not.toBeEnabled()',
+    ],
+    [{ action: 'expectDisabled', target: t }, 'await expect(page.getByText("X")).toBeDisabled()'],
+    [{ action: 'expectChecked', target: t }, 'await expect(page.getByText("X")).toBeChecked()'],
+    [{ action: 'expectEditable', target: t }, 'await expect(page.getByText("X")).toBeEditable()'],
+    [{ action: 'expectEmpty', target: t }, 'await expect(page.getByText("X")).toBeEmpty()'],
+    [{ action: 'expectFocused', target: t }, 'await expect(page.getByText("X")).toBeFocused()'],
+    [
+      { action: 'expectInViewport', target: t },
+      'await expect(page.getByText("X")).toBeInViewport()',
+    ],
+    [
+      { action: 'expectText', target: t, text: 'Hi' },
+      'await expect(page.getByText("X")).toContainText("Hi")',
+    ],
+    [
+      { action: 'expectText', target: t, text: 'Hi', exact: true, not: true },
+      'await expect(page.getByText("X")).not.toHaveText("Hi")',
+    ],
+    [
+      { action: 'expectCount', target: t, count: 3 },
+      'await expect(page.getByText("X")).toHaveCount(3)',
+    ],
+    [
+      { action: 'expectAttribute', target: t, name: 'href', value: '/a' },
+      'await expect(page.getByText("X")).toHaveAttribute("href", "/a")',
+    ],
+    [
+      { action: 'expectUrl', path: '/a.b?c', exact: true },
+      'await expect(page).toHaveURL(new RegExp("^https?://[^/]+\\\\/a\\\\.b\\\\?c$"))',
+    ],
+    [
+      { action: 'expectTitle', text: 'Shop', exact: true },
+      'await expect(page).toHaveTitle("Shop")',
+    ],
+    [
+      { action: 'expectValue', target: t, values: ['a', 'b'] },
+      'await expect(page.getByText("X")).toHaveValues(["a", "b"])',
+    ],
+  ] as [Plan['steps'][number], string][])('%o', (step, line) => {
+    expect(lines(step)).toEqual([line])
+  })
+  it('never puts a secret where a failed check would print it', () => {
+    for (const step of [
+      { action: 'expectText', target: t, text: '{{CODE}}' },
+      { action: 'expectAttribute', target: t, name: 'value', value: '{{CODE}}' },
+      { action: 'expectValue', target: t, values: ['a', '{{CODE}}'] },
+    ] as Plan['steps']) {
+      const [line] = lines(step)
+      expect(line).toContain('expect.poll(')
+      expect(line).toContain('process.env.ALLGREEN_CODE')
+      expect(line).toContain('message: "')
+    }
+  })
+})
