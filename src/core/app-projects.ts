@@ -82,15 +82,16 @@ export async function listProjects(dataDir: string, env?: SyncEnv): Promise<Proj
       const base = { ...p, key: projectKey(p.dir) }
       if (!(await hasProject(p.dir))) return { ...base, status: 'missing' }
       const synced = syncedFolder(p.dir, env)
-      const planCount = await inspectProject(p.dir).then(
-        (i) => i.plans.filter((x) => !('leftover' in x)).length,
-        () => undefined,
-      )
+      const inspected = await inspectProject(p.dir).catch(() => undefined)
+      const planCount = inspected?.plans.filter((x) => !('leftover' in x)).length
+      // the name its settings give now: it may have been renamed since it was listed
+      const name = inspected?.project?.name ?? p.name
       const run = await listRuns({ runsDir: join(dataFolder(dataDir, p.dir), 'runs') })
         .then((runs) => runs.find((r) => r.ok !== undefined))
         .catch(() => undefined)
       return {
         ...base,
+        ...(name && { name }),
         status: 'ok',
         ...(synced && { synced }),
         ...(planCount !== undefined && { planCount }),
@@ -121,7 +122,7 @@ export async function addProject(
   const projects = await readList(dataDir)
   const lastOpenedAt = new Date().toISOString()
   const known = projects.find((p) => p.dir === real)
-  const name = opts.create?.name ?? known?.name ?? (await inspectProject(real)).project?.name
+  const name = opts.create?.name ?? (await inspectProject(real)).project?.name ?? known?.name
   const entry: AppProject = { dir: real, ...(name && { name }), lastOpenedAt }
   await writeList(dataDir, [...projects.filter((p) => p !== known), entry])
   return entry

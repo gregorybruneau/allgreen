@@ -48,6 +48,17 @@ async function use(dir: string, entries: Map<string, string>) {
 }
 
 describe('app projects', () => {
+  it('a project renamed in its settings is listed and opened under its new name', async () => {
+    const dir = await project('shop')
+    const settings = join(dir, 'allgreen', 'project.json')
+    const json = JSON.parse(await readFile(settings, 'utf8')) as { name: string }
+    await writeFile(settings, JSON.stringify({ ...json, name: 'Main shop' }))
+    expect((await listProjects(dataDir)).map((p) => p.name)).toEqual(['Main shop'])
+    expect((await addProject(dataDir, dir)).name).toBe('Main shop')
+    // its folder gone, the last name known still tells it
+    await rm(dir, { recursive: true })
+    expect((await listProjects(dataDir)).map((p) => p.name)).toEqual(['Main shop'])
+  })
   it('addProject without project.json is a readable error', async () => {
     await expect(addProject(dataDir, base)).rejects.toThrow(/no allgreen\/project\.json/)
   })
