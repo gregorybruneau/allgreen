@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "Export to Playwright": the plans as a standard Playwright project in an empty folder, for a developer or a CI.
+// "Export to Playwright": the plans as a standard Playwright project, in a zip, for a developer or a CI.
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api.js'
@@ -13,7 +13,7 @@ const shell = window.allgreenShell
 const dir = ref('')
 const busy = ref(false)
 const failure = ref('')
-const done = ref<{ dir: string; plans: number }>()
+const done = ref<{ file: string; plans: number }>()
 
 watch(open, (o) => {
   if (!o) return
@@ -30,7 +30,7 @@ async function exportPlans() {
   busy.value = true
   failure.value = ''
   try {
-    done.value = await api<{ dir: string; plans: number }>('POST', '/api/export', {
+    done.value = await api<{ file: string; plans: number }>('POST', '/api/export', {
       to: dir.value.trim(),
       locale: locale.value,
     })
@@ -67,7 +67,7 @@ const reveal = () => api('POST', '/api/export/reveal', {}).catch(() => undefined
         <p v-if="failure" role="alert" class="text-sm text-error">{{ failure }}</p>
         <p role="status" class="text-sm">
           <template v-if="done">{{
-            t('plans.exported', { n: done.plans, dir: done.dir }, done.plans)
+            t('plans.exported', { n: done.plans, file: done.file }, done.plans)
           }}</template>
         </p>
         <div class="flex flex-wrap gap-2">

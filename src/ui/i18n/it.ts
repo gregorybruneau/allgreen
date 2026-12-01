@@ -37,7 +37,6 @@ export default {
     tooLarge: 'È troppo grande per essere salvato (oltre 1 MB).',
     request: 'Allgreen non ha capito questa richiesta. Ricarica la pagina e riprova.',
     runInProgress: 'C’è già un’esecuzione in corso. Aspetta che finisca, poi riprova.',
-    exportNotEmpty: 'Questa cartella non è vuota: scegli una cartella vuota o nuova.',
     cannotName: 'Allgreen non sa ancora indicare questo elemento: descrivilo invece nei campi.',
     referenceNewer:
       'Dopo questa esecuzione è stato salvato un riferimento più recente: esegui di nuovo il piano per confrontarlo.',
@@ -222,12 +221,13 @@ export default {
     exportTitle: 'Esporta in Playwright',
     exportIntro:
       'I tuoi piani come progetto Playwright standard: i test, le loro impostazioni e una guida, per uno sviluppatore o un’integrazione continua.',
-    exportHow: 'Uno sviluppatore li esegue in quella cartella con',
-    exportFolder: 'Cartella',
-    exportFolderHelp: 'Una cartella vuota o nuova: il suo percorso completo',
+    exportHow: 'Uno sviluppatore lo estrae ed esegue i test con',
+    exportFolder: 'Salva lo zip in',
+    exportFolderHelp: 'Una cartella, Download per esempio: il suo percorso completo',
     exportChoose: 'Scegli una cartella…',
     exportGo: 'Esporta',
-    exported: 'Nessun piano esportato | 1 piano esportato in {dir} | {n} piani esportati in {dir}',
+    exported:
+      'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',
     runAll: 'Esegui tutti',
   },
   plan: {

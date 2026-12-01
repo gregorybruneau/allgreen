@@ -34,7 +34,7 @@ import {
 } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
-import { exportProject } from '../core/export.js'
+import { exportZip } from '../core/export.js'
 import { isLocale, LOCALES, type Locale } from '../core/locales.js'
 import type { appEvents } from './app-events.js'
 import { appTools } from './app-mcp.js'
@@ -143,7 +143,7 @@ export type Ctx = {
   store: ProjectStore
   runs: ReturnType<typeof runRegistry>
   recording: Recording
-  /** Where the plans were last exported: the one folder "Show in its folder" may open after an export. */
+  /** The zip the plans were last exported to: the one file "Show in its folder" may show after an export. */
   exportedTo?: string
 }
 
@@ -371,16 +371,11 @@ const routes: Route<Ctx>[] = [
       const b = await body()
       const to = str(b, 'to')
       if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
-      const files = await exportProject(ctx.dir, to, {
+      const done = await exportZip(ctx.dir, to, {
         ...(isLocale(b.locale) && { locale: b.locale }),
-      }).catch((e: unknown) => {
-        if (e instanceof Error && /not empty/.test(e.message))
-          throw new HttpError(409, 'exportNotEmpty', 'The folder is not empty')
-        throw e
       })
-      ctx.exportedTo = to
-      const plans = files.filter((f) => f.endsWith('.spec.ts')).length
-      return { body: { dir: to, plans } }
+      ctx.exportedTo = done.file
+      return { body: done }
     },
   ],
   [
@@ -389,7 +384,7 @@ const routes: Route<Ctx>[] = [
     async ({ reveal, exportedTo }) => {
       // the desktop app has a file manager to open, and only on the folder just exported
       if (!reveal || !exportedTo) throw new HttpError(404, 'notFound', 'Nothing exported')
-      reveal(join(exportedTo, 'README.md'))
+      reveal(exportedTo)
       return { status: 202, body: {} }
     },
   ],

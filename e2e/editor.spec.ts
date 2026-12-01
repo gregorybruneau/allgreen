@@ -718,26 +718,22 @@ test('a click downloads a file or opens a tab, a dialog is answered, an element 
   await checkA11y(page)
 })
 
-test('the plans export as a standard Playwright project, into an empty folder only', async ({
+test('the plans export as a zip of a standard Playwright project, in any folder', async ({
   page,
   app,
 }) => {
-  const out = join(app.dir, 'exported')
+  const downloads = join(app.dir, 'Downloads')
+  await mkdir(downloads)
+  await writeFile(join(downloads, 'mine.txt'), 'x') // a folder with other files: fine
   await page.goto(app.url)
   await page.getByRole('button', { name: 'Export to Playwright' }).click()
   const dialog = page.getByRole('dialog', { name: 'Export to Playwright' })
   await expect(dialog).toContainText('npx playwright test')
-  await checkA11y(page)
-  // a folder that already holds something is refused, nothing written in it
-  await mkdir(join(app.dir, 'full'))
-  await writeFile(join(app.dir, 'full', 'mine.txt'), 'x')
-  await dialog.getByRole('textbox', { name: 'Folder' }).fill(join(app.dir, 'full'))
+  await dialog.getByRole('textbox', { name: 'Save the zip in' }).fill(downloads)
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  await expect(dialog.getByRole('alert')).toContainText('not empty')
-  await dialog.getByRole('textbox', { name: 'Folder' }).fill(out)
-  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  await expect(dialog.getByRole('status')).toContainText(`3 plans exported to ${out}`)
-  expect(await readFile(join(out, 'playwright.config.ts'), 'utf8')).toContain('defineConfig')
-  expect(await readFile(join(out, 'tests', 'checkout.spec.ts'), 'utf8')).toContain('test(')
+  const file = join(downloads, 'demo-shop-playwright.zip')
+  await expect(dialog.getByRole('status')).toContainText(`3 plans exported to ${file}`)
+  expect((await readFile(file)).includes('demo-shop-playwright/playwright.config.ts')).toBe(true)
+  expect(await readFile(join(downloads, 'mine.txt'), 'utf8')).toBe('x')
   await checkA11y(page)
 })

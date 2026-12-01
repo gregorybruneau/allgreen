@@ -40,7 +40,6 @@ export default {
       'Allgreen konnte diese Anfrage nicht verstehen. Laden Sie die Seite neu und versuchen Sie es noch einmal.',
     runInProgress:
       'Es läuft bereits ein Durchlauf. Warten Sie, bis er fertig ist, und versuchen Sie es dann noch einmal.',
-    exportNotEmpty: 'Dieser Ordner ist nicht leer: Wählen Sie einen leeren oder neuen Ordner.',
     cannotName:
       'Allgreen kann dieses Element noch nicht benennen: Beschreiben Sie es stattdessen in den Feldern.',
     referenceNewer:
@@ -229,13 +228,13 @@ export default {
     exportTitle: 'Nach Playwright exportieren',
     exportIntro:
       'Ihre Pläne als Standard-Playwright-Projekt: die Tests, ihre Einstellungen und eine Anleitung, für Entwickler oder eine kontinuierliche Integration.',
-    exportHow: 'Ein Entwickler führt sie in diesem Ordner aus mit',
-    exportFolder: 'Ordner',
-    exportFolderHelp: 'Ein leerer oder neuer Ordner: sein vollständiger Pfad',
+    exportHow: 'Ein Entwickler entpackt es und führt die Tests aus mit',
+    exportFolder: 'Zip speichern in',
+    exportFolderHelp: 'Ein Ordner, zum Beispiel Downloads: sein vollständiger Pfad',
     exportChoose: 'Ordner wählen…',
     exportGo: 'Exportieren',
     exported:
-      'Kein Plan exportiert | 1 Plan nach {dir} exportiert | {n} Pläne nach {dir} exportiert',
+      'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',
     runAll: 'Alle ausführen',
   },
   plan: {

@@ -33,7 +33,6 @@ export default {
     tooLarge: 'This is too large to save (over 1 MB).',
     request: 'Allgreen could not understand this request. Reload the page and try again.',
     runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
-    exportNotEmpty: 'This folder is not empty: choose an empty folder, or a new one.',
     cannotName: 'Allgreen cannot name this element yet: describe it in the fields instead.',
     referenceNewer:
       'A newer reference exists since this run: run the plan again to compare with it.',
@@ -214,12 +213,12 @@ export default {
     exportTitle: 'Export to Playwright',
     exportIntro:
       'Your plans as a standard Playwright project: the tests, their settings and a guide, for a developer or a continuous integration.',
-    exportHow: 'A developer runs them in that folder with',
-    exportFolder: 'Folder',
-    exportFolderHelp: 'An empty folder, or a new one: its full path',
+    exportHow: 'A developer unzips it and runs the tests with',
+    exportFolder: 'Save the zip in',
+    exportFolderHelp: 'A folder, Downloads for example: its full path',
     exportChoose: 'Choose a folder…',
     exportGo: 'Export',
-    exported: 'No plan exported | 1 plan exported to {dir} | {n} plans exported to {dir}',
+    exported: 'No plan exported | 1 plan exported to {file} | {n} plans exported to {file}',
     runAll: 'Run all',
   },
   plan: {

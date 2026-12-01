@@ -1,12 +1,14 @@
 import { existsSync } from 'node:fs'
-import { copyFile, cp, mkdir, readdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { compilePlan } from './compile.js'
 import { filesDir, filesUsed, referencesDir, referenceTemplate } from './files.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
 import { loadProject, selectPlans } from './project-files.js'
 import { secretRefs } from './secrets.js'
+import { zip } from './zip.js'
 
 const readme = (names: string[], looks: boolean): string =>
   [
@@ -127,4 +129,50 @@ export async function exportProject(
     files.push([join('files', name), ''])
   }
   return files.map(([name]) => join(outDir, name))
+}
+
+/**
+ * The plans as one zip in `folder` (any folder; made if missing): a standard Playwright project in a folder named
+ * after the project, the zip named alike, `-2`, `-3`… when taken, never over another file.
+ */
+export async function exportZip(
+  dir: string,
+  folder: string,
+  opts: { plans?: string[]; locale?: Locale } = {},
+): Promise<{ file: string; plans: number }> {
+  const { project } = await loadProject(dir)
+  const base = `${
+    project.name
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'project'
+  }-playwright`
+  const work = await mkdtemp(join(tmpdir(), 'allgreen-zipping-'))
+  try {
+    await exportProject(dir, join(work, base), opts)
+    const entries = await readdir(work, { recursive: true, withFileTypes: true })
+    const files = await Promise.all(
+      entries
+        .filter((e) => e.isFile())
+        .map(async (e) => {
+          const path = join(e.parentPath, e.name)
+          return { name: relative(work, path).split(sep).join('/'), data: await readFile(path) }
+        }),
+    )
+    const data = zip(files.sort((a, b) => a.name.localeCompare(b.name)))
+    await mkdir(folder, { recursive: true })
+    for (let n = 1; ; n++) {
+      const file = join(folder, `${base}${n > 1 ? `-${n}` : ''}.zip`)
+      try {
+        await writeFile(file, data, { flag: 'wx' })
+        return { file, plans: files.filter((f) => f.name.endsWith('.spec.ts')).length }
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+      }
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true })
+  }
 }
