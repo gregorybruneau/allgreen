@@ -354,3 +354,23 @@ describe('looks', () => {
     )
   })
 })
+
+describe('step by step', () => {
+  it('asks before each step, with no time limit on the plan', () => {
+    const src = compilePlan({
+      isLoginPlan: false,
+      plan: plan([
+        { action: 'goto', path: '/' },
+        { action: 'fill', target: { by: 'label', text: 'Pwd' }, value: '{{PWD}}' },
+      ]),
+      locale: 'en',
+      importFrom: FROM,
+      stepByStep: true,
+    })
+    expect(src).toContain('test.setTimeout(0)')
+    expect(src).toContain('await gate(0, 2, "Go to /")')
+    expect(src).toContain('await gate(1, 2, "Fill \\"Pwd\\" with ••••")')
+    expect(src).toContain('process.env.ALLGREEN_STEP_URL')
+    expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('gate(')
+  })
+})

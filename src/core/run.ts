@@ -39,6 +39,9 @@ export class MissingFilesError extends Error {
 /** A run someone watches: one plan, on one browser and device of the project, in a window. */
 export type Watch = { browser: BrowserName; device: string; stepByStep?: true; headless?: true }
 
+/** This server, as a step-by-step run's steps reach it: its address, its token, the project the window shows. */
+export type GateAddress = { base: string; token: string; project: string }
+
 /** Milliseconds between two gestures of a watched run: slow enough to follow. */
 const WATCH_SLOW_MO_MS = 300
 
@@ -163,6 +166,8 @@ export async function runProject(
     repeat?: number
     /** One plan on one browser and device, in a browser window, slowed down (`headless`: tests only). */
     watch?: Watch
+    /** Where a step-by-step run's steps ask to go. */
+    gate?: GateAddress
   } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
@@ -192,6 +197,7 @@ export async function runProject(
         locale: opts.locale ?? 'en',
         importFrom,
         filesDir: filesDir(store.dir),
+        ...(opts.watch?.stepByStep && { stepByStep: true as const }),
       }),
     )
   const config = join(generated, 'playwright.config.ts')
@@ -218,7 +224,15 @@ export async function runProject(
   const { output, signal } = await runPlaywright(
     cli,
     config,
-    secretEnv(secrets),
+    {
+      ...secretEnv(secrets),
+      ...(opts.watch?.stepByStep &&
+        opts.gate && {
+          ALLGREEN_STEP_URL: `${opts.gate.base}/api/runs/${id}/next`,
+          ALLGREEN_STEP_TOKEN: opts.gate.token,
+          ALLGREEN_STEP_PROJECT: opts.gate.project,
+        }),
+    },
     opts.signal,
     watchArgs,
   )

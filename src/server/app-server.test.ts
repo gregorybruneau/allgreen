@@ -183,3 +183,20 @@ test('watching runs one plan, on one browser and device of the project', async (
       .error,
   ).toBe('badRequest')
 })
+
+test('a step asking for a run that is not going is let go at once', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const asked = await api(
+    'POST',
+    '/api/runs/2026-11-27T10-00-00-000Z/next',
+    { plan: 'P', index: 0, total: 1, phrase: 'Go to /' },
+    header,
+  )
+  expect(asked.body).toEqual({ go: true })
+  expect(
+    (await api('POST', '/api/runs/2026-11-27T10-00-00-000Z/go', { all: true }, header)).status,
+  ).toBe(204)
+})

@@ -7,7 +7,8 @@ import {
   runStartedAt,
   type RunResult,
 } from './run.js'
-import type { Watch } from './run.js'
+import type { GateAddress, Watch } from './run.js'
+import { stepGate, type WaitingStep } from './step-gate.js'
 import { listRuns, readRun, type RunSummary } from './runs-history.js'
 import type { ProjectStore } from './store.js'
 
@@ -21,7 +22,7 @@ export class RunInProgressError extends Error {
 
 /** What {@link runRegistry}'s `status` reports. */
 export type RunStatus =
-  | { status: 'running'; plans?: string[] }
+  | { status: 'running'; plans?: string[]; waiting?: WaitingStep }
   | { status: 'failedToStart'; error: unknown }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
@@ -40,6 +41,7 @@ export function runRegistry(
   let abort: AbortController | undefined
   let ended: Promise<unknown> = Promise.resolve()
   const failed = new Map<string, unknown>()
+  let gate = stepGate()
   return {
     /** Checks the project and secrets (throwing like `runProject`), then starts the run and returns its id. */
     async start(opts: {
@@ -47,11 +49,14 @@ export function runRegistry(
       locale: Locale
       repeat?: number
       watch?: Watch
+      /** Where a step-by-step run's steps ask to go (this server, its token, the project shown). */
+      gate?: GateAddress
     }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()
       running = id // claimed before the first await: two concurrent starts cannot both pass
       plans = opts.plans
+      gate = stepGate()
       const controller = (abort = new AbortController())
       try {
         const prepared = await prepareRun(store, opts.plans)
@@ -75,10 +80,18 @@ export function runRegistry(
         })
       return id
     },
+    /** A step of run `id` asks to go; a run that is not going lets it (a stale asker must not loop). */
+    next: (id: string, step: WaitingStep) =>
+      id === running ? gate.next(step) : Promise.resolve({ go: true as const }),
+    /** Lets the waiting step of run `id` go (`all`: every next one too). */
+    go(id: string, opts: { all?: boolean } = {}): void {
+      if (id === running) gate.go(opts)
+    },
     /** The id of the run going, if any. */
     running: () => running,
     /** Stops the current run, if any: it ends `interrupted`; resolves once it has. */
     async abort(): Promise<void> {
+      gate.open() // a step waiting must not hold the run
       abort?.abort()
       await ended
     },
@@ -93,7 +106,10 @@ export function runRegistry(
     },
     /** One run's status (`interrupted` when `listRuns` says so); rejects (ENOENT or invalid id) for an unknown run. */
     async status(id: string): Promise<RunStatus> {
-      if (id === running) return { status: 'running', ...(plans && { plans }) }
+      if (id === running) {
+        const waiting = gate.waiting()
+        return { status: 'running', ...(plans && { plans }), ...(waiting && { waiting }) }
+      }
       if (failed.has(id)) return { status: 'failedToStart', error: failed.get(id) }
       try {
         return { ...(await readRun(store, id)), status: 'done' }

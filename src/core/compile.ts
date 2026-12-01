@@ -206,6 +206,30 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
 }
 
 /**
+ * Asks Allgreen whether a step may go (a run watched step by step), again and again until it says so: Allgreen
+ * answers "ask again" every 25 s, and lets every step go when the run is stopped.
+ */
+const STEP_GATE = [
+  'const gate = async (index, total, phrase) => {',
+  '  for (;;) {',
+  '    const res = await fetch(process.env.ALLGREEN_STEP_URL ?? "", {',
+  '      method: "POST",',
+  '      headers: {',
+  '        "content-type": "application/json",',
+  '        "x-allgreen-token": process.env.ALLGREEN_STEP_TOKEN ?? "",',
+  '        "x-allgreen-project": process.env.ALLGREEN_STEP_PROJECT ?? "",',
+  '      },',
+  '      body: JSON.stringify({ plan: planName, index, total, phrase }),',
+  '    }).catch(() => undefined)',
+  '    if (res?.ok && (await res.json().catch(() => ({}))).go) return',
+  '    // refused or unreachable: not a tight loop',
+  '    if (!res?.ok) await new Promise((r) => setTimeout(r, 1000))',
+  '  }',
+  '}',
+  '',
+]
+
+/**
  * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
  * to `metadata.storageStatePath` (set on the setup projects); other specs stay plain Playwright.
  */
@@ -216,6 +240,8 @@ export function compilePlan(input: {
   importFrom: string
   /** The project's files folder (absolute) on a run; absent: `files/` beside the exported tests' folder. */
   filesDir?: string
+  /** Each step waits for Allgreen to let it go (a run watched step by step). */
+  stepByStep?: true
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -231,9 +257,14 @@ export function compilePlan(input: {
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
+    ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
     `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
+    // a step may wait for the user as long as they like
+    ...(input.stepByStep ? ['  test.setTimeout(0)'] : []),
   ]
   plan.steps.forEach((step, i) => {
+    if (input.stepByStep)
+      lines.push(`  await gate(${i}, ${plan.steps.length}, ${J(stepPhrase(step, locale))})`)
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
     for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
     lines.push('  }, { box: true })')

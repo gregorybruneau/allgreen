@@ -305,7 +305,7 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/runs$/,
-    async ({ runs, dir }, _, body) => {
+    async ({ runs, dir }, _, body, res) => {
       const { plans, locale, repeat, watch } = await body()
       if (locale !== 'en' && locale !== 'fr')
         throw new HttpError(400, 'badRequest', '"locale" must be "en" or "fr"')
@@ -327,6 +327,14 @@ const routes: Route<Ctx>[] = [
             locale,
             ...(repeat !== undefined && { repeat }),
             ...(watch !== undefined && { watch: watch as Watch }),
+            // a step-by-step run's steps ask this server, as this page does
+            ...((watch as Watch | undefined)?.stepByStep && {
+              gate: {
+                base: `http://${res.req.headers.host ?? ''}`,
+                token: String(res.req.headers['x-allgreen-token'] ?? ''),
+                project: encodeURIComponent(dir),
+              },
+            }),
           }),
         },
       }
@@ -434,6 +442,29 @@ const routes: Route<Ctx>[] = [
       if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
       reveal(join(store.runsDir, id ?? '', file))
       return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/next$/,
+    async ({ runs }, [id], body) => {
+      // a step of a step-by-step run asks to go: held until the user lets it (or "ask again" after a while)
+      const b = await body()
+      const step = {
+        plan: str(b, 'plan'),
+        index: Number(b.index),
+        total: Number(b.total),
+        phrase: str(b, 'phrase'),
+      }
+      return { body: await runs.next(id ?? '', step) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/go$/,
+    async ({ runs }, [id], body) => {
+      runs.go(id ?? '', { all: (await body()).all === true })
+      return { status: 204 }
     },
   ],
   [
