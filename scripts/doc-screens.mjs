@@ -1,6 +1,8 @@
-// The documentation's screenshots, taken in the real app on the demo project, in every language:
-// site/src/assets/screens/<locale>/<name>.png. Run after `pnpm build`: node scripts/doc-screens.mjs
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+// The documentation's screenshots, taken in the real app in every language, on a project that tests Automation
+// Exercise (https://automationexercise.com, a public site made for practising test automation): real products,
+// real pictures, and a cookie consent window to close.
+// site/src/assets/screens/<locale>/<name>.png. Needs the network. Run after `pnpm build`: pnpm docs:screens
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,52 +11,86 @@ import { chromium } from '@playwright/test'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = (p) => import(new URL(`../dist/${p}`, import.meta.url).href)
 const { startServer } = await dist('server/server.js')
-const { serveDemoSite } = await dist('server/demo-site.js')
 const { runProject } = await dist('core/run.js')
 const { fileStore } = await dist('core/store.js')
 const { LOCALES } = await dist('core/locales.js')
 
-const site = await serveDemoSite({ port: 0 })
+/** What the plans say, in each language: their names and the screenshot's. */
+const WORDS = {
+  en: ['Search finds t-shirts', 'Search shows the Blue Top', 'Search results'],
+  fr: [
+    'La recherche trouve des t-shirts',
+    'La recherche montre le Blue Top',
+    'Résultats de recherche',
+  ],
+  de: ['Die Suche findet T-Shirts', 'Die Suche zeigt das Blue Top', 'Suchergebnisse'],
+  es: [
+    'La búsqueda encuentra camisetas',
+    'La búsqueda muestra el Blue Top',
+    'Resultados de búsqueda',
+  ],
+  it: ['La ricerca trova magliette', 'La ricerca mostra il Blue Top', 'Risultati della ricerca'],
+}
+
 const dir = await mkdtemp(join(tmpdir(), 'allgreen-screens-'))
-await cp(join(root, 'demo', 'allgreen'), join(dir, 'allgreen'), {
-  recursive: true,
-  filter: (src) => !src.endsWith('secrets.local.json'),
-})
-await cp(
-  join(root, 'demo', 'allgreen', 'secrets.example.json'),
-  join(dir, 'allgreen', 'secrets.local.json'),
-)
-const file = join(dir, 'allgreen', 'project.json')
-const project = JSON.parse(await readFile(file, 'utf8'))
-// a grid wide enough to show, short enough to run quickly
+const folder = join(dir, 'allgreen')
+await mkdir(join(folder, 'plans'), { recursive: true })
 await writeFile(
-  file,
+  join(folder, 'project.json'),
   JSON.stringify({
-    ...project,
-    baseUrl: site.url,
+    version: 1,
+    name: 'Automation Exercise',
+    baseUrl: 'https://automationexercise.com',
     // only real pairs: Chrome on Android, and Firefox (its phone N/A, as Playwright cannot emulate one)
     browsers: ['chromium', 'firefox'],
     devices: ['Desktop', 'Pixel 7'],
+    // the site's cookie consent window, closed whenever it shows
+    banners: [
+      {
+        shows: { by: 'text', text: 'This site asks for consent to use your data' },
+        close: { by: 'role', role: 'button', name: 'Consent' },
+      },
+    ],
   }),
 )
-// a plan that fails on purpose, for the failure screenshot
-const cart = JSON.parse(await readFile(join(dir, 'allgreen', 'plans', 'add-to-cart.json'), 'utf8'))
-await writeFile(
-  join(dir, 'allgreen', 'plans', 'wrong-total.json'),
-  JSON.stringify({
-    ...cart,
-    name: 'Cart total',
-    steps: [...cart.steps, { action: 'expectVisible', target: { by: 'text', text: '3 items' } }],
-  }),
-)
-// a screenshot step, so the report shows what each browser and device saw
-await writeFile(
-  join(dir, 'allgreen', 'plans', 'add-to-cart.json'),
-  JSON.stringify({ ...cart, steps: [...cart.steps, { action: 'screenshot', name: 'Full cart' }] }),
-)
+await writeFile(join(folder, 'secrets.local.json'), JSON.stringify({ PASSWORD: 'not-shown' }))
+
+const search = { action: 'goto', path: '/products?search=Tshirt' }
+const results = { by: 'role', role: 'heading', name: 'Searched Products' }
+/** The plans, named in `locale`. */
+async function writePlans(locale) {
+  const [found, blueTop, shotName] = WORDS[locale]
+  await writeFile(
+    join(folder, 'plans', 'search.json'),
+    JSON.stringify({
+      version: 1,
+      name: found,
+      steps: [
+        search,
+        { action: 'expectVisible', target: results },
+        // the results in view on a phone too, under the site's header
+        { action: 'scrollTo', target: { by: 'text', text: 'Men Tshirt', exact: true, nth: 1 } },
+        { action: 'screenshot', name: shotName },
+        { action: 'click', target: { by: 'text', text: 'Add to cart', nth: 1 } },
+        {
+          action: 'expectVisible',
+          target: { by: 'text', text: 'Your product has been added to cart.' },
+        },
+      ],
+    }),
+  )
+  // fails on purpose, for the failure screenshot: the Blue Top is no t-shirt
+  await writeFile(
+    join(folder, 'plans', 'blue-top.json'),
+    JSON.stringify({
+      version: 1,
+      name: blueTop,
+      steps: [search, { action: 'expectVisible', target: { by: 'text', text: 'Blue Top' } }],
+    }),
+  )
+}
 
 const store = fileStore(dir)
-const pass = await runProject(store, { plans: ['add-to-cart'] })
 const server = await startServer({ dir, uiDir: join(root, 'dist', 'ui') })
 const browser = await chromium.launch()
 
@@ -75,10 +111,18 @@ for (const locale of LOCALES) {
     await page.waitForTimeout(300) // transitions
   }
   const shot = (name) => page.screenshot({ path: join(out(locale), `${name}.png`) })
+  // run in the window's language, as the app does: plan names and failed steps read in it
+  await writePlans(locale)
+  const pass = await runProject(store, { plans: ['search'], locale })
+  if (!pass.summary.ok)
+    throw new Error(
+      `The passing plan failed (${locale}): ${JSON.stringify(pass.cells.map((c) => c.failure?.raw ?? c.status))}`,
+    )
+  const fail = await runProject(store, { plans: ['blue-top'], locale })
 
   await go('/')
   await shot('plans')
-  await go('/plans/add-to-cart')
+  await go('/plans/search')
   await shot('editor')
   await page.locator('[data-add]').click()
   await page.getByRole('dialog').waitFor()
@@ -86,12 +130,12 @@ for (const locale of LOCALES) {
   await shot('add-step')
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
-  // the third step open, its element fields shown
-  await page.locator('[data-edit]').nth(2).click()
+  // the click step open, its element fields shown
+  await page.locator('[data-edit]').nth(4).click()
   await page.waitForTimeout(300)
   await page
     .locator('[data-edit]')
-    .nth(2)
+    .nth(4)
     .evaluate((e) => e.closest('li')?.scrollIntoView())
   await page.mouse.wheel(0, 250) // past the step's first fields, to its element
   await page.waitForTimeout(300)
@@ -107,8 +151,6 @@ for (const locale of LOCALES) {
   await page.waitForTimeout(300)
   await shot('report-pass')
   await page.setViewportSize({ width: 1280, height: 820 })
-  // run in the window's language, as the app does: the failed step reads in it
-  const fail = await runProject(store, { plans: ['wrong-total'], locale })
   await go(`/runs/${fail.id}`)
   // a failed cell opened: what went wrong, in plain words
   await page.locator('table button').first().click()
@@ -124,5 +166,4 @@ for (const locale of LOCALES) {
 
 await browser.close()
 await server.close()
-await site.close()
 await rm(dir, { recursive: true, force: true })
