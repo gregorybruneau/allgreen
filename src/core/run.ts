@@ -10,7 +10,7 @@ import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
 import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate } from './files.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
-import type { Project } from './schema.js'
+import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
 import type { ProjectStore } from './store.js'
@@ -35,6 +35,12 @@ export class MissingFilesError extends Error {
     this.name = 'MissingFilesError'
   }
 }
+
+/** A run someone watches: one plan, on one browser and device of the project, in a window. */
+export type Watch = { browser: BrowserName; device: string; stepByStep?: true; headless?: true }
+
+/** Milliseconds between two gestures of a watched run: slow enough to follow. */
+const WATCH_SLOW_MO_MS = 300
 
 /** The run was aborted through its signal: Playwright and its browsers were stopped, no result was written. */
 export class RunAbortedError extends Error {
@@ -83,9 +89,10 @@ function runPlaywright(
   config: string,
   env: Record<string, string>,
   abort?: AbortSignal,
+  args: string[] = [],
 ): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cli, 'test', '-c', config], {
+    const child = spawn(process.execPath, [cli, 'test', '-c', config, ...args], {
       cwd: dirname(config),
       env: { ...process.env, ...env },
       windowsHide: true,
@@ -154,10 +161,17 @@ export async function runProject(
     signal?: AbortSignal
     /** Each plan this many times (2 to 10), to see whether it is flaky. */
     repeat?: number
+    /** One plan on one browser and device, in a browser window, slowed down (`headless`: tests only). */
+    watch?: Watch
   } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
-  const { project, plans, secrets } = await prepareRun(store, opts.plans)
+  const prepared = await prepareRun(store, opts.plans)
+  const { plans, secrets } = prepared
+  // a watched run: only its browser and device, so the report has that one cell
+  const project = opts.watch
+    ? { ...prepared.project, browsers: [opts.watch.browser], devices: [opts.watch.device] }
+    : prepared.project
 
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)
@@ -192,11 +206,22 @@ export async function runProject(
       snapshotPathTemplate: referenceTemplate(referencesDir(store.dir)),
       updateSnapshots: 'missing',
       ...(opts.repeat && { repeatEach: opts.repeat }),
+      ...(opts.watch && { slowMo: WATCH_SLOW_MO_MS }),
     }),
   )
 
   if (opts.signal?.aborted) throw new RunAbortedError() // after the run folder exists: it lists as interrupted
-  const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets), opts.signal)
+  // a watched run: one window, one try
+  const watchArgs = opts.watch
+    ? ['--workers=1', '--retries=0', ...(opts.watch.headless ? [] : ['--headed'])]
+    : []
+  const { output, signal } = await runPlaywright(
+    cli,
+    config,
+    secretEnv(secrets),
+    opts.signal,
+    watchArgs,
+  )
   let text: string | undefined
   try {
     text = await readFile(reportFile, 'utf8')

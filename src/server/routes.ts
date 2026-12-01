@@ -21,9 +21,9 @@ import {
 } from '../core/project-write.js'
 import { addProjectFile, listProjectFiles } from '../core/files.js'
 import { acceptAllLooks, acceptLook } from '../core/looks.js'
-import { initProject } from '../core/project-files.js'
+import { initProject, loadProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
-import { playwrightPaths, playwrightVersion, RUN_ID } from '../core/run.js'
+import { playwrightPaths, playwrightVersion, RUN_ID, type Watch } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
 import {
@@ -39,6 +39,7 @@ import type { appEvents } from './app-events.js'
 import { appTools } from './app-mcp.js'
 import { callTool, jsonResult } from '../mcp/protocol.js'
 import { APP_HINTS } from '../mcp/tools/app-tools.js'
+import { supportsBrowser, type DeviceName } from '../core/devices.js'
 import { decodePath, sendFile } from './static.js'
 import { FILES } from './security.js'
 
@@ -304,8 +305,8 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/runs$/,
-    async ({ runs }, _, body) => {
-      const { plans, locale, repeat } = await body()
+    async ({ runs, dir }, _, body) => {
+      const { plans, locale, repeat, watch } = await body()
       if (locale !== 'en' && locale !== 'fr')
         throw new HttpError(400, 'badRequest', '"locale" must be "en" or "fr"')
       if (
@@ -313,6 +314,7 @@ const routes: Route<Ctx>[] = [
         !(typeof repeat === 'number' && Number.isInteger(repeat) && repeat >= 2 && repeat <= 10)
       )
         throw new HttpError(400, 'badRequest', '"repeat" must be a whole number from 2 to 10')
+      if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
         !(Array.isArray(plans) && plans.every((p) => typeof p === 'string'))
@@ -320,7 +322,12 @@ const routes: Route<Ctx>[] = [
         throw new HttpError(400, 'badRequest', '"plans" must be a list of plan names')
       return {
         body: {
-          id: await runs.start({ plans, locale, ...(repeat !== undefined && { repeat }) }),
+          id: await runs.start({
+            plans,
+            locale,
+            ...(repeat !== undefined && { repeat }),
+            ...(watch !== undefined && { watch: watch as Watch }),
+          }),
         },
       }
     },
@@ -471,6 +478,24 @@ const routes: Route<Ctx>[] = [
     },
   ],
 ]
+
+/** A watched run: one plan, on one browser and one device of the project, not repeated. */
+async function checkWatch(dir: string, plans: unknown, watch: unknown, repeat: unknown) {
+  const refuse = (why: string) => new HttpError(400, 'badRequest', why)
+  if (!Array.isArray(plans) || plans.length !== 1) throw refuse('Watch one plan')
+  if (repeat !== undefined) throw refuse('A watched run is not repeated')
+  const w = (typeof watch === 'object' && watch) as Record<string, unknown>
+  const { project } = await loadProject(dir)
+  if (!w || !project.browsers.includes(w.browser as BrowserName))
+    throw refuse('Watch one of the project’s browsers')
+  if (!project.devices.includes(w.device as string))
+    throw refuse('Watch one of the project’s devices')
+  if (!supportsBrowser(w.device as DeviceName, w.browser as BrowserName))
+    throw refuse('This browser cannot run on this device')
+  if (w.stepByStep !== undefined && w.stepByStep !== true) throw refuse('"stepByStep" must be true')
+  if (Object.keys(w).some((k) => !['browser', 'device', 'stepByStep'].includes(k)))
+    throw refuse('Unknown watch option')
+}
 
 const absolute = z.string().refine(isAbsolute, 'Must be an absolute path')
 const AddBody = z.object({

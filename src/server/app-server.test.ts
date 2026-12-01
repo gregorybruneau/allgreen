@@ -160,3 +160,26 @@ test('a run repeats 2 to 10 times, no more, no less', async () => {
       String(repeat),
     ).toBe('badRequest')
 })
+
+test('watching runs one plan, on one browser and device of the project', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const start = (body: object) => api('POST', '/api/runs', { locale: 'en', ...body }, header)
+  const watch = { browser: 'chromium', device: 'Desktop' }
+  expect((await start({ plans: ['checkout', 'add-to-cart'], watch })).body.error).toBe('badRequest')
+  expect((await start({ watch })).body.error).toBe('badRequest')
+  expect(
+    (await start({ plans: ['checkout'], watch: { ...watch, browser: 'opera' } })).body.error,
+  ).toBe('badRequest')
+  expect(
+    (await start({ plans: ['checkout'], watch: { ...watch, device: 'Pixel 99' } })).body.error,
+  ).toBe('badRequest')
+  expect((await start({ plans: ['checkout'], watch, repeat: 2 })).body.error).toBe('badRequest')
+  // Firefox does not emulate mobiles
+  expect(
+    (await start({ plans: ['checkout'], watch: { browser: 'firefox', device: 'iPhone 15' } })).body
+      .error,
+  ).toBe('badRequest')
+})

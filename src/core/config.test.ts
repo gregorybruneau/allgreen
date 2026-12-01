@@ -150,3 +150,16 @@ describe('a repeated run', () => {
     expect(src).toContain('  repeatEach: 5,')
   })
 })
+
+describe('a watched run', () => {
+  it('slows the browser down', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/t',
+      outputDir: '/o',
+      importFrom: '@playwright/test',
+      slowMo: 300,
+    })
+    expect(src).toContain('launchOptions: { slowMo: 300 }')
+  })
+})

@@ -54,6 +54,8 @@ export function compileConfig(input: {
   updateSnapshots?: 'missing'
   /** Each plan this many times (to see if it is flaky). */
   repeatEach?: number
+  /** Milliseconds between two gestures: a run someone watches. */
+  slowMo?: number
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   // one setting for both waits once the user changed it
@@ -132,6 +134,7 @@ export function compileConfig(input: {
     '    screenshot: "only-on-failure",',
     '    trace: "retain-on-failure",',
     '    video: "retain-on-failure",',
+    ...(input.slowMo ? [`    launchOptions: { slowMo: ${Number(input.slowMo)} },`] : []),
     '  },',
     '  projects: [',
     projects.join('\n'),
