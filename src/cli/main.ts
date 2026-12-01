@@ -185,7 +185,8 @@ program
       uiDir,
     })
     // for `allgreen mcp --app`; written before the app learns the address, removed when the server stops
-    await writeConnection(dataDir, { url: new URL(server.url).origin, token: server.token })
+    // the AI's own token: the file opens the AI's route, not the whole app
+    await writeConnection(dataDir, { url: new URL(server.url).origin, token: server.aiToken })
     process.stdout.write(`${JSON.stringify({ url: server.url, token: server.token })}\n`)
     if (o.open === true) openBrowser(server.url)
     const close = server.close

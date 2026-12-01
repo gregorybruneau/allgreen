@@ -21,7 +21,7 @@
       "properties": {
         "project": {
           "type": "string",
-          "description": "Absolute path of the project folder"
+          "description": "Path of the project folder: full, or from ~ (the home folder) as list_projects gives them"
         },
         "name": {
           "type": "string",
@@ -64,7 +64,7 @@
       "properties": {
         "project": {
           "type": "string",
-          "description": "Absolute path of the project folder"
+          "description": "Path of the project folder: full, or from ~ (the home folder) as list_projects gives them"
         }
       },
       "required": [

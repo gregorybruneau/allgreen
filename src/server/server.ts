@@ -61,6 +61,8 @@ export async function startServer(
 ): Promise<{
   url: string
   token: string
+  /** For the AI relay only: it opens the AI's route, nothing else. */
+  aiToken: string
   recordingPage(): Page | undefined
   /** Tells the app's window (app mode; nothing otherwise). */
   emit(e: AppEvent): void
@@ -121,6 +123,7 @@ export async function startServer(
     state = { project: context(opts.store ?? fileStore(await realpath(opts.dir))) }
   }
   const token = newToken()
+  const aiToken = newToken()
   let port = 0
   const server = createServer((req, res) => {
     res.setHeader('x-content-type-options', 'nosniff')
@@ -133,7 +136,7 @@ export async function startServer(
     try {
       const { pathname } = new URL(req.url ?? '/', 'http://x')
       if (pathname.startsWith('/api/')) res.setHeader('cache-control', 'no-store') // refusals included
-      if (!isAllowed(req, port, token)) {
+      if (!isAllowed(req, port, token, aiToken)) {
         res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' })
         res.end(JSON.stringify({ error: 'forbidden', message: 'Forbidden' }))
         return
@@ -156,6 +159,7 @@ export async function startServer(
   return {
     url: `http://127.0.0.1:${port}/?token=${token}`,
     token,
+    aiToken,
     recordingPage: () => state.project?.recording.recorder.page(),
     emit: (e) => events.emit(e),
     locale: () => state.app?.locale ?? 'en',

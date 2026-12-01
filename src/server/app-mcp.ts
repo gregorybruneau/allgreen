@@ -57,6 +57,7 @@ export function appTools(
     show: (dir, path) => app.events.show(dir, path, app.showWaitMs),
     changed: (dir) => app.events.emit({ type: 'changed', dir }),
     locale: () => app.locale,
+    ...(app.syncEnv?.home && { home: app.syncEnv.home }),
   })
   cache.set(state.app, tools)
   return tools

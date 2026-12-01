@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, symlink } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir, readFile, realpath, symlink } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { expect, test } from 'vitest'
 import { appServer, demo, tmp } from '../../test/helpers/app-server.js'
 
@@ -27,17 +28,49 @@ async function twoProjects(opts: { showWaitMs?: number } = {}) {
   return { ...app, a, b, call, events }
 }
 
+/** A folder as the AI sees it: in the home folder (the temp folder here), `~` instead of the user's path. */
+const asAgent = async (dir: string) => `~${sep}${relative(await realpath(tmpdir()), dir)}`
+
 test('list_projects lists the app projects and marks the one the window shows', async () => {
   const { a, b, call } = await twoProjects()
   const { body } = await call('list_projects')
   expect(body.projects).toHaveLength(2)
   expect(body.projects).toContainEqual({
-    project: a,
+    project: await asAgent(a),
     name: 'Demo shop',
     baseUrl: expect.any(String),
     shownInApp: true,
   })
-  expect(body.projects).toContainEqual(expect.objectContaining({ project: b, shownInApp: false }))
+  expect(body.projects).toContainEqual(
+    expect.objectContaining({ project: await asAgent(b), shownInApp: false }),
+  )
+  // the user's path never reaches the AI, and the short path works in every tool
+  expect(JSON.stringify(body)).not.toContain(await realpath(tmpdir()))
+  const plans = await call('list_plans', { project: await asAgent(b) })
+  expect(plans.isError).toBe(false)
+})
+
+test('the AI creates or adds projects only in the home folder, never in a hidden folder', async () => {
+  const { call } = await twoProjects()
+  const home = await realpath(tmpdir())
+  for (const project of ['/allgreen-outside-home', join(home, '.ssh', 'shop'), '~/.config/shop']) {
+    for (const name of ['create_project', 'add_project']) {
+      const r = await call(name, { project, name: 'X', baseUrl: 'http://x' })
+      expect(r, `${name} ${project}`).toMatchObject({
+        isError: true,
+        body: { error: 'outsideHome' },
+      })
+    }
+  }
+  expect(existsSync(join(home, '.ssh', 'shop'))).toBe(false)
+  // in the home folder, by its short path: fine
+  const dir = await tmp('allgreen-made-')
+  const made = await call('create_project', {
+    project: await asAgent(dir),
+    name: 'Made',
+    baseUrl: 'http://x.test',
+  })
+  expect(made).toMatchObject({ isError: false, body: { project: await asAgent(dir) } })
 })
 
 test('save_plan on B writes B, leaves the window on A and tells it B changed', async () => {
@@ -83,9 +116,9 @@ test('create_project adds a project without switching the window; an existing on
     baseUrl: 'http://localhost:3000',
     locale: 'fr',
   })
-  expect(r).toMatchObject({ isError: false, body: { project: dir, name: 'Shop' } })
+  expect(r).toMatchObject({ isError: false, body: { project: await asAgent(dir), name: 'Shop' } })
   expect((await call('list_projects')).body.projects).toContainEqual(
-    expect.objectContaining({ project: dir, name: 'Shop' }),
+    expect.objectContaining({ project: await asAgent(dir), name: 'Shop' }),
   )
   expect((await api('GET', '/api/app')).body).toMatchObject({ open: { dir: a } })
   expect(await events()).toContainEqual({ type: 'projects' })
@@ -100,7 +133,7 @@ test('add_project adds an existing project and refuses a plain folder', async ()
   const c = await demo()
   expect(await call('add_project', { project: c })).toMatchObject({
     isError: false,
-    body: { project: c, name: 'Demo shop' },
+    body: { project: await asAgent(c), name: 'Demo shop' },
   })
   const plain = await tmp()
   expect(await call('add_project', { project: plain })).toMatchObject({

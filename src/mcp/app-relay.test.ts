@@ -1,5 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile, realpath, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { PassThrough } from 'node:stream'
@@ -36,8 +37,8 @@ function relay(dataDir: string, timeoutMs?: number) {
   return { send, call, raw: () => raw, close: () => input.end() }
 }
 
-const connect = (server: { url: string; token: string }, dataDir: string) =>
-  writeConnection(dataDir, { url: new URL(server.url).origin, token: server.token })
+const connect = (server: { url: string; aiToken: string }, dataDir: string) =>
+  writeConnection(dataDir, { url: new URL(server.url).origin, token: server.aiToken })
 
 test('the relay lists the app tools and passes calls to the open app', async () => {
   const { server, dataDir, api } = await appServer()
@@ -49,7 +50,11 @@ test('the relay lists the app tools and passes calls to the open app', async () 
   expect(listed.result.tools.map((t: { name: string }) => t.name)).toContain('show_in_app')
   expect(listed.result.tools).toHaveLength(12)
   expect((await r.call('list_projects')).body.projects).toEqual([
-    expect.objectContaining({ project: dir, shownInApp: true }),
+    // the home folder (the temp folder in tests) as ~: the user's name never reaches the AI
+    expect.objectContaining({
+      project: `~${sep}${relative(await realpath(tmpdir()), dir)}`,
+      shownInApp: true,
+    }),
   ])
   // stdout holds JSON-RPC only
   for (const line of r.raw().split('\n').filter(Boolean))

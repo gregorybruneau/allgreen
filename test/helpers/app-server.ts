@@ -50,7 +50,14 @@ export async function appServer(
   const dataDir = await tmp('allgreen-data-')
   const server = await startServer({
     uiDir: dataDir,
-    app: { dataDir, keyring: fileKeyring(dataDir), browsers: INSTALLED, ...opts },
+    app: {
+      dataDir,
+      keyring: fileKeyring(dataDir),
+      browsers: INSTALLED,
+      // the temp folder as the user's home: the test projects are in it, as a user's would be
+      syncEnv: { home: await realpath(tmpdir()), platform: process.platform, vars: {} },
+      ...opts,
+    },
   })
   cleanup.push(() => server.close().catch(() => undefined)) // a test may have closed it
   const base = new URL(server.url).origin

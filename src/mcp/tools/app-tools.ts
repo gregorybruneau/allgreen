@@ -7,7 +7,7 @@ import { describeWithSecrets } from '../../core/describe.js'
 import { LOCALES, type Locale } from '../../core/locales.js'
 import { RUN_ID } from '../../core/run.js'
 import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
-import { runIdArg, toolContext, type McpProject } from './context.js'
+import { inHome, runIdArg, toolContext, type McpProject } from './context.js'
 import { getImage } from './get-image.js'
 import { getRun } from './get-run.js'
 import { listPlans } from './list-plans.js'
@@ -31,6 +31,8 @@ export type AppToolDeps = {
   /** Tells the window `dir`'s plans or runs changed. */
   changed(dir: string): void
   locale(): Locale
+  /** The user's home folder (tests give another). */
+  home?: string
 }
 
 export const APP_HINTS: Record<string, string> = {
@@ -46,8 +48,21 @@ export const APP_HINTS: Record<string, string> = {
 
 const absolute = z
   .string()
-  .refine(isAbsolute, 'Must be an absolute path')
-  .describe('Absolute path of the project folder')
+  .refine((p) => isAbsolute(p) || /^~([\\/]|$)/.test(p), 'Must be a full path, or start with ~')
+  .describe(
+    'Path of the project folder: full, or from ~ (the home folder) as list_projects gives them',
+  )
+
+/** Where the AI may make or add a project: the home folder, out of hidden folders. */
+const outsideHome = () =>
+  jsonResult(
+    {
+      error: 'outsideHome',
+      message:
+        'The assistant may only make or add a project in the home folder, outside hidden folders: ask the user to open other folders in the Allgreen app.',
+    },
+    true,
+  )
 
 /** An error of the app's list (not of one project) as the agent sees it. */
 const listError = async (e: unknown): Promise<ToolResult> => {
@@ -58,6 +73,7 @@ const listError = async (e: unknown): Promise<ToolResult> => {
 export function appMcpTools(deps: AppToolDeps): Tool[] {
   const ctx = toolContext({
     resolve: (path) => deps.resolve(path),
+    ...(deps.home && { home: deps.home }),
     unknownMessage: (path) =>
       path === undefined
         ? 'The app has several projects: pass project (see list_projects)'
@@ -85,7 +101,7 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
     run: async () =>
       jsonResult({
         projects: (await deps.list()).map((p) => ({
-          project: p.dir,
+          project: ctx.shown(p.dir),
           name: p.name ?? null,
           baseUrl: p.baseUrl ?? null,
           shownInApp: p.shown,
@@ -105,9 +121,11 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
     async run({ project, ...create }: { project: string; name: string; baseUrl: string }) {
+      const dir = ctx.local(project)
+      if (!inHome(dir, ctx.home)) return outsideHome()
       try {
-        const entry = await deps.add(project, create)
-        return jsonResult({ project: entry.dir, name: entry.name ?? null })
+        const entry = await deps.add(dir, create)
+        return jsonResult({ project: ctx.shown(entry.dir), name: entry.name ?? null })
       } catch (e) {
         return listError(e)
       }
@@ -119,9 +137,11 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
     input: z.object({ project: absolute }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     async run({ project }: { project: string }) {
+      const dir = ctx.local(project)
+      if (!inHome(dir, ctx.home)) return outsideHome()
       try {
-        const entry = await deps.add(project)
-        return jsonResult({ project: entry.dir, name: entry.name ?? null })
+        const entry = await deps.add(dir)
+        return jsonResult({ project: ctx.shown(entry.dir), name: entry.name ?? null })
       } catch (e) {
         return listError(e)
       }

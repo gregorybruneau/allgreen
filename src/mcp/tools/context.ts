@@ -1,4 +1,6 @@
 import { realpath } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { describeWithSecrets } from '../../core/describe.js'
 import type { Locale } from '../../core/phrases.js'
@@ -50,7 +52,36 @@ const projectArg = z
   )
 
 /** What every tool factory receives: the allowed projects and the helpers that guard them. */
+/** A folder as the AI sees it: `~` for the user's home folder, so their name stays on this computer. */
+export function agentPath(dir: string, home: string): string {
+  const r = relative(home, dir)
+  if (r === '') return '~'
+  return r.startsWith('..') || isAbsolute(r) ? dir : `~${sep}${r}`
+}
+
+/** A folder the AI names, its `~` back to the home folder. */
+export function localPath(path: string, home: string): string {
+  return path === '~' ? home : /^~[\\/]/.test(path) ? join(home, path.slice(2)) : path
+}
+
+/** Inside the home folder and in no hidden folder (`.ssh`, `.config`…): where the AI may make or add a project. */
+export function inHome(dir: string, home: string): boolean {
+  const r = relative(home, resolve(dir))
+  return (
+    r !== '' &&
+    !r.startsWith('..') &&
+    !isAbsolute(r) &&
+    !r.split(/[\\/]/).some((part) => part.startsWith('.'))
+  )
+}
+
 export type McpContext = {
+  /** A folder as the AI sees it (see {@link agentPath}). */
+  shown(dir: string): string
+  /** A folder the AI named, as a path on this computer. */
+  local(path: string): string
+  /** The user's home folder. */
+  home: string
   /** The projects given on the command line (the folder server); the app lists its own. */
   projects: McpProject[]
   /** The language runs are started in. */
@@ -95,8 +126,12 @@ export function toolContext(opts: {
   unknownMessage(path: string | undefined): string
   hints: Record<string, string>
   locale(): Locale
+  /** The user's home folder (tests give another). */
+  home?: string
 }): McpContext {
-  const resolveProject = opts.resolve
+  const home = opts.home ?? homedir()
+  const resolveProject = (path: string | undefined) =>
+    opts.resolve(path === undefined ? undefined : localPath(path, home))
   const errorBodyHere = (store: ProjectStore, e: unknown) => errorBody(store, e, opts.hints)
   const unknownProject: McpContext['unknownProject'] = (path) =>
     jsonResult({ error: 'unknownProject', message: opts.unknownMessage(path) }, true)
@@ -114,6 +149,9 @@ export function toolContext(opts: {
     },
   })
   return {
+    shown: (dir) => agentPath(dir, home),
+    local: (path) => localPath(path, home),
+    home,
     projects: opts.projects ?? [],
     locale: opts.locale,
     errorBody: errorBodyHere,
