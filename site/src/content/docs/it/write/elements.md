@@ -64,7 +64,7 @@ Un piano dovrebbe riuscire ancora quando il sito cambia un po’. Scegli il modo
 - Usa **Il suo ID di test** quando i tuoi sviluppatori li aggiungono: sono fatti per restare uguali.
 - Evita **Il suo codice nella pagina (avanzato)**: si rompe quando gli sviluppatori cambiano l’impaginazione, anche se niente di visibile è cambiato.
 - Evita **Quale** quando puoi: le posizioni cambiano quando si aggiunge contenuto. **Che contiene il testo** o **Cerca solo dentro una zona** di solito durano di più.
-- Tieni i nomi brevi e stabili. `Aggiungi al carrello` dura più di `Aggiungi al carrello – solo 3 rimasti!`.
+- Tieni i nomi brevi e stabili. `Aggiungi al carrello` dura più di `Aggiungi al carrello (solo 3 rimasti!)`.
 
 :::tip
 Se un passaggio non riesce con «Nessun elemento corrisponde», apri lo screenshot dell’errore: il testo può essere leggermente diverso (un errore di battitura, altre parole), o l’elemento può essere in un riquadro incorporato.

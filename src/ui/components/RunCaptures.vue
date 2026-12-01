@@ -29,7 +29,7 @@ async function reveal(file: string) {
   }
 }
 const label = (name: string, column: Parameters<typeof columnLabel>[0]) =>
-  `${name} — ${columnLabel(column, t('devices.desktop'))}`
+  `${name} (${columnLabel(column, t('devices.desktop'))})`
 /** The screenshot shown whole, if any. */
 const viewing = ref<{ file: string; title: string }>()
 </script>
@@ -59,7 +59,7 @@ const viewing = ref<{ file: string; title: string }>()
               variant="outline"
               size="sm"
               icon="i-lucide-folder-open"
-              :aria-label="`${t('viewer.reveal')} — ${label(shot.name, image.column)}`"
+              :aria-label="`${t('viewer.reveal')}: ${label(shot.name, image.column)}`"
               @click="reveal(image.path)"
               >{{ t('viewer.reveal') }}</UButton
             >

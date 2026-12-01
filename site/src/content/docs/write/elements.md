@@ -64,7 +64,7 @@ A plan should still pass when the site changes a little. Pick the way of recogni
 - Use **Its test id** when your developers add them: they are made to stay the same.
 - Avoid **Its code in the page (advanced)**: it breaks when developers change the page's layout, even if nothing visible changed.
 - Avoid **Which one** when you can: positions change when content is added. **That contains the text** or **Only look inside an area** usually lasts longer.
-- Keep names short and stable. `Add to cart` lasts longer than `Add to cart – only 3 left!`.
+- Keep names short and stable. `Add to cart` lasts longer than `Add to cart (only 3 left!)`.
 
 :::tip
 If a step fails with "No element matches", open the failure's screenshot: the text may differ slightly (a typo, other words), or the element may be in an embedded frame.
