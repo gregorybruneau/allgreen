@@ -101,3 +101,9 @@ figure img {
 .site-title {
   color: var(--sl-color-white);
 }
+
+/* every card's icon in the app's one primary color, not Starlight's rainbow */
+.card {
+  --sl-card-border: var(--sl-color-accent);
+  --sl-card-bg: var(--sl-color-accent-low);
+}
