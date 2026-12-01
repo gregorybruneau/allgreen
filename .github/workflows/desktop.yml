@@ -3,6 +3,17 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+    # only what goes into the app: its shell, the Allgreen package it carries, the dependencies
+    paths:
+      - 'desktop/**'
+      - 'src/**'
+      - 'demo/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - '.github/workflows/desktop.yml'
 
 permissions:
   contents: read
@@ -14,7 +25,7 @@ concurrency:
 jobs:
   desktop:
     # on demand, for pull requests to main, or for a pull request labelled full-ci
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    if: (github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'full-ci')
     timeout-minutes: 60
     strategy:
       fail-fast: false

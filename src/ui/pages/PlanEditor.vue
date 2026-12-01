@@ -290,7 +290,13 @@ const { asking, answer } = useLeaveGuard(dirty)
     :description="t('plan.stepGone', { phrase: stepGone })"
     role="status"
   />
-  <form v-else class="mt-8 grid gap-8" novalidate @submit.prevent="save">
+  <!-- only once the plan is loaded: a recording finished meanwhile would be appended to an empty plan, then lost -->
+  <form
+    v-else-if="loaded && !loadIssues.length"
+    class="mt-8 grid gap-8"
+    novalidate
+    @submit.prevent="save"
+  >
     <ReloadBanner v-if="conflict" data-conflict @reload="reload" />
     <UFormField :label="t('plan.name')" :error="nameError && t('plan.invalid.name')" required>
       <UInput ref="nameInput" v-model="name" class="w-full" autocomplete="off" />

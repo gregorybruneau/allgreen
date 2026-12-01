@@ -1,19 +1,27 @@
 version: 2
+# Once a month, one pull request per ecosystem, to develop: every pull request runs CI.
 updates:
   - package-ecosystem: npm
     directory: /
+    target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 2
     ignore:
       # Exact version chosen by hand: it also pins the browsers.
       - dependency-name: '@playwright/test'
     groups:
+      # majors in their own pull request: they may need code changes
       minor-and-patch:
         update-types: [minor, patch]
+      major:
+        update-types: [major]
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+      actions:
+        patterns: ['*']
