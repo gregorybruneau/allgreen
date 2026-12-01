@@ -159,7 +159,10 @@ export async function startServer(
       for (const v of viewers) killTree(v)
       state.app?.install.stop?.abort()
       // their Playwright runs in their own process groups: Ctrl-C would not reach them
-      for (const ctx of state.app ? contexts.values() : [state.project]) void ctx?.runs.abort()
+      // stopped for good before closing: a run still starting must not write after the app is gone
+      await Promise.all(
+        [...(state.app ? contexts.values() : [state.project])].map((ctx) => ctx?.runs.abort()),
+      )
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))
