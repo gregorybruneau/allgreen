@@ -13,6 +13,7 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
 import RecordingPanel from '../components/RecordingPanel.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
+import RunOptions from '../components/RunOptions.vue'
 import StepRow from '../components/StepRow.vue'
 import { errorText, focusFailure, planIssueText } from '../errors.js'
 import {
@@ -23,7 +24,7 @@ import {
   SECRETS,
   unnamedSecrets,
 } from '../lib/step-form.js'
-import { useLaunch } from '../lib/launch.js'
+import { useLaunch, type RunHow } from '../lib/launch.js'
 import { useLeaveGuard } from '../lib/leave-guard.js'
 import { reloadProject } from '../project.js'
 
@@ -189,7 +190,7 @@ async function save(): Promise<boolean> {
 
 const { launching, failure: launchFailure, launch } = useLaunch()
 // unsaved edits are saved first: never run an older version than the one on screen
-async function run() {
+async function run(how: RunHow = {}) {
   if (dirty.value) {
     if (!(await save())) return
   } else {
@@ -197,8 +198,9 @@ async function run() {
     failure.value = ''
     issues.value = []
   }
-  await launch([props.slug])
+  await launch([props.slug], how)
 }
+const runningDifferently = ref(false)
 
 const focusIn = (id: number, sel: string) =>
   nextTick(() => document.querySelector<HTMLElement>(`[data-row="${id}"] ${sel}`)?.focus())
@@ -346,9 +348,18 @@ const { asking, answer } = useLeaveGuard(dirty)
           icon="i-lucide-play"
           :loading="launching"
           :disabled="busy"
-          @click="run"
+          @click="run()"
           >{{ t('plan.run') }}</UButton
         >
+        <UButton
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-sliders-horizontal"
+          :disabled="busy || launching"
+          @click="runningDifferently = true"
+          >{{ t('runOptions.open') }}</UButton
+        >
+        <RunOptions v-model:open="runningDifferently" @run="run" />
       </div>
     </div>
   </form>

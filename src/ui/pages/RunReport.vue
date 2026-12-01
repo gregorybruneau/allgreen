@@ -17,7 +17,12 @@ import { columnLabel, planCounts, toGrid, type Grid } from '../lib/grid.js'
 import { inspection } from '../project.js'
 
 type Status =
-  | { status: 'running'; plans?: string[] }
+  | {
+      status: 'running'
+      plans?: string[]
+      /** A step-by-step run's step waiting for the user. */
+      waiting?: { plan: string; index: number; total: number; phrase: string }
+    }
   | { status: 'failedToStart'; error: { error?: string; message?: string } }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
@@ -135,6 +140,14 @@ async function acceptAll() {
     acceptingAll.value = false
   }
 }
+/** Lets the step waiting go (`all`: every next one too), then reads where the run is at once. */
+async function letGo(all = false) {
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(props.id)}/go`, all ? { all: true } : {})
+  } catch (e) {
+    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+  }
+}
 const stopping = ref(false)
 const stopFailure = ref('')
 /** Stops the run; answered once it has ended, and the next poll shows it interrupted. */
@@ -225,6 +238,42 @@ const step = computed(() => {
         }}
       </h1>
       <p class="mt-2 text-muted">{{ t('report.runningText') }}</p>
+      <section
+        v-if="run.waiting"
+        class="mt-4 grid gap-3 rounded-lg border border-default p-4"
+        :aria-label="t('report.stepByStep')"
+      >
+        <p class="font-medium">
+          {{
+            t('report.stepWaiting', {
+              n: run.waiting.index + 1,
+              total: run.waiting.total,
+              phrase: run.waiting.phrase,
+            })
+          }}
+        </p>
+        <p class="text-sm text-muted">{{ t('report.stepPlan', { plan: run.waiting.plan }) }}</p>
+        <div class="flex flex-wrap gap-2">
+          <UButton icon="i-lucide-step-forward" @click="letGo()">{{
+            t('report.continue')
+          }}</UButton>
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-fast-forward"
+            @click="letGo(true)"
+            >{{ t('report.playAll') }}</UButton
+          >
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-circle-stop"
+            :loading="stopping"
+            @click="stopRun"
+            >{{ t('report.stop') }}</UButton
+          >
+        </div>
+      </section>
       <p class="mt-4">
         {{
           run.plans

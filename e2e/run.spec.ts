@@ -394,3 +394,105 @@ test.describe('looks in a report', () => {
     expect(sent[1]?.url).toMatch(/accept-all$/)
   })
 })
+
+test.describe('running differently', () => {
+  const RUNID = '2026-12-01T10-00-00-000Z'
+
+  test('repeat a plan, or watch it step by step on one browser and device', async ({
+    page,
+    app,
+  }) => {
+    const sent: unknown[] = []
+    await page.route('**/api/runs', (route) => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      sent.push(route.request().postDataJSON())
+      return route.fulfill({ json: { id: RUNID } })
+    })
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({ json: { status: 'running' } }),
+    )
+    await page.goto(app.url)
+    await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+    await page.getByRole('button', { name: 'Run differently…' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Run differently' })
+    await checkA11y(page)
+    await dialog.getByRole('radio', { name: 'Repeat it' }).check()
+    await dialog.getByRole('spinbutton', { name: 'How many times' }).fill('3')
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUNID}$`))
+    expect(sent[0]).toMatchObject({ plans: ['checkout'], repeat: 3 })
+
+    await page.goBack()
+    await page.getByRole('button', { name: 'Run differently…' }).click()
+    await dialog.getByRole('radio', { name: 'Watch it in a browser window' }).check()
+    await dialog.getByRole('checkbox', { name: 'Step by step' }).check()
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUNID}$`))
+    expect(sent[1]).toMatchObject({
+      plans: ['checkout'],
+      watch: { browser: 'chromium', device: 'Desktop', stepByStep: true },
+    })
+  })
+
+  test('a step waiting is shown with what lets it go', async ({ page, app }) => {
+    const went: unknown[] = []
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({
+        json: {
+          status: 'running',
+          plans: ['checkout'],
+          waiting: {
+            plan: 'Place an order',
+            index: 1,
+            total: 4,
+            phrase: 'Click the "Order" button',
+          },
+        },
+      }),
+    )
+    await page.route(`**/api/runs/${RUNID}/go`, (route) => {
+      went.push(route.request().postDataJSON())
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    const panel = page.getByRole('region', { name: 'Step by step' })
+    await expect(panel).toContainText('Step 2 of 4: Click the "Order" button')
+    await checkA11y(page)
+    await panel.getByRole('button', { name: 'Continue' }).click()
+    await panel.getByRole('button', { name: 'Play all' }).click()
+    await expect.poll(() => went).toEqual([{}, { all: true }])
+    await expect(panel.getByRole('button', { name: 'Stop the run' })).toBeVisible()
+  })
+
+  test('a repeated cell says how many times it passed', async ({ page, app }) => {
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({
+        json: {
+          status: 'done',
+          version: 1,
+          id: RUNID,
+          startedAt: '2026-12-01T10:00:00.000Z',
+          finishedAt: '2026-12-01T10:00:05.000Z',
+          projectName: 'Demo shop',
+          cells: [
+            {
+              plan: 'checkout',
+              browser: 'chromium',
+              device: 'Desktop',
+              status: 'flaky',
+              durationMs: 1,
+              repeats: { passed: 4, total: 5 },
+            },
+          ],
+          summary: { passed: 0, failed: 0, flaky: 1, notRun: 0, notApplicable: 0, ok: true },
+        },
+      }),
+    )
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    await expect(row(page, 'Place an order')).toContainText('4/5')
+  })
+})
