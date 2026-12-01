@@ -435,4 +435,12 @@ test('a banner to close and page errors that fail are set in the project setting
       close: { by: 'role', role: 'button', name: 'Accept' },
     },
   ])
+  // opened again: the settings show, banner included
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Demo shop')
+  await expect(
+    page
+      .getByRole('group', { name: /^When this shows/ })
+      .getByRole('textbox', { name: 'Text to look for' }),
+  ).toHaveValue('We use cookies')
 })

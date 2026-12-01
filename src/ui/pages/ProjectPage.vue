@@ -103,7 +103,8 @@ watch(
       retries: String(p.run?.retries ?? 1),
       patience: p.run?.patience?.toString() ?? '',
       maxFailures: p.run?.maxFailures?.toString() ?? '',
-      banners: structuredClone(p.banners ?? []),
+      // a plain copy to edit (structuredClone cannot copy Vue's reactive objects)
+      banners: JSON.parse(JSON.stringify(p.banners ?? [])) as typeof form.banners,
       pageErrors: !!p.pageErrors,
     })
     saved.value = JSON.stringify(form)
