@@ -21,9 +21,9 @@ Die Sicherheitsrichtlinie nennt drei Bereiche:
 
 ## Unterstützte Versionen
 
-Allgreen hat noch keine veröffentlichte Version: Es ist noch nicht auf npm veröffentlicht, und die Workflows des Projekts veröffentlichen die Desktop-App nicht. Die Sicherheitsrichtlinie nennt keine unterstützten Versionen.
+Unterstützt wird nur die neueste Version: Eine Korrektur kommt in einer neuen Version, nicht in einer älteren.
 
-Sobald Allgreen auf npm erscheint, wird jede Version aus dem GitHub-Workflow des Projekts mit der Herkunftsangabe von npm (Provenance) veröffentlicht. Damit können Sie prüfen, dass sie aus diesem Repository gebaut wurde.
+Jede Version wird aus dem GitHub-Workflow des Projekts mit der Herkunftsangabe von npm (Provenance) auf npm veröffentlicht. Damit können Sie prüfen, dass sie aus diesem Repository gebaut wurde. Die Installationsprogramme der Desktop-App hängen am [GitHub-Release](https://github.com/gregorybruneau/allgreen/releases) derselben Version.
 
 ## Wie sich das Projekt selbst prüft
 

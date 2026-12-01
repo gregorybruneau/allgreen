@@ -1,8 +1,21 @@
 name: Desktop
 on:
   workflow_dispatch:
+  # the Release workflow builds the installers it attaches with this same job
+  workflow_call:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+    # only what goes into the app: its shell, the Allgreen package it carries, the dependencies
+    paths:
+      - 'desktop/**'
+      - 'src/**'
+      - 'demo/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - '.github/workflows/desktop.yml'
 
 permissions:
   contents: read
@@ -13,8 +26,8 @@ concurrency:
 
 jobs:
   desktop:
-    # on demand, for pull requests to main, or for a pull request labelled full-ci
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    # on demand, for a release (called on a tag push), for pull requests to main, or for a pull request labelled full-ci
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.base_ref == 'main' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'full-ci')
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -202,6 +215,20 @@ jobs:
         with:
           name: allgreen-windows-installer
           path: ${{ env.INSTALLER }}
+          retention-days: 14
+          if-no-files-found: error
+      # an .app is a folder: zipped with ditto, which keeps its signature and permissions
+      - name: Zip the app (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          ditto -c -k --keepParent "$INSTALLER" "$RUNNER_TEMP/Allgreen_${version}_macos-arm64.zip"
+          echo "MAC_ZIP=$RUNNER_TEMP/Allgreen_${version}_macos-arm64.zip" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: allgreen-macos-app
+          path: ${{ env.MAC_ZIP }}
           retention-days: 14
           if-no-files-found: error
       - name: Server log

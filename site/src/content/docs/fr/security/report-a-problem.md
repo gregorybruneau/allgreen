@@ -21,9 +21,9 @@ La politique de sécurité nomme trois domaines :
 
 ## Versions prises en charge
 
-Allgreen n’a pas encore de version publiée : il n’est pas encore publié sur npm, et les workflows du projet ne publient pas l’application de bureau. La politique de sécurité ne liste pas de versions prises en charge.
+Seule la dernière version est prise en charge : une correction arrive dans une nouvelle version, pas dans une ancienne.
 
-Quand Allgreen sera publié sur npm, chaque version sera publiée depuis le workflow GitHub du projet avec la provenance npm, qui vous permet de vérifier qu’elle a été construite à partir de ce dépôt.
+Chaque version est publiée sur npm depuis le workflow GitHub du projet avec la provenance npm, qui vous permet de vérifier qu’elle a été construite à partir de ce dépôt. Les installateurs de l’application de bureau sont joints à la [version GitHub](https://github.com/gregorybruneau/allgreen/releases) du même numéro.
 
 ## Comment le projet se vérifie lui-même
 

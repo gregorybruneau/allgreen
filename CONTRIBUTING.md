@@ -6,8 +6,11 @@
 - pnpm through Corepack: run `corepack enable` once.
 
 ```sh
+git clone https://github.com/gregorybruneau/allgreen.git && cd allgreen
 pnpm install
 pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm build
+node dist/cli/main.js demo   # `node dist/cli/main.js` is the `allgreen` command of the docs
 ```
 
 ## The chain
@@ -28,6 +31,8 @@ pnpm test:e2e
 ## CI
 
 Ubuntu runs on every push and pull request. Windows and macOS (billed at 2x and 10x) run only from the "Run workflow" button (Actions tab, once the workflow is on `main`), on pull requests to `main`, or on a pull request labelled `full-ci`; the Desktop workflow follows the same rule. Add the label once a branch is ready rather than for every push.
+
+To keep runs short: a change that only touches documentation (site pages, Markdown files, screenshots) does not run the tests; the coverage test's own files (README, `docs/playwright-coverage.md`, the site's score pages) still do. Type checks, lint, formatting, the audit and the package check run once, on Linux. Dependencies and Playwright's browsers are cached until `pnpm-lock.yaml` changes. The Desktop workflow runs only when something that goes into the app changed, and adding a label other than `full-ci` starts nothing.
 
 ## Commits and pull requests
 

@@ -17,9 +17,13 @@ Both give you the same editor, the same plans and the same reports.
 1. Open the [Allgreen releases page](https://github.com/gregorybruneau/allgreen/releases).
 2. Under the latest release, download the file for your system:
    - **Windows**: the installer, whose name ends in `-setup.exe`.
-   - **macOS**: the Allgreen app.
+   - **macOS**: the file whose name ends in `_macos-arm64.zip`, for Macs with an Apple chip (M1 and later). Open it, then drag Allgreen into your Applications folder.
 3. On Windows, double-click the installer. It installs Allgreen for you only, so it does not ask for an administrator password.
 4. Open Allgreen.
+
+:::caution[Windows may warn you at first]
+The Windows installer is not signed yet, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+:::
 
 :::caution[macOS may refuse to open it at first]
 The macOS app is not notarized by Apple yet, so macOS may say it cannot check the app. To open it anyway, go to **System Settings**, then **Privacy & Security**, and choose **Open Anyway** next to the message about Allgreen.

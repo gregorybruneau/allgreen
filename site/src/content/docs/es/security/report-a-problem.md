@@ -21,9 +21,9 @@ La política de seguridad nombra tres ámbitos:
 
 ## Versiones cubiertas
 
-Allgreen todavía no tiene ninguna versión publicada: aún no está en npm, y los flujos de trabajo del proyecto no publican la aplicación de escritorio. La política de seguridad no lista versiones cubiertas.
+Solo se cubre la última versión: una corrección llega en una versión nueva, no en una anterior.
 
-Cuando Allgreen se publique en npm, cada versión se publicará desde el flujo de trabajo de GitHub del proyecto con la procedencia (provenance) de npm, que te permite comprobar que se construyó a partir de este repositorio.
+Cada versión se publica en npm desde el flujo de trabajo de GitHub del proyecto con la procedencia (provenance) de npm, que te permite comprobar que se construyó a partir de este repositorio. Los instaladores de la aplicación de escritorio se adjuntan a la [versión de GitHub](https://github.com/gregorybruneau/allgreen/releases) con el mismo número.
 
 ## Cómo se comprueba el propio proyecto
 
