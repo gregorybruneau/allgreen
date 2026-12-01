@@ -1,15 +1,15 @@
 ---
-title: Surprises
+title: Banners and surprises
 description: Close cookie banners and pop-up windows whenever they show, and fail a plan when the page has an error.
 sidebar:
   order: 3
 ---
 
-Some things can happen on any page, at any moment: a cookie banner, a "Subscribe to our newsletter" window, a chat bubble. Writing a step for them in every plan would be tiresome, and they do not always show. The **Surprises** part of **Project settings** handles them once, for every plan.
+Some things can happen on any page, at any moment: a cookie banner, a "Subscribe to our newsletter" window, a chat bubble. Writing a step for them in every plan would be tiresome, and they do not always show. The **Banners and surprises** card of **Project settings** handles them once, for every plan.
 
 ## Close a banner whenever it shows
 
-1. Open **Project settings** and go to **Surprises**.
+1. Open **Project settings** and go to **Banners and surprises**.
 2. Click **Add something to close whenever it shows**.
 3. In **When this shows (a cookie banner, a newsletter window…)**, describe something that appears only when the banner is there, for example the heading "We use cookies", or the banner itself.
 4. In **Click this to close it**, describe the button that closes it, for example the "Accept all" button.
@@ -19,7 +19,7 @@ You describe both the same way as the element of a step (see [the guide on eleme
 
 From now on, in every plan, on every browser and device: whenever that banner is in the way before a step acts on the page, Allgreen clicks the close button first, then goes on with the step. If the banner never shows, nothing happens, and the plan does not fail. This also works in a tab that a click opened.
 
-You can add up to 10 of them. To remove one, click the remove button next to it.
+Each one shows as a card, **Banner 1**, **Banner 2**… You can add up to 10 of them. To remove one, click the delete button on its card.
 
 :::tip
 Pick a close button that is always there in the banner, such as "Accept all" or "Close". If it is ambiguous, the clicks can fail: narrow it with an area or a position, like in any step.
@@ -31,9 +31,9 @@ Do not also add a step that clicks the same banner in your plans: once Allgreen 
 
 ## Fail when the page has an error
 
-A page can have errors in its own code (JavaScript): a button that does nothing, a part of the page that never loads. Visitors do not see the error itself, only that something is wrong.
+A page can have errors in its own code: a button that does nothing, a part of the page that never loads. Visitors do not see the error itself, only that something is wrong.
 
-Turn on **Fail when the page has an error** to catch them. Then, when the page has an error while a step runs, **that step fails**, with the message:
+Turn on the **Fail when the page has an error** switch, below the banners, to catch them. Then, when the page has an error while a step runs, **that step fails**, with the message:
 
 > The page had an error: "…the error's own message…".
 

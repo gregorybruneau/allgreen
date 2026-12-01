@@ -9,7 +9,7 @@ Un’esecuzione fa girare i tuoi piani in browser veri, sul tuo computer, e ti d
 
 ## Browser e dispositivi
 
-Nelle **Impostazioni del progetto**, scegli:
+Nelle **Impostazioni del progetto**, sotto **Browser e dispositivi**, scegli:
 
 - **Browser**: Chromium (il motore di Chrome ed Edge), Firefox e WebKit (il motore su cui è costruito Safari). Scegline almeno uno.
 - **Dispositivi**: **Computer** (una finestra desktop) e qualsiasi telefono o tablet che Playwright conosce, come iPhone 15 o Pixel 7. Scegline almeno uno.
@@ -56,16 +56,16 @@ Nelle **Impostazioni del progetto**, sotto **Esecuzione**:
 | Impostazione | Cosa fa | Predefinito |
 | --- | --- | --- |
 | **Nuovi tentativi dopo un errore** | Un piano che non riesce viene riprovato questo numero di volte (0, 1 o 2). Se un nuovo tentativo riesce, il piano conta come **Riuscito, instabile**. | 1 |
-| **Pazienza (secondi)** | Quanto un passaggio aspetta un elemento o una verifica prima di non riuscire, da 1 a 60. | **Predefinita**: 10 secondi per un’azione, 5 per una verifica |
+| **Pazienza (secondi)** | Quanto un passaggio aspetta un elemento o una verifica prima di non riuscire, da 1 a 60. | Vuoto: 10 secondi per un’azione, 5 per una verifica |
 | **Fermati dopo questo numero di errori** | L’esecuzione si ferma appena questo numero di risultati (un piano su un browser e un dispositivo) non è riuscito. | Vuoto: l’esecuzione arriva fino alla fine |
 
 :::tip
 Aumenta la **Pazienza** se il tuo sito è lento, per esempio un server di prova. Non aggiungere invece dei passaggi **Attendi un momento**: ogni passaggio aspetta già che la pagina sia pronta.
 :::
 
-## Condizioni simulate
+## Cosa vede il sito del visitatore
 
-Per provare il tuo sito in un’altra lingua o un altro fuso orario, in modalità scura, su un grande schermo di computer, o nel vero Google Chrome o Microsoft Edge, compila **Condizioni simulate** nelle **Impostazioni del progetto**. Valgono per ogni piano. Vedi [Condizioni simulate](/allgreen/it/reference/project-settings/#condizioni-simulate).
+Per provare il tuo sito in un’altra lingua o un altro fuso orario, o in modalità scura, compila **Cosa vede il sito del visitatore** nelle **Impostazioni del progetto**. Per un grande schermo di computer, o il vero Google Chrome o Microsoft Edge, imposta **Dimensioni dello schermo del computer** o **I piani Chromium girano in** sotto **Browser e dispositivi**. Valgono per ogni piano. Vedi [Cosa vede il sito del visitatore](/allgreen/it/reference/project-settings/#cosa-vede-il-sito-del-visitatore).
 
 ## Risultati instabili
 

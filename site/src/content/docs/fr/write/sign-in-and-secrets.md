@@ -58,7 +58,7 @@ Quand vous utilisez **Créer en naviguant** et tapez dans un champ de mot de pas
 La plupart des plans demandent d’être connecté. Au lieu de répéter les étapes de connexion dans chaque plan, écrivez-les une fois, dans un plan à part :
 
 1. Créez un plan, par exemple « Connexion », qui va à la page de connexion, remplit l’e-mail et le mot de passe (avec un secret), clique sur le bouton et vérifie que vous êtes connecté.
-2. Ouvrez **Réglages du projet** et choisissez-le comme **Plan de connexion**. Cliquez sur **Enregistrer**.
+2. Ouvrez **Réglages du projet** et, dans **Le site**, choisissez-le comme **Plan de connexion**. Cliquez sur **Enregistrer**.
 
 Désormais, le plan de connexion **s’exécute en premier**, sur chaque navigateur et appareil. Allgreen garde la session qu’il a ouverte (les cookies qui disent « cette personne est connectée ») et **tous les autres plans démarrent connectés** avec elle. Dans la page Plans, le plan porte l’étiquette **Connexion**.
 
@@ -75,7 +75,7 @@ Terminez votre plan de connexion par une vérification, comme « Vérifier qu�
 Certains sites de test affichent une fenêtre de connexion du navigateur avant tout le reste (on parle d’authentification HTTP, ou « Basic »). Un plan ne peut pas remplir cette fenêtre, mais le projet peut y répondre pour vous :
 
 1. Ouvrez **Réglages du projet**.
-2. Activez **Le site demande un mot de passe avant d’afficher quoi que ce soit**.
+2. Dans **Le site**, sous **Accès protégé**, activez **Le site demande un mot de passe avant d’afficher quoi que ce soit**.
 3. Remplissez l’**Identifiant**.
 4. Dans **Mot de passe**, choisissez ou tapez le nom d’un secret, par exemple `SITE_PASSWORD`.
 5. Cliquez sur **Enregistrer**, puis donnez une valeur au secret dans la page **Secrets**.

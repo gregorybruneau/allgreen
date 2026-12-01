@@ -36,7 +36,7 @@ Un compañero puede usar los mismos planes: comparte la carpeta del proyecto (co
 
 ## Definir la dirección, los navegadores y los dispositivos
 
-Abre **Ajustes del proyecto** en el menú.
+Abre **Ajustes del proyecto** en el menú. La dirección del sitio está en la primera tarjeta, **El sitio**; los navegadores y dispositivos, en la segunda, **Navegadores y dispositivos**.
 
 ![Los ajustes del proyecto](../../../../assets/screens/es/project-settings.png)
 
@@ -44,7 +44,7 @@ Abre **Ajustes del proyecto** en el menú.
 - **Navegadores**: Chromium (el motor de Chrome y Edge), Firefox y WebKit (el motor sobre el que está construido Safari). Cada plan se ejecuta en cada uno que elijas.
 - **Dispositivos**: **Ordenador**, y teléfonos o tabletas como el iPhone 15. Un proyecto nuevo tiene Ordenador e iPhone 15.
 
-Elige **Guardar** cuando termines.
+Elige **Guardar**, en la barra de la parte inferior de la página, cuando termines.
 
 :::note[Sobre los teléfonos y Safari]
 Aquí un teléfono está **emulado**: un navegador de escritorio adopta el tamaño de pantalla, el tacto y la identidad del teléfono. Se parece mucho a un teléfono real, pero no lo es. Del mismo modo, WebKit no es el Safari real. Firefox no puede emular teléfonos: sus resultados en teléfono muestran **N/A**.

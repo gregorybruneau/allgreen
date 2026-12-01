@@ -39,7 +39,7 @@ Les projets changent vite. Si une ligne n’est plus à jour, [dites-le-nous](/a
 
 - **Un serveur partagé pour une équipe** : WrightTest tourne sur un serveur avec des comptes utilisateurs et un tableau de bord. Allgreen tourne sur l’ordinateur de chacun ; une équipe partage ses plans par le dossier du projet (par exemple dans Git).
 - **Écrire à partir d’une phrase** : Assuremind transforme une description en anglais courant en test grâce à un modèle d’IA. Dans Allgreen, vous choisissez chaque étape, ou vous [demandez à une IA connectée](/allgreen/fr/ai/overview/) d’écrire le plan pour vous.
-- **Plus de réglages d’émulation** : INGenious cite les canaux Chrome et Edge et des options d’émulation comme le toucher et l’agent utilisateur. Allgreen tourne aussi dans les vrais Chrome ou Edge et règle la langue, le fuseau horaire, le mode sombre et la taille de l’écran d’ordinateur (voir [Conditions simulées](/allgreen/fr/reference/project-settings/#conditions-simulées)), mais il a moins d’options d’émulation et ne règle pas encore la position (voir [Couverture de Playwright](/allgreen/fr/reference/playwright-coverage/)).
+- **Plus de réglages d’émulation** : INGenious cite les canaux Chrome et Edge et des options d’émulation comme le toucher et l’agent utilisateur. Allgreen tourne aussi dans les vrais Chrome ou Edge et règle la langue, le fuseau horaire, le mode sombre et la taille de l’écran d’ordinateur (voir [Réglages du projet](/allgreen/fr/reference/project-settings/)), mais il a moins d’options d’émulation et ne règle pas encore la position (voir [Couverture de Playwright](/allgreen/fr/reference/playwright-coverage/)).
 
 ## Les limites d’Allgreen, en toute honnêteté
 

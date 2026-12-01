@@ -1,15 +1,15 @@
 ---
-title: Überraschungen
+title: Banner und Unvorhergesehenes
 description: Cookie-Banner und Pop-up-Fenster schließen, sobald sie erscheinen, und einen Plan fehlschlagen lassen, wenn die Seite einen Fehler hat.
 sidebar:
   order: 3
 ---
 
-Manches kann auf jeder Seite und jederzeit passieren: ein Cookie-Banner, ein Fenster „Abonnieren Sie unseren Newsletter“, eine Chat-Blase. Dafür in jedem Plan einen Schritt zu schreiben, wäre mühsam, und sie erscheinen nicht immer. Der Teil **Überraschungen** der **Projekteinstellungen** erledigt das einmal, für jeden Plan.
+Manches kann auf jeder Seite und jederzeit passieren: ein Cookie-Banner, ein Fenster „Abonnieren Sie unseren Newsletter“, eine Chat-Blase. Dafür in jedem Plan einen Schritt zu schreiben, wäre mühsam, und sie erscheinen nicht immer. Die Karte **Banner und Unvorhergesehenes** der **Projekteinstellungen** erledigt das einmal, für jeden Plan.
 
 ## Ein Banner schließen, sobald es erscheint
 
-1. Öffnen Sie die **Projekteinstellungen** und gehen Sie zu **Überraschungen**.
+1. Öffnen Sie die **Projekteinstellungen** und gehen Sie zu **Banner und Unvorhergesehenes**.
 2. Klicken Sie auf **Etwas hinzufügen, das geschlossen wird, sobald es erscheint**.
 3. Beschreiben Sie unter **Wenn dies erscheint (ein Cookie-Banner, ein Newsletter-Fenster…)** etwas, das nur zu sehen ist, wenn das Banner da ist, zum Beispiel die Überschrift „Wir verwenden Cookies“ oder das Banner selbst.
 4. Beschreiben Sie unter **Hierauf klicken, um es zu schließen** die Schaltfläche, die es schließt, zum Beispiel die Schaltfläche „Alle akzeptieren“.
@@ -19,7 +19,7 @@ Beides beschreiben Sie genauso wie das Element eines Schritts (siehe [die Anleit
 
 Ab jetzt gilt in jedem Plan, in jedem Browser und auf jedem Gerät: Steht dieses Banner im Weg, bevor ein Schritt auf der Seite handelt, klickt Allgreen zuerst auf die Schließen-Schaltfläche und macht dann mit dem Schritt weiter. Erscheint das Banner nie, passiert nichts, und der Plan schlägt nicht fehl. Das funktioniert auch in einem Tab, den ein Klick geöffnet hat.
 
-Sie können bis zu 10 davon hinzufügen. Um eines zu entfernen, klicken Sie auf die Entfernen-Schaltfläche daneben.
+Jedes erscheint als Karte, **Banner 1**, **Banner 2**… Sie können bis zu 10 davon hinzufügen. Um eines zu entfernen, klicken Sie auf die Löschen-Schaltfläche auf seiner Karte.
 
 :::tip
 Wählen Sie eine Schließen-Schaltfläche, die im Banner immer da ist, etwa „Alle akzeptieren“ oder „Schließen“. Ist sie nicht eindeutig, können die Klicks fehlschlagen: Grenzen Sie sie mit einem Bereich oder einer Position ein, wie bei jedem Schritt.
@@ -31,9 +31,9 @@ Fügen Sie in Ihren Plänen nicht zusätzlich einen Schritt hinzu, der auf dasse
 
 ## Fehlschlagen, wenn die Seite einen Fehler hat
 
-Eine Seite kann Fehler in ihrem eigenen Code (JavaScript) haben: eine Schaltfläche, die nichts tut, ein Teil der Seite, der nie lädt. Besucher sehen den Fehler selbst nicht, nur dass etwas nicht stimmt.
+Eine Seite kann Fehler in ihrem eigenen Code haben: eine Schaltfläche, die nichts tut, ein Teil der Seite, der nie lädt. Besucher sehen den Fehler selbst nicht, nur dass etwas nicht stimmt.
 
-Schalten Sie **Fehlschlagen, wenn die Seite einen Fehler hat** ein, um sie zu erkennen. Hat die Seite dann einen Fehler, während ein Schritt läuft, **schlägt dieser Schritt fehl**, mit der Meldung:
+Schalten Sie den Schalter **Fehlschlagen, wenn die Seite einen Fehler hat** unter den Bannern ein, um sie zu erkennen. Hat die Seite dann einen Fehler, während ein Schritt läuft, **schlägt dieser Schritt fehl**, mit der Meldung:
 
 > Die Seite hatte einen Fehler: „…die eigene Meldung des Fehlers…“.
 

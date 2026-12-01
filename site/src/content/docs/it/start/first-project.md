@@ -36,7 +36,7 @@ Un collega può usare gli stessi piani: condividi la cartella del progetto (con 
 
 ## Imposta indirizzo, browser e dispositivi
 
-Apri **Impostazioni del progetto** nel menu.
+Apri **Impostazioni del progetto** nel menu. L’indirizzo del sito è nella prima scheda, **Il sito**; browser e dispositivi nella seconda, **Browser e dispositivi**.
 
 ![Le impostazioni del progetto](../../../../assets/screens/it/project-settings.png)
 
@@ -44,7 +44,7 @@ Apri **Impostazioni del progetto** nel menu.
 - **Browser**: Chromium (il motore di Chrome ed Edge), Firefox, e WebKit (il motore su cui è costruito Safari). Ogni piano viene eseguito su ciascuno di quelli che scegli.
 - **Dispositivi**: **Computer**, e telefoni o tablet come iPhone 15. Un nuovo progetto ha Computer e iPhone 15.
 
-Scegli **Salva** quando hai finito.
+Scegli **Salva**, nella barra in fondo alla pagina, quando hai finito.
 
 :::note[Telefoni e Safari]
 Qui un telefono è **emulato**: un browser desktop prende le dimensioni dello schermo, il tocco e l’identità del telefono. È vicino a un telefono vero, ma non lo è. Allo stesso modo, WebKit non è il vero Safari. Firefox non può emulare i telefoni: i suoi risultati sui telefoni mostrano **N/D**.

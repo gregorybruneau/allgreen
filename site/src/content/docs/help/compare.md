@@ -39,7 +39,7 @@ Projects change quickly. If a line is out of date, please [tell us](/allgreen/he
 
 - **A shared server for a team**: WrightTest runs on a server with user accounts and a dashboard. Allgreen runs on each person's computer; a team shares plans through the project folder (for example in Git).
 - **Writing from a sentence**: Assuremind turns a plain-English description into a test with an AI model. In Allgreen you pick each step, or [ask a connected AI](/allgreen/ai/overview/) to write the plan for you.
-- **More emulation settings**: INGenious names Chrome and Edge channels and emulation options such as touch and the user agent. Allgreen also runs in the real Chrome or Edge and sets the language, time zone, dark mode and computer screen size (see [Simulated conditions](/allgreen/reference/project-settings/#simulated-conditions)), but it has fewer emulation options and cannot set a location yet (see [Playwright coverage](/allgreen/reference/playwright-coverage/)).
+- **More emulation settings**: INGenious names Chrome and Edge channels and emulation options such as touch and the user agent. Allgreen also runs in the real Chrome or Edge and sets the language, time zone, dark mode and computer screen size (see [Project settings](/allgreen/reference/project-settings/)), but it has fewer emulation options and cannot set a location yet (see [Playwright coverage](/allgreen/reference/playwright-coverage/)).
 
 ## Honest limits of Allgreen
 

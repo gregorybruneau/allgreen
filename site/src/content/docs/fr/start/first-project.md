@@ -36,7 +36,7 @@ Un collègue peut utiliser les mêmes plans : partagez le dossier du projet (pa
 
 ## Régler l’adresse, les navigateurs et les appareils
 
-Ouvrez **Réglages du projet** dans le menu.
+Ouvrez **Réglages du projet** dans le menu. L’adresse du site est dans la première carte, **Le site** ; les navigateurs et appareils dans la deuxième, **Navigateurs et appareils**.
 
 ![Les réglages du projet](../../../../assets/screens/fr/project-settings.png)
 
@@ -44,7 +44,7 @@ Ouvrez **Réglages du projet** dans le menu.
 - **Navigateurs** : Chromium (le moteur de Chrome et Edge), Firefox, et WebKit (le moteur sur lequel Safari est construit). Chaque plan s’exécute sur chacun de ceux que vous choisissez.
 - **Appareils** : **Ordinateur**, et des téléphones ou tablettes comme l’iPhone 15. Un nouveau projet a Ordinateur et iPhone 15.
 
-Choisissez **Enregistrer** quand vous avez fini.
+Choisissez **Enregistrer**, dans la barre en bas de la page, quand vous avez fini.
 
 :::note[À propos des téléphones et de Safari]
 Un téléphone, ici, est **émulé** : un navigateur d’ordinateur prend la taille d’écran, le toucher et l’identité du téléphone. C’est proche d’un vrai téléphone, mais ce n’en est pas un. De même, WebKit n’est pas le vrai Safari. Firefox ne sait pas émuler les téléphones : ses résultats sur téléphone affichent **N/A**.

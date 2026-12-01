@@ -48,7 +48,7 @@ Führen Sie ihn dann erneut aus: **Diesen Plan erneut ausführen** in den Detail
 | Das Aussehen hat sich geändert: 4,2 % des Bereichs sind anders. | Eine [Prüfung des Aussehens](/allgreen/de/write/looks/) hat einen Unterschied zu ihrer Referenz gefunden. | Vergleichen Sie die Bilder. **Neues Aussehen übernehmen**, wenn die Änderung gewollt ist. |
 | Die Website ist unter https://… nicht erreichbar: Prüfen Sie, ob sie läuft und die Adresse stimmt. | Der Browser konnte die Website nicht öffnen. | Starten Sie die Website und prüfen Sie die **Adresse der Website** in den **Projekteinstellungen**. |
 | Der Schritt hat zu lange gedauert und wurde abgebrochen. | Eine Seite wurde nie fertig geladen, oder dem Plan ging die Zeit aus. | Prüfen Sie die Geschwindigkeit der Website. Erhöhen Sie die **Geduld**. Vermeiden Sie lange Schritte **Kurz warten**. |
-| Die Seite hatte einen Fehler: „…“. | **Fehlschlagen, wenn die Seite einen Fehler hat** ist eingeschaltet, und der Code der Seite hatte einen Fehler. | Zeigen Sie ihn Entwicklern (siehe [Überraschungen](/allgreen/de/run/surprises/)). |
+| Die Seite hatte einen Fehler: „…“. | **Fehlschlagen, wenn die Seite einen Fehler hat** ist eingeschaltet, und der Code der Seite hatte einen Fehler. | Zeigen Sie ihn Entwicklern (siehe [Banner und Unvorhergesehenes](/allgreen/de/run/surprises/)). |
 
 [Fehlermeldungen](/allgreen/de/reference/failures/) listet jede Meldung auf, mit dem, was zu tun ist.
 

@@ -9,7 +9,7 @@ Une exécution joue vos plans dans de vrais navigateurs, sur votre ordinateur, e
 
 ## Navigateurs et appareils
 
-Dans **Réglages du projet**, choisissez :
+Dans **Réglages du projet**, sous **Navigateurs et appareils**, choisissez :
 
 - **Navigateurs** : Chromium (le moteur de Chrome et d’Edge), Firefox et WebKit (le moteur sur lequel Safari est construit). Choisissez-en au moins un.
 - **Appareils** : **Ordinateur** (une fenêtre de bureau) et tout téléphone ou tablette que Playwright connaît, comme iPhone 15 ou Pixel 7. Choisissez-en au moins un.
@@ -56,16 +56,16 @@ Dans **Réglages du projet**, sous **Exécution** :
 | Réglage | Ce qu’il fait | Par défaut |
 | --- | --- | --- |
 | **Nouvelles tentatives après un échec** | Un plan qui échoue est relancé autant de fois (0, 1 ou 2). Si une nouvelle tentative passe, le plan compte comme **Réussi, instable**. | 1 |
-| **Patience (secondes)** | Combien de temps une étape attend un élément ou une vérification avant d’échouer, de 1 à 60. | **Par défaut** : 10 secondes pour une action, 5 pour une vérification |
+| **Patience (secondes)** | Combien de temps une étape attend un élément ou une vérification avant d’échouer, de 1 à 60. | Vide : 10 secondes pour une action, 5 pour une vérification |
 | **S’arrêter après ce nombre d’échecs** | L’exécution s’arrête dès que ce nombre de résultats (un plan sur un navigateur et un appareil) ont échoué. | Vide : l’exécution va jusqu’au bout |
 
 :::tip
 Augmentez **Patience** si votre site est lent, par exemple un serveur de test. N’ajoutez pas plutôt des étapes **Attendre un moment** : chaque étape attend déjà que la page soit prête.
 :::
 
-## Conditions simulées
+## Ce que le site voit du visiteur
 
-Pour tester votre site dans une autre langue ou un autre fuseau horaire, en mode sombre, sur un grand écran d’ordinateur, ou dans le vrai Google Chrome ou Microsoft Edge, remplissez **Conditions simulées** dans **Réglages du projet**. Elles s’appliquent à chaque plan. Voir [Conditions simulées](/allgreen/fr/reference/project-settings/#conditions-simulées).
+Pour tester votre site dans une autre langue ou un autre fuseau horaire, ou en mode sombre, remplissez **Ce que le site voit du visiteur** dans **Réglages du projet**. Pour un grand écran d’ordinateur, ou le vrai Google Chrome ou Microsoft Edge, réglez **Taille de l’écran d’ordinateur** ou **Les plans Chromium tournent dans** sous **Navigateurs et appareils**. Ces réglages s’appliquent à chaque plan. Voir [Ce que le site voit du visiteur](/allgreen/fr/reference/project-settings/#ce-que-le-site-voit-du-visiteur).
 
 ## Résultats instables
 

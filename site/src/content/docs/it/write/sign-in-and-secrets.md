@@ -58,7 +58,7 @@ Quando usi **Registra nel browser** e digiti in un campo password, Allgreen non 
 La maggior parte dei piani richiede di aver fatto l’accesso. Invece di ripetere i passaggi di accesso in ogni piano, scrivili una volta sola, in un piano a parte:
 
 1. Crea un piano, per esempio «Accesso», che va alla pagina di accesso, compila l’email e la password (con un segreto), fa clic sul pulsante e verifica che l’accesso sia fatto.
-2. Apri **Impostazioni del progetto** e sceglilo come **Piano di accesso**. Fai clic su **Salva**.
+2. Apri **Impostazioni del progetto** e, in **Il sito**, sceglilo come **Piano di accesso**. Fai clic su **Salva**.
 
 Ora il piano di accesso **viene eseguito per primo**, su ogni browser e dispositivo. Allgreen conserva la sessione che ha aperto (i cookie che dicono «questa persona ha fatto l’accesso») e **ogni altro piano parte con l’accesso già fatto** grazie a essa. Nella pagina Piani, il piano mostra l’etichetta **Accesso**.
 
@@ -75,7 +75,7 @@ Termina il tuo piano di accesso con una verifica, come «Verifica che un element
 Alcuni siti di prova mostrano una finestra di accesso del browser prima di tutto il resto (si chiama autenticazione HTTP o «Basic»). Un piano non può compilare quella finestra, ma il progetto può rispondere per te:
 
 1. Apri **Impostazioni del progetto**.
-2. Attiva **Il sito chiede una password prima di mostrare qualcosa**.
+2. In **Il sito**, sotto **Accesso protetto**, attiva **Il sito chiede una password prima di mostrare qualcosa**.
 3. Compila il **Nome utente**.
 4. In **Password**, scegli o digita il nome di un segreto, per esempio `SITE_PASSWORD`.
 5. Fai clic su **Salva**, poi dai un valore al segreto nella pagina **Segreti**.

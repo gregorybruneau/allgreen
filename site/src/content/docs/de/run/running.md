@@ -9,7 +9,7 @@ Ein Durchlauf spielt Ihre Pläne in echten Browsern ab, auf Ihrem Computer, und 
 
 ## Browser und Geräte
 
-Wählen Sie in den **Projekteinstellungen**:
+Wählen Sie in den **Projekteinstellungen** unter **Browser und Geräte**:
 
 - **Browser**: Chromium (die Engine von Chrome und Edge), Firefox und WebKit (die Engine, auf der Safari aufbaut). Wählen Sie mindestens einen.
 - **Geräte**: **Computer** (ein Desktop-Fenster) und jedes Telefon oder Tablet, das Playwright kennt, etwa iPhone 15 oder Pixel 7. Wählen Sie mindestens eines.
@@ -56,16 +56,16 @@ In den **Projekteinstellungen**, unter **Ausführung**:
 | Einstellung | Was sie bewirkt | Standard |
 | --- | --- | --- |
 | **Neue Versuche nach einem Fehlschlag** | Ein fehlgeschlagener Plan wird so oft erneut versucht (0, 1 oder 2). Ist ein neuer Versuch erfolgreich, zählt der Plan als **Erfolgreich, instabil**. | 1 |
-| **Geduld (Sekunden)** | Wie lange ein Schritt auf ein Element oder eine Prüfung wartet, bevor er fehlschlägt, von 1 bis 60. | **Standard**: 10 Sekunden für eine Aktion, 5 für eine Prüfung |
+| **Geduld (Sekunden)** | Wie lange ein Schritt auf ein Element oder eine Prüfung wartet, bevor er fehlschlägt, von 1 bis 60. | Leer: 10 Sekunden für eine Aktion, 5 für eine Prüfung |
 | **Nach so vielen Fehlschlägen anhalten** | Der Durchlauf hält an, sobald so viele Ergebnisse (ein Plan in einem Browser auf einem Gerät) fehlgeschlagen sind. | Leer: Der Durchlauf geht bis zum Ende |
 
 :::tip
 Erhöhen Sie die **Geduld**, wenn Ihre Website langsam ist, zum Beispiel ein Testserver. Fügen Sie stattdessen keine Schritte **Kurz warten** ein: Jeder Schritt wartet bereits, bis die Seite bereit ist.
 :::
 
-## Simulierte Bedingungen
+## Was die Website vom Besucher sieht
 
-Um Ihre Website in einer anderen Sprache oder Zeitzone, im Dunkelmodus, auf einem großen Computerbildschirm oder im echten Google Chrome oder Microsoft Edge zu testen, füllen Sie **Simulierte Bedingungen** in den **Projekteinstellungen** aus. Sie gelten für jeden Plan. Siehe [Simulierte Bedingungen](/allgreen/de/reference/project-settings/#simulierte-bedingungen).
+Um Ihre Website in einer anderen Sprache oder Zeitzone oder im Dunkelmodus zu testen, füllen Sie **Was die Website vom Besucher sieht** in den **Projekteinstellungen** aus. Für einen großen Computerbildschirm oder das echte Google Chrome oder Microsoft Edge stellen Sie **Bildschirmgröße des Computers** oder **Chromium-Pläne laufen in** unter **Browser und Geräte** ein. Sie gelten für jeden Plan. Siehe [Was die Website vom Besucher sieht](/allgreen/de/reference/project-settings/#was-die-website-vom-besucher-sieht).
 
 ## Instabile Ergebnisse
 

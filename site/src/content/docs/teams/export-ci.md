@@ -32,7 +32,7 @@ The sign-in plan is always exported too. The step names in the tests are in Engl
 | File or folder | What it is |
 | --- | --- |
 | `playwright.config.ts` | The project settings: site address, browsers and devices, new tries, patience, stop after failures, site password. |
-| `tests/` | One test file per plan, each step named with its sentence. Banners to close and page errors from **Surprises** are included. |
+| `tests/` | One test file per plan, each step named with its sentence. Banners to close and page errors from **Banners and surprises** are included. |
 | `files/` | The files your plans upload, if any. |
 | `references/` | The reference images of your "looks the same" checks, if any. |
 | `README.md` | How to install and run the tests, and which secrets to set. |

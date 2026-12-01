@@ -32,7 +32,7 @@ Le plan de connexion est toujours exporté aussi. Les noms des étapes dans les 
 | Fichier ou dossier | Ce que c’est |
 | --- | --- |
 | `playwright.config.ts` | Les réglages du projet : adresse du site, navigateurs et appareils, nouvelles tentatives, patience, arrêt après des échecs, mot de passe du site. |
-| `tests/` | Un fichier de test par plan, chaque étape nommée par sa phrase. Les bannières à fermer et les erreurs de page des **Imprévus** sont incluses. |
+| `tests/` | Un fichier de test par plan, chaque étape nommée par sa phrase. Les bannières à fermer et les erreurs de page de **Bannières et imprévus** sont incluses. |
 | `files/` | Les fichiers que vos plans envoient, s’il y en a. |
 | `references/` | Les images de référence de vos vérifications « a la même apparence », s’il y en a. |
 | `README.md` | Comment installer et lancer les tests, et quels secrets définir. |

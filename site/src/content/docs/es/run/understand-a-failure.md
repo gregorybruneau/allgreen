@@ -48,7 +48,7 @@ Después, vuelve a ejecutarlo: **Volver a ejecutar este plan** desde el detalle,
 | La apariencia cambió: el 4,2 % de la zona es diferente. | Una [comprobación de apariencia](/allgreen/es/write/looks/) encontró una diferencia con su referencia. | Compara las imágenes. **Aceptar la nueva apariencia** si el cambio es intencionado. |
 | No se puede acceder al sitio en https://…: comprueba que está en marcha y que la dirección es correcta. | El navegador no pudo abrir el sitio. | Pon en marcha el sitio y comprueba la **Dirección del sitio** en **Ajustes del proyecto**. |
 | El paso tardó demasiado y se detuvo. | Una página no terminó nunca de cargarse, o el plan se quedó sin tiempo. | Comprueba la velocidad del sitio. Sube la **Paciencia**. Evita los pasos **Esperar un momento** largos. |
-| La página tuvo un error: «…». | **Fallar cuando la página tiene un error** está activado, y el código de la página tuvo un error. | Enséñaselo a un desarrollador (consulta [Imprevistos](/allgreen/es/run/surprises/)). |
+| La página tuvo un error: «…». | **Fallar cuando la página tiene un error** está activado, y el código de la página tuvo un error. | Enséñaselo a un desarrollador (consulta [Avisos e imprevistos](/allgreen/es/run/surprises/)). |
 
 [Mensajes de fallo](/allgreen/es/reference/failures/) lista todos los mensajes, con qué hacer.
 

@@ -58,7 +58,7 @@ Cuando usas **Grabar en el navegador** y escribes en un campo de contraseña, Al
 La mayoría de los planes necesitan que tengas la sesión iniciada. En lugar de repetir los pasos de inicio de sesión en cada plan, escríbelos una sola vez, en un plan propio:
 
 1. Crea un plan, por ejemplo «Iniciar sesión», que va a la página de inicio de sesión, rellena el correo y la contraseña (con un secreto), hace clic en el botón y comprueba que tienes la sesión iniciada.
-2. Abre **Ajustes del proyecto** y elígelo como **Plan de inicio de sesión**. Haz clic en **Guardar**.
+2. Abre **Ajustes del proyecto** y, en **El sitio**, elígelo como **Plan de inicio de sesión**. Haz clic en **Guardar**.
 
 Ahora el plan de inicio de sesión **se ejecuta primero**, en cada navegador y dispositivo. Allgreen guarda la sesión que abrió (las cookies que dicen «esta persona ha iniciado sesión») y **todos los demás planes empiezan con la sesión iniciada** gracias a ella. En la página Planes, el plan lleva la etiqueta **Inicio de sesión**.
 
@@ -75,7 +75,7 @@ Termina tu plan de inicio de sesión con una comprobación, como «Comprobar que
 Algunos sitios de pruebas muestran una ventana de inicio de sesión del navegador antes que nada (se llama autenticación HTTP o «Basic»). Un plan no puede rellenar esa ventana, pero el proyecto puede responderla por ti:
 
 1. Abre **Ajustes del proyecto**.
-2. Activa **El sitio pide una contraseña antes de mostrar nada**.
+2. En **El sitio**, en **Acceso protegido**, activa **El sitio pide una contraseña antes de mostrar nada**.
 3. Rellena el **Nombre de usuario**.
 4. En **Contraseña**, elige o escribe el nombre de un secreto, por ejemplo `SITE_PASSWORD`.
 5. Haz clic en **Guardar** y luego dale un valor al secreto en la página **Secretos**.

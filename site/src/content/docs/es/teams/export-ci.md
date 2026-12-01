@@ -32,7 +32,7 @@ El plan de inicio de sesión también se exporta siempre. Los nombres de los pas
 | Archivo o carpeta | Qué es |
 | --- | --- |
 | `playwright.config.ts` | Los ajustes del proyecto: dirección del sitio, navegadores y dispositivos, nuevos intentos, paciencia, detenerse tras los fallos, contraseña del sitio. |
-| `tests/` | Un archivo de prueba por plan, con cada paso nombrado con su frase. Se incluyen los avisos que cerrar y los errores de la página de **Imprevistos**. |
+| `tests/` | Un archivo de prueba por plan, con cada paso nombrado con su frase. Se incluyen los avisos que cerrar y los errores de la página de **Avisos e imprevistos**. |
 | `files/` | Los archivos que suben tus planes, si los hay. |
 | `references/` | Las imágenes de referencia de tus comprobaciones «tiene la misma apariencia», si las hay. |
 | `README.md` | Cómo instalar y ejecutar las pruebas, y qué secretos definir. |

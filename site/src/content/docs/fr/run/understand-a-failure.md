@@ -48,7 +48,7 @@ Puis relancez-le : **Relancer ce plan** depuis le détail, ou **Relancer les pl
 | L’apparence a changé : 4,2 % de la zone est différente. | Une [vérification d’apparence](/allgreen/fr/write/looks/) a trouvé une différence avec sa référence. | Comparez les images. **Accepter la nouvelle apparence** si le changement est voulu. |
 | Le site est injoignable à https://… : vérifiez qu’il tourne et que l’adresse est la bonne. | Le navigateur n’a pas pu ouvrir le site. | Démarrez le site, et vérifiez l’**Adresse du site** dans **Réglages du projet**. |
 | L’étape a pris trop de temps et a été arrêtée. | Une page n’a jamais fini de se charger, ou le plan a manqué de temps. | Vérifiez la vitesse du site. Augmentez **Patience**. Évitez les longues étapes **Attendre un moment**. |
-| La page a eu une erreur : « … ». | **Échouer quand la page a une erreur** est activé, et le code de la page a eu une erreur. | Montrez-la à un développeur (voir [Imprévus](/allgreen/fr/run/surprises/)). |
+| La page a eu une erreur : « … ». | **Échouer quand la page a une erreur** est activé, et le code de la page a eu une erreur. | Montrez-la à un développeur (voir [Bannières et imprévus](/allgreen/fr/run/surprises/)). |
 
 [Messages d’échec](/allgreen/fr/reference/failures/) liste tous les messages, avec ce qu’il faut faire.
 

@@ -36,7 +36,7 @@ Eine Kollegin oder ein Kollege kann dieselben Pläne verwenden: Teilen Sie den P
 
 ## Adresse, Browser und Geräte festlegen
 
-Öffnen Sie **Projekteinstellungen** im Menü.
+Öffnen Sie **Projekteinstellungen** im Menü. Die Adresse der Website steht in der ersten Karte, **Die Website**; Browser und Geräte in der zweiten, **Browser und Geräte**.
 
 ![Die Projekteinstellungen](../../../../assets/screens/de/project-settings.png)
 
@@ -44,7 +44,7 @@ Eine Kollegin oder ein Kollege kann dieselben Pläne verwenden: Teilen Sie den P
 - **Browser**: Chromium (die Engine von Chrome und Edge), Firefox und WebKit (die Engine, auf der Safari aufbaut). Jeder Plan läuft in jedem Browser, den Sie auswählen.
 - **Geräte**: **Computer** und Telefone oder Tablets wie das iPhone 15. Ein neues Projekt hat Computer und iPhone 15.
 
-Wählen Sie **Speichern**, wenn Sie fertig sind.
+Wählen Sie **Speichern** in der Leiste unten auf der Seite, wenn Sie fertig sind.
 
 :::note[Zu Telefonen und Safari]
 Ein Telefon wird hier **emuliert**: Ein Desktop-Browser übernimmt Bildschirmgröße, Touch-Bedienung und Kennung des Telefons. Das kommt einem echten Telefon nahe, ist aber keines. Ebenso ist WebKit nicht das echte Safari. Firefox kann keine Telefone emulieren: Seine Ergebnisse für Telefone zeigen **Entfällt**.

@@ -36,7 +36,7 @@ A colleague can use the same plans: share the project folder (by a shared drive,
 
 ## Set the address, browsers and devices
 
-Open **Project settings** in the menu.
+Open **Project settings** in the menu. The site address is in the first card, **The site**; browsers and devices in the second, **Browsers and devices**.
 
 ![The project settings](../../../assets/screens/en/project-settings.png)
 
@@ -44,7 +44,7 @@ Open **Project settings** in the menu.
 - **Browsers**: Chromium (the engine of Chrome and Edge), Firefox, and WebKit (the engine Safari is built on). Each plan runs on each one you choose.
 - **Devices**: **Computer**, and phones or tablets such as iPhone 15. A new project has Computer and iPhone 15.
 
-Choose **Save** when you are done.
+Choose **Save**, in the bar at the bottom of the page, when you are done.
 
 :::note[About phones and Safari]
 A phone here is **emulated**: a desktop browser takes the phone's screen size, touch and identity. It is close to a real phone, but it is not one. In the same way, WebKit is not the real Safari. Firefox cannot emulate phones: its phone results show **N/A**.

@@ -48,7 +48,7 @@ Poi eseguilo di nuovo: **Esegui di nuovo questo piano** dal dettaglio, o **Esegu
 | L’aspetto è cambiato: il 4,2% della zona è diverso. | Una [verifica dell’aspetto](/allgreen/it/write/looks/) ha trovato una differenza con il suo riferimento. | Confronta le immagini. **Accetta il nuovo aspetto** se il cambiamento è voluto. |
 | Il sito non è raggiungibile all’indirizzo https://…: controlla che sia attivo e che l’indirizzo sia giusto. | Il browser non è riuscito ad aprire il sito. | Avvia il sito, e controlla l’**Indirizzo del sito** nelle **Impostazioni del progetto**. |
 | Il passaggio ha impiegato troppo tempo ed è stato interrotto. | Una pagina non ha mai finito di caricarsi, o il piano ha esaurito il tempo. | Controlla la velocità del sito. Aumenta la **Pazienza**. Evita lunghi passaggi **Attendi un momento**. |
-| La pagina ha avuto un errore: «…». | **Passaggio non riuscito se la pagina ha un errore** è attivo, e il codice della pagina ha avuto un errore. | Mostralo a uno sviluppatore (vedi [Imprevisti](/allgreen/it/run/surprises/)). |
+| La pagina ha avuto un errore: «…». | **Passaggio non riuscito se la pagina ha un errore** è attivo, e il codice della pagina ha avuto un errore. | Mostralo a uno sviluppatore (vedi [Banner e imprevisti](/allgreen/it/run/surprises/)). |
 
 [Messaggi di errore](/allgreen/it/reference/failures/) elenca ogni messaggio, con cosa fare.
 

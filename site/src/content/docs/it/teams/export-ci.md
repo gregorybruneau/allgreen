@@ -32,7 +32,7 @@ Il piano di accesso viene sempre esportato anche lui. I nomi dei passaggi nei te
 | File o cartella | Cos’è |
 | --- | --- |
 | `playwright.config.ts` | Le impostazioni del progetto: indirizzo del sito, browser e dispositivi, nuovi tentativi, pazienza, arresto dopo gli errori, password del sito. |
-| `tests/` | Un file di test per piano, con ogni passaggio chiamato con la sua frase. Sono inclusi i banner da chiudere e gli errori della pagina di **Imprevisti**. |
+| `tests/` | Un file di test per piano, con ogni passaggio chiamato con la sua frase. Sono inclusi i banner da chiudere e gli errori della pagina di **Banner e imprevisti**. |
 | `files/` | I file che i tuoi piani caricano, se ce ne sono. |
 | `references/` | Le immagini di riferimento delle tue verifiche «ha lo stesso aspetto», se ce ne sono. |
 | `README.md` | Come installare ed eseguire i test, e quali segreti impostare. |

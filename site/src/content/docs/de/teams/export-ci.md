@@ -32,7 +32,7 @@ Der Anmeldeplan wird immer mit exportiert. Die Namen der Schritte in den Tests s
 | Datei oder Ordner | Was es ist |
 | --- | --- |
 | `playwright.config.ts` | Die Projekteinstellungen: Adresse der Website, Browser und Geräte, neue Versuche, Geduld, Anhalten nach Fehlschlägen, Passwort der Website. |
-| `tests/` | Eine Testdatei pro Plan, jeder Schritt nach seinem Satz benannt. Zu schließende Banner und Seitenfehler aus **Überraschungen** sind enthalten. |
+| `tests/` | Eine Testdatei pro Plan, jeder Schritt nach seinem Satz benannt. Zu schließende Banner und Seitenfehler aus **Banner und Unvorhergesehenes** sind enthalten. |
 | `files/` | Die Dateien, die Ihre Pläne hochladen, falls vorhanden. |
 | `references/` | Die Referenzbilder Ihrer Prüfungen „sieht gleich aus“, falls vorhanden. |
 | `README.md` | Wie die Tests installiert und ausgeführt werden und welche Geheimwerte festzulegen sind. |

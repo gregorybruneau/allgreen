@@ -39,7 +39,7 @@ Los proyectos cambian rápido. Si una fila está desactualizada, [cuéntanoslo](
 
 - **Un servidor compartido para un equipo**: WrightTest se ejecuta en un servidor con cuentas de usuario y un panel. Allgreen se ejecuta en el ordenador de cada persona; un equipo comparte los planes a través de la carpeta del proyecto (por ejemplo, en Git).
 - **Escribir a partir de una frase**: Assuremind convierte una descripción en inglés sencillo en un test con un modelo de IA. En Allgreen eliges cada paso, o [pides a una IA conectada](/allgreen/es/ai/overview/) que escriba el plan por ti.
-- **Más ajustes de emulación**: INGenious cita canales de Chrome y Edge y opciones de emulación como el táctil y el agente de usuario. Allgreen también se ejecuta en el Chrome o Edge de verdad y ajusta el idioma, la zona horaria, el modo oscuro y el tamaño de la pantalla del ordenador (consulta [Condiciones simuladas](/allgreen/es/reference/project-settings/#condiciones-simuladas)), pero tiene menos opciones de emulación y todavía no puede ajustar la ubicación (consulta [Cobertura de Playwright](/allgreen/es/reference/playwright-coverage/)).
+- **Más ajustes de emulación**: INGenious cita canales de Chrome y Edge y opciones de emulación como el táctil y el agente de usuario. Allgreen también se ejecuta en el Chrome o Edge de verdad y ajusta el idioma, la zona horaria, el modo oscuro y el tamaño de la pantalla del ordenador (consulta [Ajustes del proyecto](/allgreen/es/reference/project-settings/)), pero tiene menos opciones de emulación y todavía no puede ajustar la ubicación (consulta [Cobertura de Playwright](/allgreen/es/reference/playwright-coverage/)).
 
 ## Límites honestos de Allgreen
 

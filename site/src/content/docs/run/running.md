@@ -9,7 +9,7 @@ A run plays your plans in real browsers, on your computer, and gives you a repor
 
 ## Browsers and devices
 
-In **Project settings**, choose:
+In **Project settings**, under **Browsers and devices**, choose:
 
 - **Browsers**: Chromium (the engine of Chrome and Edge), Firefox and WebKit (the engine Safari is built on). Choose at least one.
 - **Devices**: **Computer** (a desktop window) and any phone or tablet Playwright knows, such as iPhone 15 or Pixel 7. Choose at least one.
@@ -56,16 +56,16 @@ In **Project settings**, under **Running**:
 | Setting | What it does | Default |
 | --- | --- | --- |
 | **New tries after a failure** | A plan that fails is tried again this many times (0, 1 or 2). If a new try passes, the plan counts as **Passed, unstable**. | 1 |
-| **Patience (seconds)** | How long a step waits for an element or a check before it fails, from 1 to 60. | **Default**: 10 seconds for an action, 5 for a check |
+| **Patience (seconds)** | How long a step waits for an element or a check before it fails, from 1 to 60. | Empty: 10 seconds for an action, 5 for a check |
 | **Stop after this many failures** | The run stops once this many results (a plan on one browser and device) have failed. | Empty: the run goes to the end |
 
 :::tip
 Raise **Patience** if your site is slow, for example a test server. Do not add **Wait a moment** steps instead: every step already waits for the page to be ready.
 :::
 
-## Simulated conditions
+## What the site sees of the visitor
 
-To test your site in another language or time zone, in dark mode, on a big computer screen, or in the real Google Chrome or Microsoft Edge, fill **Simulated conditions** in **Project settings**. They apply to every plan. See [Simulated conditions](/allgreen/reference/project-settings/#simulated-conditions).
+To test your site in another language or time zone, or in dark mode, fill **What the site sees of the visitor** in **Project settings**. For a big computer screen, or the real Google Chrome or Microsoft Edge, set **Computer screen size** or **Chromium plans run in** under **Browsers and devices**. They apply to every plan. See [What the site sees of the visitor](/allgreen/reference/project-settings/#what-the-site-sees-of-the-visitor).
 
 ## Flaky results
 

@@ -58,7 +58,7 @@ Wenn Sie **Im Browser aufnehmen** verwenden und in ein Passwortfeld schreiben, s
 Die meisten Pläne setzen voraus, dass Sie angemeldet sind. Statt die Anmeldeschritte in jedem Plan zu wiederholen, schreiben Sie sie einmal, in einem eigenen Plan:
 
 1. Erstellen Sie einen Plan, zum Beispiel „Anmelden“, der die Anmeldeseite aufruft, E-Mail und Passwort (mit einem Geheimwert) ausfüllt, auf die Schaltfläche klickt und prüft, dass Sie angemeldet sind.
-2. Öffnen Sie die **Projekteinstellungen** und wählen Sie ihn als **Anmeldeplan**. Klicken Sie auf **Speichern**.
+2. Öffnen Sie die **Projekteinstellungen** und wählen Sie ihn unter **Die Website** als **Anmeldeplan**. Klicken Sie auf **Speichern**.
 
 Jetzt **läuft der Anmeldeplan zuerst**, in jedem Browser und auf jedem Gerät. Allgreen bewahrt die Sitzung auf, die er geöffnet hat (die Cookies, die sagen „diese Person ist angemeldet“), und **jeder andere Plan beginnt damit angemeldet**. Auf der Seite Pläne trägt der Plan die Markierung **Anmeldung**.
 
@@ -75,7 +75,7 @@ Beenden Sie Ihren Anmeldeplan mit einer Prüfung, etwa „Prüfen, ob ein Elemen
 Manche Testseiten zeigen vor allem anderen ein Anmeldefenster des Browsers (man nennt das HTTP- oder „Basic“-Authentifizierung). Ein Plan kann dieses Fenster nicht ausfüllen, aber das Projekt kann es für Sie beantworten:
 
 1. Öffnen Sie die **Projekteinstellungen**.
-2. Schalten Sie **Die Website verlangt ein Passwort, bevor sie etwas anzeigt** ein.
+2. Schalten Sie unter **Die Website**, bei **Geschützter Zugang**, **Die Website verlangt ein Passwort, bevor sie etwas anzeigt** ein.
 3. Füllen Sie den **Benutzername** aus.
 4. Wählen Sie unter **Passwort** den Namen eines Geheimwerts oder geben Sie ihn ein, zum Beispiel `SITE_PASSWORD`.
 5. Klicken Sie auf **Speichern** und legen Sie dann auf der Seite **Geheimwerte** den Wert des Geheimwerts fest.

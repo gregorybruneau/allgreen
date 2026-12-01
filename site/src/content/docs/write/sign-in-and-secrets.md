@@ -58,7 +58,7 @@ When you use **Record in browser** and type in a password field, Allgreen does n
 Most plans need you to be signed in. Instead of repeating the sign-in steps in each plan, write them once, in a plan of their own:
 
 1. Create a plan, for example "Sign in", that goes to the sign-in page, fills the email and the password (with a secret), clicks the button and checks that you are signed in.
-2. Open **Project settings** and choose it as the **Sign-in plan**. Click **Save**.
+2. Open **Project settings** and, in **The site**, choose it as the **Sign-in plan**. Click **Save**.
 
 Now the sign-in plan **runs first**, on each browser and device. Allgreen keeps the session it opened (the cookies that say "this person is signed in") and **every other plan starts signed in** with it. On the Plans page, the plan shows a **Sign-in** label.
 
@@ -75,7 +75,7 @@ End your sign-in plan with a check, such as "Check that an element is shown" on 
 Some test sites show a browser sign-in window before anything else (this is called HTTP or "Basic" authentication). A plan cannot fill that window, but the project can answer it for you:
 
 1. Open **Project settings**.
-2. Turn on **The site asks for a password before showing anything**.
+2. In **The site**, under **Protected access**, turn on **The site asks for a password before showing anything**.
 3. Fill in the **User name**.
 4. In **Password**, choose or type the name of a secret, for example `SITE_PASSWORD`.
 5. Click **Save**, then give the secret a value on the **Secrets** page.

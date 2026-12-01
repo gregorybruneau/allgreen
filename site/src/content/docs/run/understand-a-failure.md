@@ -48,7 +48,7 @@ Then run it again: **Run this plan again** from the detail, or **Run the failed 
 | The look changed: 4.2% of the area differs. | A [look check](/allgreen/write/looks/) found a difference with its reference. | Compare the pictures. **Accept the new look** if the change is wanted. |
 | The site cannot be reached at https://…: check that it is running and the address is right. | The browser could not open the site. | Start the site, and check the **Site address** in **Project settings**. |
 | The step took too long and was stopped. | A page never finished loading, or the plan ran out of time. | Check the site's speed. Raise **Patience**. Avoid long **Wait a moment** steps. |
-| The page had an error: "…". | **Fail when the page has an error** is on, and the page's code had an error. | Show it to a developer (see [Surprises](/allgreen/run/surprises/)). |
+| The page had an error: "…". | **Fail when the page has an error** is on, and the page's code had an error. | Show it to a developer (see [Banners and surprises](/allgreen/run/surprises/)). |
 
 [Failure messages](/allgreen/reference/failures/) lists every message, with what to do.
 

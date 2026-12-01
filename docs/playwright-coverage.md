@@ -127,16 +127,16 @@ the rows.
 
 ## Pages, tabs, frames, dialogs
 
-| Capability                                           | Playwright                                                   | Status | In Allgreen / notes                                                                |
-| ---------------------------------------------------- | ------------------------------------------------------------ | ------ | ---------------------------------------------------------------------------------- |
-| A link that opens a new tab or window                | `context.waitForEvent('page')`, `page.waitForEvent('popup')` | ✅     | “Opens a new tab” on a click (the recorder sets it); “Go back to the first tab”    |
-| Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ✅     | “Where is it?”: in an embedded frame, by its title or position                     |
-| Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ✅     | “Answer the next dialog” (accept, dismiss, type an answer); a check of its message |
-| Download a file                                      | `page.waitForEvent('download')`                              | ✅     | “Downloads a file” on a click, its name checked; the file kept in the report       |
-| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ✅     | Project settings, “Surprises”: what shows, and what to click to close it           |
-| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | 🟡     | “Fail when the page has an error” (JavaScript errors); not yet console messages    |
-| Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                                                                    |
-| Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                                                                        |
+| Capability                                           | Playwright                                                   | Status | In Allgreen / notes                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------ |
+| A link that opens a new tab or window                | `context.waitForEvent('page')`, `page.waitForEvent('popup')` | ✅     | “Opens a new tab” on a click (the recorder sets it); “Go back to the first tab”      |
+| Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ✅     | “Where is it?”: in an embedded frame, by its title or position                       |
+| Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ✅     | “Answer the next dialog” (accept, dismiss, type an answer); a check of its message   |
+| Download a file                                      | `page.waitForEvent('download')`                              | ✅     | “Downloads a file” on a click, its name checked; the file kept in the report         |
+| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ✅     | Project settings, “Banners and surprises”: what shows, and what to click to close it |
+| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | 🟡     | “Fail when the page has an error” (JavaScript errors); not yet console messages      |
+| Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                                                                      |
+| Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                                                                          |
 
 ## Browsers and devices
 
