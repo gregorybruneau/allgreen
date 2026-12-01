@@ -36,22 +36,22 @@ Jedes Werkzeug, das mit einem Projekt arbeitet, nimmt ein optionales **project**
 
 ### `list_projects`
 
-Listet die Projekte auf, die die KI verwenden darf: den Ordner jedes Projekts, seinen Namen und die Adresse seiner Website. In der Desktop-App sagt es auch, welches Projekt das Fenster gerade zeigt.
+Listet die Projekte auf, die die KI verwenden darf: den Ordner jedes Projekts (ab `~`, Ihrem Benutzerordner, wenn er darin liegt), seinen Namen und die Adresse seiner Website. In der Desktop-App sagt es auch, welches Projekt das Fenster gerade zeigt.
 
 - **Braucht:** nichts. In der Befehlszeile kann es ein **project** nehmen, um nur dieses aufzulisten.
 
 ### `create_project`
 
-*Nur in der Desktop-App.* Erstellt ein Allgreen-Projekt in einem Ordner, mit einem ersten Beispielplan, und fügt es der Liste der App hinzu. Der Ordner wird angelegt, wenn es ihn nicht gibt; das Werkzeug wird abgelehnt, wenn der Ordner bereits ein Projekt enthält. Das Fenster bleibt, wo es ist.
+*Nur in der Desktop-App.* Erstellt ein Allgreen-Projekt in einem Ordner, mit einem ersten Beispielplan, und fügt es der Liste der App hinzu. Der Ordner wird angelegt, wenn es ihn nicht gibt; das Werkzeug wird abgelehnt, wenn der Ordner bereits ein Projekt enthält. Das Fenster bleibt, wo es ist. Ein Ordner außerhalb Ihres Benutzerordners oder in einem versteckten Ordner (dessen Name mit einem Punkt beginnt, etwa `.ssh`) wird mit `outsideHome` abgelehnt: Die KI soll Sie dann bitten, diesen Ordner in der App zu öffnen.
 
-- **Braucht:** den Ordner des **Projekts** (einen vollständigen Pfad), den **Namen** des Projekts und die **Adresse der Website**, die getestet wird (zum Beispiel `https://example.com`).
+- **Braucht:** den Ordner des **Projekts** (einen vollständigen Pfad oder einen, der mit `~` beginnt; nur in Ihrem Benutzerordner, außerhalb versteckter Ordner), den **Namen** des Projekts und die **Adresse der Website**, die getestet wird (zum Beispiel `https://example.com`).
 - **Optional:** die **Sprache** des Beispielplans.
 
 ### `add_project`
 
-*Nur in der Desktop-App.* Fügt der Liste der App einen Ordner hinzu, der bereits ein Allgreen-Projekt enthält.
+*Nur in der Desktop-App.* Fügt der Liste der App einen Ordner hinzu, der bereits ein Allgreen-Projekt enthält. Wie bei `create_project` wird ein Ordner außerhalb Ihres Benutzerordners oder in einem versteckten Ordner mit `outsideHome` abgelehnt.
 
-- **Braucht:** den Ordner des **Projekts** (einen vollständigen Pfad).
+- **Braucht:** den Ordner des **Projekts** (einen vollständigen Pfad oder einen, der mit `~` beginnt; nur in Ihrem Benutzerordner, außerhalb versteckter Ordner).
 
 ## Pläne
 

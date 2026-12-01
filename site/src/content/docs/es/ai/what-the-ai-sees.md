@@ -9,7 +9,7 @@ Allgreen solo da a la IA lo que devuelven sus [herramientas](/allgreen/es/ai/too
 
 ## Lo que recibe la IA
 
-- **Tus proyectos:** la ruta completa de cada carpeta de proyecto (que puede incluir tu nombre de usuario), su nombre y la dirección de su sitio.
+- **Tus proyectos:** la carpeta de cada proyecto, su nombre y la dirección de su sitio. La carpeta parte de tu carpeta personal, escrita `~` (por ejemplo `~/Documents/AllGreen/Tienda`, o `~\Documents\AllGreen\Tienda` en Windows), así que tu nombre de usuario no llega al proveedor de la IA. Una carpeta fuera de tu carpeta personal se muestra entera.
 - **Los ajustes de un proyecto:** la dirección del sitio, los navegadores, los dispositivos y el plan de inicio de sesión.
 - **Tus planes, completos:** cada paso, con lo que escribe, los elementos sobre los que actúa y las direcciones que visita, y cada paso como una frase en inglés.
 - **Los nombres de tus secretos**, y si cada uno tiene valor.
@@ -33,7 +33,7 @@ Cuando la IA lee un plan, las frases de sus pasos están en inglés. Los motivos
 
 ## En la aplicación de escritorio, la IA puede añadir carpetas
 
-Con la aplicación de escritorio, la IA puede crear un proyecto en cualquier carpeta en la que puedas escribir (`create_project`), o añadir una carpeta que ya contiene un proyecto (`add_project`). La carpeta aparece entonces en la lista de la aplicación, y la IA puede usarla como las demás. Revisa la lista de proyectos de la aplicación si no lo pediste.
+Con la aplicación de escritorio, la IA puede crear un proyecto (`create_project`), o añadir una carpeta que ya contiene un proyecto (`add_project`), pero solo en tu carpeta personal y fuera de las carpetas ocultas (las que empiezan por un punto, como `.ssh` o `.config`). Para cualquier otra carpeta, la IA debe pedirte que la abras en la aplicación; las carpetas que abres tú mismo en la aplicación no tienen límite. La carpeta aparece entonces en la lista de la aplicación, y la IA puede usarla como las demás. Revisa la lista de proyectos de la aplicación si no lo pediste.
 
 ## Adónde va
 

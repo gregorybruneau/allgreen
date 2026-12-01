@@ -36,11 +36,11 @@ The server gives only the files a run's report names: its screenshots, videos an
 
 In the desktop app, an AI app reaches the app through a small program it starts, `allgreen mcp --app` (the command the **Connect an AI** page gives). That program finds the open app through a **connection file**, `mcp.json`, in the app's data folder.
 
-- The file holds the server's address, the session token and the app's process number. It is written when the app starts and removed when it quits.
+- The file holds the server's address, a token of the AI's own and the app's process number. It is written when the app starts and removed when it quits.
 - On macOS and Linux, it is readable by your user account only. On Windows, it is protected by your user folder's permissions.
 
-:::caution[The file opens the app]
-The token in the file is the same as the window's: a program that can read the file, running as you, can do what the app's window can do. That includes opening run files, such as traces, which may hold a secret typed during a run. No part of the app shows a saved secret value.
+:::note[The file opens the AI's route only]
+The token in the file is the AI's own, not the window's: it opens only the AI's route (`/api/app/mcp`), and the rest of the app refuses it. The window's session token never leaves the app. So a program that can read the file, running as you, can do only what the AI can do through its [tools](/allgreen/ai/tools/), which never give a secret's value.
 :::
 
 - If the app is closed, or its process is gone, the AI is told "The Allgreen app is not open".

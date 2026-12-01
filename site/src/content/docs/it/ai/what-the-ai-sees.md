@@ -9,7 +9,7 @@ Allgreen dà all’IA solo ciò che restituiscono i suoi [strumenti](/allgreen/i
 
 ## Cosa riceve l’IA
 
-- **I tuoi progetti:** il percorso completo della cartella di ogni progetto (che può contenere il tuo nome utente), il suo nome e l’indirizzo del sito.
+- **I tuoi progetti:** la cartella di ogni progetto, il suo nome e l’indirizzo del sito. La cartella parte dalla tua cartella personale, scritta `~` (per esempio `~/Documents/AllGreen/Negozio`, o `~\Documents\AllGreen\Negozio` su Windows), così il tuo nome utente non arriva al fornitore dell’IA. Una cartella fuori dalla tua cartella personale viene mostrata per intero.
 - **Le impostazioni di un progetto:** l’indirizzo del sito, i browser, i dispositivi e il piano di accesso.
 - **I tuoi piani, interi:** ogni passaggio, con ciò che digita, gli elementi su cui agisce e gli indirizzi che visita, e ogni passaggio come una frase in inglese.
 - **I nomi dei tuoi segreti**, e se ognuno ha un valore.
@@ -33,7 +33,7 @@ Quando l’IA legge un piano, le frasi dei passaggi sono in inglese. Anche i mot
 
 ## Nell’app desktop, l’IA può aggiungere cartelle
 
-Con l’app desktop, l’IA può creare un progetto in qualsiasi cartella in cui puoi scrivere (`create_project`), o aggiungere una cartella che contiene già un progetto (`add_project`). La cartella compare allora nell’elenco dell’app, e l’IA può usarla come le altre. Controlla l’elenco dei progetti dell’app se non l’hai chiesto tu.
+Con l’app desktop, l’IA può creare un progetto (`create_project`), o aggiungere una cartella che contiene già un progetto (`add_project`), ma solo nella tua cartella personale e fuori dalle cartelle nascoste (quelle il cui nome inizia con un punto, come `.ssh` o `.config`). Per ogni altra cartella, l’IA deve chiederti di aprirla nell’app; le cartelle che apri tu stesso nell’app non hanno limiti. La cartella compare allora nell’elenco dell’app, e l’IA può usarla come le altre. Controlla l’elenco dei progetti dell’app se non l’hai chiesto tu.
 
 ## Dove va a finire
 

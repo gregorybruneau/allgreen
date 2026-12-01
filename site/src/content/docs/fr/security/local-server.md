@@ -36,11 +36,11 @@ Le serveur ne donne que les fichiers cités par le rapport d’une exécution :
 
 Dans l’application de bureau, une app d’IA atteint l’application par un petit programme qu’elle démarre, `allgreen mcp --app` (la commande donnée par la page **Connecter une IA**). Ce programme trouve l’application ouverte grâce à un **fichier de connexion**, `mcp.json`, dans le dossier de données de l’application.
 
-- Le fichier contient l’adresse du serveur, le jeton de session et le numéro de processus de l’application. Il est écrit au démarrage de l’application et supprimé quand elle se ferme.
+- Le fichier contient l’adresse du serveur, un jeton propre à l’IA et le numéro de processus de l’application. Il est écrit au démarrage de l’application et supprimé quand elle se ferme.
 - Sous macOS et Linux, seul votre compte utilisateur peut le lire. Sous Windows, il est protégé par les permissions de votre dossier utilisateur.
 
-:::caution[Le fichier ouvre l’application]
-Le jeton du fichier est le même que celui de la fenêtre : un programme qui peut lire le fichier, et qui tourne sous votre compte, peut faire tout ce que peut faire la fenêtre de l’application. Cela inclut l’ouverture des fichiers d’exécution, comme les traces, qui peuvent contenir un secret tapé pendant une exécution. Aucune partie de l’application n’affiche la valeur enregistrée d’un secret.
+:::note[Le fichier n’ouvre que la route de l’IA]
+Le jeton du fichier est celui de l’IA, pas celui de la fenêtre : il n’ouvre que la route de l’IA (`/api/app/mcp`), et le reste de l’application le refuse. Le jeton de session de la fenêtre ne quitte jamais l’application. Un programme qui peut lire le fichier, et qui tourne sous votre compte, ne peut donc faire que ce que l’IA peut faire avec ses [outils](/allgreen/fr/ai/tools/), qui ne donnent jamais la valeur d’un secret.
 :::
 
 - Si l’application est fermée, ou si son processus a disparu, l’IA reçoit le message « The Allgreen app is not open » (l’application Allgreen n’est pas ouverte).

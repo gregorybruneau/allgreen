@@ -36,22 +36,22 @@ Cada herramienta que trabaja sobre un proyecto acepta un **proyecto** opcional: 
 
 ### `list_projects`
 
-Lista los proyectos que puede usar la IA: la carpeta de cada uno, su nombre y la dirección de su sitio. En la aplicación de escritorio, también dice qué proyecto muestra ahora la ventana.
+Lista los proyectos que puede usar la IA: la carpeta de cada uno (a partir de `~`, tu carpeta personal, si está dentro), su nombre y la dirección de su sitio. En la aplicación de escritorio, también dice qué proyecto muestra ahora la ventana.
 
 - **Necesita:** nada. En la línea de comandos, puede recibir un **proyecto** para listar solo ese.
 
 ### `create_project`
 
-*Solo en la aplicación de escritorio.* Crea un proyecto de Allgreen en una carpeta, con un primer plan de ejemplo, y lo añade a la lista de la aplicación. La carpeta se crea si no existe; la herramienta se rechaza si la carpeta ya contiene un proyecto. La ventana se queda donde está.
+*Solo en la aplicación de escritorio.* Crea un proyecto de Allgreen en una carpeta, con un primer plan de ejemplo, y lo añade a la lista de la aplicación. La carpeta se crea si no existe; la herramienta se rechaza si la carpeta ya contiene un proyecto. La ventana se queda donde está. Una carpeta fuera de tu carpeta personal, o dentro de una carpeta oculta (que empieza por un punto, como `.ssh`), se rechaza con `outsideHome`: la IA debe pedirte entonces que abras esa carpeta en la aplicación.
 
-- **Necesita:** la carpeta del **proyecto** (una ruta completa), el **nombre** del proyecto y la **dirección del sitio** que probar (por ejemplo `https://example.com`).
+- **Necesita:** la carpeta del **proyecto** (una ruta completa, o que empiece por `~`; solo en tu carpeta personal, fuera de las carpetas ocultas), el **nombre** del proyecto y la **dirección del sitio** que probar (por ejemplo `https://example.com`).
 - **Opcional:** el **idioma** del plan de ejemplo.
 
 ### `add_project`
 
-*Solo en la aplicación de escritorio.* Añade a la lista de la aplicación una carpeta que ya contiene un proyecto de Allgreen.
+*Solo en la aplicación de escritorio.* Añade a la lista de la aplicación una carpeta que ya contiene un proyecto de Allgreen. Como con `create_project`, una carpeta fuera de tu carpeta personal o dentro de una carpeta oculta se rechaza con `outsideHome`.
 
-- **Necesita:** la carpeta del **proyecto** (una ruta completa).
+- **Necesita:** la carpeta del **proyecto** (una ruta completa, o que empiece por `~`; solo en tu carpeta personal, fuera de las carpetas ocultas).
 
 ## Planes
 

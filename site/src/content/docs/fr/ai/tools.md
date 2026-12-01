@@ -36,22 +36,22 @@ Chaque outil qui travaille sur un projet accepte un **projet** facultatif : le 
 
 ### `list_projects`
 
-Liste les projets que l’IA peut utiliser : le dossier de chacun, son nom et l’adresse de son site. Dans l’application de bureau, il indique aussi quel projet la fenêtre affiche en ce moment.
+Liste les projets que l’IA peut utiliser : le dossier de chacun (à partir de `~`, votre dossier personnel, s’il s’y trouve), son nom et l’adresse de son site. Dans l’application de bureau, il indique aussi quel projet la fenêtre affiche en ce moment.
 
 - **Besoin :** rien. En ligne de commande, il peut recevoir un **projet** pour ne lister que celui-là.
 
 ### `create_project`
 
-*Application de bureau uniquement.* Crée un projet Allgreen dans un dossier, avec un premier plan d’exemple, et l’ajoute à la liste de l’application. Le dossier est créé s’il n’existe pas ; l’outil est refusé si le dossier contient déjà un projet. La fenêtre reste où elle est.
+*Application de bureau uniquement.* Crée un projet Allgreen dans un dossier, avec un premier plan d’exemple, et l’ajoute à la liste de l’application. Le dossier est créé s’il n’existe pas ; l’outil est refusé si le dossier contient déjà un projet. La fenêtre reste où elle est. Un dossier hors de votre dossier personnel, ou dans un dossier caché (dont le nom commence par un point, comme `.ssh`), est refusé avec `outsideHome` : l’IA doit alors vous demander d’ouvrir ce dossier dans l’application.
 
-- **Besoin :** le dossier du **projet** (un chemin complet), le **nom** du projet et l’**adresse du site** à tester (par exemple `https://example.com`).
+- **Besoin :** le dossier du **projet** (un chemin complet, ou qui commence par `~` ; seulement dans votre dossier personnel, hors des dossiers cachés), le **nom** du projet et l’**adresse du site** à tester (par exemple `https://example.com`).
 - **Facultatif :** la **langue** du plan d’exemple.
 
 ### `add_project`
 
-*Application de bureau uniquement.* Ajoute à la liste de l’application un dossier qui contient déjà un projet Allgreen.
+*Application de bureau uniquement.* Ajoute à la liste de l’application un dossier qui contient déjà un projet Allgreen. Comme pour `create_project`, un dossier hors de votre dossier personnel ou dans un dossier caché est refusé avec `outsideHome`.
 
-- **Besoin :** le dossier du **projet** (un chemin complet).
+- **Besoin :** le dossier du **projet** (un chemin complet, ou qui commence par `~` ; seulement dans votre dossier personnel, hors des dossiers cachés).
 
 ## Plans
 

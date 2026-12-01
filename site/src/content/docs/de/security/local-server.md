@@ -36,11 +36,11 @@ Der Server gibt nur die Dateien heraus, die der Bericht eines Durchlaufs nennt: 
 
 In der Desktop-App erreicht eine KI-App die App über ein kleines Programm, das sie startet: `allgreen mcp --app` (der Befehl, den die Seite **KI verbinden** angibt). Dieses Programm findet die geöffnete App über eine **Verbindungsdatei**, `mcp.json`, im Datenordner der App.
 
-- Die Datei enthält die Adresse des Servers, den Sitzungsschlüssel und die Prozessnummer der App. Sie wird beim Start der App geschrieben und beim Beenden entfernt.
+- Die Datei enthält die Adresse des Servers, einen eigenen Schlüssel der KI und die Prozessnummer der App. Sie wird beim Start der App geschrieben und beim Beenden entfernt.
 - Unter macOS und Linux kann nur Ihr Benutzerkonto sie lesen. Unter Windows schützen sie die Berechtigungen Ihres Benutzerordners.
 
-:::caution[Die Datei öffnet die App]
-Der Schlüssel in der Datei ist derselbe wie der des Fensters: Ein Programm, das die Datei lesen kann und unter Ihrem Konto läuft, kann alles tun, was das Fenster der App kann. Dazu gehört das Öffnen von Dateien eines Durchlaufs, etwa Traces, die einen während eines Durchlaufs eingegebenen Geheimwert enthalten können. Kein Teil der App zeigt einen gespeicherten Geheimwert an.
+:::note[Die Datei öffnet nur den Weg der KI]
+Der Schlüssel in der Datei gehört der KI, nicht dem Fenster: Er öffnet nur den Weg der KI (`/api/app/mcp`), der Rest der App lehnt ihn ab. Der Sitzungsschlüssel des Fensters verlässt die App nie. Ein Programm, das die Datei lesen kann und unter Ihrem Konto läuft, kann also nur tun, was die KI mit ihren [Werkzeugen](/allgreen/de/ai/tools/) kann, und die geben nie einen Geheimwert heraus.
 :::
 
 - Ist die App geschlossen oder ihr Prozess beendet, erhält die KI die Meldung „The Allgreen app is not open“ (die Allgreen-App ist nicht geöffnet).

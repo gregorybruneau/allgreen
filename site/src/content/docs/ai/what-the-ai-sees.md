@@ -9,7 +9,7 @@ Allgreen gives the AI only what its [tools](/allgreen/ai/tools/) return. This pa
 
 ## What the AI receives
 
-- **Your projects:** the full path of each project folder (which can include your user name), its name and its site address.
+- **Your projects:** the folder of each project, its name and its site address. The folder starts from your home folder, written `~` (for example `~/Documents/AllGreen/Shop`, or `~\Documents\AllGreen\Shop` on Windows), so your user name does not reach the AI's provider. A folder outside your home folder is shown in full.
 - **A project's settings:** its site address, browsers, devices and sign-in plan.
 - **Your plans, whole:** every step, with what it types, the elements it acts on and the addresses it visits, and each step as an English sentence.
 - **The names of your secrets**, and whether each has a value.
@@ -33,7 +33,7 @@ When the AI reads a plan, its step sentences are in English. Failure reasons are
 
 ## In the desktop app, the AI can add folders
 
-With the desktop app, the AI can create a project in any folder you can write to (`create_project`), or add a folder that already holds a project (`add_project`). The folder then appears in the app's list, and the AI can use it like the others. Check the app's project list if you did not ask for that.
+With the desktop app, the AI can create a project (`create_project`), or add a folder that already holds a project (`add_project`), but only in your home folder and outside hidden folders (those whose name starts with a dot, such as `.ssh` or `.config`). For any other folder, the AI is told to ask you to open it in the app; the folders you open in the app yourself are not limited. The folder then appears in the app's list, and the AI can use it like the others. Check the app's project list if you did not ask for that.
 
 ## Where it goes
 

@@ -36,22 +36,22 @@ Every tool that works on one project takes an optional **project**: the folder o
 
 ### `list_projects`
 
-Lists the projects the AI may use: the folder of each, its name and its site address. In the desktop app, it also says which project the window shows now.
+Lists the projects the AI may use: the folder of each (from `~`, your home folder, when it is inside it), its name and its site address. In the desktop app, it also says which project the window shows now.
 
 - **Needs:** nothing. On the command line, it can take one **project** to list only that one.
 
 ### `create_project`
 
-*Desktop app only.* Creates an Allgreen project in a folder, with a first example plan, and adds it to the app's list. The folder is made if it does not exist; the tool is refused if the folder already holds a project. The window stays where it is.
+*Desktop app only.* Creates an Allgreen project in a folder, with a first example plan, and adds it to the app's list. The folder is made if it does not exist; the tool is refused if the folder already holds a project. The window stays where it is. A folder outside your home folder, or in a hidden folder (one whose name starts with a dot, such as `.ssh`), is refused with `outsideHome`: the AI is told to ask you to open that folder in the app.
 
-- **Needs:** the **project** folder (a full path), the project's **name**, and the **site address** to test (for example `https://example.com`).
+- **Needs:** the **project** folder (a full path, or one starting with `~`; only in your home folder, outside hidden folders), the project's **name**, and the **site address** to test (for example `https://example.com`).
 - **Optional:** the **language** of the example plan.
 
 ### `add_project`
 
-*Desktop app only.* Adds a folder that already holds an Allgreen project to the app's list.
+*Desktop app only.* Adds a folder that already holds an Allgreen project to the app's list. As with `create_project`, a folder outside your home folder or in a hidden folder is refused with `outsideHome`.
 
-- **Needs:** the **project** folder (a full path).
+- **Needs:** the **project** folder (a full path, or one starting with `~`; only in your home folder, outside hidden folders).
 
 ## Plans
 

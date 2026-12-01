@@ -9,7 +9,7 @@ Allgreen ne donne à l’IA que ce que renvoient ses [outils](/allgreen/fr/ai/to
 
 ## Ce que reçoit l’IA
 
-- **Vos projets :** le chemin complet de chaque dossier de projet (qui peut contenir votre nom d’utilisateur), son nom et l’adresse de son site.
+- **Vos projets :** le dossier de chaque projet, son nom et l’adresse de son site. Le dossier part de votre dossier personnel, écrit `~` (par exemple `~/Documents/AllGreen/Boutique`, ou `~\Documents\AllGreen\Boutique` sous Windows) : votre nom d’utilisateur n’atteint donc pas le fournisseur de l’IA. Un dossier hors de votre dossier personnel est montré en entier.
 - **Les réglages d’un projet :** l’adresse de son site, ses navigateurs, ses appareils et son plan de connexion.
 - **Vos plans, en entier :** chaque étape, avec ce qu’elle tape, les éléments sur lesquels elle agit et les adresses qu’elle visite, et chaque étape sous forme de phrase en anglais.
 - **Les noms de vos secrets**, et si chacun a une valeur.
@@ -33,7 +33,7 @@ Quand l’IA lit un plan, les phrases de ses étapes sont en anglais. Les raison
 
 ## Dans l’application de bureau, l’IA peut ajouter des dossiers
 
-Avec l’application de bureau, l’IA peut créer un projet dans n’importe quel dossier où vous pouvez écrire (`create_project`), ou ajouter un dossier qui contient déjà un projet (`add_project`). Le dossier apparaît alors dans la liste de l’application, et l’IA peut l’utiliser comme les autres. Vérifiez la liste des projets de l’application si vous ne l’avez pas demandé.
+Avec l’application de bureau, l’IA peut créer un projet (`create_project`), ou ajouter un dossier qui contient déjà un projet (`add_project`), mais seulement dans votre dossier personnel et hors des dossiers cachés (ceux dont le nom commence par un point, comme `.ssh` ou `.config`). Pour tout autre dossier, l’IA doit vous demander de l’ouvrir dans l’application ; les dossiers que vous ouvrez vous-même dans l’application ne sont pas limités. Le dossier apparaît alors dans la liste de l’application, et l’IA peut l’utiliser comme les autres. Vérifiez la liste des projets de l’application si vous ne l’avez pas demandé.
 
 ## Où cela va
 

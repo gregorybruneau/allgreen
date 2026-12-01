@@ -36,11 +36,11 @@ Il server fornisce solo i file citati nel report di un’esecuzione: i suoi scre
 
 Nell’app desktop, un’app di IA raggiunge l’app tramite un piccolo programma che avvia, `allgreen mcp --app` (il comando indicato dalla pagina **Collega un’IA**). Quel programma trova l’app aperta grazie a un **file di collegamento**, `mcp.json`, nella cartella dei dati dell’app.
 
-- Il file contiene l’indirizzo del server, il token di sessione e il numero di processo dell’app. Viene scritto all’avvio dell’app e rimosso quando la chiudi.
+- Il file contiene l’indirizzo del server, un token proprio dell’IA e il numero di processo dell’app. Viene scritto all’avvio dell’app e rimosso quando la chiudi.
 - Su macOS e Linux, può leggerlo solo il tuo account utente. Su Windows, è protetto dai permessi della tua cartella utente.
 
-:::caution[Il file apre l’app]
-Il token nel file è lo stesso della finestra: un programma che può leggere il file, eseguito con il tuo utente, può fare ciò che può fare la finestra dell’app. Compreso aprire i file delle esecuzioni, come le tracce, che possono contenere un segreto digitato durante un’esecuzione. Nessuna parte dell’app mostra il valore di un segreto salvato.
+:::note[Il file apre solo il percorso dell’IA]
+Il token nel file è quello dell’IA, non quello della finestra: apre solo il percorso dell’IA (`/api/app/mcp`), e il resto dell’app lo rifiuta. Il token di sessione della finestra non esce mai dall’app. Quindi un programma che può leggere il file, eseguito con il tuo utente, può fare solo ciò che l’IA può fare con i suoi [strumenti](/allgreen/it/ai/tools/), che non danno mai il valore di un segreto.
 :::
 
 - Se l’app è chiusa, o il suo processo non c’è più, all’IA viene detto «The Allgreen app is not open» (l’app Allgreen non è aperta).

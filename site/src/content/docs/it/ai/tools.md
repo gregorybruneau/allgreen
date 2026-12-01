@@ -36,22 +36,22 @@ Ogni strumento che lavora su un progetto accetta un **progetto** facoltativo: la
 
 ### `list_projects`
 
-Elenca i progetti che l’IA può usare: la cartella di ognuno, il nome e l’indirizzo del sito. Nell’app desktop, dice anche quale progetto mostra ora la finestra.
+Elenca i progetti che l’IA può usare: la cartella di ognuno (a partire da `~`, la tua cartella personale, se è lì dentro), il nome e l’indirizzo del sito. Nell’app desktop, dice anche quale progetto mostra ora la finestra.
 
 - **Ha bisogno di:** niente. Dalla riga di comando, può accettare un **progetto** per elencare solo quello.
 
 ### `create_project`
 
-*Solo app desktop.* Crea un progetto Allgreen in una cartella, con un primo piano di esempio, e lo aggiunge all’elenco dell’app. La cartella viene creata se non esiste; lo strumento viene rifiutato se la cartella contiene già un progetto. La finestra resta dov’è.
+*Solo app desktop.* Crea un progetto Allgreen in una cartella, con un primo piano di esempio, e lo aggiunge all’elenco dell’app. La cartella viene creata se non esiste; lo strumento viene rifiutato se la cartella contiene già un progetto. La finestra resta dov’è. Una cartella fuori dalla tua cartella personale, o dentro una cartella nascosta (il cui nome inizia con un punto, come `.ssh`), viene rifiutata con `outsideHome`: l’IA deve allora chiederti di aprire quella cartella nell’app.
 
-- **Ha bisogno di:** la cartella del **progetto** (un percorso completo), il **nome** del progetto, e l’**indirizzo del sito** da testare (per esempio `https://example.com`).
+- **Ha bisogno di:** la cartella del **progetto** (un percorso completo, o che inizia con `~`; solo nella tua cartella personale, fuori dalle cartelle nascoste), il **nome** del progetto, e l’**indirizzo del sito** da testare (per esempio `https://example.com`).
 - **Facoltativo:** la **lingua** del piano di esempio.
 
 ### `add_project`
 
-*Solo app desktop.* Aggiunge all’elenco dell’app una cartella che contiene già un progetto Allgreen.
+*Solo app desktop.* Aggiunge all’elenco dell’app una cartella che contiene già un progetto Allgreen. Come per `create_project`, una cartella fuori dalla tua cartella personale o dentro una cartella nascosta viene rifiutata con `outsideHome`.
 
-- **Ha bisogno di:** la cartella del **progetto** (un percorso completo).
+- **Ha bisogno di:** la cartella del **progetto** (un percorso completo, o che inizia con `~`; solo nella tua cartella personale, fuori dalle cartelle nascoste).
 
 ## Piani
 

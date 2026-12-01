@@ -9,7 +9,7 @@ Allgreen gibt der KI nur, was ihre [Werkzeuge](/allgreen/de/ai/tools/) zurückge
 
 ## Was die KI erhält
 
-- **Ihre Projekte:** den vollständigen Pfad jedes Projektordners (der Ihren Benutzernamen enthalten kann), seinen Namen und die Adresse seiner Website.
+- **Ihre Projekte:** den Ordner jedes Projekts, seinen Namen und die Adresse seiner Website. Der Ordner beginnt bei Ihrem Benutzerordner, geschrieben `~` (zum Beispiel `~/Documents/AllGreen/Shop`, oder `~\Documents\AllGreen\Shop` unter Windows), damit Ihr Benutzername nicht beim Anbieter der KI ankommt. Ein Ordner außerhalb Ihres Benutzerordners wird vollständig angezeigt.
 - **Die Einstellungen eines Projekts:** die Adresse seiner Website, seine Browser, Geräte und seinen Anmeldeplan.
 - **Ihre Pläne, vollständig:** jeden Schritt, mit dem, was er eingibt, den Elementen, auf die er wirkt, und den Adressen, die er aufruft, und jeden Schritt als englischen Satz.
 - **Die Namen Ihrer Geheimwerte** und ob jeder einen Wert hat.
@@ -33,7 +33,7 @@ Wenn die KI einen Plan liest, sind die Sätze der Schritte englisch. Auch die Gr
 
 ## In der Desktop-App kann die KI Ordner hinzufügen
 
-Mit der Desktop-App kann die KI ein Projekt in jedem Ordner erstellen, in den Sie schreiben dürfen (`create_project`), oder einen Ordner hinzufügen, der bereits ein Projekt enthält (`add_project`). Der Ordner erscheint dann in der Liste der App, und die KI kann ihn wie die anderen verwenden. Prüfen Sie die Projektliste der App, wenn Sie nicht darum gebeten haben.
+Mit der Desktop-App kann die KI ein Projekt erstellen (`create_project`) oder einen Ordner hinzufügen, der bereits ein Projekt enthält (`add_project`), aber nur in Ihrem Benutzerordner und außerhalb versteckter Ordner (deren Name mit einem Punkt beginnt, etwa `.ssh` oder `.config`). Für jeden anderen Ordner soll die KI Sie bitten, ihn in der App zu öffnen; Ordner, die Sie selbst in der App öffnen, sind nicht eingeschränkt. Der Ordner erscheint dann in der Liste der App, und die KI kann ihn wie die anderen verwenden. Prüfen Sie die Projektliste der App, wenn Sie nicht darum gebeten haben.
 
 ## Wohin es geht
 
