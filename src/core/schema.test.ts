@@ -220,3 +220,17 @@ describe('a look’s name', () => {
     expect(ok('Page d accueil apres connexion avec le panier plein et promo')).toBe(false)
   })
 })
+
+describe('run settings', () => {
+  const p = (run: unknown) => ProjectSchema.safeParse({ ...project, run }).success
+  it('accepts retries, patience and a stop after failures', () => {
+    expect(p({ retries: 0, patience: 30, maxFailures: 3 })).toBe(true)
+    expect(p({})).toBe(true)
+  })
+  it('refuses values out of range', () => {
+    expect(p({ retries: 3 })).toBe(false)
+    expect(p({ patience: 0 })).toBe(false)
+    expect(p({ patience: 61 })).toBe(false)
+    expect(p({ maxFailures: 0 })).toBe(false)
+  })
+})

@@ -570,6 +570,16 @@ export default {
       'Le secret qui contient le mot de passe. Donnez-lui une valeur dans la page Secrets.',
     passwordSecretPlaceholder: 'Choisir ou saisir un nom de secret',
     loginPlan: 'Plan de connexion',
+    running: 'Exécution',
+    retries: 'Nouvelles tentatives après un échec',
+    retriesHelp:
+      'Un plan qui échoue est relancé autant de fois avant de compter comme en échec (ou instable si une nouvelle tentative passe)',
+    patience: 'Patience (secondes)',
+    patienceHelp:
+      'Combien de temps une étape attend un élément ou une vérification avant d’échouer',
+    patienceDefault: 'Par défaut',
+    maxFailures: 'S’arrêter après ce nombre d’échecs',
+    maxFailuresHelp: 'Vide\u00a0: l’exécution va jusqu’au bout',
     loginPlanHelp: 'S’exécute avant les autres plans, pour qu’ils démarrent connectés.',
     none: 'Aucun',
     saved: 'Projet enregistré',

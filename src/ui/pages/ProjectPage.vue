@@ -29,6 +29,9 @@ const { errors, other, clear, show } = useFormErrors([
   'basicAuth.username',
   'basicAuth.passwordSecret',
   'loginPlan',
+  'run.retries',
+  'run.patience',
+  'run.maxFailures',
 ])
 const form = reactive({
   name: '',
@@ -39,6 +42,10 @@ const form = reactive({
   username: '',
   passwordSecret: '',
   loginPlan: NONE,
+  // as typed: empty means the default
+  retries: '1',
+  patience: '',
+  maxFailures: '',
 })
 const conflict = ref(false)
 const loadFailure = ref('')
@@ -60,6 +67,9 @@ watch(
       username: p.basicAuth?.username ?? '',
       passwordSecret: p.basicAuth?.passwordSecret ?? '',
       loginPlan: p.loginPlan ?? NONE,
+      retries: String(p.run?.retries ?? 1),
+      patience: p.run?.patience?.toString() ?? '',
+      maxFailures: p.run?.maxFailures?.toString() ?? '',
     })
     saved.value = JSON.stringify(form)
     // valid file, cross-file problems (unknown device, missing sign-in plan): shown on the fields to fix here
@@ -106,6 +116,16 @@ const planItems = computed(() => [
   ),
 ])
 
+/** How a run goes, as the project file keeps it: only what differs from the defaults. */
+function runSettings(): Project['run'] {
+  const run = {
+    ...(form.retries !== '1' && { retries: Number(form.retries) as 0 | 1 | 2 }),
+    ...(form.patience !== '' && { patience: Number(form.patience) }),
+    ...(form.maxFailures !== '' && { maxFailures: Number(form.maxFailures) }),
+  }
+  return Object.keys(run).length ? run : undefined
+}
+
 async function save() {
   const project: Project = {
     version: 1,
@@ -117,6 +137,7 @@ async function save() {
       basicAuth: { username: form.username, passwordSecret: form.passwordSecret },
     }),
     ...(form.loginPlan !== NONE && { loginPlan: form.loginPlan }),
+    ...(runSettings() && { run: runSettings() }),
   }
   busy.value = true
   const sent = JSON.stringify(form)
@@ -242,6 +263,38 @@ const { asking, answer } = useLeaveGuard(dirty)
     >
       <USelect v-model="form.loginPlan" :items="planItems" class="w-full sm:w-80" />
     </UFormField>
+    <fieldset class="grid gap-4">
+      <legend class="mb-1 text-base font-semibold">{{ t('project.running') }}</legend>
+      <UFormField
+        :label="t('project.retries')"
+        :help="t('project.retriesHelp')"
+        :error="errors['run.retries']"
+      >
+        <USelect v-model="form.retries" :items="['0', '1', '2']" class="w-full sm:w-28" />
+      </UFormField>
+      <UFormField
+        :label="t('project.patience')"
+        :help="t('project.patienceHelp')"
+        :error="errors['run.patience']"
+      >
+        <UInput
+          v-model="form.patience"
+          type="number"
+          min="1"
+          max="60"
+          inputmode="numeric"
+          :placeholder="t('project.patienceDefault')"
+          class="w-36"
+        />
+      </UFormField>
+      <UFormField
+        :label="t('project.maxFailures')"
+        :help="t('project.maxFailuresHelp')"
+        :error="errors['run.maxFailures']"
+      >
+        <UInput v-model="form.maxFailures" type="number" min="1" inputmode="numeric" class="w-28" />
+      </UFormField>
+    </fieldset>
     <UAlert
       v-if="other.length"
       color="error"

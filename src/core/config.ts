@@ -54,6 +54,8 @@ export function compileConfig(input: {
   updateSnapshots?: 'missing'
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
+  // one setting for both waits once the user changed it
+  const patience = project.run?.patience === undefined ? undefined : project.run.patience * 1000
   const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
   const pairs = matrix(project).filter((m) => m.supported)
   const projects: string[] = []
@@ -108,20 +110,21 @@ export function compileConfig(input: {
     'export default defineConfig({',
     `  testDir: ${J(testDir)},`,
     `  outputDir: ${J(`${outputDir}/artifacts`)},`,
-    '  retries: 1,',
+    `  retries: ${project.run?.retries ?? 1},`,
+    ...(project.run?.maxFailures ? [`  maxFailures: ${project.run.maxFailures},`] : []),
     ...(input.snapshotPathTemplate === undefined
       ? []
       : [`  snapshotPathTemplate: ${J(input.snapshotPathTemplate)},`]),
     ...(input.updateSnapshots ? [`  updateSnapshots: ${J(input.updateSnapshots)},`] : []),
     `  timeout: ${TEST_TIMEOUT_MS},`,
-    `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
+    `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS} },`,
     ...(reportFile === undefined
       ? []
       : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,
-    `    actionTimeout: ${ACTION_TIMEOUT_MS},`,
+    `    actionTimeout: ${patience ?? ACTION_TIMEOUT_MS},`,
     `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
     '    screenshot: "only-on-failure",',
     '    trace: "retain-on-failure",',

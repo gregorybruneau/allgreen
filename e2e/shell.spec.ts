@@ -384,3 +384,18 @@ test('disabled buttons stay readable in dark', async ({ page, app }) => {
   })
   expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3)
 })
+
+test('how a run goes is set in the project settings', async ({ page, app }) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const run = page.getByRole('group', { name: 'Running' })
+  await run.getByRole('combobox', { name: 'New tries after a failure' }).click()
+  await page.getByRole('option', { name: '2', exact: true }).click()
+  await run.getByRole('spinbutton', { name: 'Patience (seconds)' }).fill('20')
+  await run.getByRole('spinbutton', { name: 'Stop after this many failures' }).fill('3')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.run).toEqual({ retries: 2, patience: 20, maxFailures: 3 })
+})

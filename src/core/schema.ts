@@ -355,6 +355,14 @@ export const ProjectSchema = z.strictObject({
     .string()
     .regex(/^[a-z0-9-]+$/, 'Plan slug must match [a-z0-9-]+')
     .optional(),
+  /** How a run goes: new tries after a failure, seconds a step waits, stop after so many failures. */
+  run: z
+    .strictObject({
+      retries: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
+      patience: z.number().int().min(1).max(60).optional(),
+      maxFailures: z.number().int().min(1).optional(),
+    })
+    .optional(),
 })
 /** A project. */
 export type Project = z.infer<typeof ProjectSchema>

@@ -120,3 +120,20 @@ describe('look references', () => {
     expect(src).not.toContain('updateSnapshots')
   })
 })
+
+describe('run settings', () => {
+  it('keep today’s values when unset', () => {
+    const src = cfg(base)
+    expect(src).toContain('  retries: 1,')
+    expect(src).toContain('  expect: { timeout: 5000 },')
+    expect(src).toContain('    actionTimeout: 10000,')
+    expect(src).not.toContain('maxFailures')
+  })
+  it('follow the project’s settings, patience for actions and checks alike', () => {
+    const src = cfg({ ...base, run: { retries: 2, patience: 20, maxFailures: 3 } })
+    expect(src).toContain('  retries: 2,')
+    expect(src).toContain('  expect: { timeout: 20000 },')
+    expect(src).toContain('    actionTimeout: 20000,')
+    expect(src).toContain('  maxFailures: 3,')
+  })
+})
