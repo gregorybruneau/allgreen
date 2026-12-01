@@ -94,7 +94,18 @@ describe('convertAction', () => {
     expect(loc({ kind: 'text', body: 'Hi', options: { exact: false } })).toEqual({
       step: { action: 'click', target: { by: 'text', text: 'Hi' } },
     })
-    expect(loc({ kind: 'test-id', body: 'x' })).toMatchObject({ skip: 'unnamedElement' })
+    const target = (l: object) => (loc(l) as { step: { target: unknown } }).step.target
+    expect(target({ kind: 'test-id', body: 'x' })).toEqual({ by: 'testId', text: 'x' })
+    expect(target({ kind: 'alt', body: 'Logo', options: { exact: true } })).toEqual({
+      by: 'alt',
+      text: 'Logo',
+      exact: true,
+    })
+    expect(target({ kind: 'title', body: 'Help', options: { exact: false } })).toEqual({
+      by: 'title',
+      text: 'Help',
+    })
+    expect(loc({ kind: 'default', body: '#x' })).toMatchObject({ skip: 'unnamedElement' })
     expect(loc({ ...btn, options: { attrs: [['pressed', true]], name: 'Go' } })).toMatchObject({
       skip: 'unnamedElement',
     })

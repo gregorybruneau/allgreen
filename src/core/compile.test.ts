@@ -374,3 +374,44 @@ describe('step by step', () => {
     expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('gate(')
   })
 })
+
+describe('phase 2a', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.trim().startsWith('await ') && !l.includes('test.step'))
+      .map((l) => l.trim())
+  it.each([
+    [{ action: 'goBack' }, 'await page.goBack()'],
+    [{ action: 'goForward' }, 'await page.goForward()'],
+    [{ action: 'reload' }, 'await page.reload()'],
+    [{ action: 'focus', target: t }, 'await page.getByText("X").focus()'],
+    [
+      { action: 'tap', target: t },
+      'await (test.info().project.use.hasTouch ? page.getByText("X").tap() : page.getByText("X").click())',
+    ],
+    [
+      { action: 'scroll', direction: 'down', screens: 2 },
+      'await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), 2)',
+    ],
+    [
+      { action: 'scroll', direction: 'up', screens: 1 },
+      'await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), -1)',
+    ],
+    [
+      { action: 'waitFor', target: t, state: 'hidden', seconds: 30 },
+      'await page.getByText("X").waitFor({ state: "hidden", timeout: 30000 })',
+    ],
+  ] as [Plan['steps'][number], string][])('%o', (step, line) => {
+    expect(lines(step)).toEqual([line])
+  })
+  it.each([
+    [{ by: 'alt', text: 'Logo' }, 'page.getByAltText("Logo")'],
+    [{ by: 'title', text: 'Help', exact: true }, 'page.getByTitle("Help", { exact: true })'],
+    [{ by: 'testId', text: 'cart' }, 'page.getByTestId("cart")'],
+    [{ by: 'css', text: 'div.card >> nth=0' }, 'page.locator("div.card >> nth=0")'],
+  ] as [Parameters<typeof compileTarget>[0], string][])('names %o', (target, code) => {
+    expect(compileTarget(target)).toBe(code)
+  })
+})

@@ -17,10 +17,17 @@ export function compileTarget(target: Target, parent = 'page'): string {
       .join(', ')
     call = `getByRole(${J(target.role)}${opts ? `, { ${opts} }` : ''})`
   } else {
-    const method = { label: 'getByLabel', text: 'getByText', placeholder: 'getByPlaceholder' }[
-      target.by
-    ]
-    call = `${method}(${J(target.text)}${exact ? `, { ${exact} }` : ''})`
+    const method = {
+      label: 'getByLabel',
+      text: 'getByText',
+      placeholder: 'getByPlaceholder',
+      alt: 'getByAltText',
+      title: 'getByTitle',
+      testId: 'getByTestId',
+      css: 'locator', // CSS or XPath, as Playwright reads it
+    }[target.by]
+    const exactOk = target.by !== 'testId' && target.by !== 'css' // neither takes `exact`
+    call = `${method}(${J(target.text)}${exact && exactOk ? `, { ${exact} }` : ''})`
   }
   const filter = target.hasText === undefined ? '' : `.filter({ hasText: ${J(target.hasText)} })`
   const which = target.last ? '.last()' : target.nth === undefined ? '' : `.nth(${target.nth - 1})`
@@ -104,6 +111,27 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
       ]
     case 'wait':
       return [`await page.waitForTimeout(${Number(step.ms)})`]
+    case 'goBack':
+      return ['await page.goBack()']
+    case 'goForward':
+      return ['await page.goForward()']
+    case 'reload':
+      return ['await page.reload()']
+    case 'focus':
+      return [`await ${compileTarget(step.target)}.focus()`]
+    case 'tap': {
+      // a device without a touch screen cannot tap: a click there
+      const loc = compileTarget(step.target)
+      return [`await (test.info().project.use.hasTouch ? ${loc}.tap() : ${loc}.click())`]
+    }
+    case 'scroll':
+      return [
+        `await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), ${step.direction === 'up' ? -step.screens : step.screens})`,
+      ]
+    case 'waitFor':
+      return [
+        `await ${compileTarget(step.target)}.waitFor({ state: ${J(step.state)}, timeout: ${step.seconds * 1000} })`,
+      ]
     case 'expectVisible':
       return [`await expect(${compileTarget(step.target)}).toBeVisible()`]
     case 'expectHidden':

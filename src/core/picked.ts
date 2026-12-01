@@ -26,13 +26,18 @@ const PARTS: [RegExp, (m: RegExpExecArray, t: Target | undefined) => Target | un
     }),
   ],
   [
-    new RegExp(`internal:attr=\\[placeholder=${Q}([is])\\]`, 'y'),
+    new RegExp(`internal:attr=\\[(placeholder|alt|title)=${Q}([is])\\]`, 'y'),
     (m, t) => ({
-      by: 'placeholder',
-      text: JSON.parse(m[1]!) as string,
-      ...(m[2] === 's' && { exact: true }),
+      by: m[1] as 'placeholder' | 'alt' | 'title',
+      text: JSON.parse(m[2]!) as string,
+      ...(m[3] === 's' && { exact: true }),
       ...(t && { within: t }),
     }),
+  ],
+  [
+    // the default test id attribute only: a project's own would name another
+    new RegExp(`internal:testid=\\[data-testid=${Q}[is]\\]`, 'y'),
+    (m, t) => ({ by: 'testId', text: JSON.parse(m[1]!) as string, ...(t && { within: t }) }),
   ],
   [
     new RegExp(`internal:has-text=${Q}[is]`, 'y'),

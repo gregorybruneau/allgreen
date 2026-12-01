@@ -21,6 +21,10 @@ const GROUPS: [string, [string, Step['action'], string][]][] = [
     'go',
     [
       ['actions.goto', 'goto', 'i-lucide-globe'],
+      ['actions.goBack', 'goBack', 'i-lucide-arrow-left'],
+      ['actions.goForward', 'goForward', 'i-lucide-arrow-right'],
+      ['actions.reload', 'reload', 'i-lucide-rotate-cw'],
+      ['actions.waitFor', 'waitFor', 'i-lucide-hourglass'],
       ['actions.wait', 'wait', 'i-lucide-timer'],
     ],
   ],
@@ -36,6 +40,9 @@ const GROUPS: [string, [string, Step['action'], string][]][] = [
       ['actions.upload', 'upload', 'i-lucide-paperclip'],
       ['actions.drag', 'drag', 'i-lucide-move'],
       ['actions.scrollTo', 'scrollTo', 'i-lucide-arrow-down-to-line'],
+      ['actions.scroll', 'scroll', 'i-lucide-arrow-down-up'],
+      ['actions.focus', 'focus', 'i-lucide-focus'],
+      ['actions.tap', 'tap', 'i-lucide-pointer'],
     ],
   ],
   [

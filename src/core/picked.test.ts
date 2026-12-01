@@ -12,6 +12,9 @@ describe('an element picked in the page', () => {
     ['internal:label="Email"i', { by: 'label', text: 'Email' }],
     ['internal:text="Say \\"hi\\""i', { by: 'text', text: 'Say "hi"' }],
     ['internal:attr=[placeholder="Search"i]', { by: 'placeholder', text: 'Search' }],
+    ['internal:attr=[alt="Logo"s]', { by: 'alt', text: 'Logo', exact: true }],
+    ['internal:attr=[title="Help"i]', { by: 'title', text: 'Help' }],
+    ['internal:testid=[data-testid="cart"s]', { by: 'testId', text: 'cart' }],
     [
       'internal:role=button[name="Open"i] >> nth=1',
       { by: 'role', role: 'button', name: 'Open', nth: 2 },
@@ -29,7 +32,6 @@ describe('an element picked in the page', () => {
   })
 
   it.each([
-    'internal:testid=[data-testid="x"s]',
     'css=div.card',
     '#main',
     'internal:role=button[checked=true]',

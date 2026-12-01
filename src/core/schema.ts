@@ -133,7 +133,7 @@ export const TargetSchema: z.ZodType<Target> = z.lazy(() =>
         within: TargetSchema.optional(),
       }),
       z.strictObject({
-        by: z.enum(['label', 'text', 'placeholder']),
+        by: z.enum(['label', 'text', 'placeholder', 'alt', 'title', 'testId', 'css']),
         text: z.string().min(1),
         ...common,
         within: TargetSchema.optional(),
@@ -151,7 +151,7 @@ export const TargetSchema: z.ZodType<Target> = z.lazy(() =>
 /** A target (see {@link TargetSchema}). */
 export type Target = (
   | { by: 'role'; role: AriaRole; name?: string | undefined }
-  | { by: 'label' | 'text' | 'placeholder'; text: string }
+  | { by: 'label' | 'text' | 'placeholder' | 'alt' | 'title' | 'testId' | 'css'; text: string }
 ) & {
   exact?: boolean | undefined
   nth?: number | undefined
@@ -261,6 +261,22 @@ export const StepSchema = z.discriminatedUnion('action', [
     target: TargetSchema.optional(),
   }),
   z.strictObject({ action: z.literal('wait'), ms: z.number().int().min(1).max(30_000) }),
+  z.strictObject({ action: z.literal('goBack') }),
+  z.strictObject({ action: z.literal('goForward') }),
+  z.strictObject({ action: z.literal('reload') }),
+  z.strictObject({ action: z.literal('focus'), target: TargetSchema }),
+  z.strictObject({ action: z.literal('tap'), target: TargetSchema }),
+  z.strictObject({
+    action: z.literal('scroll'),
+    direction: z.enum(['down', 'up']),
+    screens: z.number().int().min(1).max(20),
+  }),
+  z.strictObject({
+    action: z.literal('waitFor'),
+    target: TargetSchema,
+    state: z.enum(['visible', 'hidden']),
+    seconds: z.number().int().min(1).max(120),
+  }),
   z.strictObject({ action: z.literal('expectVisible'), target: TargetSchema }),
   z.strictObject({ action: z.literal('expectHidden'), target: TargetSchema }),
   ...ELEMENT_STATES.map((action) => elementCheck(action, {})),

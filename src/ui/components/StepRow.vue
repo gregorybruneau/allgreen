@@ -229,6 +229,14 @@ const ms = computed({
   get: () => (step.value.action === 'wait' ? String(step.value.ms) : ''),
   set: (v: string) => step.value.action === 'wait' && (step.value.ms = Number(v)),
 })
+const screens = computed({
+  get: () => (step.value.action === 'scroll' ? String(step.value.screens) : ''),
+  set: (v: string) => step.value.action === 'scroll' && (step.value.screens = Number(v)),
+})
+const seconds = computed({
+  get: () => (step.value.action === 'waitFor' ? String(step.value.seconds) : ''),
+  set: (v: string) => step.value.action === 'waitFor' && (step.value.seconds = Number(v)),
+})
 function pressIn(on: boolean) {
   if (step.value.action === 'press') step.value.target = on ? { by: 'label', text: '' } : undefined
 }
@@ -458,6 +466,44 @@ function pressIn(on: boolean) {
           class="w-full sm:w-60"
         />
       </UFormField>
+      <template v-if="step.action === 'scroll'">
+        <UFormField :label="t('plan.direction')">
+          <USelect
+            v-model="step.direction"
+            :items="[
+              { value: 'down', label: t('plan.down') },
+              { value: 'up', label: t('plan.up') },
+            ]"
+            class="w-full sm:w-60"
+          />
+        </UFormField>
+        <UFormField
+          :label="t('plan.screens')"
+          :help="t('plan.screensHelp')"
+          :error="errors.screens"
+        >
+          <UInput v-model="screens" type="number" min="1" max="20" step="1" class="w-28" />
+        </UFormField>
+      </template>
+      <template v-if="step.action === 'waitFor'">
+        <UFormField :label="t('plan.waitUntil')">
+          <USelect
+            v-model="step.state"
+            :items="[
+              { value: 'visible', label: t('plan.appears') },
+              { value: 'hidden', label: t('plan.disappears') },
+            ]"
+            class="w-full sm:w-60"
+          />
+        </UFormField>
+        <UFormField
+          :label="t('plan.seconds')"
+          :help="t('plan.secondsHelp')"
+          :error="errors.seconds"
+        >
+          <UInput v-model="seconds" type="number" min="1" max="120" step="1" class="w-28" />
+        </UFormField>
+      </template>
       <UFormField
         v-if="step.action === 'wait'"
         :label="t('plan.ms')"

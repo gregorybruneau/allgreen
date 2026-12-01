@@ -47,6 +47,12 @@ describe('classifyFailure', () => {
     expect(classifyFailure(SECRET_VALUE_MISMATCH).code).toBe('expectationFailed')
   })
 
+  test('a wait until it disappears that ran out is stillShown', () => {
+    const raw =
+      'TimeoutError: locator.waitFor: Timeout 1000ms exceeded.\nCall log:\n  - waiting for getByText(\'Loading…\') to be hidden\n    11 × locator resolved to visible <p id="spinner">Loading…</p>\n\n'
+    expect(classifyFailure(raw)).toEqual({ code: 'stillShown', params: {} })
+  })
+
   test('action timeout while no element resolved is notFound', () => {
     expect(classifyFailure(CLICK_NOT_FOUND)).toEqual({ code: 'notFound', params: {} })
   })

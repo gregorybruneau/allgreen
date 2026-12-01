@@ -134,3 +134,68 @@ test('a wrong check of each kind fails with what was expected and what was there
   )
   expect(JSON.stringify(r)).not.toContain('pending')
 }, 180_000)
+
+test('phase 2a: back, forward, reload, focus, tap, scroll, wait until, and the new ways to name', async () => {
+  const steps: Step[] = [
+    { action: 'goto', path: '/playground.html' },
+    { action: 'expectVisible', target: { by: 'alt', text: 'Allgreen logo' } },
+    { action: 'expectVisible', target: { by: 'title', text: 'Opens the help', exact: true } },
+    { action: 'expectText', target: { by: 'testId', text: 'cart-total' }, text: '12 €' },
+    { action: 'expectEmpty', target: { by: 'css', text: '#focus-out' } },
+    { action: 'click', target: role('button', 'Load later') },
+    { action: 'waitFor', target: text('Loaded'), state: 'visible', seconds: 5 },
+    { action: 'waitFor', target: text('Loading…'), state: 'hidden', seconds: 5 },
+    { action: 'focus', target: label('Focus me') },
+    { action: 'expectText', target: { by: 'css', text: '#focus-out' }, text: 'Focused' },
+    { action: 'tap', target: role('button', 'Touch me') },
+    { action: 'expectText', target: { by: 'css', text: '#touch-out' }, text: 'Clicked' },
+    { action: 'expectInViewport', target: role('button', 'Back to top'), not: true },
+    { action: 'scroll', direction: 'down', screens: 20 },
+    { action: 'expectInViewport', target: role('button', 'Back to top') },
+    { action: 'scroll', direction: 'up', screens: 20 },
+    { action: 'expectInViewport', target: role('button', 'Back to top'), not: true },
+    { action: 'goto', path: '/thanks.html' },
+    { action: 'goBack' },
+    { action: 'expectUrl', path: '/playground.html' },
+    { action: 'goForward' },
+    { action: 'expectUrl', path: '/thanks.html' },
+    { action: 'reload' },
+    { action: 'expectUrl', path: '/thanks.html' },
+  ]
+  const late: Step[] = [
+    { action: 'goto', path: '/playground.html' },
+    { action: 'waitFor', target: text('Never there'), state: 'visible', seconds: 1 },
+  ]
+  const stays: Step[] = [
+    { action: 'goto', path: '/playground.html' },
+    { action: 'waitFor', target: text('Loading…'), state: 'hidden', seconds: 1 },
+  ]
+  const dir = await project({ all: steps, late, stays })
+  const r = await runProject(fileStore(dir), { plans: ['all', 'late', 'stays'], locale: 'fr' })
+  const c = r.cells.find((x) => x.plan === 'all')
+  expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
+  const said = (plan: string) => {
+    const f = r.cells.find((x) => x.plan === plan)?.failure
+    return f && failureText(f, 'fr')
+  }
+  expect([said('late'), said('stays')]).toEqual([
+    'Aucun élément ne correspond\u00a0: vérifiez son texte ou son type d’élément sur la page.',
+    'L’élément était toujours affiché à la fin du délai.',
+  ])
+}, 180_000)
+
+test('phase 2a: a tap on a touch screen is a touch', async () => {
+  const dir = await project({
+    tap: [
+      { action: 'goto', path: '/playground.html' },
+      { action: 'tap', target: role('button', 'Touch me') },
+      { action: 'expectText', target: { by: 'css', text: '#touch-out' }, text: 'Touched' },
+    ],
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const p = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  await writeFile(file, JSON.stringify({ ...p, devices: ['Pixel 7'] }))
+  const r = await runProject(fileStore(dir), { plans: ['tap'] })
+  const c = r.cells.find((x) => x.plan === 'tap')
+  expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
+}, 180_000)

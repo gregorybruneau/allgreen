@@ -221,6 +221,16 @@ export default {
     runAll: 'Lancer tout',
   },
   plan: {
+    direction: 'Sens',
+    down: 'Vers le bas',
+    up: 'Vers le haut',
+    screens: 'Écrans',
+    screensHelp: 'De combien de hauteurs d’écran défiler, de 1 à 20',
+    waitUntil: 'Attendre que l’élément',
+    appears: 'Apparaisse',
+    disappears: 'Disparaisse',
+    seconds: 'Au plus (secondes)',
+    secondsHelp: 'L’étape échoue au-delà, de 1 à 120',
     back: 'Tous les plans',
     name: 'Nom du plan',
     steps: 'Étapes',
@@ -354,6 +364,8 @@ export default {
       target: 'Indiquez comment reconnaître l’élément.',
       within: 'Indiquez comment reconnaître la zone.',
       key: 'Saisissez une touche, par exemple Enter.',
+      screens: 'Saisissez un nombre entier de 1 à 20.',
+      seconds: 'Saisissez un nombre entier de 1 à 120.',
       ms: 'Saisissez un nombre entier de 1 à 30000.',
       nth: 'Saisissez 1 ou plus, ou laissez vide.',
       option: 'Saisissez le choix à sélectionner.',
@@ -365,6 +377,13 @@ export default {
     },
   },
   actions: {
+    goBack: 'Revenir en arrière',
+    goForward: 'Avancer',
+    reload: 'Recharger la page',
+    focus: 'Donner le focus à un élément',
+    tap: 'Toucher un élément',
+    scroll: 'Faire défiler la page',
+    waitFor: 'Attendre que…',
     hover: 'Survoler un élément',
     upload: 'Envoyer un fichier',
     drag: 'Glisser-déposer',
@@ -384,6 +403,16 @@ export default {
     expectValue: 'Vérifier le contenu d’un champ',
   },
   actionHelp: {
+    goBack: 'Revient à la page précédente, comme le bouton Retour du navigateur.',
+    goForward: 'Avance de nouveau après un retour, comme le bouton Suivant du navigateur.',
+    reload: 'Charge la page une nouvelle fois, comme le bouton Actualiser du navigateur.',
+    focus:
+      'Place le curseur dans un élément sans cliquer\u00a0: pour vérifier ce qui se passe quand on entre dans un champ.',
+    tap: 'Touche un élément du doigt, sur un téléphone ou une tablette. Sur un ordinateur, clique dessus.',
+    scroll:
+      'Fait défiler toute la page vers le bas ou le haut de quelques écrans\u00a0: pour charger plus de résultats ou atteindre le bas.',
+    waitFor:
+      'Attend qu’un élément apparaisse ou disparaisse, jusqu’à quelques secondes\u00a0: mieux qu’attendre un temps fixe.',
     hover:
       'Passe la souris sur un élément sans cliquer\u00a0: menus qui s’ouvrent au survol, infobulles…',
     upload:
@@ -413,6 +442,13 @@ export default {
       'Photographie la page à ce moment. La capture apparaît dans le rapport, pour chaque navigateur et appareil.',
   },
   actionKeywords: {
+    goBack: 'retour précédent historique revenir',
+    goForward: 'avancer suivant historique',
+    reload: 'actualiser rafraîchir recharger F5',
+    focus: 'focus curseur entrer champ',
+    tap: 'toucher doigt téléphone mobile tablette',
+    scroll: 'défiler descendre monter bas page molette plus',
+    waitFor: 'attendre apparaisse disparaisse chargement',
     click: 'double droit menu contextuel bouton lien',
     hover: 'souris survol menu infobulle',
     upload: 'fichier pièce jointe document cv photo',
@@ -471,6 +507,10 @@ export default {
     keep: 'Garder une trace',
   },
   by: {
+    alt: 'Sa description d’image (texte alternatif)',
+    title: 'Son infobulle',
+    testId: 'Son identifiant de test (donné par les développeurs)',
+    css: 'Son code dans la page (avancé)',
     role: 'Son type et son nom',
     label: 'Son libellé',
     text: 'Son texte visible',

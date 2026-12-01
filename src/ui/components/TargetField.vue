@@ -22,7 +22,8 @@ const COMMON: AriaRole[] = [
   'listitem',
 ]
 const HIDDEN: AriaRole[] = ['none', 'presentation', 'generic']
-const BY = ['role', 'label', 'text', 'placeholder'] as const
+// the code in the page last: for what nothing else names
+const BY = ['role', 'label', 'text', 'placeholder', 'alt', 'title', 'testId', 'css'] as const
 
 const target = defineModel<Target>({ required: true })
 // `errors`: translated messages by field path inside the step; `prefix`: this target's path (`target.within`).
@@ -164,7 +165,12 @@ const exact = computed({
         />
       </UFormField>
       <UCheckbox v-model="last" :label="t('plan.last')" class="self-center" />
-      <UCheckbox v-model="exact" :label="t('plan.exact')" class="self-center" />
+      <UCheckbox
+        v-if="target.by !== 'testId' && target.by !== 'css'"
+        v-model="exact"
+        :label="t('plan.exact')"
+        class="self-center"
+      />
       <UFormField
         :label="t('plan.hasText')"
         :help="t('plan.hasTextHelp')"

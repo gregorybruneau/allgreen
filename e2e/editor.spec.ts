@@ -367,7 +367,7 @@ test('the "Add a step" window explains each action, searches them, and adds noth
   // grouped by intent, each with a sentence
   for (const group of ['Go somewhere', 'Act on the page', 'Check', 'Keep a record'])
     await expect(dialog.getByText(group, { exact: true })).toBeVisible()
-  await expect(dialog.getByRole('option')).toHaveCount(15)
+  await expect(dialog.getByRole('option')).toHaveCount(22)
   await expect(dialog.getByRole('option', { name: /^Wait a moment/ })).toContainText(
     'only as a last resort',
   )
@@ -651,5 +651,25 @@ test('an element is chosen by clicking it in the page', async ({ page, app }) =>
   await expect(step(page, 3)).toContainText('Click the "Order" button')
   // the page of the step: the last "Go to" before it
   expect(asked).toEqual([{ path: '/' }])
+  await checkA11y(page)
+})
+
+test('the page scrolls by screens, a step waits until an element shows, an image is named by its description', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Add a product to the cart')
+  await addStep(page, 'Scroll the page')
+  const s = step(page, 5)
+  await choose(s, 'Direction', 'Up')
+  await s.getByRole('spinbutton', { name: 'Screens' }).fill('3')
+  await expect(s).toContainText('Scroll the page up 3 screens')
+  await addStep(page, 'Wait until')
+  const w = step(page, 6)
+  await choose(w, 'Wait until the element', 'Disappears')
+  await choose(w, 'Recognize it by', 'Its image description (alternative text)')
+  await w.getByRole('textbox', { name: 'Text to look for' }).fill('Spinner')
+  await w.getByRole('spinbutton', { name: 'At most (seconds)' }).fill('20')
+  await expect(w).toContainText('Wait until the image "Spinner" disappears (up to 20 s)')
   await checkA11y(page)
 })

@@ -10,6 +10,7 @@ export type FailureCode =
   | 'lookSize'
   | 'siteUnreachable'
   | 'timeout'
+  | 'stillShown'
   | 'unknown'
 
 /**
@@ -59,6 +60,9 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
     return { code: 'lookChanged', params: pixels ? { pixels: Number(pixels[1]) } : {} }
   }
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
+  // "Wait until… disappears" ran out of time
+  if (/locator\.waitFor: Timeout/.test(text) && /to be hidden/.test(text))
+    return { code: 'stillShown', params: {} }
   if (/timeout (of )?\d+ms exceeded/i.test(text))
     return {
       code: /resolved to/.test(text) || !/waiting for /.test(text) ? 'timeout' : 'notFound',
@@ -167,6 +171,7 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
     siteUnreachable: (p) =>
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
     timeout: () => 'The step took too long and was stopped.',
+    stillShown: () => 'The element was still shown when the time ran out.',
     unknown: () => 'The step failed with an unexpected error (details below).',
   },
   fr: {
@@ -230,6 +235,7 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
     siteUnreachable: (p) =>
       `Le site est injoignable à ${p.url}\u00a0: vérifiez qu’il tourne et que l’adresse est la bonne.`,
     timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',
+    stillShown: () => 'L’élément était toujours affiché à la fin du délai.',
     unknown: () => 'L’étape a échoué sur une erreur inattendue (détails ci-dessous).',
   },
 }

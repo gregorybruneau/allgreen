@@ -234,3 +234,24 @@ describe('run settings', () => {
     expect(p({ maxFailures: 0 })).toBe(false)
   })
 })
+
+describe('phase 2a', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const ok = (step: unknown) =>
+    PlanSchema.safeParse({ version: 1, name: 'P', steps: [step] }).success
+  it('accepts the new steps and ways to name an element', () => {
+    for (const action of ['goBack', 'goForward', 'reload'])
+      expect(ok({ action }), action).toBe(true)
+    expect(ok({ action: 'focus', target: t })).toBe(true)
+    expect(ok({ action: 'tap', target: t })).toBe(true)
+    expect(ok({ action: 'scroll', direction: 'down', screens: 2 })).toBe(true)
+    expect(ok({ action: 'waitFor', target: t, state: 'hidden', seconds: 30 })).toBe(true)
+    for (const by of ['alt', 'title', 'testId', 'css'])
+      expect(TargetSchema.safeParse({ by, text: 'x' }).success, by).toBe(true)
+  })
+  it('refuses values out of range', () => {
+    expect(ok({ action: 'scroll', direction: 'left', screens: 1 })).toBe(false)
+    expect(ok({ action: 'scroll', direction: 'down', screens: 0 })).toBe(false)
+    expect(ok({ action: 'waitFor', target: t, state: 'visible', seconds: 121 })).toBe(false)
+  })
+})

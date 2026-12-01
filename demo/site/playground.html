@@ -74,6 +74,23 @@
       <li>Order 43 — paid <button type="button">Open</button></li>
     </ul>
 
+    <h2>More ways to name</h2>
+    <img
+      alt="Allgreen logo"
+      width="40"
+      height="40"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='green'/%3E%3C/svg%3E"
+    />
+    <span title="Opens the help">?</span>
+    <p data-testid="cart-total">Total: 12 €</p>
+    <button type="button" id="later">Load later</button>
+    <p id="spinner">Loading…</p>
+    <p id="later-out" hidden>Loaded</p>
+    <label>Focus me <input id="focusme" /></label>
+    <p id="focus-out"></p>
+    <button type="button" id="touch">Touch me</button>
+    <p id="touch-out"></p>
+
     <div id="spacer"></div>
     <button type="button">Back to top</button>
 
@@ -99,7 +116,22 @@
         () => ($('cv-out').textContent = 'Received ' + $('cv').files[0].name),
       )
       // key by key: one input event per key, so the text shows how far the typing went
-      $('search').addEventListener('input', () => ($('keys').textContent = 'Typed ' + $('search').value))
+      $('search').addEventListener(
+        'input',
+        () => ($('keys').textContent = 'Typed ' + $('search').value),
+      )
+      $('later').addEventListener('click', () =>
+        setTimeout(() => {
+          $('later-out').hidden = false
+          $('spinner').remove()
+        }, 800),
+      )
+      $('focusme').addEventListener('focus', () => ($('focus-out').textContent = 'Focused'))
+      // a finger touches first: the click that follows keeps what it said
+      $('touch').addEventListener('touchstart', () => ($('touch-out').textContent = 'Touched'))
+      $('touch').addEventListener('click', () => {
+        if (!$('touch-out').textContent) $('touch-out').textContent = 'Clicked'
+      })
     </script>
   </body>
 </html>

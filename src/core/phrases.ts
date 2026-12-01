@@ -61,6 +61,21 @@ export function targetPhrase(target: Target, locale: Locale): string {
       article = 'the '
       body = [name, target.role].filter(Boolean).join(' ')
     }
+  } else if (
+    target.by === 'alt' ||
+    target.by === 'title' ||
+    target.by === 'testId' ||
+    target.by === 'css'
+  ) {
+    gender = target.by === 'alt' ? 'f' : 'm'
+    const noun = {
+      alt: fr ? 'image' : 'image',
+      title: fr ? `élément avec l’infobulle` : 'element with the tooltip',
+      testId: fr ? `élément d’identifiant de test` : 'element with the test id',
+      css: fr ? 'élément correspondant à' : 'element matching',
+    }[target.by]
+    article = fr ? articleFr(gender, noun) : 'the '
+    body = `${noun} ${q(target.text)}`
   } else if (target.by === 'placeholder') {
     article = fr ? 'le ' : 'the '
     body = fr
@@ -86,7 +101,7 @@ export function targetPhrase(target: Target, locale: Locale): string {
 
 /** The grammatical gender of a target's French phrase (the role's noun; a quoted text reads as masculine). */
 const genderOf = (target: Target): Gender =>
-  target.by === 'role' ? (roleFr[target.role]?.[0] ?? 'm') : 'm'
+  target.by === 'role' ? (roleFr[target.role]?.[0] ?? 'm') : target.by === 'alt' ? 'f' : 'm'
 
 /** A state check's phrase: "is enabled" / "est activé(e)", its opposite in plain negation. */
 function statePhrase(
@@ -186,6 +201,29 @@ export function stepPhrase(step: Step, locale: Locale): string {
         : `Press ${q(step.key)}${t ? ` in ${t}` : ''}`
     case 'wait':
       return fr ? `Attendre ${step.ms} ms` : `Wait ${step.ms} ms`
+    case 'goBack':
+      return fr ? 'Revenir en arrière' : 'Go back'
+    case 'goForward':
+      return fr ? 'Avancer' : 'Go forward'
+    case 'reload':
+      return fr ? 'Recharger la page' : 'Reload the page'
+    case 'focus':
+      return fr ? `Donner le focus ${toFr(t)}` : `Focus ${t}`
+    case 'tap':
+      return fr ? `Toucher ${t}` : `Tap ${t}`
+    case 'scroll': {
+      const n = step.screens
+      return fr
+        ? `Faire défiler la page de ${n} ${n > 1 ? 'écrans' : 'écran'} vers le ${step.direction === 'up' ? 'haut' : 'bas'}`
+        : `Scroll the page ${step.direction} ${n} ${n > 1 ? 'screens' : 'screen'}`
+    }
+    case 'waitFor': {
+      const s = step.seconds
+      const verb = step.state === 'hidden'
+      return fr
+        ? `Attendre que ${t} ${verb ? 'disparaisse' : 'apparaisse'} (${s}\u00a0s au plus)`
+        : `Wait until ${t} ${verb ? 'disappears' : 'appears'} (up to ${s} s)`
+    }
     case 'expectVisible':
       return fr ? `Vérifier que ${t} est visible` : `Verify that ${t} is visible`
     case 'expectHidden':

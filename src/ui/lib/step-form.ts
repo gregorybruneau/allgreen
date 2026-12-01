@@ -5,8 +5,13 @@ import { stepValue } from '../../core/refs.js'
 /** Every step action, in the order the editor offers them (actions first, then checks). */
 export const STEP_ACTIONS = [
   'goto',
+  'goBack',
+  'goForward',
+  'reload',
   'click',
+  'tap',
   'hover',
+  'focus',
   'fill',
   'select',
   'check',
@@ -14,6 +19,8 @@ export const STEP_ACTIONS = [
   'upload',
   'drag',
   'scrollTo',
+  'scroll',
+  'waitFor',
   'wait',
   'screenshot',
   'expectVisible',
@@ -70,7 +77,7 @@ export const NEGATABLE: readonly Step['action'][] = CHECK_FAMILIES.element.filte
   (a) => a !== 'expectVisible' && a !== 'expectHidden' && a !== 'expectLook',
 )
 
-const POINTED = ['click', 'hover', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
+const POINTED = ['click', 'tap', 'hover', 'expectVisible', 'expectHidden'] // aimed at a button or link, not a field
 
 /** A new step of `action` with starting values; texts start empty (the plan check flags those that must not be). */
 export function emptyStep(action: Step['action']): Step {
@@ -81,7 +88,18 @@ export function emptyStep(action: Step['action']): Step {
     case 'goto':
     case 'expectUrl':
       return { action, path: '/' }
+    case 'goBack':
+    case 'goForward':
+    case 'reload':
+      return { action }
+    case 'focus':
+      return { action, target }
+    case 'scroll':
+      return { action, direction: 'down', screens: 1 }
+    case 'waitFor':
+      return { action, target: { by: 'text', text: '' }, state: 'visible', seconds: 10 }
     case 'click':
+    case 'tap':
     case 'hover':
     case 'expectVisible':
     case 'expectHidden':

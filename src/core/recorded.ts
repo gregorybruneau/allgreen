@@ -49,7 +49,7 @@ function hintOf(locator: RecordedLocator | undefined): string | undefined {
     const v =
       l.kind === 'role'
         ? l.options?.name
-        : ['label', 'text', 'placeholder'].includes(l.kind)
+        : ['label', 'text', 'placeholder', 'alt', 'title'].includes(l.kind)
           ? l.body
           : undefined
     if (typeof v === 'string' && v) return v
@@ -81,9 +81,19 @@ function toTarget(locator: RecordedLocator): Target | undefined {
       if (!role || (Array.isArray(attrs) && attrs.length > 0)) return undefined
       const name = typeof options.name === 'string' ? { name: options.name } : {}
       target = { by: 'role', role, ...name, ...exact, ...within }
-    } else if (kind === 'label' || kind === 'text' || kind === 'placeholder') {
+    } else if (
+      kind === 'label' ||
+      kind === 'text' ||
+      kind === 'placeholder' ||
+      kind === 'alt' ||
+      kind === 'title' ||
+      kind === 'test-id'
+    ) {
       if (typeof body !== 'string' || !body) return undefined
-      target = { by: kind, text: body, ...exact, ...within }
+      target =
+        kind === 'test-id'
+          ? { by: 'testId', text: body, ...within } // a test id is always exact
+          : { by: kind, text: body, ...exact, ...within }
     } else return undefined
   }
   return target

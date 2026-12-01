@@ -289,3 +289,61 @@ describe('looks', () => {
     ])
   })
 })
+
+describe('phase 2a', () => {
+  const btn: Target = { by: 'role', role: 'button', name: 'Buy' }
+  const both = (step: Step) => [stepPhrase(step, 'en'), stepPhrase(step, 'fr')]
+  it.each([
+    [{ action: 'goBack' }, 'Go back', 'Revenir en arrière'],
+    [{ action: 'goForward' }, 'Go forward', 'Avancer'],
+    [{ action: 'reload' }, 'Reload the page', 'Recharger la page'],
+    [
+      { action: 'focus', target: btn },
+      'Focus the "Buy" button',
+      `Donner le focus au bouton «${NB}Buy${NB}»`,
+    ],
+    [{ action: 'tap', target: btn }, 'Tap the "Buy" button', `Toucher le bouton «${NB}Buy${NB}»`],
+    [
+      { action: 'scroll', direction: 'down', screens: 2 },
+      'Scroll the page down 2 screens',
+      'Faire défiler la page de 2 écrans vers le bas',
+    ],
+    [
+      { action: 'scroll', direction: 'up', screens: 1 },
+      'Scroll the page up 1 screen',
+      'Faire défiler la page de 1 écran vers le haut',
+    ],
+    [
+      { action: 'waitFor', target: btn, state: 'visible', seconds: 30 },
+      'Wait until the "Buy" button appears (up to 30 s)',
+      `Attendre que le bouton «${NB}Buy${NB}» apparaisse (30${NB}s au plus)`,
+    ],
+    [
+      { action: 'waitFor', target: btn, state: 'hidden', seconds: 5 },
+      'Wait until the "Buy" button disappears (up to 5 s)',
+      `Attendre que le bouton «${NB}Buy${NB}» disparaisse (5${NB}s au plus)`,
+    ],
+  ] as [Step, string, string][])('%o', (step, en, fr) => {
+    expect(both(step)).toEqual([en, fr])
+  })
+  it.each([
+    [{ by: 'alt', text: 'Logo' }, 'the image "Logo"', `l'image «${NB}Logo${NB}»`],
+    [
+      { by: 'title', text: 'Help' },
+      'the element with the tooltip "Help"',
+      `l'élément avec l’infobulle «${NB}Help${NB}»`,
+    ],
+    [
+      { by: 'testId', text: 'cart' },
+      'the element with the test id "cart"',
+      `l'élément d’identifiant de test «${NB}cart${NB}»`,
+    ],
+    [
+      { by: 'css', text: 'div.card' },
+      'the element matching "div.card"',
+      `l'élément correspondant à «${NB}div.card${NB}»`,
+    ],
+  ] as [Target, string, string][])('names %o', (target, en, fr) => {
+    expect([targetPhrase(target, 'en'), targetPhrase(target, 'fr')]).toEqual([en, fr])
+  })
+})

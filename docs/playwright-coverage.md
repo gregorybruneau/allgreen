@@ -16,9 +16,9 @@ the rows.
 
 | Area                         | ✅     | 🟡    | ❌     | ➖     | Coverage |
 | ---------------------------- | ------ | ----- | ------ | ------ | -------- |
-| Navigation                   | 2      | 0     | 3      | 1      | 40 %     |
-| Actions                      | 14     | 1     | 3      | 4      | 81 %     |
-| Finding elements             | 7      | 1     | 5      | 0      | 58 %     |
+| Navigation                   | 4      | 0     | 1      | 1      | 80 %     |
+| Actions                      | 18     | 0     | 0      | 4      | 100 %    |
+| Finding elements             | 11     | 1     | 1      | 0      | 88 %     |
 | Checks                       | 18     | 1     | 6      | 5      | 74 %     |
 | Pages, tabs, frames, dialogs | 0      | 0     | 7      | 1      | 0 %      |
 | Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
@@ -26,9 +26,9 @@ the rows.
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
-| Reports and debugging        | 7      | 0     | 1      | 1      | 88 %     |
+| Reports and debugging        | 7      | 0     | 0      | 2      | 100 %    |
 | Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
-| **Total**                    | **63** | **6** | **52** | **19** | **55 %** |
+| **Total**                    | **73** | **5** | **42** | **20** | **63 %** |
 
 <!-- coverage-summary:end -->
 
@@ -38,37 +38,37 @@ the rows.
 | ----------------------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------- |
 | Open a page                         | `page.goto`                     | ✅     | “Go to” step                                                              |
 | Check where the browser went        | `page.waitForURL`, `toHaveURL`  | ✅     | “Check the page”: the address contains a text, or is exactly that address |
-| Go back, go forward                 | `page.goBack`, `page.goForward` | ❌     |                                                                           |
-| Reload the page                     | `page.reload`                   | ❌     |                                                                           |
+| Go back, go forward                 | `page.goBack`, `page.goForward` | ✅     | “Go back” and “Go forward” steps                                          |
+| Reload the page                     | `page.reload`                   | ✅     | “Reload the page” step                                                    |
 | Wait for the page to finish loading | `page.waitForLoadState`         | ❌     | Steps already wait for what they act on                                   |
 | Write the page's HTML               | `page.setContent`               | ➖     | Tests a site, not a snippet                                               |
 
 ## Actions
 
-| Capability                 | Playwright                             | Status | In Allgreen / notes                                 |
-| -------------------------- | -------------------------------------- | ------ | --------------------------------------------------- |
-| Click                      | `click`                                | ✅     | “Click” step                                        |
-| Type a value in a field    | `fill`                                 | ✅     | “Fill in” step, a secret allowed                    |
-| Press a key or a shortcut  | `press`, `keyboard.press`              | ✅     | “Press a key” step, on an element or the page       |
-| Check or uncheck           | `check`, `uncheck`, `setChecked`       | ✅     | “Check a box” step                                  |
-| Choose an option in a list | `selectOption`                         | ✅     | “Choose in a list” step                             |
-| Choose several options     | `selectOption([…])`                    | ✅     | “Several options”                                   |
-| Wait a moment              | `page.waitForTimeout`                  | 🟡     | “Wait” step, a fixed time only; no “wait until…”    |
-| Double-click               | `dblclick`                             | ✅     | “Click”, double                                     |
-| Right-click                | `click({ button: 'right' })`           | ✅     | “Click”, right                                      |
-| Hover                      | `hover`                                | ✅     | “Hover over an element”                             |
-| Type one key at a time     | `pressSequentially`                    | ✅     | “Fill in”, key by key                               |
-| Clear a field              | `clear`                                | ✅     | “Fill in” with nothing reads “Clear”                |
-| Upload a file              | `setInputFiles`                        | ✅     | The file is kept in the project (`allgreen/files/`) |
-| Drag and drop              | `dragTo`, `page.dragAndDrop`           | ✅     | “Drag and drop”                                     |
-| Scroll to an element       | `scrollIntoViewIfNeeded`               | ✅     | “Scroll to an element”                              |
-| Scroll the page            | `mouse.wheel`                          | ❌     | Infinite lists                                      |
-| Tap (touch screens)        | `tap`                                  | ❌     |                                                     |
-| Focus a field              | `focus`                                | ❌     |                                                     |
-| Mouse by coordinates       | `mouse.move`, `mouse.down`, `mouse.up` | ➖     | Breaks as soon as the layout moves                  |
-| Send a raw DOM event       | `dispatchEvent`                        | ➖     | Plumbing                                            |
-| Select text, insert text   | `selectText`, `keyboard.insertText`    | ➖     | Rarely what a test means                            |
-| Hold a key down            | `keyboard.down`, `keyboard.up`         | ➖     | Shortcuts are covered by “Press a key”              |
+| Capability                 | Playwright                             | Status | In Allgreen / notes                                                               |
+| -------------------------- | -------------------------------------- | ------ | --------------------------------------------------------------------------------- |
+| Click                      | `click`                                | ✅     | “Click” step                                                                      |
+| Type a value in a field    | `fill`                                 | ✅     | “Fill in” step, a secret allowed                                                  |
+| Press a key or a shortcut  | `press`, `keyboard.press`              | ✅     | “Press a key” step, on an element or the page                                     |
+| Check or uncheck           | `check`, `uncheck`, `setChecked`       | ✅     | “Check a box” step                                                                |
+| Choose an option in a list | `selectOption`                         | ✅     | “Choose in a list” step                                                           |
+| Choose several options     | `selectOption([…])`                    | ✅     | “Several options”                                                                 |
+| Wait a moment              | `page.waitForTimeout`                  | ✅     | “Wait a moment” (a fixed time) and “Wait until…” an element appears or disappears |
+| Double-click               | `dblclick`                             | ✅     | “Click”, double                                                                   |
+| Right-click                | `click({ button: 'right' })`           | ✅     | “Click”, right                                                                    |
+| Hover                      | `hover`                                | ✅     | “Hover over an element”                                                           |
+| Type one key at a time     | `pressSequentially`                    | ✅     | “Fill in”, key by key                                                             |
+| Clear a field              | `clear`                                | ✅     | “Fill in” with nothing reads “Clear”                                              |
+| Upload a file              | `setInputFiles`                        | ✅     | The file is kept in the project (`allgreen/files/`)                               |
+| Drag and drop              | `dragTo`, `page.dragAndDrop`           | ✅     | “Drag and drop”                                                                   |
+| Scroll to an element       | `scrollIntoViewIfNeeded`               | ✅     | “Scroll to an element”                                                            |
+| Scroll the page            | `mouse.wheel`                          | ✅     | “Scroll the page” up or down by screens                                           |
+| Tap (touch screens)        | `tap`                                  | ✅     | “Tap an element”: a touch on a phone or tablet, a click on a computer             |
+| Focus a field              | `focus`                                | ✅     | “Focus an element”                                                                |
+| Mouse by coordinates       | `mouse.move`, `mouse.down`, `mouse.up` | ➖     | Breaks as soon as the layout moves                                                |
+| Send a raw DOM event       | `dispatchEvent`                        | ➖     | Plumbing                                                                          |
+| Select text, insert text   | `selectText`, `keyboard.insertText`    | ➖     | Rarely what a test means                                                          |
+| Hold a key down            | `keyboard.down`, `keyboard.up`         | ➖     | Shortcuts are covered by “Press a key”                                            |
 
 ## Finding elements
 
@@ -81,10 +81,10 @@ the rows.
 | Exact text or containing it           | `{ exact }`                 | ✅     |                                                              |
 | Inside an area (the “Product B” card) | `locator.getBy…` (chaining) | ✅     | “Within”                                                     |
 | The n-th of several                   | `nth`, `first`, `last`      | ✅     | n-th, first, last                                            |
-| By image description                  | `getByAltText`              | ❌     |                                                              |
-| By tooltip                            | `getByTitle`                | ❌     |                                                              |
-| By test id                            | `getByTestId`               | ❌     | Ids a team adds for its tests                                |
-| By CSS or XPath                       | `locator('css=…')`          | ❌     | An advanced mode, for when nothing else names it             |
+| By image description                  | `getByAltText`              | ✅     | “Its image description”                                      |
+| By tooltip                            | `getByTitle`                | ✅     | “Its tooltip”                                                |
+| By test id                            | `getByTestId`               | ✅     | “Its test id”, the usual `data-testid` attribute             |
+| By CSS or XPath                       | `locator('css=…')`          | ✅     | “Its code in the page (advanced)”, last of the list          |
 | Among several, the one that contains… | `filter({ hasText, has })`  | 🟡     | “That contains the text”; not yet “that contains an element” |
 | Either one, both                      | `or`, `and`                 | ❌     | A banner that may or may not show                            |
 
@@ -209,17 +209,17 @@ the rows.
 
 ## Reports and debugging
 
-| Capability                            | Playwright                                 | Status | In Allgreen / notes                         |
-| ------------------------------------- | ------------------------------------------ | ------ | ------------------------------------------- |
-| A report of every result              | reporters                                  | ✅     | Per plan × browser × device, in plain words |
-| Screenshot of a failure               | `screenshot: 'only-on-failure'`            | ✅     |                                             |
-| Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                             |
-| Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                         |
-| Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                           |
-| Whole-page screenshot                 | `screenshot({ fullPage })`                 | ✅     | “Take a screenshot”: the whole page         |
-| Screenshot of one element             | `locator.screenshot`                       | ✅     | “Take a screenshot”: one element            |
-| Reports for other tools (JUnit, HTML) | `reporter`                                 | ❌     |                                             |
-| Custom attachments and annotations    | `testInfo.attach`, annotations             | ➖     | Code                                        |
+| Capability                            | Playwright                                 | Status | In Allgreen / notes                                           |
+| ------------------------------------- | ------------------------------------------ | ------ | ------------------------------------------------------------- |
+| A report of every result              | reporters                                  | ✅     | Per plan × browser × device, in plain words                   |
+| Screenshot of a failure               | `screenshot: 'only-on-failure'`            | ✅     |                                                               |
+| Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                                               |
+| Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                                           |
+| Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                                             |
+| Whole-page screenshot                 | `screenshot({ fullPage })`                 | ✅     | “Take a screenshot”: the whole page                           |
+| Screenshot of one element             | `locator.screenshot`                       | ✅     | “Take a screenshot”: one element                              |
+| Reports for other tools (JUnit, HTML) | `reporter`                                 | ➖     | For technical teams: the exported Playwright project has them |
+| Custom attachments and annotations    | `testInfo.attach`, annotations             | ➖     | Code                                                          |
 
 ## Writing tests
 
