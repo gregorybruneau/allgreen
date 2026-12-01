@@ -11,6 +11,8 @@ So the fair comparison is with the other tools that put a no-code layer over Pla
 
 ## Side by side
 
+<div class="compare">
+
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
 | How you write a test | Steps picked from lists, or recorded in a browser | No code | Plain-English steps, turned into code by an AI model | "No Code/Low Code" IDE |
@@ -22,6 +24,8 @@ So the fair comparison is with the other tools that put a no-code layer over Pla
 | Drivable by an AI (MCP) | Yes | Yes (local MCP server) | ? (it uses Playwright MCP to write code; no MCP server stated) | Yes (MCP server) |
 | Languages of the interface | English, French, German, Spanish, Italian | ? | ? | ? |
 | License | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+</div>
 
 Checked on 2026-11-28, from these sources:
 

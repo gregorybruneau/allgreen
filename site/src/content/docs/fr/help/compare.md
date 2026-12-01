@@ -11,6 +11,8 @@ La comparaison juste se fait donc avec les autres outils qui posent une couche s
 
 ## Côte à côte
 
+<div class="compare">
+
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
 | Comment on écrit un test | Étapes choisies dans des listes, ou enregistrées dans un navigateur | Sans code | Étapes en anglais courant, transformées en code par un modèle d’IA | IDE « No Code/Low Code » |
@@ -22,6 +24,8 @@ La comparaison juste se fait donc avec les autres outils qui posent une couche s
 | Pilotable par une IA (MCP) | Oui | Oui (serveur MCP local) | ? (il utilise Playwright MCP pour écrire du code ; pas de serveur MCP mentionné) | Oui (serveur MCP) |
 | Langues de l’interface | Anglais, français, allemand, espagnol, italien | ? | ? | ? |
 | Licence | MIT | Source disponible (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+</div>
 
 Vérifié le 2026-11-28, à partir de ces sources :
 

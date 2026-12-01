@@ -11,6 +11,8 @@ Así que la comparación justa es con las otras herramientas que ponen una capa 
 
 ## Lado a lado
 
+<div class="compare">
+
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
 | Cómo se escribe un test | Pasos elegidos de listas o grabados en un navegador | Sin código | Pasos en inglés sencillo, convertidos en código por un modelo de IA | IDE «No Code/Low Code» |
@@ -22,6 +24,8 @@ Así que la comparación justa es con las otras herramientas que ponen una capa 
 | Controlable por una IA (MCP) | Sí | Sí (servidor MCP local) | ? (usa Playwright MCP para escribir código; no se indica servidor MCP) | Sí (servidor MCP) |
 | Idiomas de la interfaz | Inglés, francés, alemán, español, italiano | ? | ? | ? |
 | Licencia | MIT | Código disponible (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+</div>
 
 Comprobado el 2026-11-28, a partir de estas fuentes:
 

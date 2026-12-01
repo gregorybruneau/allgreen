@@ -11,6 +11,8 @@ Fair ist deshalb der Vergleich mit den anderen Werkzeugen, die eine No-Code-Schi
 
 ## Im Vergleich
 
+<div class="compare">
+
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
 | Wie man einen Test schreibt | Schritte aus Listen gewählt oder in einem Browser aufgenommen | Ohne Code | Schritte in einfachem Englisch, von einem KI-Modell in Code umgewandelt | „No Code/Low Code“-IDE |
@@ -22,6 +24,8 @@ Fair ist deshalb der Vergleich mit den anderen Werkzeugen, die eine No-Code-Schi
 | Von einer KI steuerbar (MCP) | Ja | Ja (lokaler MCP-Server) | ? (es nutzt Playwright MCP, um Code zu schreiben; kein MCP-Server angegeben) | Ja (MCP-Server) |
 | Sprachen der Oberfläche | Englisch, Französisch, Deutsch, Spanisch, Italienisch | ? | ? | ? |
 | Lizenz | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+</div>
 
 Geprüft am 2026-11-28, anhand dieser Quellen:
 

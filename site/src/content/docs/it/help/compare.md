@@ -11,6 +11,8 @@ Il confronto giusto, quindi, è con gli altri strumenti che mettono uno strato s
 
 ## Fianco a fianco
 
+<div class="compare">
+
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
 | Come si scrive un test | Passaggi scelti da elenchi o registrati in un browser | Senza codice | Passaggi in inglese semplice, trasformati in codice da un modello di IA | IDE «No Code/Low Code» |
@@ -22,6 +24,8 @@ Il confronto giusto, quindi, è con gli altri strumenti che mettono uno strato s
 | Guidabile da un’IA (MCP) | Sì | Sì (server MCP locale) | ? (usa Playwright MCP per scrivere codice; nessun server MCP dichiarato) | Sì (server MCP) |
 | Lingue dell’interfaccia | Inglese, francese, tedesco, spagnolo, italiano | ? | ? | ? |
 | Licenza | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+</div>
 
 Verificato il 2026-11-28, da queste fonti:
 
