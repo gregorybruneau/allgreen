@@ -5,6 +5,9 @@ sidebar:
   order: 5
 ---
 
+import CoverageTable from '../../../components/CoverageTable.astro'
+
+
 Allgreen's goal is to let people who do not write code use **all of Playwright**, the testing tool it runs on. To know how far it is, it keeps a list of every capability Playwright gives a test writer, and marks each one.
 
 ## How it is measured
@@ -20,22 +23,9 @@ The score is (covered + half of partly covered) ÷ (covered + partly covered + n
 
 ## Where it stands
 
-**68 %** of Playwright today: 78 capabilities covered, 6 partly covered, 36 not yet, 20 left out.
+**68 %** of Playwright today: 78 capabilities covered, 6 partly covered, 36 not yet, 20 left out. Every row below links to the Playwright documentation of what it covers.
 
-| Area | Coverage |
-| --- | --- |
-| Actions | 100 % |
-| Reports and debugging | 100 % |
-| Finding elements | 88 % |
-| Running | 88 % |
-| Navigation | 80 % |
-| Pages, tabs, frames, dialogs | 79 % |
-| Checks | 74 % |
-| Writing tests | 70 % |
-| Sessions and sign-in | 33 % |
-| Test data and reuse | 33 % |
-| Browser and device | 17 % |
-| Network and APIs | 0 % |
+<CoverageTable />
 
 ## What this means for you
 

@@ -1,5 +1,6 @@
 // The Allgreen documentation: English at the root, then French, German, Spanish and Italian.
 import starlight from '@astrojs/starlight'
+import starlightLinksValidator from 'starlight-links-validator'
 import { defineConfig } from 'astro/config'
 
 /** A sidebar group, its label in every language. */
@@ -14,6 +15,8 @@ export default defineConfig({
   base: '/allgreen',
   integrations: [
     starlight({
+      // a broken link between pages, or to a missing heading, fails the build
+      plugins: [starlightLinksValidator()],
       title: 'Allgreen',
       description: 'Plain-language Playwright tests for your site, without writing code.',
       logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg' },
