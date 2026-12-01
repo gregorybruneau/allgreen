@@ -1,0 +1,51 @@
+// The Allgreen documentation: English at the root, then French, German, Spanish and Italian.
+import starlight from '@astrojs/starlight'
+import { defineConfig } from 'astro/config'
+
+/** A sidebar group, its label in every language. */
+const group = (labels, directory) => ({
+  label: labels.en,
+  translations: { fr: labels.fr, de: labels.de, es: labels.es, it: labels.it },
+  items: [{ autogenerate: { directory } }],
+})
+
+export default defineConfig({
+  site: 'https://gregorybruneau.github.io',
+  base: '/allgreen',
+  integrations: [
+    starlight({
+      title: 'Allgreen',
+      description: 'Plain-language Playwright tests for your site, without writing code.',
+      logo: { src: './src/assets/logo.svg' },
+      favicon: '/favicon.svg',
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'English', lang: 'en' },
+        fr: { label: 'Français', lang: 'fr' },
+        de: { label: 'Deutsch', lang: 'de' },
+        es: { label: 'Español', lang: 'es' },
+        it: { label: 'Italiano', lang: 'it' },
+      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/gregorybruneau/allgreen' },
+      ],
+      editLink: { baseUrl: 'https://github.com/gregorybruneau/allgreen/edit/main/site/' },
+      customCss: ['./src/styles/theme.css'],
+      sidebar: [
+        group(
+          { en: 'Start here', fr: 'Pour commencer', de: 'Erste Schritte', es: 'Primeros pasos', it: 'Per iniziare' },
+          'start',
+        ),
+        group(
+          { en: 'Guides', fr: 'Guides', de: 'Anleitungen', es: 'Guías', it: 'Guide' },
+          'guides',
+        ),
+        group(
+          { en: 'Reference', fr: 'Référence', de: 'Referenz', es: 'Referencia', it: 'Riferimento' },
+          'reference',
+        ),
+        group({ en: 'Help', fr: 'Aide', de: 'Hilfe', es: 'Ayuda', it: 'Aiuto' }, 'help'),
+      ],
+    }),
+  ],
+})

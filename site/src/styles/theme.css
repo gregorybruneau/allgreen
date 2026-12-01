@@ -1,0 +1,11 @@
+/* Allgreen's green as the accent, readable on both themes. */
+:root {
+  --sl-color-accent-low: #0b3d1f;
+  --sl-color-accent: #16a34a;
+  --sl-color-accent-high: #bbf7d0;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dcfce7;
+  --sl-color-accent: #15803d;
+  --sl-color-accent-high: #14532d;
+}

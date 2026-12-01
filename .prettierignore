@@ -7,3 +7,4 @@ docs/superpowers
 .superpowers
 src/mcp/tools/__snapshots__
 desktop/src-tauri
+site

@@ -50,7 +50,8 @@
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "readme:media": "node scripts/readme-media.mjs",
     "dev:ui": "vite",
-    "desktop:dev": "cd desktop/src-tauri && tauri dev --no-dev-server"
+    "desktop:dev": "cd desktop/src-tauri && tauri dev --no-dev-server",
+    "docs:screens": "node scripts/doc-screens.mjs"
   },
   "dependencies": {
     "@playwright/test": "1.65.1",

@@ -1,0 +1,2 @@
+# Its own workspace: the site's dependencies stay out of the app's install.
+packages: []
