@@ -89,6 +89,8 @@ export const texts: Texts = {
   timeout: () => 'The step took too long and was stopped.',
   stillShown: () => 'The element was still shown when the time ran out.',
   noDownload: () => 'The click did not download a file.',
+  browserNotInstalled: (p) =>
+    `${p.browser} is not installed on this computer: install it, or choose Chromium in the project settings.`,
   pageError: (p) => `The page had an error: “${p.message}”.`,
   noTab: () => 'The click did not open a new tab.',
   downloadName: (p) =>

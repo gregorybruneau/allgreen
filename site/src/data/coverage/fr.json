@@ -346,19 +346,19 @@
     },
     "Real Chrome or Edge": {
       "capability": "Vrai Chrome ou Edge",
-      "note": ""
+      "note": "Réglages du projet, « Les plans Chromium tournent dans » : Google Chrome ou Microsoft Edge installé sur l’ordinateur"
     },
     "Any window size": {
       "capability": "N’importe quelle taille de fenêtre",
-      "note": ""
+      "note": "La taille de l’écran d’ordinateur ; les téléphones et tablettes gardent la leur"
     },
     "Language": {
       "capability": "Langue",
-      "note": ""
+      "note": "Réglages du projet, « Langue du navigateur »"
     },
     "Time zone": {
       "capability": "Fuseau horaire",
-      "note": ""
+      "note": "Réglages du projet, « Fuseau horaire »"
     },
     "Location": {
       "capability": "Position géographique",
@@ -370,11 +370,11 @@
     },
     "Dark mode": {
       "capability": "Mode sombre",
-      "note": ""
+      "note": "Réglages du projet, « Apparence » : claire ou sombre"
     },
     "Reduced motion, forced colors, contrast": {
       "capability": "Animations réduites, couleurs forcées, contraste",
-      "note": ""
+      "note": "« Réduire les animations » ; pas encore les couleurs forcées ni le contraste renforcé"
     },
     "No network": {
       "capability": "Sans réseau",
@@ -398,7 +398,7 @@
     },
     "Sites with a self-signed certificate": {
       "capability": "Sites avec un certificat auto-signé",
-      "note": "Serveurs de test et de préproduction"
+      "note": "« Accepter un certificat que le navigateur ne reconnaît pas », pour les serveurs de test et de préproduction"
     },
     "Time set or stopped": {
       "capability": "Heure fixée ou arrêtée",

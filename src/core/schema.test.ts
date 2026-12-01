@@ -301,3 +301,28 @@ describe('phase 2c', () => {
     expect(ProjectSchema.safeParse({ ...base, pageErrors: false }).success).toBe(false)
   })
 })
+
+describe('simulated conditions', () => {
+  const base = {
+    version: 1,
+    name: 'P',
+    baseUrl: 'https://x.test',
+    browsers: ['chromium'],
+    devices: ['Desktop'],
+  }
+  const ok = (conditions: unknown) => ProjectSchema.safeParse({ ...base, conditions }).success
+  it('takes real languages, time zones and screen sizes', () => {
+    expect(ok({ locale: 'fr-FR', timezone: 'Europe/Paris', colorScheme: 'dark' })).toBe(true)
+    expect(ok({ locale: 'de', timezone: 'UTC', desktopSize: { width: 1920, height: 1080 } })).toBe(
+      true,
+    )
+    expect(ok({ chromium: 'chrome', reducedMotion: true, badCertificates: true })).toBe(true)
+  })
+  it('refuses what a browser would not understand', () => {
+    expect(ok({ locale: 'french' })).toBe(false)
+    expect(ok({ timezone: 'Europe/Nowhere' })).toBe(false)
+    expect(ok({ desktopSize: { width: 100, height: 1080 } })).toBe(false)
+    expect(ok({ chromium: 'opera' })).toBe(false)
+    expect(ok({ colorScheme: 'blue' })).toBe(false)
+  })
+})

@@ -163,3 +163,37 @@ describe('a watched run', () => {
     expect(src).toContain('launchOptions: { slowMo: 300 }')
   })
 })
+
+describe('simulated conditions', () => {
+  it('sets the language, time zone, look, motion, certificate and screen size for every plan', () => {
+    const src = cfg({
+      ...base,
+      conditions: {
+        locale: 'fr-FR',
+        timezone: 'Europe/Paris',
+        colorScheme: 'dark',
+        reducedMotion: true,
+        badCertificates: true,
+        desktopSize: { width: 1920, height: 1080 },
+      },
+    })
+    expect(src).toContain('    locale: "fr-FR",')
+    expect(src).toContain('    timezoneId: "Europe/Paris",')
+    expect(src).toContain('    colorScheme: "dark",')
+    expect(src).toContain('    reducedMotion: "reduce",')
+    expect(src).toContain('    ignoreHTTPSErrors: true,')
+    expect(src).toContain('viewport: {"width":1920,"height":1080}')
+    // a phone keeps its own screen
+    expect(src).toContain('...devices["iPhone 15"]')
+  })
+  it('runs Chromium in the Chrome or Edge installed on the computer', () => {
+    const src = cfg({ ...base, conditions: { chromium: 'msedge' } })
+    expect(src).toMatch(/browserName: "chromium", channel: "msedge"/)
+    expect(src).not.toMatch(/browserName: "firefox", channel/)
+  })
+  it('keeps a project without conditions as it was', () => {
+    const src = cfg(base)
+    for (const word of ['locale', 'timezoneId', 'colorScheme', 'channel', 'ignoreHTTPSErrors'])
+      expect(src).not.toContain(word)
+  })
+})

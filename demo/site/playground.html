@@ -116,6 +116,9 @@
       <button type="button" id="accept">Accept</button>
     </div>
 
+    <!-- what the browser says of itself: the project's simulated conditions show here -->
+    <p id="env"></p>
+
     <div id="spacer"></div>
     <button type="button">Back to top</button>
 
@@ -171,6 +174,16 @@
       if (new URLSearchParams(location.search).get('banner') === '1')
         setTimeout(() => ($('banner').hidden = false), 300)
       $('accept').addEventListener('click', () => ($('banner').hidden = true))
+      $('env').textContent = [
+        navigator.language,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+        matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving',
+        `${innerWidth}x${innerHeight}`,
+        (navigator.userAgentData?.brands ?? [])
+          .map((b) => b.brand)
+          .find((b) => /Chrome|Edge|Chromium/.test(b)) ?? '-',
+      ].join(' ')
     </script>
   </body>
 </html>

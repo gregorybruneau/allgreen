@@ -91,6 +91,8 @@ export const texts: Texts = {
   timeout: () => 'El paso tardó demasiado y se detuvo.',
   stillShown: () => 'El elemento seguía mostrándose cuando se acabó el tiempo.',
   noDownload: () => 'El clic no descargó ningún archivo.',
+  browserNotInstalled: (p) =>
+    `${p.browser} no está instalado en este ordenador: instálalo, o elige Chromium en los ajustes del proyecto.`,
   pageError: (p) => `La página tuvo un error: «${p.message}».`,
   noTab: () => 'El clic no abrió ninguna pestaña nueva.',
   downloadName: (p) =>

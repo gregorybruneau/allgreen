@@ -75,7 +75,7 @@ Allgreen is a layer over Playwright, not a rival to it: every plan runs as a Pla
 
 ## Roadmap
 
-- **All of Playwright, without code.** Allgreen covers 68 % of what Playwright lets a test do today; [docs/playwright-coverage.md](docs/playwright-coverage.md) lists every capability, what is covered and what comes next.
+- **All of Playwright, without code.** Allgreen covers 73 % of what Playwright lets a test do today; [docs/playwright-coverage.md](docs/playwright-coverage.md) lists every capability, what is covered and what comes next.
 - A desktop app, with nothing to install (no Node).
 - Several projects in the app.
 - Publication on npm.

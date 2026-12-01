@@ -42,6 +42,10 @@ const { errors, other, clear, show } = useFormErrors([
   'run.retries',
   'run.patience',
   'run.maxFailures',
+  'conditions.locale',
+  'conditions.timezone',
+  'conditions.desktopSize.width',
+  'conditions.desktopSize.height',
   ...BANNER_FIELDS,
 ])
 const form = reactive({
@@ -59,7 +63,32 @@ const form = reactive({
   maxFailures: '',
   banners: [] as { shows: Target; close: Target }[],
   pageErrors: false,
+  // simulated conditions, as typed: empty means the browser's default
+  locale: '',
+  timezone: '',
+  colorScheme: 'default',
+  reducedMotion: false,
+  width: '',
+  height: '',
+  chromium: 'chromium',
+  badCertificates: false,
 })
+const TIMEZONES = ['UTC', ...Intl.supportedValuesOf('timeZone')]
+/** The conditions as the project file keeps them: only what differs from the browser's defaults. */
+function conditions(): Project['conditions'] {
+  const c = {
+    ...(form.locale.trim() && { locale: form.locale.trim() }),
+    ...(form.timezone.trim() && { timezone: form.timezone.trim() }),
+    ...(form.colorScheme !== 'default' && { colorScheme: form.colorScheme as 'light' | 'dark' }),
+    ...(form.reducedMotion && { reducedMotion: true as const }),
+    ...((form.width || form.height) && {
+      desktopSize: { width: Number(form.width), height: Number(form.height) },
+    }),
+    ...(form.chromium !== 'chromium' && { chromium: form.chromium as 'chrome' | 'msedge' }),
+    ...(form.badCertificates && { badCertificates: true as const }),
+  }
+  return Object.keys(c).length ? c : undefined
+}
 // a banner's key stays when one above it goes: a pick in progress fills the right one
 let nextKey = 0
 const keys = ref<number[]>([])
@@ -106,6 +135,14 @@ watch(
       // a plain copy to edit (structuredClone cannot copy Vue's reactive objects)
       banners: JSON.parse(JSON.stringify(p.banners ?? [])) as typeof form.banners,
       pageErrors: !!p.pageErrors,
+      locale: p.conditions?.locale ?? '',
+      timezone: p.conditions?.timezone ?? '',
+      colorScheme: p.conditions?.colorScheme ?? 'default',
+      reducedMotion: !!p.conditions?.reducedMotion,
+      width: p.conditions?.desktopSize?.width.toString() ?? '',
+      height: p.conditions?.desktopSize?.height.toString() ?? '',
+      chromium: p.conditions?.chromium ?? 'chromium',
+      badCertificates: !!p.conditions?.badCertificates,
     })
     saved.value = JSON.stringify(form)
     // valid file, cross-file problems (unknown device, missing sign-in plan): shown on the fields to fix here
@@ -176,6 +213,7 @@ async function save() {
     ...(runSettings() && { run: runSettings() }),
     ...(form.banners.length && { banners: form.banners }),
     ...(form.pageErrors && { pageErrors: true as const }),
+    ...(conditions() && { conditions: conditions() }),
   }
   busy.value = true
   const sent = JSON.stringify(form)
@@ -332,6 +370,94 @@ const { asking, answer } = useLeaveGuard(dirty)
       >
         <UInput v-model="form.maxFailures" type="number" min="1" inputmode="numeric" class="w-28" />
       </UFormField>
+    </fieldset>
+    <fieldset class="grid gap-4">
+      <legend class="mb-1 text-base font-semibold">{{ t('project.conditions') }}</legend>
+      <p class="text-sm text-muted">{{ t('project.conditionsIntro') }}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <UFormField
+          :label="t('project.locale')"
+          :help="t('project.localeHelp')"
+          :error="errors['conditions.locale']"
+        >
+          <UInput v-model="form.locale" placeholder="fr-FR" autocomplete="off" class="w-full" />
+        </UFormField>
+        <UFormField
+          :label="t('project.timezone')"
+          :help="t('project.timezoneHelp')"
+          :error="errors['conditions.timezone']"
+        >
+          <!-- the browser suggests the time zones as you type -->
+          <UInput
+            v-model="form.timezone"
+            list="allgreen-timezones"
+            placeholder="Europe/Paris"
+            autocomplete="off"
+            class="w-full"
+          />
+          <datalist id="allgreen-timezones">
+            <option v-for="zone in TIMEZONES" :key="zone" :value="zone" />
+          </datalist>
+        </UFormField>
+        <UFormField :label="t('project.colorScheme')">
+          <USelect
+            v-model="form.colorScheme"
+            :items="[
+              { value: 'default', label: t('project.colorDefault') },
+              { value: 'light', label: t('project.colorLight') },
+              { value: 'dark', label: t('project.colorDark') },
+            ]"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField :label="t('project.chromium')" :help="t('project.chromiumHelp')">
+          <USelect
+            v-model="form.chromium"
+            :items="[
+              { value: 'chromium', label: t('project.chromiumDownloaded') },
+              { value: 'chrome', label: t('project.chromiumChrome') },
+              { value: 'msedge', label: t('project.chromiumEdge') },
+            ]"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+      <fieldset class="grid gap-2">
+        <legend class="mb-1 text-sm font-medium">{{ t('project.screen') }}</legend>
+        <p class="text-sm text-muted">{{ t('project.screenHelp') }}</p>
+        <div class="flex flex-wrap items-start gap-4">
+          <UFormField :label="t('project.width')" :error="errors['conditions.desktopSize.width']">
+            <UInput
+              v-model="form.width"
+              type="number"
+              min="320"
+              max="3840"
+              placeholder="1280"
+              class="w-32"
+            />
+          </UFormField>
+          <UFormField :label="t('project.height')" :error="errors['conditions.desktopSize.height']">
+            <UInput
+              v-model="form.height"
+              type="number"
+              min="320"
+              max="2400"
+              placeholder="720"
+              class="w-32"
+            />
+          </UFormField>
+        </div>
+      </fieldset>
+      <UCheckbox
+        v-model="form.reducedMotion"
+        :label="t('project.reducedMotion')"
+        :description="t('project.reducedMotionHelp')"
+      />
+      <UCheckbox
+        v-model="form.badCertificates"
+        :label="t('project.badCertificates')"
+        :description="t('project.badCertificatesHelp')"
+      />
     </fieldset>
     <fieldset class="grid gap-4">
       <legend class="mb-1 text-base font-semibold">{{ t('project.surprises') }}</legend>

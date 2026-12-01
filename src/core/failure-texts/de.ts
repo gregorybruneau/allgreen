@@ -93,6 +93,8 @@ export const texts: Texts = {
   timeout: () => 'Der Schritt hat zu lange gedauert und wurde abgebrochen.',
   stillShown: () => 'Das Element wurde nach Ablauf der Zeit noch angezeigt.',
   noDownload: () => 'Der Klick hat keine Datei heruntergeladen.',
+  browserNotInstalled: (p) =>
+    `${p.browser} ist auf diesem Computer nicht installiert: Installieren Sie ihn oder wählen Sie Chromium in den Projekteinstellungen.`,
   pageError: (p) => `Die Seite hatte einen Fehler: „${p.message}“.`,
   noTab: () => 'Der Klick hat keinen neuen Tab geöffnet.',
   downloadName: (p) =>

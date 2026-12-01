@@ -444,3 +444,36 @@ test('a banner to close and page errors that fail are set in the project setting
       .getByRole('textbox', { name: 'Text to look for' }),
   ).toHaveValue('We use cookies')
 })
+
+test('the simulated conditions are set in the project settings and read back', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const group = page.getByRole('group', { name: 'Simulated conditions' })
+  await group.getByRole('textbox', { name: 'Language of the browser' }).fill('fr-FR')
+  await group.getByRole('combobox', { name: 'Time zone' }).fill('Europe/Paris')
+  await group.getByRole('combobox', { name: 'Look' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
+  await group.getByRole('spinbutton', { name: 'Width' }).fill('1920')
+  await group.getByRole('spinbutton', { name: 'Height' }).fill('1080')
+  await group.getByRole('combobox', { name: 'Chromium plans run in' }).click()
+  await page.getByRole('option', { name: 'Google Chrome installed on this computer' }).click()
+  await group.getByRole('checkbox', { name: 'Reduce motion' }).check()
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.conditions).toEqual({
+    locale: 'fr-FR',
+    timezone: 'Europe/Paris',
+    colorScheme: 'dark',
+    reducedMotion: true,
+    desktopSize: { width: 1920, height: 1080 },
+    chromium: 'chrome',
+  })
+  await page.reload()
+  await expect(group.getByRole('textbox', { name: 'Language of the browser' })).toHaveValue('fr-FR')
+  await expect(group.getByRole('spinbutton', { name: 'Width' })).toHaveValue('1920')
+})

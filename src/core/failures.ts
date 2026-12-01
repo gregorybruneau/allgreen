@@ -21,6 +21,7 @@ export type FailureCode =
   | 'noTab'
   | 'downloadName'
   | 'pageError'
+  | 'browserNotInstalled'
   | 'unknown'
 
 /**
@@ -46,6 +47,13 @@ const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g
 /** Maps a raw Playwright error message to a failure code and its parameters. */
 export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   const text = raw.replace(ANSI, '')
+  // Chrome or Edge chosen in the project settings, not on this computer
+  const channel = /Chromium distribution '(chrome|msedge)[^']*' is not found/.exec(text)
+  if (channel)
+    return {
+      code: 'browserNotInstalled',
+      params: { browser: channel[1] === 'msedge' ? 'Microsoft Edge' : 'Google Chrome' },
+    }
   // first: the page's own message may contain anything, "net::ERR_" included
   const pageError = /allgreen:pageError ("(?:[^"\\]|\\.)*")/.exec(text)
   if (pageError) {

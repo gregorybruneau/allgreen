@@ -334,3 +334,43 @@ test('a run in German says its steps and failures in German', async () => {
   expect(f?.stepPhrase).toBe('Prüfen, dass „Playground“ genau den Text „Shop“ hat')
   expect(f && failureText(f, 'de')).toMatch(/„Playground“.*„Shop“/)
 }, 120_000)
+
+test('the simulated conditions of a project: language, time zone, look, motion, screen, real Chrome', async () => {
+  const dir = await project({
+    env: [
+      { action: 'goto', path: '/playground.html' },
+      {
+        action: 'expectText',
+        target: { by: 'css', text: '#env' },
+        text: 'de-DE America/New_York dark still 1600x900 Google Chrome',
+        exact: true,
+      },
+    ],
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const p = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  await writeFile(
+    file,
+    JSON.stringify({
+      ...p,
+      conditions: {
+        locale: 'de-DE',
+        timezone: 'America/New_York',
+        colorScheme: 'dark',
+        reducedMotion: true,
+        desktopSize: { width: 1600, height: 900 },
+        chromium: 'chrome',
+      },
+    }),
+  )
+  const r = await runProject(fileStore(dir), { plans: ['env'] })
+  const c = r.cells[0]
+  expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
+  // Edge, not on this computer: said in plain words
+  await writeFile(file, JSON.stringify({ ...p, conditions: { chromium: 'msedge' } }))
+  const edge = await runProject(fileStore(dir), { plans: ['env'], locale: 'fr' })
+  const f = edge.cells[0]?.failure
+  expect(f && failureText(f, 'fr')).toBe(
+    'Microsoft Edge n’est pas installé sur cet ordinateur\u00a0: installez-le, ou choisissez Chromium dans les réglages du projet.',
+  )
+}, 180_000)

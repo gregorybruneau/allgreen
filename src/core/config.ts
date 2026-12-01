@@ -40,6 +40,18 @@ export function matrix(
   )
 }
 
+/** The `use` options of a project's simulated conditions (none: nothing, as before). */
+function conditionLines(c: Project['conditions']): string[] {
+  if (!c) return []
+  return [
+    ...(c.locale ? [`    locale: ${J(c.locale)},`] : []),
+    ...(c.timezone ? [`    timezoneId: ${J(c.timezone)},`] : []),
+    ...(c.colorScheme ? [`    colorScheme: ${J(c.colorScheme)},`] : []),
+    ...(c.reducedMotion ? ['    reducedMotion: "reduce",'] : []),
+    ...(c.badCertificates ? ['    ignoreHTTPSErrors: true,'] : []),
+  ]
+}
+
 /** Compiles the project to the source of a `playwright.config.ts` (one Playwright project per supported pair). */
 export function compileConfig(input: {
   project: Project
@@ -72,14 +84,18 @@ export function compileConfig(input: {
   ): void => {
     const spread =
       device === 'Desktop'
-        ? `viewport: ${J(resolveDevice('Desktop').viewport)}`
+        ? `viewport: ${J(project.conditions?.desktopSize ?? resolveDevice('Desktop').viewport)}`
         : `...devices[${J(device)}]`
+    const channel =
+      browser === 'chromium' && project.conditions?.chromium
+        ? `, channel: ${J(project.conditions.chromium)}`
+        : ''
     projects.push(
       [
         '    {',
         `      name: ${J(name)},`,
         ...extra.map((l) => `      ${l}`),
-        `      use: { ${spread}, browserName: ${J(browser)}${useExtra} },`,
+        `      use: { ${spread}, browserName: ${J(browser)}${channel}${useExtra} },`,
         '    },',
       ].join('\n'),
     )
@@ -129,6 +145,7 @@ export function compileConfig(input: {
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,
+    ...conditionLines(project.conditions),
     `    actionTimeout: ${patience ?? ACTION_TIMEOUT_MS},`,
     `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
     '    screenshot: "only-on-failure",',

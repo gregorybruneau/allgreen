@@ -643,6 +643,33 @@ export default {
     treeitem: 'Élément d’arborescence',
   },
   project: {
+    conditions: 'Conditions simulées',
+    conditionsIntro: 'Comment le navigateur se présente à votre site, dans tous les plans.',
+    locale: 'Langue du navigateur',
+    localeHelp: 'Par exemple fr-FR ou en-US\u00a0; vide\u00a0: celle du navigateur (anglais)',
+    timezone: 'Fuseau horaire',
+    timezoneHelp:
+      'Le nom du lieu, par exemple Europe/Paris\u00a0; vide\u00a0: celui de l’ordinateur',
+    colorScheme: 'Apparence',
+    colorDefault: 'Comme le site le choisit',
+    colorLight: 'Claire',
+    colorDark: 'Sombre',
+    chromium: 'Les plans Chromium tournent dans',
+    chromiumHelp: 'Chrome ou Edge doit être installé sur cet ordinateur',
+    chromiumDownloaded: 'Chromium (téléchargé par Allgreen)',
+    chromiumChrome: 'Google Chrome installé sur cet ordinateur',
+    chromiumEdge: 'Microsoft Edge installé sur cet ordinateur',
+    screen: 'Taille de l’écran d’ordinateur',
+    screenHelp:
+      'En pixels\u00a0; vide\u00a0: 1280 × 720. Les téléphones et tablettes gardent la leur.',
+    width: 'Largeur',
+    height: 'Hauteur',
+    reducedMotion: 'Réduire les animations',
+    reducedMotionHelp:
+      'Comme les personnes qui coupent les animations dans les réglages de leur système',
+    badCertificates: 'Accepter un certificat que le navigateur ne reconnaît pas',
+    badCertificatesHelp:
+      'Pour un serveur de test ou de préproduction au certificat auto-signé\u00a0: jamais pour un vrai site',
     surprises: 'Imprévus',
     surprisesIntro: 'Ce qui peut arriver sur n’importe quelle page, dans tous les plans.',
     pageErrors: 'Échouer quand la page a une erreur',
@@ -690,6 +717,10 @@ export default {
     unreadable:
       'Le fichier n’est pas écrit correctement (peut-être modifié à la main)\u00a0: corrigez-le ou restaurez une copie précédente.',
     invalid: {
+      locale: 'Saisissez une langue comme fr ou fr-FR, ou laissez vide.',
+      timezone: 'Choisissez un fuseau horaire dans la liste.',
+      width: 'Saisissez une largeur de 320 à 3840, ou laissez les deux vides.',
+      height: 'Saisissez une hauteur de 320 à 2400, ou laissez les deux vides.',
       name: 'Saisissez un nom de 1 à 120 caractères.',
       baseUrl:
         'Saisissez une adresse web complète commençant par http:// ou https://, sans identifiant ni mot de passe.',

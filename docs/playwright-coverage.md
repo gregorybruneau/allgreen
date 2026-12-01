@@ -21,16 +21,16 @@ the rows.
 | Finding elements             | 11     | 1     | 1      | 0      | 88 %     |
 | Checks                       | 18     | 1     | 6      | 5      | 74 %     |
 | Pages, tabs, frames, dialogs | 5      | 1     | 1      | 1      | 79 %     |
-| Browsers and devices         | 2      | 0     | 2      | 0      | 50 %     |
-| Simulated conditions         | 0      | 0     | 8      | 1      | 0 %      |
-| Connection to the site       | 1      | 0     | 5      | 2      | 17 %     |
+| Browsers and devices         | 3      | 1     | 0      | 0      | 88 %     |
+| Simulated conditions         | 3      | 1     | 4      | 1      | 44 %     |
+| Connection to the site       | 2      | 0     | 4      | 2      | 33 %     |
 | Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
 | Reports and debugging        | 7      | 0     | 0      | 2      | 100 %    |
 | Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
-| **Total**                    | **78** | **6** | **36** | **20** | **68 %** |
+| **Total**                    | **83** | **8** | **29** | **20** | **73 %** |
 
 <!-- coverage-summary:end -->
 
@@ -140,39 +140,39 @@ the rows.
 
 ## Browsers and devices
 
-| Capability                        | Playwright    | Status | In Allgreen / notes               |
-| --------------------------------- | ------------- | ------ | --------------------------------- |
-| Chromium, Firefox, WebKit         | `browserName` | ✅     | Every plan on each chosen browser |
-| Emulated devices (iPhone, Pixel…) | `devices[…]`  | ✅     | Every device Playwright knows     |
-| Real Chrome or Edge               | `channel`     | ❌     |                                   |
-| Any window size                   | `viewport`    | ❌     |                                   |
+| Capability                        | Playwright    | Status | In Allgreen / notes                                                                                  |
+| --------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| Chromium, Firefox, WebKit         | `browserName` | ✅     | Every plan on each chosen browser                                                                    |
+| Emulated devices (iPhone, Pixel…) | `devices[…]`  | ✅     | Every device Playwright knows                                                                        |
+| Real Chrome or Edge               | `channel`     | ✅     | Project settings, “Chromium plans run in”: Google Chrome or Microsoft Edge installed on the computer |
+| Any window size                   | `viewport`    | 🟡     | The computer’s screen size; phones and tablets keep their own                                        |
 
 ## Simulated conditions
 
-| Capability                              | Playwright                                  | Status | In Allgreen / notes   |
-| --------------------------------------- | ------------------------------------------- | ------ | --------------------- |
-| Language                                | `locale`                                    | ❌     |                       |
-| Time zone                               | `timezoneId`                                | ❌     |                       |
-| Location                                | `geolocation`                               | ❌     |                       |
-| Permissions (camera, notifications…)    | `permissions`                               | ❌     |                       |
-| Dark mode                               | `colorScheme`                               | ❌     |                       |
-| Reduced motion, forced colors, contrast | `reducedMotion`, `forcedColors`, `contrast` | ❌     |                       |
-| No network                              | `offline`                                   | ❌     |                       |
-| Time set or stopped                     | `page.clock`                                | ❌     | “It is Christmas Eve” |
-| JavaScript turned off                   | `javaScriptEnabled`                         | ➖     | Rare                  |
+| Capability                              | Playwright                                  | Status | In Allgreen / notes                                     |
+| --------------------------------------- | ------------------------------------------- | ------ | ------------------------------------------------------- |
+| Language                                | `locale`                                    | ✅     | Project settings, “Language of the browser”             |
+| Time zone                               | `timezoneId`                                | ✅     | Project settings, “Time zone”                           |
+| Location                                | `geolocation`                               | ❌     |                                                         |
+| Permissions (camera, notifications…)    | `permissions`                               | ❌     |                                                         |
+| Dark mode                               | `colorScheme`                               | ✅     | Project settings, “Look”: light or dark                 |
+| Reduced motion, forced colors, contrast | `reducedMotion`, `forcedColors`, `contrast` | 🟡     | “Reduce motion”; not yet forced colors or more contrast |
+| No network                              | `offline`                                   | ❌     |                                                         |
+| Time set or stopped                     | `page.clock`                                | ❌     | “It is Christmas Eve”                                   |
+| JavaScript turned off                   | `javaScriptEnabled`                         | ➖     | Rare                                                    |
 
 ## Connection to the site
 
-| Capability                           | Playwright           | Status | In Allgreen / notes      |
-| ------------------------------------ | -------------------- | ------ | ------------------------ |
-| Sign in with HTTP authentication     | `httpCredentials`    | ✅     | The password is a secret |
-| Another user agent                   | `userAgent`          | ❌     |                          |
-| Extra headers on every request       | `extraHTTPHeaders`   | ❌     |                          |
-| Client certificates                  | `clientCertificates` | ❌     |                          |
-| Through a proxy                      | `proxy`              | ❌     |                          |
-| Sites with a self-signed certificate | `ignoreHTTPSErrors`  | ❌     | Test and staging servers |
-| Ignore the page's security policy    | `bypassCSP`          | ➖     | Plumbing                 |
-| Service workers                      | `serviceWorkers`     | ➖     | Plumbing                 |
+| Capability                           | Playwright           | Status | In Allgreen / notes                                                             |
+| ------------------------------------ | -------------------- | ------ | ------------------------------------------------------------------------------- |
+| Sign in with HTTP authentication     | `httpCredentials`    | ✅     | The password is a secret                                                        |
+| Another user agent                   | `userAgent`          | ❌     |                                                                                 |
+| Extra headers on every request       | `extraHTTPHeaders`   | ❌     |                                                                                 |
+| Client certificates                  | `clientCertificates` | ❌     |                                                                                 |
+| Through a proxy                      | `proxy`              | ❌     |                                                                                 |
+| Sites with a self-signed certificate | `ignoreHTTPSErrors`  | ✅     | “Accept a certificate the browser does not trust”, for test and staging servers |
+| Ignore the page's security policy    | `bypassCSP`          | ➖     | Plumbing                                                                        |
+| Service workers                      | `serviceWorkers`     | ➖     | Plumbing                                                                        |
 
 ## Sessions and sign-in
 

@@ -54,3 +54,15 @@ test('the README gives the same score', async () => {
   expect(total).toBeDefined()
   expect(readme).toContain(`Allgreen covers ${total} % of what Playwright lets a test do`)
 })
+
+test('the documentation site gives the same score, in every language', async () => {
+  const doc = await readFile(new URL('../../docs/playwright-coverage.md', import.meta.url), 'utf8')
+  const total = /\| \*\*Total\*\*.*\*\*(\d+) %\*\* \|/.exec(doc)?.[1]
+  const site = new URL('../../site/src/content/docs/', import.meta.url)
+  for (const lang of ['', 'fr/', 'de/', 'es/', 'it/'])
+    for (const page of ['index.mdx', 'reference/playwright-coverage.mdx']) {
+      const text = await readFile(new URL(`${lang}${page}`, site), 'utf8')
+      const said = [...text.matchAll(/\*\*(\d+)(?:\s| )?%\*\*/g)].map((m) => m[1])
+      expect(said, `${lang}${page}`).toEqual([total])
+    }
+})

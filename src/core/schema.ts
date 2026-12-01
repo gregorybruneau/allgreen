@@ -415,6 +415,36 @@ export const ProjectSchema = z.strictObject({
     .optional(),
   /** An error in the page's JavaScript fails the step it happened in. */
   pageErrors: z.literal(true).optional(),
+  /** The conditions every plan runs in: the browser's language, time zone, look, screen, Chrome or Edge. */
+  conditions: z
+    .strictObject({
+      /** A language tag: `fr`, `fr-FR`. */
+      locale: z
+        .string()
+        .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'A language such as fr or fr-FR')
+        .optional(),
+      timezone: z
+        .string()
+        .refine(
+          (tz) => tz === 'UTC' || Intl.supportedValuesOf('timeZone').includes(tz),
+          'A time zone such as Europe/Paris',
+        )
+        .optional(),
+      colorScheme: z.enum(['light', 'dark']).optional(),
+      reducedMotion: z.literal(true).optional(),
+      /** The computer's screen (Desktop); phones and tablets keep theirs. */
+      desktopSize: z
+        .strictObject({
+          width: z.number().int().min(320).max(3840),
+          height: z.number().int().min(320).max(2400),
+        })
+        .optional(),
+      /** Chromium plans in the Chrome or Edge installed on the computer. */
+      chromium: z.enum(['chrome', 'msedge']).optional(),
+      /** A site whose certificate the browser does not trust (test and staging servers). */
+      badCertificates: z.literal(true).optional(),
+    })
+    .optional(),
 })
 /** A project. */
 export type Project = z.infer<typeof ProjectSchema>

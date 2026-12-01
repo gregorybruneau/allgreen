@@ -280,3 +280,15 @@ describe('phase 2c', () => {
     )
   })
 })
+
+describe('simulated conditions', () => {
+  test('Chrome or Edge missing on the computer', () => {
+    const f = classifyFailure(
+      'Error: browserType.launch: Chromium distribution \'msedge\' is not found at /opt/microsoft/msedge/msedge\nRun "npx playwright install msedge"',
+    )
+    expect(f).toEqual({ code: 'browserNotInstalled', params: { browser: 'Microsoft Edge' } })
+    expect(failureText({ stepIndex: null, raw: '', ...f }, 'fr')).toBe(
+      'Microsoft Edge n’est pas installé sur cet ordinateur : installez-le, ou choisissez Chromium dans les réglages du projet.',
+    )
+  })
+})
