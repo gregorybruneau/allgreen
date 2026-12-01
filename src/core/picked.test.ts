@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import { pickedTarget } from './picked.js'
+
+describe('an element picked in the page', () => {
+  it.each([
+    ['internal:role=button[name="Twice"i]', { by: 'role', role: 'button', name: 'Twice' }],
+    [
+      'internal:role=button[name="Twice"s]',
+      { by: 'role', role: 'button', name: 'Twice', exact: true },
+    ],
+    ['internal:role=heading', { by: 'role', role: 'heading' }],
+    ['internal:label="Email"i', { by: 'label', text: 'Email' }],
+    ['internal:text="Say \\"hi\\""i', { by: 'text', text: 'Say "hi"' }],
+    ['internal:attr=[placeholder="Search"i]', { by: 'placeholder', text: 'Search' }],
+    [
+      'internal:role=button[name="Open"i] >> nth=1',
+      { by: 'role', role: 'button', name: 'Open', nth: 2 },
+    ],
+    [
+      'internal:role=button[name="Open"i] >> nth=-1',
+      { by: 'role', role: 'button', name: 'Open', last: true },
+    ],
+    [
+      'internal:role=listitem >> internal:has-text="Order 42"i >> internal:role=button',
+      { by: 'role', role: 'button', within: { by: 'role', role: 'listitem', hasText: 'Order 42' } },
+    ],
+  ])('%s', (selector, target) => {
+    expect(pickedTarget(selector)).toEqual(target)
+  })
+
+  it.each([
+    'internal:testid=[data-testid="x"s]',
+    'css=div.card',
+    '#main',
+    'internal:role=button[checked=true]',
+    'internal:role=nope',
+    'a >> b >> c >> d >> e >> f',
+  ])('cannot name %s', (selector) => {
+    expect(pickedTarget(selector)).toBeUndefined()
+  })
+})
