@@ -19,6 +19,7 @@ hero:
 import { Card, CardGrid } from '@astrojs/starlight/components'
 import { Image } from 'astro:assets'
 import editor from '../../../assets/screens/es/editor.png'
+import report from '../../../assets/screens/es/report-pass.png'
 
 <CardGrid>
   <Card title="Palabras sencillas, sin código" icon="pencil">
@@ -38,4 +39,9 @@ import editor from '../../../assets/screens/es/editor.png'
 <figure>
   <Image src={editor} alt="Un plan, tal como lo escribes" />
   <figcaption>Un plan, tal como lo escribes</figcaption>
+</figure>
+
+<figure>
+  <Image src={report} alt="Y el informe, en palabras sencillas" />
+  <figcaption>Y el informe, en palabras sencillas</figcaption>
 </figure>
