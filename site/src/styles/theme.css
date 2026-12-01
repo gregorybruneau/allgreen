@@ -136,34 +136,36 @@ figure img {
   color: #ffffff;
 }
 
-/* more room for the content: narrower side columns, a wider text column on big screens */
+/* more room for the content: a narrower menu */
 :root {
   --sl-sidebar-width: 15rem;
-  --sl-content-width: 52rem;
 }
 .right-sidebar-panel {
   padding-inline: 1rem;
 }
 
-/* "On this page" gets its own, narrower column than the menu (Starlight sizes both alike) */
+/* "On this page" keeps one narrow width on any screen (Starlight widens it with the screen); the content takes the
+   rest, centred, up to a width that suits tables */
 :root {
   --allgreen-toc-width: 12rem;
+  --sl-content-width: 60rem;
 }
 @media (min-width: 72rem) {
   .right-sidebar-container {
-    width: max(
-      var(--allgreen-toc-width),
-      calc(var(--allgreen-toc-width) + (100% - var(--sl-content-width) - var(--allgreen-toc-width)) / 2)
-    );
+    width: var(--allgreen-toc-width);
   }
   [data-has-sidebar][data-has-toc] .main-pane {
-    width: min(
-      calc(100% - var(--allgreen-toc-width)),
-      calc(var(--sl-content-width) + (100% - var(--sl-content-width) - var(--allgreen-toc-width)) / 2)
-    );
+    --sl-content-margin-inline: auto;
+    width: calc(100% - var(--allgreen-toc-width));
   }
   .right-sidebar-panel {
     font-size: var(--sl-text-xs);
+    padding-inline: 1rem;
+  }
+  /* its inside follows its own width, not the menu's */
+  .right-sidebar-panel .sl-container {
+    width: calc(var(--allgreen-toc-width) - 2rem);
+    max-width: calc(var(--allgreen-toc-width) - 2rem);
   }
 }
 
