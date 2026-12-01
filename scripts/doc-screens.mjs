@@ -32,8 +32,9 @@ await writeFile(
   JSON.stringify({
     ...project,
     baseUrl: site.url,
-    browsers: ['chromium', 'webkit'],
-    devices: ['Desktop', 'iPhone 15'],
+    // only real pairs: Chrome on Android, and Firefox (its phone N/A, as Playwright cannot emulate one)
+    browsers: ['chromium', 'firefox'],
+    devices: ['Desktop', 'Pixel 7'],
   }),
 )
 // a plan that fails on purpose, for the failure screenshot
@@ -45,6 +46,11 @@ await writeFile(
     name: 'Cart total',
     steps: [...cart.steps, { action: 'expectVisible', target: { by: 'text', text: '3 items' } }],
   }),
+)
+// a screenshot step, so the report shows what each browser and device saw
+await writeFile(
+  join(dir, 'allgreen', 'plans', 'add-to-cart.json'),
+  JSON.stringify({ ...cart, steps: [...cart.steps, { action: 'screenshot', name: 'Full cart' }] }),
 )
 
 const store = fileStore(dir)
@@ -91,7 +97,16 @@ for (const locale of LOCALES) {
   await page.waitForTimeout(300)
   await shot('step-fields')
   await go(`/runs/${pass.id}`)
+  // the grid and, below it, the screenshots: the whole page, its images loaded
+  await page.waitForFunction(() =>
+    [...document.images].every((i) => i.complete && i.naturalWidth > 0),
+  )
+  // a window as tall as the report: the side menu runs the whole height, as in the app
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  await page.setViewportSize({ width: 1280, height })
+  await page.waitForTimeout(300)
   await shot('report-pass')
+  await page.setViewportSize({ width: 1280, height: 820 })
   // run in the window's language, as the app does: the failed step reads in it
   const fail = await runProject(store, { plans: ['wrong-total'], locale })
   await go(`/runs/${fail.id}`)
