@@ -15,6 +15,9 @@ import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
 
+/** The longest closing waits for runs to stop. */
+const CLOSE_WAIT_MS = 5000
+
 const listen = (server: Server, port: number) =>
   new Promise<void>((resolve, reject) => {
     server.once('error', reject)
@@ -160,9 +163,13 @@ export async function startServer(
       state.app?.install.stop?.abort()
       // their Playwright runs in their own process groups: Ctrl-C would not reach them
       // stopped for good before closing: a run still starting must not write after the app is gone
-      await Promise.all(
-        [...(state.app ? contexts.values() : [state.project])].map((ctx) => ctx?.runs.abort()),
-      )
+      // …within reason: a Playwright that never closes must not keep the app from quitting
+      await Promise.race([
+        Promise.all(
+          [...(state.app ? contexts.values() : [state.project])].map((ctx) => ctx?.runs.abort()),
+        ),
+        new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS).unref()),
+      ])
       await state.project?.recording.recorder.close()
       await new Promise<void>((resolve, reject) => {
         server.close((e) => (e ? reject(e) : resolve()))

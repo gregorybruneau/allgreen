@@ -218,9 +218,12 @@ export async function runProject(
 
   if (opts.signal?.aborted) throw new RunAbortedError() // after the run folder exists: it lists as interrupted
   // a watched run: one window, one try
+  // a repeated run: no new try either, so each repetition says plainly whether it passed
   const watchArgs = opts.watch
     ? ['--workers=1', '--retries=0', ...(opts.watch.headless ? [] : ['--headed'])]
-    : []
+    : opts.repeat
+      ? ['--retries=0']
+      : []
   const { output, signal } = await runPlaywright(
     cli,
     config,

@@ -133,3 +133,47 @@ describe('a look check in a report', () => {
     expect(pngSize(join(art, 'missing.png'))).toBeUndefined()
   })
 })
+
+describe('a repeated run', () => {
+  it('keeps the references saved by any repetition', () => {
+    const passedWithNewLook = {
+      projectName: 'chromium__desktop',
+      status: 'expected',
+      results: [
+        {
+          duration: 1,
+          steps: [],
+          errors: [],
+          attachments: [
+            { name: 'Box-actual.png', path: join(art, 'Box-actual.png'), contentType: 'image/png' },
+          ],
+        },
+      ],
+    }
+    const passed = {
+      ...passedWithNewLook,
+      results: [{ ...passedWithNewLook.results[0], attachments: [] }],
+    }
+    const report = {
+      suites: [
+        {
+          specs: [{ file: 'looks.spec.ts', tests: [passedWithNewLook, passed, passed] }],
+          suites: [],
+        },
+      ],
+    } as unknown as JSONReport
+    const [cell] = toCells({
+      report,
+      project,
+      slugs: ['looks'],
+      steps: { looks: steps },
+      runDir,
+      secrets: {},
+    })
+    expect(cell).toMatchObject({
+      status: 'passed',
+      repeats: { passed: 3, total: 3 },
+      newReferences: ['Box'],
+    })
+  })
+})

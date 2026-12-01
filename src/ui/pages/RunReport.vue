@@ -140,12 +140,25 @@ async function acceptAll() {
     acceptingAll.value = false
   }
 }
-/** Lets the step waiting go (`all`: every next one too), then reads where the run is at once. */
+/** Lets the step shown go (`all`: every next one too); the panel waits for the next step, buttons off meanwhile. */
+const lettingGo = ref(false)
 async function letGo(all = false) {
+  const r = run.value
+  if (r?.status !== 'running' || !r.waiting) return
+  const { plan, index } = r.waiting
+  lettingGo.value = true
   try {
-    await api('POST', `/api/runs/${encodeURIComponent(props.id)}/go`, all ? { all: true } : {})
+    // the step it means: a late or double click never lets the next one through
+    await api(
+      'POST',
+      `/api/runs/${encodeURIComponent(props.id)}/go`,
+      all ? { all: true } : { plan, index },
+    )
+    r.waiting = undefined
   } catch (e) {
     toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    lettingGo.value = false
   }
 }
 const stopping = ref(false)
@@ -242,6 +255,7 @@ const step = computed(() => {
         v-if="run.waiting"
         class="mt-4 grid gap-3 rounded-lg border border-default p-4"
         :aria-label="t('report.stepByStep')"
+        aria-live="polite"
       >
         <p class="font-medium">
           {{
@@ -254,13 +268,14 @@ const step = computed(() => {
         </p>
         <p class="text-sm text-muted">{{ t('report.stepPlan', { plan: run.waiting.plan }) }}</p>
         <div class="flex flex-wrap gap-2">
-          <UButton icon="i-lucide-step-forward" @click="letGo()">{{
+          <UButton icon="i-lucide-step-forward" :disabled="lettingGo" @click="letGo()">{{
             t('report.continue')
           }}</UButton>
           <UButton
             color="neutral"
             variant="outline"
             icon="i-lucide-fast-forward"
+            :disabled="lettingGo"
             @click="letGo(true)"
             >{{ t('report.playAll') }}</UButton
           >

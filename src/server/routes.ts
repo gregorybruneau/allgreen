@@ -451,11 +451,13 @@ const routes: Route<Ctx>[] = [
       // a step of a step-by-step run asks to go: held until the user lets it (or "ask again" after a while)
       const b = await body()
       const step = {
-        plan: str(b, 'plan'),
+        plan: str(b, 'plan').slice(0, 200),
         index: Number(b.index),
         total: Number(b.total),
-        phrase: str(b, 'phrase'),
+        phrase: str(b, 'phrase').slice(0, 500),
       }
+      if (!Number.isInteger(step.index) || !Number.isInteger(step.total) || step.index < 0)
+        throw new HttpError(400, 'badRequest', '"index" and "total" must be whole numbers')
       return { body: await runs.next(id ?? '', step) }
     },
   ],
@@ -463,7 +465,12 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs\/([^/]+)\/go$/,
     async ({ runs }, [id], body) => {
-      runs.go(id ?? '', { all: (await body()).all === true })
+      const b = await body()
+      runs.go(id ?? '', {
+        all: b.all === true,
+        ...(typeof b.plan === 'string' &&
+          Number.isInteger(b.index) && { step: { plan: b.plan, index: b.index as number } }),
+      })
       return { status: 204 }
     },
   ],

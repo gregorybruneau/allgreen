@@ -83,8 +83,8 @@ export function runRegistry(
     /** A step of run `id` asks to go; a run that is not going lets it (a stale asker must not loop). */
     next: (id: string, step: WaitingStep) =>
       id === running ? gate.next(step) : Promise.resolve({ go: true as const }),
-    /** Lets the waiting step of run `id` go (`all`: every next one too). */
-    go(id: string, opts: { all?: boolean } = {}): void {
+    /** Lets the step of run `id` named by `step` go, if it is the one waiting (`all`: every next one too). */
+    go(id: string, opts: { all?: boolean; step?: { plan: string; index: number } } = {}): void {
       if (id === running) gate.go(opts)
     },
     /** The id of the run going, if any. */

@@ -461,8 +461,9 @@ test.describe('running differently', () => {
     await expect(panel).toContainText('Step 2 of 4: Click the "Order" button')
     await checkA11y(page)
     await panel.getByRole('button', { name: 'Continue' }).click()
+    // the panel comes back with the next poll (this one still waits on step 2)
     await panel.getByRole('button', { name: 'Play all' }).click()
-    await expect.poll(() => went).toEqual([{}, { all: true }])
+    await expect.poll(() => went).toEqual([{ plan: 'Place an order', index: 1 }, { all: true }])
     await expect(panel.getByRole('button', { name: 'Stop the run' })).toBeVisible()
   })
 

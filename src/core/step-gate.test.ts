@@ -8,7 +8,7 @@ describe('step by step', () => {
     const gate = stepGate()
     const first = gate.next(step(0))
     expect(gate.waiting()).toEqual(step(0))
-    gate.go()
+    gate.go({ step: { plan: 'p', index: 0 } })
     expect(await first).toEqual({ go: true })
     expect(gate.waiting()).toBeUndefined()
   })
@@ -30,5 +30,24 @@ describe('step by step', () => {
     gate.open()
     expect(await first).toEqual({ go: true })
     expect(await gate.next(step(1))).toEqual({ go: true })
+  })
+})
+
+describe('letting the right step go', () => {
+  it('a click meant for a step does not let the next one go', async () => {
+    const gate = stepGate()
+    const first = gate.next(step(0))
+    gate.go({ step: { plan: 'p', index: 0 } })
+    expect(await first).toEqual({ go: true })
+    const second = gate.next(step(1), 30)
+    gate.go({ step: { plan: 'p', index: 0 } }) // the same click again, late
+    expect(await second).toEqual({ wait: true })
+    expect(gate.waiting()).toEqual(step(1))
+  })
+  it('a click that lands while the step asks again still lets it go', async () => {
+    const gate = stepGate()
+    expect(await gate.next(step(0), 10)).toEqual({ wait: true })
+    gate.go({ step: { plan: 'p', index: 0 } }) // between two asks
+    expect(await gate.next(step(0))).toEqual({ go: true })
   })
 })

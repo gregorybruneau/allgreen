@@ -198,11 +198,12 @@ function lookOf(result: JSONReportTestResult, runDir: string): Failure['look'] {
 }
 
 /** Looks that passed with an image obtained: their reference did not exist and was just saved. */
-function newReferences(result: JSONReportTestResult): { newReferences?: string[] } {
-  const names = result.attachments
+function newReferences(results: JSONReportTestResult[]): { newReferences?: string[] } {
+  const names = results
+    .flatMap((r) => r.attachments)
     .filter((a) => a.name.endsWith('-actual.png'))
     .map((a) => a.name.slice(0, -'-actual.png'.length))
-  return names.length ? { newReferences: names } : {}
+  return names.length ? { newReferences: [...new Set(names)] } : {}
 }
 
 /**
@@ -261,7 +262,8 @@ export function toCells(input: {
           ? { failure: failureOf(last, runDir, secrets, steps[plan] ?? []) }
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
-        ...(status === 'passed' && newReferences(last)),
+        // a repeated run saves a missing reference in its first repetition only
+        ...(status === 'passed' && newReferences(tests.flatMap((t) => t.results.at(-1) ?? []))),
       }
     }),
   )

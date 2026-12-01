@@ -100,7 +100,7 @@ test('step by step: each step waits until it is let go', async () => {
       }),
     { timeout: 60_000 },
   )
-  gate.go()
+  gate.go({ step: { plan: 'P', index: 0 } })
   await vi.waitFor(() => expect(gate.waiting()).toMatchObject({ index: 1 }), { timeout: 30_000 })
   gate.go({ all: true })
   expect((await running).cells[0]?.status).toBe('passed')
