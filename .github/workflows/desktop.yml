@@ -197,7 +197,7 @@ jobs:
             echo "| tauri build | ${BUILD_SECONDS} s |"
             echo "| Launch to smoke verdict | ${SMOKE_SECONDS} s |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
         with:
           name: allgreen-windows-installer
