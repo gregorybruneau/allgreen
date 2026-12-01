@@ -246,17 +246,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
               tab = action.pageGuid
               tabComing = false
             }
-            let c = convertAction(action, { baseUrl: project.baseUrl, mainPage, files, tab })
-            // the page it opened on, reported late as a navigation: the plan is already there
-            if (
-              c &&
-              'step' in c &&
-              c.step.action === 'goto' &&
-              !s.entries.length &&
-              action.pageGuid === mainPage &&
-              c.step.path === url.pathname + url.search + url.hash
-            )
-              c = null
+            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage, files, tab })
             const prev = kind === 'updated' && lastCounted ? s.entries.pop() : undefined
             lastCounted = c !== null
             if (!c) return
