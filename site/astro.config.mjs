@@ -40,8 +40,24 @@ export default defineConfig({
           'start',
         ),
         group(
-          { en: 'Guides', fr: 'Guides', de: 'Anleitungen', es: 'Guías', it: 'Guide' },
-          'guides',
+          { en: 'Write plans', fr: 'Écrire des plans', de: 'Pläne schreiben', es: 'Escribir planes', it: 'Scrivere piani' },
+          'write',
+        ),
+        group(
+          { en: 'Run and read', fr: 'Lancer et lire', de: 'Ausführen und lesen', es: 'Ejecutar y leer', it: 'Eseguire e leggere' },
+          'run',
+        ),
+        group(
+          { en: 'AI assistant', fr: 'Assistant IA', de: 'KI-Assistent', es: 'Asistente de IA', it: 'Assistente IA' },
+          'ai',
+        ),
+        group(
+          { en: 'Security and privacy', fr: 'Sécurité et confidentialité', de: 'Sicherheit und Datenschutz', es: 'Seguridad y privacidad', it: 'Sicurezza e privacy' },
+          'security',
+        ),
+        group(
+          { en: 'Teams and CI', fr: 'Équipes et CI', de: 'Teams und CI', es: 'Equipos e IC', it: 'Team e CI' },
+          'teams',
         ),
         group(
           { en: 'Reference', fr: 'Référence', de: 'Referenz', es: 'Referencia', it: 'Riferimento' },

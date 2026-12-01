@@ -2,7 +2,7 @@
 title: Your first plan
 description: Create a plan, add a few steps and a check, and save it.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 A **plan** is a short scenario on your site, written step by step: go to a page, click something, fill in a field, then check that the right thing happened.
@@ -40,7 +40,7 @@ The first step goes to the home page. To start somewhere else, open the step and
 The step now reads: Fill "Search" with "blue mug".
 
 :::tip[Not sure how to name the element?]
-Choose **Choose in the page**. A window opens on your site: click the element there, and Allgreen fills in the fields for you. See [Find the right element](/allgreen/guides/elements/).
+Choose **Choose in the page**. A window opens on your site: click the element there, and Allgreen fills in the fields for you. See [Find the right element](/allgreen/write/elements/).
 :::
 
 ## Step 3: click a button

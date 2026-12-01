@@ -25,7 +25,7 @@ Each step shows back as a sentence. The examples below are those sentences. A va
 
 | Step | Example sentence | What it does |
 | --- | --- | --- |
-| **Click** | Click the "Add to cart" button | Clicks an element. **Kind of click**: **Single click**, **Double click** or **Right click**. **What the click does**: **Nothing more**, **Opens a new tab (the next steps happen there)** or **Downloads a file** (see [Tabs, dialogs and downloads](/allgreen/guides/tabs-dialogs-downloads/)). |
+| **Click** | Click the "Add to cart" button | Clicks an element. **Kind of click**: **Single click**, **Double click** or **Right click**. **What the click does**: **Nothing more**, **Opens a new tab (the next steps happen there)** or **Downloads a file** (see [Tabs, dialogs and downloads](/allgreen/write/tabs-dialogs-downloads/)). |
 | | Double-click "Product B" | A double click. |
 | | Click the "Terms" link, which opens a new tab | A click that opens a tab. |
 | | Click the "Invoice" link and download a file whose name contains ".pdf" | A click that downloads a file. |
@@ -86,7 +86,7 @@ Most of these have **The opposite (checks that it is not so)**: the sentence the
 
 ### Looks the same
 
-The first run of a "looks the same" check saves a picture as the **reference** (give it a **Name of the reference**). The next runs compare with it. You can add an **Area to ignore** (a date, an ad, a carousel) and choose **How strict**: **Strict: the very same**, **Normal** or **Loose**. When the look changed on purpose, open the failure and click **Accept the new look** (or **Accept every new look** on the report). See [Looks the same](/allgreen/guides/looks/).
+The first run of a "looks the same" check saves a picture as the **reference** (give it a **Name of the reference**). The next runs compare with it. You can add an **Area to ignore** (a date, an ad, a carousel) and choose **How strict**: **Strict: the very same**, **Normal** or **Loose**. When the look changed on purpose, open the failure and click **Accept the new look** (or **Accept every new look** on the report). See [Looks the same](/allgreen/write/looks/).
 
 ## Keep a record
 
@@ -96,4 +96,4 @@ The first run of a "looks the same" check saves a picture as the **reference** (
 
 ## The element a step acts on
 
-Most steps act on an element. You describe it with **Recognize it by** (its kind and name, its label, its visible text…), and you can narrow it with **Which one**, **The last one**, **That contains the text**, **Only look inside an area** or **Where is it?** (an embedded frame). See [the guide on elements](/allgreen/guides/elements/).
+Most steps act on an element. You describe it with **Recognize it by** (its kind and name, its label, its visible text…), and you can narrow it with **Which one**, **The last one**, **That contains the text**, **Only look inside an area** or **Where is it?** (an embedded frame). See [the guide on elements](/allgreen/write/elements/).

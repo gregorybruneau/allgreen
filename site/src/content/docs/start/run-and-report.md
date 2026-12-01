@@ -2,7 +2,7 @@
 title: Run and read the report
 description: Run one plan or all of them, then read the results and understand a failure.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 When you run a plan, Allgreen opens real browsers on your computer and does each step, on each browser and device of the project. Then it shows a report in plain words.
@@ -56,19 +56,9 @@ Choose a **Failed** box in the grid. Its detail opens.
 
 ![A failed run with its explanation](../../../assets/screens/en/report-fail.png)
 
-You see:
+It names **the step that failed**, as a sentence, and says **why**, in one sentence. It also shows a screenshot of the page at that moment, a video of the failed try and the trace. From there, **Edit step 3** takes you straight to the step in the editor, and **Run this plan again** runs it once more.
 
-- **The step that failed**, as a sentence: for example, Step 3: Verify that "Free delivery" is visible.
-- **Why**, in one sentence: for example, "Free delivery" is not shown on the page. Or: No element matches: check its text or its kind of element on the page.
-- **The page when the step failed**: a screenshot of the page at that moment. Click it to see it larger.
-- **Video of the failed try**: what the browser did, up to the failure.
-- **The trace**: a full recording of the run, for a developer. **Open the trace** to replay it step by step, or **Download the trace** to send it.
-
-From there, **Edit step 3** takes you straight to the step in the editor, and **Run this plan again** runs it once more. To run every failed plan again, use **Run the failed plans again** at the top of the report.
-
-:::caution[The trace contains what was typed]
-The trace holds everything typed during the run, passwords included. Share it only with someone you trust. Screenshots and videos also show what was on screen: a password field shows dots, but a secret typed into an ordinary field is readable.
-:::
+[Understand a failure](/allgreen/run/understand-a-failure/) explains each part, and what to do about the most common failures.
 
 ## Screenshots in the report
 

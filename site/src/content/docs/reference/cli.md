@@ -77,7 +77,7 @@ Each run is kept in `.allgreen/runs/` in your project folder, with its screensho
 allgreen export <outDir> [plans...] [--lang <language>]
 ```
 
-Writes the plans as a standard Playwright project in the folder `<outDir>`, which must be new or empty. Without plan names, every plan is exported; the sign-in plan always is. See [Export for continuous integration](/allgreen/guides/export-ci/).
+Writes the plans as a standard Playwright project in the folder `<outDir>`, which must be new or empty. Without plan names, every plan is exported; the sign-in plan always is. See [Export for continuous integration](/allgreen/teams/export-ci/).
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ allgreen mcp [--project <dir>]...
 allgreen mcp --app --data-dir <dir>
 ```
 
-Lets an AI app use Allgreen over MCP. You do not run it yourself: your AI app starts it. See [Connect an AI](/allgreen/guides/ai/).
+Lets an AI app use Allgreen over MCP. You do not run it yourself: your AI app starts it. See [Connect an AI](/allgreen/ai/overview/).
 
 | Option | What it does |
 | --- | --- |

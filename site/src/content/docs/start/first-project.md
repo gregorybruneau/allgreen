@@ -2,7 +2,7 @@
 title: Your first project
 description: Create or open a project, give it your site's address, and choose its browsers and devices.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 A **project** is a folder of plans for one site. It holds the site's address, the browsers and devices to test on, and your plans.

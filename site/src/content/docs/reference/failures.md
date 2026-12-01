@@ -58,7 +58,7 @@ Under **First lines of the error**, the detail also shows Playwright's own messa
 | The click did not open a new tab. | The click is set to **Opens a new tab**, but none opened. | Check that the link really opens a new tab, or set **What the click does** to **Nothing more**. |
 | The click did not download a file. | The click is set to **Downloads a file**, but nothing was downloaded. | Check the element, or the click's setting. |
 | The file downloaded is named "report.csv", without ".pdf" in its name. | A file was downloaded, but its name does not contain what you asked for. | Fix **Its name contains**, or report the wrong file. |
-| The page had an error: "…". | **Fail when the page has an error** is on, and the page's code had an error during this step. | Show the message to a developer. If the error is harmless, turn the setting off (see [Surprises](/allgreen/guides/surprises/)). |
+| The page had an error: "…". | **Fail when the page has an error** is on, and the page's code had an error during this step. | Show the message to a developer. If the error is harmless, turn the setting off (see [Surprises](/allgreen/run/surprises/)). |
 
 ## The site and time
 

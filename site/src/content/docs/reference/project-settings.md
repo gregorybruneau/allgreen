@@ -23,7 +23,7 @@ Open **Project settings** in the sidebar. Change what you need, then click **Sav
 | **Browsers** | Chromium, Firefox and WebKit (the engine Safari is built on). At least one. |
 | **Devices** | **Computer** (a desktop window, 1440×900) and any phone or tablet Playwright knows. At least one. Phones and tablets are emulated, not real. |
 
-Every plan runs on every browser with every device. Firefox cannot emulate phones: those results show **N/A**. See [Running your plans](/allgreen/guides/running/).
+Every plan runs on every browser with every device. Firefox cannot emulate phones: those results show **N/A**. See [Running your plans](/allgreen/run/running/).
 
 ## Signing in
 
@@ -32,7 +32,7 @@ Every plan runs on every browser with every device. Firefox cannot emulate phone
 | **The site asks for a password before showing anything** | For a site behind a browser sign-in window (HTTP "Basic" authentication). Then fill **User name**, and in **Password** the name of the secret that holds the password. |
 | **Sign-in plan** | A plan that runs before the others, so they start signed in. **None** by default. |
 
-See [Secrets and signing in](/allgreen/guides/secrets-and-sign-in/).
+See [Secrets and signing in](/allgreen/write/sign-in-and-secrets/).
 
 ## Running
 
@@ -51,7 +51,7 @@ Some limits are fixed: opening a page may take up to 30 seconds, and one try of 
 | **When this shows** / **Click this to close it** | Something that may show on any page (a cookie banner, a newsletter window), and the element that closes it. Allgreen closes it whenever it is in the way, in every plan. Up to 10. |
 | **Fail when the page has an error** | An error in the page's code (JavaScript) fails the step it happened in. Off by default. |
 
-See [Surprises](/allgreen/guides/surprises/).
+See [Surprises](/allgreen/run/surprises/).
 
 ## The project folder
 

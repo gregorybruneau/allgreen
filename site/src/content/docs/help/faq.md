@@ -20,7 +20,7 @@ The browser could not open your site. Check that:
 - the site is running. A site on your own computer (`http://localhost:…`) must be started before the run;
 - you can open it yourself in a browser, from this computer (some test sites need a VPN).
 
-If the site asks for a password in a browser window before showing anything, see [a site that asks for a password first](/allgreen/guides/secrets-and-sign-in/#a-site-that-asks-for-a-password-first).
+If the site asks for a password in a browser window before showing anything, see [a site that asks for a password first](/allgreen/write/sign-in-and-secrets/#a-site-that-asks-for-a-password-first).
 
 ## "No element matches"
 
@@ -49,7 +49,7 @@ If one step waits for something specific (a spinner that goes away, results that
 
 ## A plan passes only sometimes
 
-The report shows **Passed, unstable** when a plan failed, then passed on a new try. See [flaky results](/allgreen/guides/running/#flaky-results). To test a fix, open the plan, click **Run differently…**, choose **Repeat it** and run it 10 times.
+The report shows **Passed, unstable** when a plan failed, then passed on a new try. See [flaky results](/allgreen/run/running/#flaky-results). To test a fix, open the plan, click **Run differently…**, choose **Repeat it** and run it 10 times.
 
 ## Windows: file paths and long folders
 

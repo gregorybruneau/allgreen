@@ -2,7 +2,7 @@
 title: Install Allgreen
 description: Get the desktop app, or use Allgreen from the command line.
 sidebar:
-  order: 1
+  order: 2
 ---
 
 You can use Allgreen in two ways:
