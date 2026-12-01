@@ -52,7 +52,7 @@ router.afterEach(() => (menuOpen.value = false))
       >
         <div class="flex items-center gap-3">
           <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary">
-            <UIcon name="i-lucide-check" class="size-5 text-inverted" />
+            <UIcon name="i-lucide-check" class="size-5 text-white" />
           </span>
           <div>
             <p class="text-lg leading-tight font-semibold tracking-tight">Allgreen</p>
