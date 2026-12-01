@@ -59,3 +59,13 @@ test('cancelling closes the window and picks nothing', async () => {
   await recorder.cancelPick()
   expect(await picking).toEqual({ cancelled: true })
 }, 60_000)
+
+test('a cancel or a close while the window opens leaves no window and picks nothing', async () => {
+  for (const stop of ['cancelPick', 'close'] as const) {
+    const recorder = createRecorder({ headless: true })
+    const picking = recorder.pick(fileStore(dir), { path: '/playground.html' })
+    await recorder[stop]() // before the browser is even up
+    expect(await picking, stop).toEqual({ cancelled: true })
+    expect(recorder.page(), stop).toBeUndefined()
+  }
+}, 60_000)

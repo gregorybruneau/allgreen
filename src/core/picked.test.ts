@@ -35,6 +35,12 @@ describe('an element picked in the page', () => {
     'internal:role=button[checked=true]',
     'internal:role=nope',
     'a >> b >> c >> d >> e >> f',
+    // chains Playwright's picker never makes, whose meaning a plan would change
+    'internal:role=button >> nth=0 >> internal:has-text="x"i',
+    'internal:role=row >> internal:has-text="a"i >> internal:has-text="b"i',
+    'internal:role=button >> nth=0 >> nth=1',
+    // a raw line break in a quoted value
+    'internal:attr=[placeholder="two\nlines"i]'.replace('\\n', '\n'),
   ])('cannot name %s', (selector) => {
     expect(pickedTarget(selector)).toBeUndefined()
   })

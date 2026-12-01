@@ -36,13 +36,17 @@ const PARTS: [RegExp, (m: RegExpExecArray, t: Target | undefined) => Target | un
   ],
   [
     new RegExp(`internal:has-text=${Q}[is]`, 'y'),
-    (m, t) => t && { ...t, hasText: JSON.parse(m[1]!) as string },
+    // after a position or another text, a plan's filter would mean something else
+    (m, t) =>
+      t && t.nth === undefined && !t.last && t.hasText === undefined
+        ? { ...t, hasText: JSON.parse(m[1]!) as string }
+        : undefined,
   ],
   [
     /nth=(-?\d+)/y,
     (m, t) => {
       const n = Number(m[1])
-      if (!t || n < -1) return undefined
+      if (!t || n < -1 || t.nth !== undefined || t.last) return undefined
       return n === -1 ? { ...t, last: true } : { ...t, nth: n + 1 }
     },
   ],
@@ -63,7 +67,11 @@ export function pickedTarget(selector: string): Target | undefined {
       re.lastIndex = at
       const m = re.exec(selector)
       if (!m) continue
-      target = apply(m, target)
+      try {
+        target = apply(m, target)
+      } catch {
+        return undefined // a quoted value JSON does not read (a raw line break)
+      }
       if (!target) return undefined
       at = re.lastIndex
       matched = true

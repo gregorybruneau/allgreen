@@ -255,7 +255,7 @@ function addRecorded(steps: Step[], newSecrets: string[]) {
 /** The page step `i` acts on: the address of the last "Go to" before it, or the home page. */
 function pageOf(i: number): string {
   const go = rows.value.slice(0, i).findLast((r) => r.step.action === 'goto')?.step
-  return go?.action === 'goto' ? go.path : '/'
+  return go?.action === 'goto' && go.path ? go.path : '/' // a path still being typed: the home page
 }
 const { asking, answer } = useLeaveGuard(dirty)
 </script>

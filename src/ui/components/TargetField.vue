@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // "How to recognize it", "which one" and "in the area" (itself a target, nested up to MAX_WITHIN_DEPTH).
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ARIA_ROLES, MAX_WITHIN_DEPTH, type AriaRole, type Target } from '../../core/schema.js'
 import { api } from '../api.js'
@@ -54,6 +54,10 @@ async function pick() {
   }
 }
 const cancelPick = () => api('POST', '/api/pick/cancel', {}).catch(() => undefined)
+// the step closed while its window waits: that window goes too
+onUnmounted(() => {
+  if (picking.value) void cancelPick()
+})
 const err = (field?: string) => props.errors[field ? `${props.prefix}.${field}` : props.prefix]
 
 const byItems = computed(() => BY.map((value) => ({ value, label: t(`by.${value}`) })))

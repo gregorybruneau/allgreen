@@ -277,22 +277,26 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
         let page: Page
         try {
           p.browser = await launch()
+          // cancelled or closed while it launched: nothing opens
+          if (p.cancelled) return { cancelled: true }
           const context = await p.browser.newContext(
             contextOptions(project, origin, secrets, storageState),
           )
           page = p.page = await context.newPage()
           await page.goto(url.href)
         } catch (e) {
-          // "Cancel" while the window opens: a cancel, not a failure
-          if (p.cancelled) return { cancelled: true }
+          // "Cancel", or the window closed, while it opens: a cancel, not a failure
+          if (p.cancelled || p.page?.isClosed()) return { cancelled: true }
           throw launchError(e)
         }
         if (p.cancelled) return { cancelled: true } // cancelled before the window was up
         // the window closed or "Cancel": nothing chosen
         const chosen = await page.pickLocator().catch(() => undefined)
         if (!chosen) return { cancelled: true }
-        const selector = (chosen as unknown as { _selector: string })._selector
-        const target = pickedTarget(selector)
+        // shortcut: Playwright's own selector string (not public); a rename makes every pick "cannot name", the
+        // pick test catches it on an upgrade
+        const selector = (chosen as unknown as { _selector?: unknown })._selector
+        const target = typeof selector === 'string' ? pickedTarget(selector) : undefined
         if (!target) throw new CannotNameError(chosen.toString())
         return { target }
       } finally {
@@ -356,7 +360,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
       const s = session
       session = null
       if (s) await closeBrowser(s)
-      await picking?.browser?.close().catch(() => {})
+      await this.cancelPick()
     },
 
     page: () => session?.page ?? picking?.page,
