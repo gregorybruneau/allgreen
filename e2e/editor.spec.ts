@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 import { checkA11y, expect, test } from './fixtures.js'
@@ -715,5 +715,29 @@ test('a click downloads a file or opens a tab, a dialog is answered, an element 
   // accepted again: the answer given before a dismiss is gone
   await choose(d, 'Answer', 'Accept (OK)')
   await expect(d.getByRole('textbox', { name: 'Text to type (optional)' })).toHaveValue('')
+  await checkA11y(page)
+})
+
+test('the plans export as a standard Playwright project, into an empty folder only', async ({
+  page,
+  app,
+}) => {
+  const out = join(app.dir, 'exported')
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'Export to Playwright' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Export to Playwright' })
+  await expect(dialog).toContainText('npx playwright test')
+  await checkA11y(page)
+  // a folder that already holds something is refused, nothing written in it
+  await mkdir(join(app.dir, 'full'))
+  await writeFile(join(app.dir, 'full', 'mine.txt'), 'x')
+  await dialog.getByRole('textbox', { name: 'Folder' }).fill(join(app.dir, 'full'))
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('not empty')
+  await dialog.getByRole('textbox', { name: 'Folder' }).fill(out)
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText(`3 plans exported to ${out}`)
+  expect(await readFile(join(out, 'playwright.config.ts'), 'utf8')).toContain('defineConfig')
+  expect(await readFile(join(out, 'tests', 'checkout.spec.ts'), 'utf8')).toContain('test(')
   await checkA11y(page)
 })

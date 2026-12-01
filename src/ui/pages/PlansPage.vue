@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables'
+import ExportDialog from '../components/ExportDialog.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -84,15 +85,27 @@ async function remove(ok: boolean) {
     await focusFailure()
   }
 }
+const exporting = ref(false)
 </script>
 
 <template>
   <div class="flex flex-wrap items-start justify-between gap-4">
     <h1 class="text-2xl font-semibold tracking-tight">{{ t('plans.title') }}</h1>
-    <UButton v-if="plans.length" icon="i-lucide-play" :loading="launching" @click="launch()">{{
-      t('plans.runAll')
-    }}</UButton>
+    <div class="flex flex-wrap gap-2">
+      <UButton
+        v-if="plans.length"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-package"
+        @click="exporting = true"
+        >{{ t('plans.export') }}</UButton
+      >
+      <UButton v-if="plans.length" icon="i-lucide-play" :loading="launching" @click="launch()">{{
+        t('plans.runAll')
+      }}</UButton>
+    </div>
   </div>
+  <ExportDialog v-model:open="exporting" />
   <p class="mt-2 text-muted">{{ t('plans.intro') }}</p>
   <LaunchAlert v-if="launchFailure" class="mt-6" :failure="launchFailure" />
   <UAlert

@@ -27,6 +27,7 @@ const CODES: Record<string, string> = {
   offSitePath: 'errors.offSitePath',
   referenceNewer: 'errors.referenceNewer',
   cannotName: 'errors.cannotName',
+  exportNotEmpty: 'errors.exportNotEmpty',
   noProjectOpen: 'projects.gone',
   projectChanged: 'projects.gone',
 }

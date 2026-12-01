@@ -37,6 +37,7 @@ export default {
     tooLarge: 'C’est trop volumineux pour être enregistré (plus de 1\u00a0Mo).',
     request: 'Allgreen n’a pas compris cette demande. Rechargez la page et réessayez.',
     runInProgress: 'Une exécution est déjà en cours. Attendez qu’elle se termine, puis réessayez.',
+    exportNotEmpty: 'Ce dossier n’est pas vide\u00a0: choisissez un dossier vide, ou nouveau.',
     cannotName:
       'Allgreen ne sait pas encore désigner cet élément\u00a0: décrivez-le plutôt dans les champs.',
     referenceNewer:
@@ -222,6 +223,16 @@ export default {
     deleted: 'Plan supprimé',
     cancel: 'Annuler',
     confirmDelete: 'Supprimer',
+    export: 'Exporter vers Playwright',
+    exportTitle: 'Exporter vers Playwright',
+    exportIntro:
+      'Vos plans en projet Playwright standard\u00a0: les tests, leurs réglages et un mode d’emploi, pour un développeur ou une intégration continue.',
+    exportHow: 'Un développeur les lance dans ce dossier avec',
+    exportFolder: 'Dossier',
+    exportFolderHelp: 'Un dossier vide, ou nouveau\u00a0: son chemin complet',
+    exportChoose: 'Choisir un dossier…',
+    exportGo: 'Exporter',
+    exported: 'Aucun plan exporté | 1 plan exporté dans {dir} | {n} plans exportés dans {dir}',
     runAll: 'Lancer tout',
   },
   plan: {
