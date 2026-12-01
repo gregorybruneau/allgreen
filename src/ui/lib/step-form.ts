@@ -163,7 +163,8 @@ export function changeAction(step: Step, action: Step['action']): Step {
 
 /** `target` recognized another way (`by`): the name becomes the text and back; which one and the area stay. */
 export function changeBy(target: Target, by: Target['by']): Target {
-  const { nth, exact, within, last, hasText } = target
+  const { nth, within, last, hasText } = target
+  const exact = by === 'testId' || by === 'css' ? undefined : target.exact // neither has it
   const text = target.by === 'role' ? (target.name ?? '') : target.text
   const kept = {
     ...(exact !== undefined && { exact }),
@@ -211,7 +212,7 @@ export function unnamedSecrets(
 
 /** Whether a step's form shows the field at this path (`target.within.name`); other issues go to the summary. */
 export function isShown(field: string): boolean {
-  return /^(path|key|ms|text|name|value|option|secret|target(\.within)*(\.(role|name|text|nth))?)$/.test(
+  return /^(path|key|ms|screens|seconds|text|name|value|option|secret|target(\.within)*(\.(role|name|text|nth))?)$/.test(
     field,
   )
 }

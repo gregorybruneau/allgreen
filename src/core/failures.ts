@@ -11,6 +11,7 @@ export type FailureCode =
   | 'siteUnreachable'
   | 'timeout'
   | 'stillShown'
+  | 'badCode'
   | 'unknown'
 
 /**
@@ -60,6 +61,9 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
     return { code: 'lookChanged', params: pixels ? { pixels: Number(pixels[1]) } : {} }
   }
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
+  // "Its code in the page" that Playwright cannot read
+  if (/while parsing (css )?selector|Unexpected token .* selector/.test(text))
+    return { code: 'badCode', params: {} }
   // "Wait until… disappears" ran out of time
   if (/locator\.waitFor: Timeout/.test(text) && /to be hidden/.test(text))
     return { code: 'stillShown', params: {} }
@@ -172,6 +176,8 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
     timeout: () => 'The step took too long and was stopped.',
     stillShown: () => 'The element was still shown when the time ran out.',
+    badCode: () =>
+      'The element’s code in the page is not valid: check it, or recognize the element another way.',
     unknown: () => 'The step failed with an unexpected error (details below).',
   },
   fr: {
@@ -236,6 +242,8 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
       `Le site est injoignable à ${p.url}\u00a0: vérifiez qu’il tourne et que l’adresse est la bonne.`,
     timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',
     stillShown: () => 'L’élément était toujours affiché à la fin du délai.',
+    badCode: () =>
+      'Le code de l’élément dans la page n’est pas valide\u00a0: vérifiez-le, ou reconnaissez l’élément autrement.',
     unknown: () => 'L’étape a échoué sur une erreur inattendue (détails ci-dessous).',
   },
 }

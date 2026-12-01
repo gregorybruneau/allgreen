@@ -61,6 +61,17 @@ describe('changeAction', () => {
 })
 
 describe('changeBy', () => {
+  it('drops "exact" for a test id or code, which have none', () => {
+    expect(changeBy({ by: 'text', text: 'x', exact: true }, 'css')).toEqual({
+      by: 'css',
+      text: 'x',
+    })
+    expect(changeBy({ by: 'text', text: 'x', exact: true }, 'testId')).toEqual({
+      by: 'testId',
+      text: 'x',
+    })
+  })
+
   it('turns a name into the text to look for and keeps which one and the area', () => {
     const within = { by: 'role' as const, role: 'region' as const, name: 'B' }
     expect(changeBy({ by: 'role', role: 'button', name: 'Buy', nth: 2, within }, 'text')).toEqual({

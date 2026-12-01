@@ -170,17 +170,25 @@ test('phase 2a: back, forward, reload, focus, tap, scroll, wait until, and the n
     { action: 'goto', path: '/playground.html' },
     { action: 'waitFor', target: text('Loading…'), state: 'hidden', seconds: 1 },
   ]
-  const dir = await project({ all: steps, late, stays })
-  const r = await runProject(fileStore(dir), { plans: ['all', 'late', 'stays'], locale: 'fr' })
+  const code: Step[] = [
+    { action: 'goto', path: '/playground.html' },
+    { action: 'click', target: { by: 'css', text: 'a[' } },
+  ]
+  const dir = await project({ all: steps, late, stays, code })
+  const r = await runProject(fileStore(dir), {
+    plans: ['all', 'late', 'stays', 'code'],
+    locale: 'fr',
+  })
   const c = r.cells.find((x) => x.plan === 'all')
   expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
   const said = (plan: string) => {
     const f = r.cells.find((x) => x.plan === plan)?.failure
     return f && failureText(f, 'fr')
   }
-  expect([said('late'), said('stays')]).toEqual([
+  expect([said('late'), said('stays'), said('code')]).toEqual([
     'Aucun élément ne correspond\u00a0: vérifiez son texte ou son type d’élément sur la page.',
     'L’élément était toujours affiché à la fin du délai.',
+    'Le code de l’élément dans la page n’est pas valide\u00a0: vérifiez-le, ou reconnaissez l’élément autrement.',
   ])
 }, 180_000)
 

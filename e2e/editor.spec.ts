@@ -666,7 +666,7 @@ test('the page scrolls by screens, a step waits until an element shows, an image
   await expect(s).toContainText('Scroll the page up 3 screens')
   await addStep(page, 'Wait until')
   const w = step(page, 6)
-  await choose(w, 'Wait until the element', 'Disappears')
+  await choose(w, 'Wait until the element', 'disappears')
   await choose(w, 'Recognize it by', 'Its image description (alternative text)')
   await w.getByRole('textbox', { name: 'Text to look for' }).fill('Spinner')
   await w.getByRole('spinbutton', { name: 'At most (seconds)' }).fill('20')

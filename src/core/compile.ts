@@ -130,6 +130,8 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
       ]
     case 'waitFor':
       return [
+        // the wait fits inside the test's own time limit (0, step by step: no limit to grow)
+        `if (test.info().timeout) test.setTimeout(test.info().timeout + ${step.seconds * 1000})`,
         `await ${compileTarget(step.target)}.waitFor({ state: ${J(step.state)}, timeout: ${step.seconds * 1000} })`,
       ]
     case 'expectVisible':

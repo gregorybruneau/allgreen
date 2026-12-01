@@ -406,6 +406,11 @@ describe('phase 2a', () => {
   ] as [Plan['steps'][number], string][])('%o', (step, line) => {
     expect(lines(step)).toEqual([line])
   })
+  it("grows the test's time limit by a wait until, and keeps none (step by step) as none", () => {
+    expect(
+      compile(plan([{ action: 'waitFor', target: t, state: 'visible', seconds: 90 }])),
+    ).toContain('if (test.info().timeout) test.setTimeout(test.info().timeout + 90000)')
+  })
   it.each([
     [{ by: 'alt', text: 'Logo' }, 'page.getByAltText("Logo")'],
     [{ by: 'title', text: 'Help', exact: true }, 'page.getByTitle("Help", { exact: true })'],
