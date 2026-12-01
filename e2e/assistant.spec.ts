@@ -133,7 +133,7 @@ test('the Connect an AI page gives the commands that reach this app', async ({
   await byHand.click()
   const desktopConfig = desktopPanel.locator('pre')
   await expect(desktopConfig).toContainText('"command": "/opt/allgreen/node/node"')
-  await expect(desktopConfig).toContainText(`"${desktop.dataDir}"`)
+  await expect(desktopConfig).toContainText(JSON.stringify(desktop.dataDir)) // as written in JSON: Windows' \ doubled
   await checkA11y(page)
   await page.getByRole('tab', { name: 'Claude Code' }).click()
   const codePanel = page.getByRole('tabpanel', { name: 'Claude Code' })
