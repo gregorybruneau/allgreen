@@ -1,8 +1,15 @@
-# Allgreen
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg" />
+    <img src="docs/media/logo.svg" alt="" width="88" height="88" />
+  </picture>
+</p>
 
-No-code test plans for Playwright, run on your machine, with a clear pass/fail report.
+<h1 align="center">Allgreen</h1>
 
-[![CI](https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml/badge.svg)](https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml)
+<p align="center">No-code test plans for Playwright, run on your machine, with a clear pass/fail report.</p>
+
+<p align="center"><a href="https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml"><img src="https://github.com/gregorybruneau/allgreen/actions/workflows/ci.yml/badge.svg" alt="CI" /></a></p>
 
 ![Open a plan, add a check, run it: all green; then a plan that fails, with the screenshot of the failure](docs/media/demo.gif)
 
