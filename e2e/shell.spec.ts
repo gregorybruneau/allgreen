@@ -453,7 +453,11 @@ test('the simulated conditions are set in the project settings and read back', a
   await nav(page).getByRole('link', { name: 'Project settings' }).click()
   const group = page.getByRole('group', { name: 'Simulated conditions' })
   await group.getByRole('textbox', { name: 'Language of the browser' }).fill('fr-FR')
-  await group.getByRole('combobox', { name: 'Time zone' }).fill('Europe/Paris')
+  // a searchable list, as the project switcher
+  await group.getByRole('button', { name: /^Time zone/ }).click()
+  await page.getByPlaceholder('Search a city or region…').fill('Paris')
+  await page.getByRole('option', { name: 'Europe/Paris' }).click()
+  await expect(group.getByRole('button', { name: /^Time zone/ })).toContainText('Europe/Paris')
   await group.getByRole('combobox', { name: 'Look' }).click()
   await page.getByRole('option', { name: 'Dark' }).click()
   await group.getByRole('spinbutton', { name: 'Width' }).fill('1920')

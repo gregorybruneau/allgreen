@@ -27,4 +27,9 @@
   html {
     scrollbar-gutter: stable;
   }
+  /* a list or window that opens locks the page's scrolling and pads the body by the scrollbar's width, to make up for
+     it: here its room is kept already, so that padding would push everything aside */
+  body {
+    padding-right: 0 !important;
+  }
 }

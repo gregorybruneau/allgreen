@@ -649,8 +649,9 @@ export default {
     locale: 'Langue du navigateur',
     localeHelp: 'Par exemple fr-FR ou en-US\u00a0; vide\u00a0: celle du navigateur (anglais)',
     timezone: 'Fuseau horaire',
-    timezoneHelp:
-      'Le nom du lieu, par exemple Europe/Paris\u00a0; vide\u00a0: celui de l’ordinateur',
+    timezoneHelp: 'Une ville ou une région, par exemple Europe/Paris',
+    timezoneDefault: 'Celui de l’ordinateur',
+    timezoneSearch: 'Chercher une ville ou une région…',
     colorScheme: 'Apparence',
     colorDefault: 'Comme le site le choisit',
     colorLight: 'Claire',

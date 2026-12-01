@@ -7,6 +7,7 @@ import { api, ApiError } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
 import TargetField from '../components/TargetField.vue'
+import TimezonePicker from '../components/TimezonePicker.vue'
 import { errorText, issueText } from '../errors.js'
 import { useFormErrors } from '../form-errors.js'
 import { useLeaveGuard } from '../lib/leave-guard.js'
@@ -73,7 +74,6 @@ const form = reactive({
   chromium: 'chromium',
   badCertificates: false,
 })
-const TIMEZONES = ['UTC', ...Intl.supportedValuesOf('timeZone')]
 /** The conditions as the project file keeps them: only what differs from the browser's defaults. */
 function conditions(): Project['conditions'] {
   const c = {
@@ -387,17 +387,7 @@ const { asking, answer } = useLeaveGuard(dirty)
           :help="t('project.timezoneHelp')"
           :error="errors['conditions.timezone']"
         >
-          <!-- the browser suggests the time zones as you type -->
-          <UInput
-            v-model="form.timezone"
-            list="allgreen-timezones"
-            placeholder="Europe/Paris"
-            autocomplete="off"
-            class="w-full"
-          />
-          <datalist id="allgreen-timezones">
-            <option v-for="zone in TIMEZONES" :key="zone" :value="zone" />
-          </datalist>
+          <TimezonePicker v-model="form.timezone" />
         </UFormField>
         <UFormField :label="t('project.colorScheme')">
           <USelect
