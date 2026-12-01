@@ -318,7 +318,7 @@
     },
     "Close something that pops up anytime (cookie banner)": {
       "capability": "Etwas schließen, das jederzeit aufspringt (Cookie-Banner)",
-      "note": "Projekteinstellungen, „Überraschungen“: was erscheint und worauf geklickt wird, um es zu schließen"
+      "note": "Projekteinstellungen, „Banner und Unvorhergesehenes“: was erscheint und worauf geklickt wird, um es zu schließen"
     },
     "No error in the page's console": {
       "capability": "Kein Fehler in der Konsole der Seite",

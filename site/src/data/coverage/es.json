@@ -318,7 +318,7 @@
     },
     "Close something that pops up anytime (cookie banner)": {
       "capability": "Cerrar algo que aparece en cualquier momento (aviso de cookies)",
-      "note": "Ajustes del proyecto, «Imprevistos»: lo que aparece, y dónde hacer clic para cerrarlo"
+      "note": "Ajustes del proyecto, «Avisos e imprevistos»: lo que aparece, y dónde hacer clic para cerrarlo"
     },
     "No error in the page's console": {
       "capability": "Ningún error en la consola de la página",

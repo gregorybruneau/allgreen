@@ -318,7 +318,7 @@
     },
     "Close something that pops up anytime (cookie banner)": {
       "capability": "Chiudere qualcosa che compare in qualsiasi momento (banner dei cookie)",
-      "note": "Impostazioni del progetto, «Imprevisti»: cosa compare, e dove fare clic per chiuderlo"
+      "note": "Impostazioni del progetto, «Banner e imprevisti»: cosa compare, e dove fare clic per chiuderlo"
     },
     "No error in the page's console": {
       "capability": "Nessun errore nella console della pagina",
