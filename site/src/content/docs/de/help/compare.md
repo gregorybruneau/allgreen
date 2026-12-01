@@ -15,22 +15,22 @@ Fair ist deshalb der Vergleich mit den anderen Werkzeugen, die eine No-Code-Schi
 
 | | Allgreen | WrightTest | Assuremind | INGenious |
 | --- | --- | --- | --- | --- |
-| Wie man einen Test schreibt | Schritte aus Listen gewählt oder in einem Browser aufgenommen | Ohne Code | Schritte in einfachem Englisch, von einem KI-Modell in Code umgewandelt | „No Code/Low Code“-IDE |
-| Wo es läuft | Ihr Computer: Desktop-App oder Kommandozeile, ohne Konto | Selbst gehosteter Server (Docker Compose), mit Benutzerkonten | Ihr Computer, ohne Konto; braucht einen KI-Anbieter (Cloud-Schlüssel oder lokales Ollama) | ? |
-| Browser | Chromium, Firefox, WebKit sowie das auf dem Computer installierte Chrome oder Edge | Chromium als Ausführungsumgebung genannt | Chromium, Firefox, WebKit | Chrome- und Edge-Kanäle genannt; andere nicht angegeben |
-| Smartphones und Tablets | Jedes Gerät, das Playwright emuliert, und eine Bildschirmgröße des Computers nach Wahl | Voreinstellungen (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulationsoptionen (Fenstergröße, Touch, Mobil, User-Agent) |
-| Bericht für Nicht-Entwickler | Ja: bestanden oder fehlgeschlagen je Browser und Gerät, Schritte als Sätze, Screenshots und Videos | ? (Schrittergebnisse, Screenshots, Traces, ein Dashboard) | ? (Berichte in seinem Studio; Allure-HTML-Berichte) | ? (HTML- und Extent-Berichte) |
-| Export als Playwright-Code | Ja: ein Zip aus der App oder `allgreen export` | Ja: `.spec.ts` oder ein Playwright-Projekt als Zip | ? (es erzeugt Playwright-Code; Export nicht angegeben) | ? |
-| Von einer KI steuerbar (MCP) | Ja | Ja (lokaler MCP-Server) | ? (es nutzt Playwright MCP, um Code zu schreiben; kein MCP-Server angegeben) | Ja (MCP-Server) |
-| Sprachen der Oberfläche | Englisch, Französisch, Deutsch, Spanisch, Italienisch | ? | ? | ? |
-| Lizenz | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+| Wie man einen Test schreibt | Schritte aus Listen gewählt oder in einem Browser aufgenommen | Ohne Code (Low-Code: auch API- und SQL-Schritte) | Schritte in einfachem Englisch, von einem KI-Modell in Code umgewandelt | „No Code/Low Code“-IDE |
+| Wo es läuft | Ihr Computer: Desktop-App oder Kommandozeile, ohne Konto | Selbst gehosteter Server (Docker Compose), mit Benutzerkonten | Ihr Computer, ohne Konto; ein KI-Anbieter (Cloud-Schlüssel oder lokales Ollama) für die Schritte, die es schreibt, keiner für aufgenommene Tests | Ihr Computer: eine IDE und eine Kommandozeile, in Java geschrieben |
+| Browser | Chromium, Firefox, WebKit sowie das auf dem Computer installierte Chrome oder Edge | Chromium als Ausführungsumgebung genannt; WebKit ebenfalls installiert; Firefox nicht erwähnt | Chromium, Firefox, WebKit | Standardmäßig Chromium, Chrome- und Edge-Kanäle; Firefox und WebKit nicht angegeben |
+| Smartphones und Tablets | Jedes Gerät, das Playwright emuliert, und eine Bildschirmgröße des Computers nach Wahl | Voreinstellungen (iPhone 15, Pixel 7, iPad, …) | Jeder Playwright-Gerätename (z. B. iPhone 15 Pro, Pixel 7) | Emulationsoptionen (Fenstergröße, Touch, Mobil, User-Agent) |
+| Bericht für Nicht-Entwickler | Ja: bestanden oder fehlgeschlagen je Browser und Gerät, Schritte als Sätze, Screenshots und Videos | ? (Schrittergebnisse, Screenshots, Traces, ein Dashboard) | ? (in seinem Studio: bestanden oder fehlgeschlagen, Schritte, Screenshots, Videos, visuelle Diffs, Lighthouse-Metriken) | ? (HTML- und Extent-Berichte, Playwright-Traces, Videos) |
+| Export als Playwright-Code | Ja: ein Zip aus der App oder `allgreen export` | Ja: `.spec.ts` oder ein Playwright-Projekt als Zip | ? (es erzeugt Playwright-Code; Export nicht angegeben) | ? (es läuft auf Playwright für Java; Export nicht angegeben) |
+| Von einer KI steuerbar (MCP) | Ja | Ja (lokaler MCP-Server) | ? (es nutzt Playwright MCP, um die Seite zu sehen; kein MCP-Server für andere Apps beschrieben) | Ja (MCP-Server) |
+| Sprachen der Oberfläche | Englisch, Französisch, Deutsch, Spanisch, Italienisch | Englisch und Russisch, weitere als Sprachpakete | ? | ? |
+| Lizenz | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 (npm-Paket) | MIT |
 
 </div>
 
-Geprüft am 2026-11-28, anhand dieser Quellen:
+Geprüft am 2026-12-01, anhand dieser Quellen:
 
-- WrightTest: [README](https://github.com/AlexFilippov-it/wrighttest) und [LICENSE](https://github.com/AlexFilippov-it/wrighttest/blob/main/LICENSE).
-- Assuremind: [README des npm-Pakets](https://www.npmjs.com/package/assuremind) und [Website](https://assuremind.in/).
+- WrightTest: [README](https://github.com/AlexFilippov-it/wrighttest), [Benutzerhandbuch](https://github.com/AlexFilippov-it/wrighttest/blob/main/docs/user-guide.md) und [LICENSE](https://github.com/AlexFilippov-it/wrighttest/blob/main/LICENSE).
+- Assuremind: [Website](https://assuremind.in/), [Dokumentation](https://assuremind.in/documentation) und das [npm-Paket](https://www.npmjs.com/package/assuremind) (Lizenz).
 - INGenious: [README](https://github.com/ing-bank/INGenious), [Browserkonfiguration](https://ing-bank.github.io/ingenious-doc/browsertesting/config/), [Berichte](https://ing-bank.github.io/ingenious-doc/hiddengems/playwrightreporting/), [MCP-Server](https://ing-bank.github.io/ingenious-doc/ai/mcpserver/).
 
 Projekte ändern sich schnell. Wenn eine Zeile veraltet ist, [sagen Sie es uns](/allgreen/de/help/faq/#ein-problem-melden).
