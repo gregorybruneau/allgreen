@@ -88,7 +88,8 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
           'const opening = context.waitForEvent("page")',
           click,
           'page = await opening',
-          'await page.waitForLoadState()',
+          '// a tab that closes at once (a sign-in window): nothing to wait for',
+          'await page.waitForLoadState().catch(() => {})',
         ]
       if (step.download)
         return [
@@ -101,7 +102,9 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
             : [
                 `if (!name.includes(${J(step.download.name)})) throw new Error("allgreen:downloadName " + JSON.stringify({ expected: ${J(step.download.name)}, received: name }))`,
               ]),
-          `await test.info().attach(${J(`allgreen-download:${i}:`)} + name, { path: await download.path() })`,
+          // the name apart: as a file name, a long one would break the copy
+          `await test.info().attach(${J(`allgreen-download:${i}`)}, { path: await download.path() })`,
+          `await test.info().attach(${J(`allgreen-download-name:${i}`)}, { body: name })`,
         ]
       return [click]
     }
@@ -339,9 +342,11 @@ export function compilePlan(input: {
       : []),
     ...(dialogs
       ? [
-          '  // each "At the next dialog" step answers one; the others are dismissed, as without Allgreen',
+          '  // each "At the next dialog" step answers one; the others are dismissed',
           '  const dialogs: { next: { accept: boolean; answer?: string }[]; last: string } = { next: [], last: "" }',
           '  context.on("dialog", async (d) => {',
+          '    // "leave this page?": accepted, as Playwright does without a handler',
+          '    if (d.type() === "beforeunload") return d.accept()',
           '    dialogs.last = d.message()',
           '    const how = dialogs.next.shift()',
           '    await (how?.accept ? d.accept(how.answer) : d.dismiss())',

@@ -27,7 +27,7 @@ export type RecordedAction = {
 
 /** Why an action could not become a step. */
 export type SkipReason =
-  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherSite' | 'unsupported'
+  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
 
 /** A step, a skipped action (with the element's visible name when known), or `null` for an action ignored on purpose. */
 export type Converted = { step: Step } | { skip: SkipReason; action: string; hint?: string } | null
@@ -106,7 +106,7 @@ function toTarget(locator: RecordedLocator): Target | undefined {
 export function convertAction(
   action: RecordedAction,
   /** `files`: the project's files, those an upload may name. */
-  ctx: { baseUrl: string; mainPage: string; files?: string[] },
+  ctx: { baseUrl: string; mainPage: string; files?: string[]; tab?: string },
 ): Converted {
   if (action.name === 'openPage') return null
   const hint = hintOf(action.locator)
@@ -115,6 +115,8 @@ export function convertAction(
     action: action.name,
     ...(hint ? { hint } : {}),
   })
+  // the first tab, or the one the last "opens a new tab" click opened: the plan follows no other
+  if (action.pageGuid !== ctx.mainPage && action.pageGuid !== ctx.tab) return skip('otherTab')
   const signalled = (name: string) =>
     action.signals.some((s) => (s as { name?: unknown } | null)?.name === name)
 
@@ -143,9 +145,10 @@ export function convertAction(
             action.button === 'left' && { double: true as const }),
           ...(action.button === 'right' && { button: 'right' as const }),
           // Playwright tells after the click, as an update of it
-          ...(signalled('popup')
-            ? { opensTab: true as const }
-            : signalled('download') && { download: {} }),
+          // a link that opens a tab only to download: the file is what counts
+          ...(signalled('download')
+            ? { download: {} }
+            : signalled('popup') && { opensTab: true as const }),
         }
       case 'setInputFiles': {
         // the recorder gives the files' names only: a file the project already has, or one to choose by hand

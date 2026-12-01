@@ -86,6 +86,8 @@ export default {
         'Envoi de fichier\u00a0: ajoutez cette étape à la main pour choisir le fichier, il est ensuite gardé dans le projet.',
       otherButton: 'Clic avec un autre bouton de la souris\u00a0: non pris en charge.',
       unnamedElement: 'Élément sans nom visible\u00a0: ajoutez cette étape à la main.',
+      otherTab:
+        'Fait dans un onglet que le plan ne suit pas\u00a0: seuls le premier et celui qu’un clic a ouvert le sont.',
       otherSite: 'Page d’un autre site\u00a0: un plan reste sur le site du projet.',
       unsupported: 'Action non prise en charge\u00a0: ajoutez cette étape à la main.',
     },

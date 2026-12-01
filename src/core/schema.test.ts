@@ -274,6 +274,7 @@ describe('phase 2b', () => {
   it('refuses what makes no sense', () => {
     expect(ok({ action: 'click', target: t, opensTab: true, download: {} })).toBe(false)
     expect(ok({ action: 'expectDialog', text: '' })).toBe(false)
+    expect(ok({ action: 'dialog', accept: false, answer: 'x' })).toBe(false)
     expect(TargetSchema.safeParse({ ...t, frame: { nth: 0 } }).success).toBe(false)
     expect(TargetSchema.safeParse({ ...t, frame: {} }).success).toBe(false)
   })

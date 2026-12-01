@@ -449,8 +449,10 @@ describe('phase 2b', () => {
     expect(s).toContain('const downloading = page.waitForEvent("download")')
     expect(s).toContain('if (!name.includes("report"))')
     expect(s).toContain(
-      'await test.info().attach("allgreen-download:0:" + name, { path: await download.path() })',
+      'await test.info().attach("allgreen-download:0", { path: await download.path() })',
     )
+    // the name apart: a long one never makes a file path
+    expect(s).toContain('await test.info().attach("allgreen-download-name:0", { body: name })')
   })
   it('answers the next dialog and checks the last one', () => {
     const s = src([
@@ -458,6 +460,8 @@ describe('phase 2b', () => {
       { action: 'expectDialog', text: 'Sure?' },
     ])
     expect(s).toContain('context.on("dialog"')
+    // a "leave this page?" prompt is accepted, as Playwright does without a handler
+    expect(s).toContain('if (d.type() === "beforeunload") return d.accept()')
     expect(s).toContain('dialogs.next.push({ accept: true, answer: "Bob" })')
     expect(s).toContain(
       'await expect.poll(() => dialogs.last, { message: "dialog message" }).toContain("Sure?")',

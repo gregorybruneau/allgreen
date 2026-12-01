@@ -82,16 +82,21 @@ function capturesOf(
 ): { captures?: Capture[] } {
   const captures = result.attachments.flatMap((a): Capture[] => {
     if (!a.path) return []
-    const got = /^allgreen-download:(\d+):(.*)$/s.exec(a.name)
-    if (got && steps[Number(got[1])]?.action === 'click')
+    const got = /^allgreen-download:(\d+)$/.exec(a.name)
+    if (got && steps[Number(got[1])]?.action === 'click') {
+      const named = result.attachments.find((n) => n.name === `allgreen-download-name:${got[1]}`)
       return [
         {
           stepIndex: Number(got[1]),
-          name: redactSecrets(got[2]!, secrets),
+          name: redactSecrets(
+            named?.body ? Buffer.from(named.body, 'base64').toString('utf8') : '',
+            secrets,
+          ),
           path: runPath(runDir, a.path),
           file: true,
         },
       ]
+    }
     const stepIndex = Number(/^allgreen-capture:(\d+)$/.exec(a.name)?.[1] ?? NaN)
     const step = steps[stepIndex]
     return step?.action === 'screenshot'

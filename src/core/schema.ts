@@ -280,11 +280,16 @@ export const StepSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('goBack') }),
   z.strictObject({ action: z.literal('firstTab') }),
   /** How to answer the next browser dialog (alert, confirm, prompt); unanswered, a dialog is dismissed. */
-  z.strictObject({
-    action: z.literal('dialog'),
-    accept: z.boolean(),
-    answer: z.string().optional(),
-  }),
+  z
+    .strictObject({
+      action: z.literal('dialog'),
+      accept: z.boolean(),
+      answer: z.string().optional(),
+    })
+    .refine((s) => s.accept || s.answer === undefined, {
+      message: 'Only an accepted dialog takes an answer',
+      path: ['answer'],
+    }),
   z.strictObject({ action: z.literal('expectDialog'), text: z.string().min(1) }),
   z.strictObject({ action: z.literal('goForward') }),
   z.strictObject({ action: z.literal('reload') }),

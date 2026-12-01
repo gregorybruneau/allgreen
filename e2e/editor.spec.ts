@@ -693,6 +693,10 @@ test('a click downloads a file or opens a tab, a dialog is answered, an element 
   await expect(d).toContainText('At the next dialog, accept, answering "Ada"')
   await choose(d, 'Answer', 'Dismiss (Cancel)')
   await expect(d).toContainText('At the next dialog, dismiss')
+  await expect(d).not.toContainText('answering')
   await expect(d.getByRole('textbox', { name: 'Text to type (optional)' })).toBeHidden()
+  // accepted again: the answer given before a dismiss is gone
+  await choose(d, 'Answer', 'Accept (OK)')
+  await expect(d.getByRole('textbox', { name: 'Text to type (optional)' })).toHaveValue('')
   await checkA11y(page)
 })

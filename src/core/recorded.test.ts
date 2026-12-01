@@ -66,15 +66,25 @@ describe('convertAction', () => {
   })
 
   it('follows a tab a click opened, and keeps what a click downloads', () => {
-    // in another tab: a step all the same (the plan follows the tab the click opened)
-    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
+    // in the tab a click opened: a step; in any other tab, skipped
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, { ...ctx, tab: 'p2' })).toMatchObject({
       step: { action: 'click' },
+    })
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p3' }, { ...ctx, tab: 'p2' })).toMatchObject({
+      skip: 'otherTab',
     })
     const signal = (name: string) =>
       convertAction({ ...lines[3]!, signals: [{ name }] } as never, ctx) as { step: object }
     expect(signal('popup').step).toMatchObject({ action: 'click', opensTab: true })
     expect(signal('download').step).toMatchObject({ action: 'click', download: {} })
     expect(signal('dialog').step).not.toHaveProperty('opensTab')
+    // a link that opens a tab only to download: the file is what counts
+    const both = convertAction(
+      { ...lines[3]!, signals: [{ name: 'popup' }, { name: 'download' }] } as never,
+      ctx,
+    ) as { step: object }
+    expect(both.step).toMatchObject({ download: {} })
+    expect(both.step).not.toHaveProperty('opensTab')
   })
 
   it('skips with a reason', () => {

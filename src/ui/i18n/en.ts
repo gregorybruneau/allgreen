@@ -79,6 +79,8 @@ export default {
         'File upload: add this step by hand to choose the file, it is then kept in the project.',
       otherButton: 'Click with another mouse button: not supported.',
       unnamedElement: 'Element with no visible name: add this step by hand.',
+      otherTab:
+        'Done in a tab the plan does not follow: only the first tab and one a click opened are.',
       otherSite: 'Page of another site: a plan stays on the project’s site.',
       unsupported: 'Action not supported: add this step by hand.',
     },

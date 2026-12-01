@@ -109,6 +109,15 @@ const downloadName = computed({
       step.value.download = v ? { name: v } : {}
   },
 })
+// a dismissed dialog takes no answer
+const dialogAccept = computed({
+  get: () => step.value.action === 'dialog' && step.value.accept,
+  set: (v: boolean) => {
+    if (step.value.action !== 'dialog') return
+    step.value.accept = v
+    if (!v) delete step.value.answer
+  },
+})
 const dialogAnswer = computed({
   get: () => (step.value.action === 'dialog' ? (step.value.answer ?? '') : ''),
   set: (v: string) => step.value.action === 'dialog' && (step.value.answer = v || undefined),
@@ -377,7 +386,7 @@ function pressIn(on: boolean) {
       <template v-if="step.action === 'dialog'">
         <UFormField :label="t('plan.dialogHow')">
           <USelect
-            v-model="step.accept"
+            v-model="dialogAccept"
             :items="[
               { value: true, label: t('plan.dialogAccept') },
               { value: false, label: t('plan.dialogDismiss') },

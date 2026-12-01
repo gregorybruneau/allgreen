@@ -234,20 +234,31 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
           await context.addInitScript(FOCUS_SCRIPT)
           let mainPage = ''
           let lastPage = ''
+          // the tab the last "opens a new tab" click opened, and whether one is still to come
+          let tab = ''
+          let tabComing = false
           let lastCounted = false
           // shortcut: an action made while Playwright re-attaches its recorder after a navigation is not recorded, upgrade: install the recorder before the page's first input
           await startRecording(context, (kind, _page, action) => {
             if (action.name === 'openPage' && !mainPage) mainPage = action.pageGuid
-            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage, files })
+            // the first action in a new tab after such a click: that tab is followed
+            if (tabComing && action.pageGuid !== mainPage && action.pageGuid !== tab) {
+              tab = action.pageGuid
+              tabComing = false
+            }
+            const c = convertAction(action, { baseUrl: project.baseUrl, mainPage, files, tab })
             const prev = kind === 'updated' && lastCounted ? s.entries.pop() : undefined
             lastCounted = c !== null
             if (!c) return
             // back in the first tab after acting in one a click opened: the plan goes back too
             if (kind === 'added' && action.name !== 'openPage') {
-              if (action.pageGuid === mainPage && lastPage && lastPage !== mainPage)
+              if (action.pageGuid === mainPage && lastPage && lastPage !== mainPage) {
                 s.entries.push({ step: { action: 'firstTab' } })
-              lastPage = action.pageGuid
+                tab = '' // left for the first one: no longer followed
+              }
+              if ('step' in c) lastPage = action.pageGuid
             }
+            if ('step' in c && c.step.action === 'click' && c.step.opensTab) tabComing = true
             const entry: Entry =
               'step' in c && c.step.action === 'fill'
                 ? {
