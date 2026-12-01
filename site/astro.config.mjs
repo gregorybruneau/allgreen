@@ -16,7 +16,7 @@ export default defineConfig({
     starlight({
       title: 'Allgreen',
       description: 'Plain-language Playwright tests for your site, without writing code.',
-      logo: { src: './src/assets/logo.svg' },
+      logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg' },
       favicon: '/favicon.svg',
       defaultLocale: 'root',
       locales: {

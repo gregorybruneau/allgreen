@@ -1,40 +1,85 @@
 ---
-title: Allgreen
-description: Pruebas de Playwright en lenguaje claro para tu sitio, sin escribir código.
+title: "Allgreen — una interfaz gráfica para Playwright"
+description: "Una interfaz gráfica para Playwright: escribe pruebas de navegador para tu sitio con palabras sencillas, ejecútalas en navegadores y teléfonos reales y lee informes claros. Sin código."
 template: splash
 hero:
-  tagline: Escribe con palabras sencillas lo que hace un visitante en tu sitio. Allgreen lo ejecuta en navegadores reales y te dice, con palabras sencillas, qué funciona y qué se ha roto.
+  title: "Una interfaz gráfica para Playwright"
+  tagline: "Escribe con palabras sencillas lo que hace un visitante en tu sitio. Allgreen lo reproduce con Playwright en navegadores y teléfonos reales, y te dice con palabras sencillas qué funciona y qué ha dejado de funcionar. Sin código que escribir, nada se envía a la nube."
   image:
-    file: ../../../assets/logo.svg
+    light: ../../../assets/logo.svg
+    dark: ../../../assets/logo-dark.svg
   actions:
-    - text: Empezar
+    - text: "Empezar"
       link: /allgreen/es/start/install/
       icon: right-arrow
-    - text: Ver en GitHub
+    - text: "Escribe tu primer plan"
+      link: /allgreen/es/start/first-plan/
+      variant: secondary
+    - text: "Ver en GitHub"
       link: https://github.com/gregorybruneau/allgreen
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components'
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components'
 import { Image } from 'astro:assets'
 import editor from '../../../assets/screens/es/editor.png'
-import report from '../../../assets/screens/es/report-pass.png'
+import reportpass from '../../../assets/screens/es/report-pass.png'
+import reportfail from '../../../assets/screens/es/report-fail.png'
+
+## Playwright, sin el código
+
+[Playwright](https://playwright.dev) es la herramienta libre de pruebas de navegador creada por Microsoft, usada por miles de equipos para comprobar sus sitios en Chromium, Firefox y WebKit (Safari). Es potente, pero es código. Allgreen le da una ventana: eliges los pasos de una lista, nombras los botones y campos tal como los ves, y lees los resultados como frases.
+
+Debajo hay Playwright de verdad: los mismos navegadores, la misma espera automática, las mismas trazas y vídeos. Y tus planes se exportan como pruebas Playwright estándar cuando un desarrollador las necesite.
+
+## Cómo funciona
+
+<Steps>
+
+1. **Indica tu sitio.** Da su dirección y elige los navegadores y los dispositivos: ordenador, teléfonos, tabletas.
+2. **Escribe un plan.** Añade pasos como «Ir a una página», «Hacer clic», «Rellenar un campo» o «Comprobar un elemento». O «Grabar en el navegador» mientras usas el sitio, o «Elegir en la página» para señalar un botón.
+3. **Ejecútalo.** Un clic ejecuta cada plan en cada navegador y dispositivo.
+4. **Lee el informe.** Verde o rojo para cada uno y, para cada fallo, una frase que dice qué se esperaba y qué mostraba la página, con su captura y su vídeo.
+
+</Steps>
+
+## Lo que obtienes
 
 <CardGrid>
   <Card title="Palabras sencillas, sin código" icon="pencil">
-    Elige «Hacer clic», «Rellenar», «Comprobar que…» y di qué botón o qué campo. O grábate recorriendo el sitio, o haz clic en el elemento en la página.
+    Los pasos se leen como frases: «Hacer clic en el botón «Añadir al carrito» en la región «Producto B»». Elígelos de una lista, con una línea que dice qué hace cada uno.
+  </Card>
+  <Card title="Grabar, o señalar" icon="rocket">
+    Usa tu sitio en una ventana del navegador y cada clic y cada entrada se convierten en un paso. O haz clic en un elemento de la página para rellenar cómo reconocerlo.
   </Card>
   <Card title="Navegadores y teléfonos reales" icon="laptop">
-    Cada plan se ejecuta en Chromium, Firefox y WebKit (Safari), en ordenador y en pantallas de teléfono o tableta.
+    Chromium, Firefox y WebKit (Safari), en ordenador y en pantallas de teléfono y tableta, todo en una cuadrícula.
   </Card>
   <Card title="Informes que todos entienden" icon="document">
-    Una cuadrícula de verde y rojo y, para cada fallo, una frase que dice qué se esperaba y qué mostraba la página, con su captura y su vídeo.
+    Sin trazas de pila: «“Blue Top” no se muestra en la página.», con la captura, el vídeo y la traza de Playwright para los desarrolladores.
+  </Card>
+  <Card title="Igual que antes" icon="seti:image">
+    Compara una página o un elemento con su apariencia de la última vez, ignora las zonas que siempre cambian y acepta una nueva apariencia con un clic.
+  </Card>
+  <Card title="Lo imprevisto, resuelto" icon="puzzle">
+    Avisos de cookies cerrados en cuanto aparecen, ventanas «¿Estás seguro?» respondidas, pestañas nuevas seguidas, descargas comprobadas, formularios de pago integrados alcanzados.
+  </Card>
+  <Card title="Mirar, paso a paso" icon="setting">
+    Ejecuta un plan en un navegador visible, un paso cada vez, o repítelo para pillar un resultado inestable. Los reintentos y la paciencia los decides tú.
+  </Card>
+  <Card title="Preguntar a una IA" icon="comment-alt">
+    Conecta Claude o cualquier aplicación que hable MCP: puede escribir planes, ejecutarlos y leer los resultados por ti, en tu Allgreen.
+  </Card>
+  <Card title="Cinco idiomas" icon="translate">
+    La aplicación, las frases de los pasos y los informes en inglés, francés, alemán, español e italiano.
   </Card>
   <Card title="Tuyo, en tu ordenador" icon="approve-check">
-    Los planes son archivos en la carpeta de tu proyecto. Las ejecuciones y las contraseñas se quedan en tu equipo. Exporta pruebas Playwright estándar cuando quieras.
+    Los planes son archivos sencillos en la carpeta de tu proyecto. Las ejecuciones y las contraseñas se quedan en tu equipo. Exporta pruebas Playwright estándar cuando quieras.
   </Card>
 </CardGrid>
+
+## Míralo
 
 <figure>
   <Image src={editor} alt="Un plan, tal como lo escribes" />
@@ -42,6 +87,31 @@ import report from '../../../assets/screens/es/report-pass.png'
 </figure>
 
 <figure>
-  <Image src={report} alt="Y el informe, en palabras sencillas" />
-  <figcaption>Y el informe, en palabras sencillas</figcaption>
+  <Image src={reportpass} alt="El informe, con lo que vio cada navegador y teléfono" />
+  <figcaption>El informe, con lo que vio cada navegador y teléfono</figcaption>
 </figure>
+
+<figure>
+  <Image src={reportfail} alt="Un fallo, explicado en una frase" />
+  <figcaption>Un fallo, explicado en una frase</figcaption>
+</figure>
+
+## Para quién
+
+- **Testers y QA** que quieren una cobertura amplia sin código que mantener.
+- **Equipos de producto y diseñadores** que quieren comprobar sus recorridos ellos mismos, tras cada publicación.
+- **Agencias y equipos pequeños** sin nadie que escriba código de pruebas.
+- **Desarrolladores** que quieren que sus compañeros escriban pruebas que puedan exportar y ejecutar en integración continua.
+
+## Cuánto de Playwright
+
+Allgreen cubre el **68 %** de lo que Playwright permite hacer a una prueba, medido función por función, y la parte crece con cada versión.
+
+<LinkCard title="Cobertura de Playwright" description="Lo que cubre Allgreen y lo que viene después." href="/allgreen/es/reference/playwright-coverage/" />
+
+## Empezar
+
+<CardGrid>
+  <LinkCard title="Instalar Allgreen" description="La aplicación de escritorio o la línea de comandos." href="/allgreen/es/start/install/" />
+  <LinkCard title="Tu primer plan" description="De un plan vacío a una ejecución en verde." href="/allgreen/es/start/first-plan/" />
+</CardGrid>
