@@ -617,8 +617,6 @@ export default {
     treeitem: 'Tree item',
   },
   project: {
-    conditions: 'Simulated conditions',
-    conditionsIntro: 'How the browser presents itself to your site, in every plan.',
     locale: 'Language of the browser',
     localeHelp: 'For example fr-FR or en-US; empty: the browser’s own (English)',
     timezone: 'Time zone',
@@ -643,27 +641,28 @@ export default {
     badCertificates: 'Accept a certificate the browser does not trust',
     badCertificatesHelp:
       'For a test or staging server with a self-signed certificate: never for a real site',
-    surprises: 'Surprises',
-    surprisesIntro: 'What may happen on any page, in every plan.',
+    surprisesIntro:
+      'A cookie banner or a newsletter window can cover the page at any moment and block a click. Tell Allgreen how to close it: every plan then closes it whenever it shows.',
     pageErrors: 'Fail when the page has an error',
     pageErrorsHelp:
-      'An error in the page’s code (JavaScript) fails the step it happened in. Many sites have harmless ones: turn it on if yours should have none.',
+      'An error in the page’s own code fails the step it happened in. Many sites have harmless ones: turn it on if yours should have none.',
     bannerShows: 'When this shows (a cookie banner, a newsletter window…)',
     bannerClose: 'Click this to close it',
     bannerAdd: 'Add something to close whenever it shows',
     bannerRemove: 'Remove banner {n}',
     title: 'Project settings',
-    intro: 'The site under test, and the browsers and devices every plan runs on.',
+    intro:
+      'Where your plans go and how they run. Every setting here applies to all the plans of this project.',
     name: 'Project name',
     baseUrl: 'Site address',
     baseUrlHelp: 'Every plan starts from this address, for example https://shop.example.com',
     browsers: 'Browsers',
-    browsersHelp: 'Safari = WebKit: the engine Safari is built on.',
     devices: 'Devices',
     devicesHelp: 'Phones and tablets: emulation, not a real phone.',
     devicesPlaceholder: 'Choose devices',
     basicAuth: 'The site asks for a password before showing anything',
-    basicAuthHelp: 'A browser sign-in window, often on test sites (Basic Auth).',
+    basicAuthHelp:
+      'For a site that shows a browser sign-in window before anything else, as test sites often do.',
     username: 'User name',
     passwordSecret: 'Password',
     passwordSecretHelp: 'The secret holding the password. Give it a value on the Secrets page.',
@@ -674,8 +673,8 @@ export default {
     retriesHelp:
       'A plan that fails is tried again this many times before it counts as failed (or unstable if a new try passes)',
     patience: 'Patience (seconds)',
-    patienceHelp: 'How long a step waits for an element or a check before it fails',
-    patienceDefault: 'Default',
+    patienceHelp:
+      'How long a step waits for an element or a check before it fails. Empty: 10 s for an action, 5 s for a check.',
     maxFailures: 'Stop after this many failures',
     maxFailuresHelp: 'Empty: the run goes to the end',
     loginPlanHelp: 'Runs before the other plans, so they start signed in.',
@@ -686,6 +685,22 @@ export default {
     broken: 'The project file has problems to fix before it can be edited here:',
     unreadable:
       'The file is not written correctly (perhaps edited by hand): fix it or restore an earlier copy.',
+    sectionSite: 'The site',
+    sectionSiteIntro:
+      'The address every plan starts from, and how to get in when the site asks who you are.',
+    access: 'Protected access',
+    sectionBrowsers: 'Browsers and devices',
+    sectionBrowsersIntro:
+      'Each plan runs once on every browser and every device you choose here: more of them, more confidence, but longer runs.',
+    sectionVisitor: 'What the site sees of the visitor',
+    sectionVisitorIntro:
+      'Websites adapt to who visits them: language, local time, light or dark look. Set them here to see your site as a visitor from elsewhere would. Empty: the browser’s defaults.',
+    colorSchemeHelp: 'Many sites follow the light or dark mode of the computer',
+    sectionSurprises: 'Banners and surprises',
+    sectionRunningIntro: 'How patient and forgiving a run is. The defaults suit most sites.',
+    bannerTitle: 'Banner {n}',
+    cancelChanges: 'Undo the changes',
+    unsaved: 'Unsaved changes',
     invalid: {
       locale: 'Enter a language such as fr or fr-FR, or leave empty.',
       timezone: 'Choose a time zone from the list.',

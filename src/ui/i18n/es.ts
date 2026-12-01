@@ -632,8 +632,6 @@ export default {
     treeitem: 'Elemento de árbol',
   },
   project: {
-    conditions: 'Condiciones simuladas',
-    conditionsIntro: 'Cómo se presenta el navegador a tu sitio, en todos los planes.',
     locale: 'Idioma del navegador',
     localeHelp: 'Por ejemplo es-ES o en-US; vacío: el del navegador (inglés)',
     timezone: 'Zona horaria',
@@ -658,29 +656,28 @@ export default {
     badCertificates: 'Aceptar un certificado en el que el navegador no confía',
     badCertificatesHelp:
       'Para un servidor de pruebas o preproducción con certificado autofirmado: nunca para un sitio real',
-    surprises: 'Imprevistos',
-    surprisesIntro: 'Lo que puede pasar en cualquier página, en todos los planes.',
+    surprisesIntro:
+      'Un aviso de cookies o una ventana de boletín puede tapar la página en cualquier momento y bloquear un clic. Dile a Allgreen cómo cerrarlo: cada plan lo cerrará en cuanto aparezca.',
     pageErrors: 'Fallar cuando la página tiene un error',
     pageErrorsHelp:
-      'Un error en el código de la página (JavaScript) hace fallar el paso en el que ocurre. Muchos sitios tienen errores sin consecuencias: actívalo si el tuyo no debería tener ninguno.',
+      'Un error en el código de la página hace fallar el paso en el que ocurre. Muchos sitios tienen errores sin consecuencias: actívalo si el tuyo no debería tener ninguno.',
     bannerShows: 'Cuando aparece esto (un aviso de cookies, una ventana de boletín…)',
     bannerClose: 'Hacer clic aquí para cerrarlo',
     bannerAdd: 'Añadir algo que cerrar en cuanto aparezca',
     bannerRemove: 'Quitar el aviso {n}',
     title: 'Ajustes del proyecto',
     intro:
-      'El sitio que se prueba, y los navegadores y dispositivos en los que se ejecuta cada plan.',
+      'Adónde van tus planes y cómo se ejecutan. Cada ajuste se aplica a todos los planes de este proyecto.',
     name: 'Nombre del proyecto',
     baseUrl: 'Dirección del sitio',
     baseUrlHelp: 'Cada plan parte de esta dirección, por ejemplo https://tienda.ejemplo.com',
     browsers: 'Navegadores',
-    browsersHelp: 'Safari = WebKit: el motor sobre el que está construido Safari.',
     devices: 'Dispositivos',
     devicesHelp: 'Teléfonos y tabletas: emulación, no un teléfono real.',
     devicesPlaceholder: 'Elegir dispositivos',
     basicAuth: 'El sitio pide una contraseña antes de mostrar nada',
     basicAuthHelp:
-      'Una ventana de inicio de sesión del navegador, habitual en los sitios de pruebas (Basic Auth).',
+      'Para un sitio que muestra una ventana de inicio de sesión del navegador antes que nada, como suelen hacer los sitios de pruebas.',
     username: 'Nombre de usuario',
     passwordSecret: 'Contraseña',
     passwordSecretHelp:
@@ -692,8 +689,8 @@ export default {
     retriesHelp:
       'Un plan que falla se vuelve a intentar este número de veces antes de contar como fallido (o inestable si un nuevo intento pasa)',
     patience: 'Paciencia (segundos)',
-    patienceHelp: 'Cuánto tiempo espera un paso a un elemento o una comprobación antes de fallar',
-    patienceDefault: 'Por defecto',
+    patienceHelp:
+      'Cuánto espera un paso un elemento o una comprobación antes de fallar. Vacío: 10 s para una acción, 5 s para una comprobación.',
     maxFailures: 'Detenerse tras este número de fallos',
     maxFailuresHelp: 'Vacío: la ejecución llega hasta el final',
     loginPlanHelp:
@@ -705,6 +702,23 @@ export default {
     broken: 'El archivo del proyecto tiene problemas que corregir antes de poder editarlo aquí:',
     unreadable:
       'El archivo no está bien escrito (quizá se editó a mano): corrígelo o restaura una copia anterior.',
+    sectionSite: 'El sitio',
+    sectionSiteIntro:
+      'La dirección de la que parte cada plan, y cómo entrar cuando el sitio pregunta quién eres.',
+    access: 'Acceso protegido',
+    sectionBrowsers: 'Navegadores y dispositivos',
+    sectionBrowsersIntro:
+      'Cada plan se ejecuta una vez en cada navegador y cada dispositivo que elijas aquí: cuantos más, más confianza, pero ejecuciones más largas.',
+    sectionVisitor: 'Lo que el sitio ve del visitante',
+    sectionVisitorIntro:
+      'Los sitios se adaptan a quien los visita: idioma, hora local, apariencia clara u oscura. Ajústalos aquí para ver tu sitio como lo vería un visitante de otro lugar. Vacío: los valores del navegador.',
+    colorSchemeHelp: 'Muchos sitios siguen el modo claro u oscuro del ordenador',
+    sectionSurprises: 'Avisos e imprevistos',
+    sectionRunningIntro:
+      'Lo paciente e indulgente que es una ejecución. Los valores por defecto sirven para la mayoría de los sitios.',
+    bannerTitle: 'Aviso {n}',
+    cancelChanges: 'Deshacer los cambios',
+    unsaved: 'Cambios sin guardar',
     invalid: {
       locale: 'Escribe un idioma como es o es-ES, o déjalo vacío.',
       timezone: 'Elige una zona horaria de la lista.',

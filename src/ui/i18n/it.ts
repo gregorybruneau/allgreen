@@ -637,8 +637,6 @@ export default {
     treeitem: 'Voce di albero',
   },
   project: {
-    conditions: 'Condizioni simulate',
-    conditionsIntro: 'Come il browser si presenta al tuo sito, in tutti i piani.',
     locale: 'Lingua del browser',
     localeHelp: 'Per esempio it-IT o en-US; vuoto: quella del browser (inglese)',
     timezone: 'Fuso orario',
@@ -663,27 +661,28 @@ export default {
     badCertificates: 'Accetta un certificato di cui il browser non si fida',
     badCertificatesHelp:
       'Per un server di test o di staging con certificato autofirmato: mai per un sito reale',
-    surprises: 'Imprevisti',
-    surprisesIntro: 'Cosa può succedere su qualsiasi pagina, in ogni piano.',
+    surprisesIntro:
+      'Un banner dei cookie o una finestra di newsletter può coprire la pagina in qualsiasi momento e bloccare un clic. Di’ ad Allgreen come chiuderlo: ogni piano lo chiuderà appena compare.',
     pageErrors: 'Passaggio non riuscito se la pagina ha un errore',
     pageErrorsHelp:
-      'Un errore nel codice della pagina (JavaScript) fa fallire il passaggio in cui è avvenuto. Molti siti ne hanno di innocui: attivalo se il tuo non dovrebbe averne.',
+      'Un errore nel codice della pagina fa fallire il passaggio in cui avviene. Molti siti ne hanno di innocui: attivalo se il tuo non dovrebbe averne.',
     bannerShows: 'Quando compare questo (un banner dei cookie, una finestra della newsletter…)',
     bannerClose: 'Fai clic qui per chiuderlo',
     bannerAdd: 'Aggiungi qualcosa da chiudere ogni volta che compare',
     bannerRemove: 'Rimuovi il banner {n}',
     title: 'Impostazioni del progetto',
-    intro: 'Il sito da testare, e i browser e i dispositivi su cui viene eseguito ogni piano.',
+    intro:
+      'Dove vanno i tuoi piani e come vengono eseguiti. Ogni impostazione vale per tutti i piani di questo progetto.',
     name: 'Nome del progetto',
     baseUrl: 'Indirizzo del sito',
     baseUrlHelp: 'Ogni piano parte da questo indirizzo, per esempio https://shop.example.com',
     browsers: 'Browser',
-    browsersHelp: 'Safari = WebKit: il motore su cui è costruito Safari.',
     devices: 'Dispositivi',
     devicesHelp: 'Telefoni e tablet: emulazione, non un telefono vero.',
     devicesPlaceholder: 'Scegli i dispositivi',
     basicAuth: 'Il sito chiede una password prima di mostrare qualcosa',
-    basicAuthHelp: 'Una finestra di accesso del browser, spesso sui siti di prova (Basic Auth).',
+    basicAuthHelp:
+      'Per un sito che mostra una finestra di accesso del browser prima di tutto, come fanno spesso i siti di test.',
     username: 'Nome utente',
     passwordSecret: 'Password',
     passwordSecretHelp:
@@ -695,8 +694,8 @@ export default {
     retriesHelp:
       'Un piano che non riesce viene riprovato questo numero di volte prima di contare come non riuscito (o instabile se un nuovo tentativo riesce)',
     patience: 'Pazienza (secondi)',
-    patienceHelp: 'Quanto un passaggio aspetta un elemento o una verifica prima di non riuscire',
-    patienceDefault: 'Predefinita',
+    patienceHelp:
+      'Quanto un passaggio aspetta un elemento o una verifica prima di fallire. Vuoto: 10 s per un’azione, 5 s per una verifica.',
     maxFailures: 'Fermati dopo questo numero di errori',
     maxFailuresHelp: 'Vuoto: l’esecuzione arriva fino alla fine',
     loginPlanHelp: 'Viene eseguito prima degli altri piani, così partono con l’accesso già fatto.',
@@ -707,6 +706,23 @@ export default {
     broken: 'Il file del progetto ha dei problemi da correggere prima di poterlo modificare qui:',
     unreadable:
       'Il file non è scritto correttamente (forse è stato modificato a mano): correggilo o ripristina una copia precedente.',
+    sectionSite: 'Il sito',
+    sectionSiteIntro:
+      'L’indirizzo da cui parte ogni piano, e come entrare quando il sito chiede chi sei.',
+    access: 'Accesso protetto',
+    sectionBrowsers: 'Browser e dispositivi',
+    sectionBrowsersIntro:
+      'Ogni piano gira una volta su ogni browser e ogni dispositivo scelto qui: più ce ne sono, più sei sicuro, ma le esecuzioni durano di più.',
+    sectionVisitor: 'Cosa vede il sito del visitatore',
+    sectionVisitorIntro:
+      'I siti si adattano a chi li visita: lingua, ora locale, aspetto chiaro o scuro. Impostali qui per vedere il tuo sito come lo vedrebbe un visitatore di altrove. Vuoto: le impostazioni del browser.',
+    colorSchemeHelp: 'Molti siti seguono la modalità chiara o scura del computer',
+    sectionSurprises: 'Banner e imprevisti',
+    sectionRunningIntro:
+      'Quanto è paziente e tollerante un’esecuzione. I valori predefiniti vanno bene per la maggior parte dei siti.',
+    bannerTitle: 'Banner {n}',
+    cancelChanges: 'Annulla le modifiche',
+    unsaved: 'Modifiche non salvate',
     invalid: {
       locale: 'Scrivi una lingua come it o it-IT, oppure lascia vuoto.',
       timezone: 'Scegli un fuso orario dall’elenco.',

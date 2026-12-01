@@ -644,8 +644,6 @@ export default {
     treeitem: 'Élément d’arborescence',
   },
   project: {
-    conditions: 'Conditions simulées',
-    conditionsIntro: 'Comment le navigateur se présente à votre site, dans tous les plans.',
     locale: 'Langue du navigateur',
     localeHelp: 'Par exemple fr-FR ou en-US\u00a0; vide\u00a0: celle du navigateur (anglais)',
     timezone: 'Fuseau horaire',
@@ -672,28 +670,28 @@ export default {
     badCertificates: 'Accepter un certificat que le navigateur ne reconnaît pas',
     badCertificatesHelp:
       'Pour un serveur de test ou de préproduction au certificat auto-signé\u00a0: jamais pour un vrai site',
-    surprises: 'Imprévus',
-    surprisesIntro: 'Ce qui peut arriver sur n’importe quelle page, dans tous les plans.',
+    surprisesIntro:
+      'Une bannière de cookies ou une fenêtre de newsletter peut couvrir la page à tout moment et bloquer un clic. Dites à Allgreen comment la fermer\u00a0: chaque plan la fermera dès qu’elle apparaît.',
     pageErrors: 'Échouer quand la page a une erreur',
     pageErrorsHelp:
-      'Une erreur dans le code de la page (JavaScript) fait échouer l’étape où elle survient. Beaucoup de sites en ont sans conséquence\u00a0: activez-le si le vôtre ne devrait en avoir aucune.',
+      'Une erreur dans le code de la page fait échouer l’étape où elle survient. Beaucoup de sites en ont sans conséquence\u00a0: activez-le si le vôtre ne devrait en avoir aucune.',
     bannerShows: 'Quand ceci apparaît (une bannière de cookies, une fenêtre de newsletter…)',
     bannerClose: 'Cliquer sur ceci pour la fermer',
     bannerAdd: 'Ajouter quelque chose à fermer dès que ça apparaît',
     bannerRemove: 'Retirer la bannière {n}',
     title: 'Réglages du projet',
-    intro: 'Le site testé, et les navigateurs et appareils sur lesquels chaque plan s’exécute.',
+    intro:
+      'Où vont vos plans et comment ils tournent. Chaque réglage s’applique à tous les plans de ce projet.',
     name: 'Nom du projet',
     baseUrl: 'Adresse du site',
     baseUrlHelp: 'Chaque plan part de cette adresse, par exemple https://boutique.exemple.fr',
     browsers: 'Navigateurs',
-    browsersHelp: 'Safari = WebKit : le moteur sur lequel Safari est construit.',
     devices: 'Appareils',
     devicesHelp: 'Téléphones et tablettes : émulation, pas un vrai téléphone.',
     devicesPlaceholder: 'Choisir des appareils',
     basicAuth: 'Le site demande un mot de passe avant d’afficher quoi que ce soit',
     basicAuthHelp:
-      'Une fenêtre de connexion du navigateur, fréquente sur les sites de test (Basic Auth).',
+      'Pour un site qui affiche une fenêtre de connexion du navigateur avant tout, comme souvent les sites de test.',
     username: 'Identifiant',
     passwordSecret: 'Mot de passe',
     passwordSecretHelp:
@@ -706,8 +704,7 @@ export default {
       'Un plan qui échoue est relancé autant de fois avant de compter comme en échec (ou instable si une nouvelle tentative passe)',
     patience: 'Patience (secondes)',
     patienceHelp:
-      'Combien de temps une étape attend un élément ou une vérification avant d’échouer',
-    patienceDefault: 'Par défaut',
+      'Combien de temps une étape attend un élément ou une vérification avant d’échouer. Vide\u00a0: 10\u00a0s pour une action, 5\u00a0s pour une vérification.',
     maxFailures: 'S’arrêter après ce nombre d’échecs',
     maxFailuresHelp: 'Vide\u00a0: l’exécution va jusqu’au bout',
     loginPlanHelp: 'S’exécute avant les autres plans, pour qu’ils démarrent connectés.',
@@ -718,6 +715,23 @@ export default {
     broken: 'Le fichier du projet a des problèmes à corriger avant de pouvoir le modifier ici :',
     unreadable:
       'Le fichier n’est pas écrit correctement (peut-être modifié à la main)\u00a0: corrigez-le ou restaurez une copie précédente.',
+    sectionSite: 'Le site',
+    sectionSiteIntro:
+      'L’adresse d’où part chaque plan, et comment entrer quand le site demande qui vous êtes.',
+    access: 'Accès protégé',
+    sectionBrowsers: 'Navigateurs et appareils',
+    sectionBrowsersIntro:
+      'Chaque plan tourne une fois sur chaque navigateur et chaque appareil choisi ici\u00a0: plus il y en a, plus vous êtes sûr, mais plus l’exécution est longue.',
+    sectionVisitor: 'Ce que le site voit du visiteur',
+    sectionVisitorIntro:
+      'Les sites s’adaptent à qui les visite\u00a0: langue, heure locale, apparence claire ou sombre. Réglez-les ici pour voir votre site comme le verrait un visiteur d’ailleurs. Vide\u00a0: les réglages du navigateur.',
+    colorSchemeHelp: 'Beaucoup de sites suivent le mode clair ou sombre de l’ordinateur',
+    sectionSurprises: 'Bannières et imprévus',
+    sectionRunningIntro:
+      'La patience et l’indulgence d’une exécution. Les valeurs par défaut conviennent à la plupart des sites.',
+    bannerTitle: 'Bannière {n}',
+    cancelChanges: 'Annuler les modifications',
+    unsaved: 'Modifications non enregistrées',
     invalid: {
       locale: 'Saisissez une langue comme fr ou fr-FR, ou laissez vide.',
       timezone: 'Choisissez un fuseau horaire dans la liste.',

@@ -388,7 +388,7 @@ test('disabled buttons stay readable in dark', async ({ page, app }) => {
 test('how a run goes is set in the project settings', async ({ page, app }) => {
   await page.goto(app.url)
   await nav(page).getByRole('link', { name: 'Project settings' }).click()
-  const run = page.getByRole('group', { name: 'Running' })
+  const run = page.getByRole('region', { name: 'Running' })
   await run.getByRole('combobox', { name: 'New tries after a failure' }).click()
   await page.getByRole('option', { name: '2', exact: true }).click()
   await run.getByRole('spinbutton', { name: 'Patience (seconds)' }).fill('20')
@@ -406,8 +406,8 @@ test('a banner to close and page errors that fail are set in the project setting
 }) => {
   await page.goto(app.url)
   await nav(page).getByRole('link', { name: 'Project settings' }).click()
-  const surprises = page.getByRole('group', { name: 'Surprises' })
-  await surprises.getByRole('checkbox', { name: 'Fail when the page has an error' }).check()
+  const surprises = page.getByRole('region', { name: 'Banners and surprises' })
+  await surprises.getByRole('switch', { name: 'Fail when the page has an error' }).click()
   await surprises.getByRole('button', { name: 'Add something to close whenever it shows' }).click()
   // left empty: said on its own field
   await page.getByRole('button', { name: 'Save' }).click()
@@ -451,7 +451,7 @@ test('the simulated conditions are set in the project settings and read back', a
 }) => {
   await page.goto(app.url)
   await nav(page).getByRole('link', { name: 'Project settings' }).click()
-  const group = page.getByRole('group', { name: 'Simulated conditions' })
+  const group = page.getByRole('region', { name: 'What the site sees of the visitor' })
   await group.getByRole('textbox', { name: 'Language of the browser' }).fill('fr-FR')
   // a searchable list, as the project switcher
   await group.getByRole('button', { name: /^Time zone/ }).click()
@@ -460,11 +460,12 @@ test('the simulated conditions are set in the project settings and read back', a
   await expect(group.getByRole('button', { name: /^Time zone/ })).toContainText('Europe/Paris')
   await group.getByRole('combobox', { name: 'Look' }).click()
   await page.getByRole('option', { name: 'Dark' }).click()
-  await group.getByRole('spinbutton', { name: 'Width' }).fill('1920')
-  await group.getByRole('spinbutton', { name: 'Height' }).fill('1080')
-  await group.getByRole('combobox', { name: 'Chromium plans run in' }).click()
+  const browsers = page.getByRole('region', { name: 'Browsers and devices' })
+  await browsers.getByRole('spinbutton', { name: 'Width' }).fill('1920')
+  await browsers.getByRole('spinbutton', { name: 'Height' }).fill('1080')
+  await browsers.getByRole('combobox', { name: 'Chromium plans run in' }).click()
   await page.getByRole('option', { name: 'Google Chrome installed on this computer' }).click()
-  await group.getByRole('checkbox', { name: 'Reduce motion' }).check()
+  await group.getByRole('switch', { name: 'Reduce motion' }).click()
   await checkA11y(page)
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(toast(page).getByText('Project saved')).toBeVisible()
@@ -479,5 +480,34 @@ test('the simulated conditions are set in the project settings and read back', a
   })
   await page.reload()
   await expect(group.getByRole('textbox', { name: 'Language of the browser' })).toHaveValue('fr-FR')
-  await expect(group.getByRole('spinbutton', { name: 'Width' })).toHaveValue('1920')
+  await expect(browsers.getByRole('spinbutton', { name: 'Width' })).toHaveValue('1920')
+})
+
+test('the project settings are cards by subject, each explained, saved from a bar always at hand', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  for (const name of [
+    'The site',
+    'Browsers and devices',
+    'What the site sees of the visitor',
+    'Banners and surprises',
+    'Running',
+  ])
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+  // nothing changed: nothing to undo
+  await expect(page.getByRole('button', { name: 'Undo the changes' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: 'Project name' }).fill('Changed')
+  await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
+  // the save bar stays in view at the bottom, wherever the page is scrolled
+  await page
+    .getByRole('heading', { level: 2, name: 'The site', exact: true })
+    .scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Save' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Undo the changes' }).click()
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Demo shop')
+  await expect(page.getByRole('button', { name: 'Undo the changes' })).toHaveCount(0)
+  await checkA11y(page)
 })

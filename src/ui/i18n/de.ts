@@ -647,8 +647,6 @@ export default {
     treeitem: 'Baumeintrag',
   },
   project: {
-    conditions: 'Simulierte Bedingungen',
-    conditionsIntro: 'Wie sich der Browser Ihrer Website zeigt, in jedem Plan.',
     locale: 'Sprache des Browsers',
     localeHelp: 'Zum Beispiel de-DE oder en-US; leer: die des Browsers (Englisch)',
     timezone: 'Zeitzone',
@@ -673,27 +671,28 @@ export default {
     badCertificates: 'Ein Zertifikat akzeptieren, dem der Browser nicht vertraut',
     badCertificatesHelp:
       'Für einen Test- oder Staging-Server mit selbstsigniertem Zertifikat: nie für eine echte Website',
-    surprises: 'Überraschungen',
-    surprisesIntro: 'Was auf jeder Seite, in jedem Plan passieren kann.',
+    surprisesIntro:
+      'Ein Cookie-Banner oder ein Newsletter-Fenster kann die Seite jederzeit verdecken und einen Klick blockieren. Sagen Sie Allgreen, wie man es schließt: Jeder Plan schließt es dann, sobald es erscheint.',
     pageErrors: 'Fehlschlagen, wenn die Seite einen Fehler hat',
     pageErrorsHelp:
-      'Ein Fehler im Code der Seite (JavaScript) lässt den Schritt fehlschlagen, in dem er auftritt. Viele Websites haben harmlose Fehler: Schalten Sie dies ein, wenn Ihre keine haben sollte.',
+      'Ein Fehler im Code der Seite lässt den Schritt fehlschlagen, in dem er auftritt. Viele Websites haben harmlose: Schalten Sie es ein, wenn Ihre keine haben sollte.',
     bannerShows: 'Wenn dies erscheint (ein Cookie-Banner, ein Newsletter-Fenster…)',
     bannerClose: 'Hierauf klicken, um es zu schließen',
     bannerAdd: 'Etwas hinzufügen, das geschlossen wird, sobald es erscheint',
     bannerRemove: 'Banner {n} entfernen',
     title: 'Projekteinstellungen',
-    intro: 'Die getestete Website und die Browser und Geräte, auf denen jeder Plan läuft.',
+    intro:
+      'Wohin Ihre Pläne gehen und wie sie laufen. Jede Einstellung gilt für alle Pläne dieses Projekts.',
     name: 'Name des Projekts',
     baseUrl: 'Adresse der Website',
     baseUrlHelp: 'Jeder Plan beginnt bei dieser Adresse, zum Beispiel https://shop.example.com',
     browsers: 'Browser',
-    browsersHelp: 'Safari = WebKit: die Engine, auf der Safari aufbaut.',
     devices: 'Geräte',
     devicesHelp: 'Telefone und Tablets: Emulation, kein echtes Telefon.',
     devicesPlaceholder: 'Geräte auswählen',
     basicAuth: 'Die Website verlangt ein Passwort, bevor sie etwas anzeigt',
-    basicAuthHelp: 'Ein Anmeldefenster des Browsers, oft auf Testseiten (Basic Auth).',
+    basicAuthHelp:
+      'Für eine Website, die vor allem anderen ein Anmeldefenster des Browsers zeigt, wie es Testseiten oft tun.',
     username: 'Benutzername',
     passwordSecret: 'Passwort',
     passwordSecretHelp:
@@ -706,8 +705,7 @@ export default {
       'Ein fehlgeschlagener Plan wird so oft erneut versucht, bevor er als fehlgeschlagen gilt (oder als instabil, wenn ein neuer Versuch erfolgreich ist)',
     patience: 'Geduld (Sekunden)',
     patienceHelp:
-      'Wie lange ein Schritt auf ein Element oder eine Prüfung wartet, bevor er fehlschlägt',
-    patienceDefault: 'Standard',
+      'Wie lange ein Schritt auf ein Element oder eine Prüfung wartet, bevor er fehlschlägt. Leer: 10 s für eine Aktion, 5 s für eine Prüfung.',
     maxFailures: 'Nach so vielen Fehlschlägen anhalten',
     maxFailuresHelp: 'Leer: Der Durchlauf geht bis zum Ende',
     loginPlanHelp: 'Läuft vor den anderen Plänen, damit sie angemeldet beginnen.',
@@ -719,6 +717,23 @@ export default {
       'Die Projektdatei hat Probleme, die behoben werden müssen, bevor sie hier bearbeitet werden kann:',
     unreadable:
       'Die Datei ist nicht korrekt geschrieben (vielleicht von Hand bearbeitet): Reparieren Sie sie oder stellen Sie eine frühere Kopie wieder her.',
+    sectionSite: 'Die Website',
+    sectionSiteIntro:
+      'Die Adresse, von der jeder Plan ausgeht, und wie man hineinkommt, wenn die Website fragt, wer Sie sind.',
+    access: 'Geschützter Zugang',
+    sectionBrowsers: 'Browser und Geräte',
+    sectionBrowsersIntro:
+      'Jeder Plan läuft einmal in jedem Browser und auf jedem Gerät, das Sie hier wählen: mehr davon, mehr Sicherheit, aber längere Durchläufe.',
+    sectionVisitor: 'Was die Website vom Besucher sieht',
+    sectionVisitorIntro:
+      'Websites passen sich an, wer sie besucht: Sprache, Ortszeit, helle oder dunkle Darstellung. Stellen Sie sie hier ein, um Ihre Website so zu sehen, wie ein Besucher von anderswo sie sieht. Leer: die Vorgaben des Browsers.',
+    colorSchemeHelp: 'Viele Websites folgen dem hellen oder dunklen Modus des Computers',
+    sectionSurprises: 'Banner und Unvorhergesehenes',
+    sectionRunningIntro:
+      'Wie geduldig und nachsichtig ein Durchlauf ist. Die Vorgaben passen für die meisten Websites.',
+    bannerTitle: 'Banner {n}',
+    cancelChanges: 'Änderungen verwerfen',
+    unsaved: 'Nicht gespeicherte Änderungen',
     invalid: {
       locale: 'Geben Sie eine Sprache wie de oder de-DE ein oder lassen Sie das Feld leer.',
       timezone: 'Wählen Sie eine Zeitzone aus der Liste.',
