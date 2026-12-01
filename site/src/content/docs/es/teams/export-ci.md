@@ -9,7 +9,9 @@ Puede que tu equipo quiera que tus planes se ejecuten solos cada vez que cambia 
 
 ## Exportar tus planes
 
-La exportación se hace desde la línea de comandos. En la carpeta de tu proyecto (la que contiene `allgreen/`), ejecuta:
+En la página **Planes**, elige **Exportar a Playwright**. En **Guardar el zip en**, indica una carpeta (Descargas, por ejemplo), o usa **Elegir una carpeta…** en la aplicación de escritorio, y luego **Exportar**. Allgreen guarda allí un zip con el nombre de tu proyecto (`demo-shop-playwright.zip`), nunca encima de otro archivo. En la aplicación de escritorio, **Mostrar en su carpeta** lo abre.
+
+También puedes exportar desde la línea de comandos. En la carpeta de tu proyecto (la que contiene `allgreen/`), ejecuta:
 
 ```sh
 npx allgreen export playwright-tests

@@ -9,7 +9,9 @@ Ihr Team möchte vielleicht, dass Ihre Pläne bei jeder Änderung der Website vo
 
 ## Ihre Pläne exportieren
 
-Der Export erfolgt über die Befehlszeile. Führen Sie in Ihrem Projektordner (dem, der `allgreen/` enthält) aus:
+Wählen Sie auf der Seite **Pläne** die Schaltfläche **Nach Playwright exportieren**. Geben Sie unter **Zip speichern in** einen Ordner an (zum Beispiel Downloads) oder nutzen Sie in der Desktop-App **Ordner wählen…**, dann **Exportieren**. Allgreen speichert dort ein Zip mit dem Namen Ihres Projekts (`demo-shop-playwright.zip`), nie über eine andere Datei. In der Desktop-App öffnet **Im Ordner anzeigen** es.
+
+Sie können auch über die Befehlszeile exportieren. Führen Sie in Ihrem Projektordner (dem, der `allgreen/` enthält) aus:
 
 ```sh
 npx allgreen export playwright-tests

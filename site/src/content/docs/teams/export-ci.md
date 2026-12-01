@@ -9,7 +9,9 @@ Your team may want your plans to run by themselves each time the site changes, o
 
 ## Export your plans
 
-Export is done from the command line. In your project folder (the one that holds `allgreen/`), run:
+On the **Plans** page, choose **Export to Playwright**. In **Save the zip in**, give a folder (Downloads, for example), or use **Choose a folder…** in the desktop app, then **Export**. Allgreen saves one zip there, named after your project (`demo-shop-playwright.zip`), and never over another file. In the desktop app, **Show in its folder** opens it.
+
+You can also export from the command line. In your project folder (the one that holds `allgreen/`), run:
 
 ```sh
 npx allgreen export playwright-tests
