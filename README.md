@@ -33,7 +33,7 @@ node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgr
 - **Run them on several browsers and devices.** Each plan runs on Chromium, Firefox and WebKit, on a desktop and on phone sizes (emulated), as Playwright tests on your machine. Your site, your plans and your secrets stay there.
 - **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a desktop or a phone.
 
-  ![An all-green report: three plans passed on Chromium, Firefox and WebKit, desktop and iPhone 15](docs/media/report.png)
+  ![An all-green report: three plans passed on Chromium and Firefox, on a computer and a Pixel 7 phone](docs/media/report.png)
 
   ![The same report in dark mode](docs/media/report-dark.png)
 
@@ -44,8 +44,10 @@ node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgr
   ![The detail of a failure: step 2, verify that "Free delivery" is visible, did not pass, with the screenshot of the page](docs/media/failure.png)
 
 - **Create a plan by clicking.** "Record in browser" opens your site; your clicks and typing become steps (see [Record in browser](#record-in-browser)).
-- **Export to Playwright.** `allgreen export` writes your plans as standard Playwright tests, if you later want code.
-- **Let an AI assistant use it.** `allgreen mcp` lets an assistant write plans, run them and read the report (see [Use it from your AI assistant](#use-it-from-your-ai-assistant)).
+- **Test in other conditions.** The browser's language, time zone, light or dark look, reduced motion, the computer's screen size, or the real Chrome or Edge, set once in the project settings.
+- **Handle the unexpected.** Cookie banners closed whenever they show, dialogs answered, new tabs followed, downloaded files checked, embedded payment forms reached.
+- **Export to Playwright.** "Export to Playwright" saves your plans as a zip of a standard Playwright project (or `allgreen export` on the command line), if you later want code.
+- **Let an AI assistant use it.** In the desktop app, "Connect an AI" links Claude Desktop, Claude Code or any MCP app; on the command line, `allgreen mcp` lets an assistant write plans, run them and read the report (see [Use it from your AI assistant](#use-it-from-your-ai-assistant)).
 - **English, French, German, Spanish and Italian** interface, step phrases and reports (German, Spanish and Italian are machine-written and await a native review: corrections welcome).
 
 ## Honest limits
