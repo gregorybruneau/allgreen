@@ -1,11 +1,103 @@
-/* Allgreen's green as the accent, readable on both themes. */
+/* The app's theme (Nuxt UI, primary emerald, neutral stone; src/ui/main.css): the same colors, corners and mark. */
+
+/* dark: emerald 400 on stone, as the app's `.dark` */
 :root {
-  --sl-color-accent-low: #0b3d1f;
-  --sl-color-accent: #16a34a;
-  --sl-color-accent-high: #bbf7d0;
+  --sl-color-accent-low: #022c22;
+  --sl-color-accent: #34d399;
+  --sl-color-accent-high: #d1fae5;
+  --sl-color-white: #fafaf9;
+  --sl-color-gray-1: #e7e5e4;
+  --sl-color-gray-2: #d6d3d1;
+  --sl-color-gray-3: #a8a29e;
+  --sl-color-gray-4: #78716c;
+  --sl-color-gray-5: #44403c;
+  --sl-color-gray-6: #292524;
+  --sl-color-black: #1c1917;
+  --sl-color-text-invert: #022c22;
+}
+
+/* light: emerald 800, the app's AA-contrast primary, on white with stone greys */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d1fae5;
+  --sl-color-accent: #065f46;
+  --sl-color-accent-high: #064e3b;
+  --sl-color-white: #1c1917;
+  --sl-color-gray-1: #292524;
+  --sl-color-gray-2: #44403c;
+  --sl-color-gray-3: #57534e;
+  --sl-color-gray-4: #78716c;
+  --sl-color-gray-5: #d6d3d1;
+  --sl-color-gray-6: #f5f5f4;
+  --sl-color-gray-7: #fafaf9;
+  --sl-color-black: #ffffff;
+  --sl-color-text-invert: #ffffff;
+}
+
+/* the app's corners: buttons and fields rounded-md, cards and panels rounded-lg */
+.sl-link-button,
+.action {
+  border-radius: 0.375rem;
+}
+.card,
+.starlight-aside,
+.expressive-code .frame,
+site-search button,
+figure img {
+  border-radius: 0.5rem;
+}
+figure img {
+  border: 1px solid var(--sl-color-gray-5);
+}
+
+/* the app's side menu: a light stone panel */
+:root[data-theme='light'] .sidebar-pane {
+  background-color: #fafaf9;
+}
+
+/* notes, tips and warnings in the app's alert colors (Nuxt UI blue, green, amber, red) */
+:root {
+  --sl-color-blue-low: #172554;
+  --sl-color-blue: #60a5fa;
+  --sl-color-blue-high: #dbeafe;
+  --sl-color-green-low: #022c22;
+  --sl-color-green: #34d399;
+  --sl-color-green-high: #d1fae5;
+  --sl-color-orange-low: #451a03;
+  --sl-color-orange: #fbbf24;
+  --sl-color-orange-high: #fef3c7;
+  --sl-color-purple-low: #172554;
+  --sl-color-purple: #60a5fa;
+  --sl-color-purple-high: #dbeafe;
 }
 :root[data-theme='light'] {
-  --sl-color-accent-low: #dcfce7;
-  --sl-color-accent: #15803d;
-  --sl-color-accent-high: #14532d;
+  --sl-color-blue-low: #eff6ff;
+  --sl-color-blue: #1e40af;
+  --sl-color-blue-high: #1e3a8a;
+  --sl-color-green-low: #ecfdf5;
+  --sl-color-green: #065f46;
+  --sl-color-green-high: #064e3b;
+  --sl-color-orange-low: #fffbeb;
+  --sl-color-orange: #92400e;
+  --sl-color-orange-high: #78350f;
+  --sl-color-purple-low: #eff6ff;
+  --sl-color-purple: #1e40af;
+  --sl-color-purple-high: #1e3a8a;
+}
+
+/* the current page in the menu: the app's subtle highlight, not a filled bar */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-accent);
+  font-weight: 600;
+  border-radius: 0.375rem;
+}
+:root:not([data-theme='light']) .sidebar-content a[aria-current='page'] {
+  background-color: var(--sl-color-gray-6);
+}
+
+/* the name beside the mark: the text's own color, as in the app's side menu */
+.site-title {
+  color: var(--sl-color-white);
 }
