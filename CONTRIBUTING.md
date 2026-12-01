@@ -6,8 +6,11 @@
 - pnpm through Corepack: run `corepack enable` once.
 
 ```sh
+git clone https://github.com/gregorybruneau/allgreen.git && cd allgreen
 pnpm install
 pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm build
+node dist/cli/main.js demo   # `node dist/cli/main.js` is the `allgreen` command of the docs
 ```
 
 ## The chain
