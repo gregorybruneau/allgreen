@@ -2,8 +2,30 @@ name: CI
 on:
   push:
     branches: [main, develop]
+    # a change that no test reads (docs, site pages, screenshots) does not run the tests;
+    # the coverage test reads the README, the coverage doc and the site's score pages, so they stay in
+    paths:
+      - '**'
+      - '!site/**'
+      - 'site/src/content/docs/**/index.mdx'
+      - 'site/src/content/docs/**/playwright-coverage.mdx'
+      - '!**/*.md'
+      - 'README.md'
+      - 'docs/playwright-coverage.md'
+      - '!docs/media/**'
+      - '!docs/superpowers/**'
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+    paths:
+      - '**'
+      - '!site/**'
+      - 'site/src/content/docs/**/index.mdx'
+      - 'site/src/content/docs/**/playwright-coverage.mdx'
+      - '!**/*.md'
+      - 'README.md'
+      - 'docs/playwright-coverage.md'
+      - '!docs/media/**'
+      - '!docs/superpowers/**'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +38,8 @@ concurrency:
 jobs:
   # macOS minutes count 10x and Windows 2x on a private repo: they run on demand or for pull requests to main.
   matrix:
+    # a label other than full-ci changes nothing to test
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -46,15 +70,36 @@ jobs:
         with:
           node-version: 22
       - run: corepack enable
+      # the dependencies and Playwright's browsers are kept between runs, until the lockfile changes
+      - id: store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+            ~/AppData/Local/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # what does not depend on the system runs once, on Linux
       - if: runner.os == 'Linux'
         run: pnpm audit --prod --audit-level high
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm format:check
+      - if: runner.os == 'Linux'
+        run: pnpm typecheck
+      - if: runner.os == 'Linux'
+        run: pnpm lint
+      - if: runner.os == 'Linux'
+        run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm check:package
+      - if: runner.os == 'Linux'
+        run: pnpm check:package
       - run: pnpm test:browsers
       - run: pnpm test:e2e
