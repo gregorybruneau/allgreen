@@ -147,3 +147,16 @@ test('a new look is accepted through the run, one or all', async () => {
   // the one accepted already holds this run's image: accepted again without a fuss
   expect(all.body).toEqual({ accepted: 2 })
 })
+
+test('a run repeats 2 to 10 times, no more, no less', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  for (const repeat of [1, 11, 2.5, '3'])
+    expect(
+      (await api('POST', '/api/runs', { locale: 'en', plans: ['checkout'], repeat }, header)).body
+        .error,
+      String(repeat),
+    ).toBe('badRequest')
+})

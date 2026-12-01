@@ -137,3 +137,16 @@ describe('run settings', () => {
     expect(src).toContain('  maxFailures: 3,')
   })
 })
+
+describe('a repeated run', () => {
+  it('repeats each plan', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/t',
+      outputDir: '/o',
+      importFrom: '@playwright/test',
+      repeatEach: 5,
+    })
+    expect(src).toContain('  repeatEach: 5,')
+  })
+})

@@ -305,15 +305,24 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs$/,
     async ({ runs }, _, body) => {
-      const { plans, locale } = await body()
+      const { plans, locale, repeat } = await body()
       if (locale !== 'en' && locale !== 'fr')
         throw new HttpError(400, 'badRequest', '"locale" must be "en" or "fr"')
+      if (
+        repeat !== undefined &&
+        !(typeof repeat === 'number' && Number.isInteger(repeat) && repeat >= 2 && repeat <= 10)
+      )
+        throw new HttpError(400, 'badRequest', '"repeat" must be a whole number from 2 to 10')
       if (
         plans !== undefined &&
         !(Array.isArray(plans) && plans.every((p) => typeof p === 'string'))
       )
         throw new HttpError(400, 'badRequest', '"plans" must be a list of plan names')
-      return { body: { id: await runs.start({ plans, locale }) } }
+      return {
+        body: {
+          id: await runs.start({ plans, locale, ...(repeat !== undefined && { repeat }) }),
+        },
+      }
     },
   ],
   [

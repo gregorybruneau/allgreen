@@ -147,7 +147,14 @@ export async function prepareRun(
  */
 export async function runProject(
   store: ProjectStore,
-  opts: { plans?: string[]; locale?: Locale; id?: string; signal?: AbortSignal } = {},
+  opts: {
+    plans?: string[]
+    locale?: Locale
+    id?: string
+    signal?: AbortSignal
+    /** Each plan this many times (2 to 10), to see whether it is flaky. */
+    repeat?: number
+  } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
   const { project, plans, secrets } = await prepareRun(store, opts.plans)
@@ -184,6 +191,7 @@ export async function runProject(
       reportFile,
       snapshotPathTemplate: referenceTemplate(referencesDir(store.dir)),
       updateSnapshots: 'missing',
+      ...(opts.repeat && { repeatEach: opts.repeat }),
     }),
   )
 

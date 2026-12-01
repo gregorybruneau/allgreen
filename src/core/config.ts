@@ -52,6 +52,8 @@ export function compileConfig(input: {
   snapshotPathTemplate?: string
   /** `missing`: a look with no reference yet writes it and passes (Allgreen's runs, not an export). */
   updateSnapshots?: 'missing'
+  /** Each plan this many times (to see if it is flaky). */
+  repeatEach?: number
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   // one setting for both waits once the user changed it
@@ -116,6 +118,7 @@ export function compileConfig(input: {
       ? []
       : [`  snapshotPathTemplate: ${J(input.snapshotPathTemplate)},`]),
     ...(input.updateSnapshots ? [`  updateSnapshots: ${J(input.updateSnapshots)},`] : []),
+    ...(input.repeatEach ? [`  repeatEach: ${Number(input.repeatEach)},`] : []),
     `  timeout: ${TEST_TIMEOUT_MS},`,
     `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS} },`,
     ...(reportFile === undefined

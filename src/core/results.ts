@@ -27,6 +27,8 @@ export type Cell = {
   failure?: Failure
   /** Screenshot steps of the last attempt, by step index; paths relative to the run directory (absent in older results). */
   captures?: Capture[]
+  /** A repeated run: how many repetitions passed, of how many. */
+  repeats?: { passed: number; total: number }
   /** Look checks whose reference this run saved (they had none). */
   newReferences?: string[]
 }
@@ -217,29 +219,45 @@ export function toCells(input: {
   secrets: Record<string, string>
 }): Cell[] {
   const { report, project, slugs, steps, runDir, secrets } = input
-  const byKey = new Map(
-    testsOf(report.suites).map(({ file, test }) => [`${test.projectName}|${file}`, test]),
-  )
+  // a repeated run has one test per repetition, under the same project and file
+  const byKey = new Map<string, JSONReportTest[]>()
+  for (const { file, test } of testsOf(report.suites)) {
+    const key = `${test.projectName}|${file}`
+    byKey.set(key, [...(byKey.get(key) ?? []), test])
+  }
   const missing = new Set<BrowserName>()
   const cells = slugs.flatMap((plan) =>
     matrix(project).map(({ browser, device, supported }): Cell => {
       if (!supported) return { plan, browser, device, status: 'notApplicable', durationMs: 0 }
       const id =
         plan === project.loginPlan ? setupProjectId(browser, device) : projectId(browser, device)
-      const test = byKey.get(`${id}|${plan}.spec.ts`)
+      const tests = byKey.get(`${id}|${plan}.spec.ts`) ?? []
+      const statuses = tests.map((t) => STATUS[t.status])
+      // the failure shown: the last repetition that failed; otherwise the last one
+      const test = tests.findLast((t) => STATUS[t.status] === 'failed') ?? tests.at(-1)
       const last = test?.results.at(-1)
       if (!test || !last) return { plan, browser, device, status: 'notRun', durationMs: 0 }
-      const status = STATUS[test.status]
+      const passed = statuses.filter((x) => x === 'passed' || x === 'flaky').length
+      const status: CellStatus =
+        tests.length === 1
+          ? STATUS[test.status]
+          : statuses.every((x) => x === 'passed')
+            ? 'passed'
+            : passed === 0
+              ? 'failed'
+              : 'flaky'
       if (last.errors.some((e) => e.message.includes("Executable doesn't exist")))
         missing.add(browser)
-      const durationMs = test.results.reduce((sum, r) => sum + r.duration, 0)
+      const durationMs = tests.flatMap((t) => t.results).reduce((sum, r) => sum + r.duration, 0)
       return {
         plan,
         browser,
         device,
         status,
         durationMs,
-        ...(status === 'failed'
+        ...(tests.length > 1 && { repeats: { passed, total: tests.length } }),
+        // a repeated run that is only partly green still says why its failures failed
+        ...(status === 'failed' || (tests.length > 1 && status === 'flaky' && last.errors.length)
           ? { failure: failureOf(last, runDir, secrets, steps[plan] ?? []) }
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),

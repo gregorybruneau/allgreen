@@ -41,7 +41,7 @@ export function runRegistry(
   const failed = new Map<string, unknown>()
   return {
     /** Checks the project and secrets (throwing like `runProject`), then starts the run and returns its id. */
-    async start(opts: { plans?: string[]; locale: Locale }): Promise<string> {
+    async start(opts: { plans?: string[]; locale: Locale; repeat?: number }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()
       running = id // claimed before the first await: two concurrent starts cannot both pass

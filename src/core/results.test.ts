@@ -160,3 +160,57 @@ it('a failed cell carries its video and captures; a cell without captures has no
   const [plain] = toCells({ report, project, slugs: ['plan'], steps: {}, runDir, secrets: {} })
   expect(plain).not.toHaveProperty('captures')
 })
+
+it('a repeated run gives one cell per plan, browser and device, with how many passed', () => {
+  const test = (status: string, message?: string) => ({
+    projectName: 'chromium__iphone-15',
+    status,
+    results: [
+      {
+        duration: 1,
+        errors: message ? [{ message }] : [],
+        steps: [],
+        attachments: [],
+      },
+    ],
+  })
+  const repeated = (statuses: string[]) =>
+    ({
+      suites: [
+        {
+          specs: [
+            {
+              file: 'plan.spec.ts',
+              tests: statuses.map((s) => test(s, s === 'unexpected' ? 'Error: boom' : undefined)),
+            },
+          ],
+          suites: [],
+        },
+      ],
+    }) as unknown as JSONReport
+  const cells = (statuses: string[]) =>
+    toCells({
+      report: repeated(statuses),
+      project,
+      slugs: ['plan'],
+      steps: {},
+      runDir,
+      secrets: {},
+    })
+  expect(cells(['expected', 'unexpected', 'expected'])).toEqual([
+    expect.objectContaining({
+      status: 'flaky',
+      repeats: { passed: 2, total: 3 },
+      failure: expect.anything(),
+    }),
+  ])
+  expect(cells(['expected', 'expected'])[0]).toMatchObject({
+    status: 'passed',
+    repeats: { passed: 2, total: 2 },
+  })
+  expect(cells(['unexpected', 'unexpected'])[0]).toMatchObject({
+    status: 'failed',
+    repeats: { passed: 0, total: 2 },
+  })
+  expect(cells(['expected'])[0]).not.toHaveProperty('repeats')
+})
