@@ -64,7 +64,7 @@ Un plan devrait toujours réussir quand le site change un peu. Choisissez la fa�
 - Utilisez **Son identifiant de test** quand vos développeurs en ajoutent : ils sont faits pour ne pas changer.
 - Évitez **Son code dans la page (avancé)** : il casse quand les développeurs changent la mise en page, même si rien de visible n’a changé.
 - Évitez **Lequel** quand vous le pouvez : les positions changent quand du contenu est ajouté. **Qui contient le texte** ou **Chercher seulement dans une zone** tiennent en général plus longtemps.
-- Gardez des noms courts et stables. `Ajouter au panier` tient plus longtemps que `Ajouter au panier – plus que 3 !`.
+- Gardez des noms courts et stables. `Ajouter au panier` tient plus longtemps que `Ajouter au panier (plus que 3 !)`.
 
 :::tip
 Si une étape échoue avec « Aucun élément ne correspond », ouvrez la capture de l’échec : le texte diffère peut-être légèrement (une faute de frappe, d’autres mots), ou l’élément est peut-être dans un cadre intégré.

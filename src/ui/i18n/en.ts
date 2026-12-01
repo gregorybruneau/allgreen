@@ -195,8 +195,7 @@ export default {
     empty: 'No plans yet. Name the first one above.',
     steps: '{n} steps',
     oneStep: '1 step',
-    conflictCopy:
-      "Conflict copy of “{of}” — open it to compare, then delete the one you don't want",
+    conflictCopy: "Conflict copy of “{of}”: open it to compare, then delete the one you don't want",
     notDownloaded: 'Not downloaded yet from iCloud',
     login: 'Sign-in',
     loginHelp: 'Runs first, so the other plans start signed in.',

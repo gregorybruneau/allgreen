@@ -211,7 +211,7 @@ export default {
     steps: '{n} Schritte',
     oneStep: '1 Schritt',
     conflictCopy:
-      'Konfliktkopie von „{of}“ – öffnen Sie sie zum Vergleichen und löschen Sie dann die, die Sie nicht wollen',
+      'Konfliktkopie von „{of}“: Öffnen Sie sie zum Vergleichen und löschen Sie dann die, die Sie nicht wollen',
     notDownloaded: 'Noch nicht aus iCloud heruntergeladen',
     login: 'Anmeldung',
     loginHelp: 'Läuft zuerst, damit die anderen Pläne angemeldet beginnen.',

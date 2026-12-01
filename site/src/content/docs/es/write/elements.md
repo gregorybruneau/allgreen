@@ -64,7 +64,7 @@ Un plan debería seguir pasando cuando el sitio cambia un poco. Elige la forma d
 - Usa **Su identificador de prueba** cuando tus desarrolladores los añadan: están hechos para no cambiar.
 - Evita **Su código en la página (avanzado)**: se rompe cuando los desarrolladores cambian la estructura de la página, aunque no haya cambiado nada visible.
 - Evita **Cuál** cuando puedas: las posiciones cambian cuando se añade contenido. **Que contiene el texto** o **Buscar solo dentro de una zona** suelen durar más.
-- Usa nombres cortos y estables. `Añadir al carrito` dura más que `Añadir al carrito – ¡solo quedan 3!`.
+- Usa nombres cortos y estables. `Añadir al carrito` dura más que `Añadir al carrito (¡solo quedan 3!)`.
 
 :::tip
 Si un paso falla con «Ningún elemento coincide», abre la captura del fallo: puede que el texto sea ligeramente distinto (una errata, otras palabras), o que el elemento esté en un marco integrado.

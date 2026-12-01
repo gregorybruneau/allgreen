@@ -33,6 +33,13 @@ describe('interface messages', () => {
       )
   })
 
+  it.each(ALL)(
+    '%s has no long dashes (— or –): a colon or a new sentence reads better',
+    (_, messages) => {
+      for (const [key, text] of entries(messages)) expect(text, key).not.toMatch(/[—–]/)
+    },
+  )
+
   it('French guillemets hug their text with non-breaking spaces', () => {
     for (const [key, text] of entries(fr)) {
       expect(text, key).not.toMatch(/«(?! )|(?<! )»/)
