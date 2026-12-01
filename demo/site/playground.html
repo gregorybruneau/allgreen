@@ -180,9 +180,11 @@
         matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
         matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving',
         `${innerWidth}x${innerHeight}`,
-        (navigator.userAgentData?.brands ?? [])
-          .map((b) => b.brand)
-          .find((b) => /Chrome|Edge|Chromium/.test(b)) ?? '-',
+        // the order of the brands changes on purpose between versions: the most precise wins
+        ((brands) =>
+          ['Microsoft Edge', 'Google Chrome', 'Chromium'].find((b) => brands.includes(b)) ?? '-')(
+          (navigator.userAgentData?.brands ?? []).map((b) => b.brand),
+        ),
       ].join(' ')
     </script>
   </body>

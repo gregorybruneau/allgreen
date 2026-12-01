@@ -18,6 +18,7 @@ import { planVersion } from '../../core/project-write.js'
 import type { RunResult } from '../../core/results.js'
 import { callTool } from '../protocol.js'
 import { mcpProject, mcpTools } from './index.js'
+import { agentPath } from './context.js'
 
 const DEMO = fileURLToPath(new URL('../../../demo/allgreen/', import.meta.url))
 const RUN = '2026-11-27T10-00-00-000Z'
@@ -216,7 +217,9 @@ test('list_plans shows names and set status of secrets, never values, and broken
 test('list_projects names each allowed folder', async () => {
   const { body } = await call('list_projects', {})
   expect(body).toEqual({
-    projects: [{ project: dir, name: 'Demo shop', baseUrl: expect.any(String) }],
+    projects: [
+      { project: agentPath(dir, homedir()), name: 'Demo shop', baseUrl: expect.any(String) },
+    ],
   })
 })
 
