@@ -633,6 +633,15 @@ export default {
     treeitem: 'Élément d’arborescence',
   },
   project: {
+    surprises: 'Imprévus',
+    surprisesIntro: 'Ce qui peut arriver sur n’importe quelle page, dans tous les plans.',
+    pageErrors: 'Échouer quand la page a une erreur',
+    pageErrorsHelp:
+      'Une erreur dans le code de la page (JavaScript) fait échouer l’étape où elle survient. Beaucoup de sites en ont sans conséquence\u00a0: activez-le si le vôtre ne devrait en avoir aucune.',
+    bannerShows: 'Quand ceci apparaît (une bannière de cookies, une fenêtre de newsletter…)',
+    bannerClose: 'Cliquer sur ceci pour la fermer',
+    bannerAdd: 'Ajouter quelque chose à fermer dès que ça apparaît',
+    bannerRemove: 'Retirer la bannière {n}',
     title: 'Réglages du projet',
     intro: 'Le site testé, et les navigateurs et appareils sur lesquels chaque plan s’exécute.',
     name: 'Nom du projet',

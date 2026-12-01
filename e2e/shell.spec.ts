@@ -399,3 +399,33 @@ test('how a run goes is set in the project settings', async ({ page, app }) => {
   const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
   expect(saved.run).toEqual({ retries: 2, patience: 20, maxFailures: 3 })
 })
+
+test('a banner to close and page errors that fail are set in the project settings', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const surprises = page.getByRole('group', { name: 'Surprises' })
+  await surprises.getByRole('checkbox', { name: 'Fail when the page has an error' }).check()
+  await surprises.getByRole('button', { name: 'Add something to close whenever it shows' }).click()
+  await surprises
+    .getByRole('group', { name: /^When this shows/ })
+    .getByRole('textbox', { name: 'Text to look for' })
+    .fill('We use cookies')
+  await surprises
+    .getByRole('group', { name: 'Click this to close it' })
+    .getByRole('textbox', { name: 'Name shown' })
+    .fill('Accept')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.pageErrors).toBe(true)
+  expect(saved.banners).toEqual([
+    {
+      shows: { by: 'text', text: 'We use cookies' },
+      close: { by: 'role', role: 'button', name: 'Accept' },
+    },
+  ])
+})

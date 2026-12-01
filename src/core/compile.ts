@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Locale } from './phrases.js'
 import { stepPhrase } from './phrases.js'
-import { lookFile, type Plan, type Step, type Target } from './schema.js'
+import { lookFile, type Plan, type Project, type Step, type Target } from './schema.js'
 import { secretRefName } from './refs.js'
 
 const J = JSON.stringify
@@ -311,6 +311,10 @@ export function compilePlan(input: {
   filesDir?: string
   /** Each step waits for Allgreen to let it go (a run watched step by step). */
   stepByStep?: true
+  /** The project's banners to close whenever they show. */
+  banners?: Project['banners']
+  /** The project fails a step in which the page had an error. */
+  pageErrors?: true
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -355,12 +359,26 @@ export function compilePlan(input: {
       : []),
     // a step may wait for the user as long as they like
     ...(input.stepByStep ? ['  test.setTimeout(0)'] : []),
+    ...(input.banners ?? []).map(
+      (b) =>
+        `  await page.addLocatorHandler(${compileTarget(b.shows)}, async () => { await ${compileTarget(b.close)}.click() })`,
+    ),
+    ...(input.pageErrors
+      ? [
+          '  const pageErrors: string[] = []',
+          '  page.context().on("weberror", (e) => pageErrors.push(e.error().message))',
+        ]
+      : []),
   ]
   plan.steps.forEach((step, i) => {
     if (input.stepByStep)
       lines.push(`  await gate(${i}, ${plan.steps.length}, ${J(stepPhrase(step, locale))})`)
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
     for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
+    if (input.pageErrors)
+      lines.push(
+        '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0].slice(0, 300)))',
+      )
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)

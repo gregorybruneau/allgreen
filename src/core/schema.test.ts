@@ -279,3 +279,25 @@ describe('phase 2b', () => {
     expect(TargetSchema.safeParse({ ...t, frame: {} }).success).toBe(false)
   })
 })
+
+describe('phase 2c', () => {
+  const base = {
+    version: 1,
+    name: 'P',
+    baseUrl: 'https://x.test',
+    browsers: ['chromium'],
+    devices: ['Desktop'],
+  }
+  const t = { by: 'role', role: 'button', name: 'Accept' } as const
+  it('takes banners to close and page errors that fail', () => {
+    expect(
+      ProjectSchema.safeParse({
+        ...base,
+        banners: [{ shows: { by: 'text', text: 'We use cookies' }, close: t }],
+        pageErrors: true,
+      }).success,
+    ).toBe(true)
+    expect(ProjectSchema.safeParse({ ...base, banners: [{ shows: t }] }).success).toBe(false)
+    expect(ProjectSchema.safeParse({ ...base, pageErrors: false }).success).toBe(false)
+  })
+})

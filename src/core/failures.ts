@@ -15,6 +15,7 @@ export type FailureCode =
   | 'noDownload'
   | 'noTab'
   | 'downloadName'
+  | 'pageError'
   | 'unknown'
 
 /**
@@ -66,6 +67,9 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
   if (/while waiting for event "download"/.test(text)) return { code: 'noDownload', params: {} }
   if (/while waiting for event "(page|popup)"/.test(text)) return { code: 'noTab', params: {} }
+  const pageError = /allgreen:pageError ("(?:[^"\\]|\\.)*")/.exec(text)
+  if (pageError)
+    return { code: 'pageError', params: { message: JSON.parse(pageError[1]!) as string } }
   const name = /allgreen:downloadName (\{.*\})/.exec(text)
   if (name) {
     const { expected, received } = JSON.parse(name[1]!) as { expected: string; received: string }
@@ -192,6 +196,7 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
     timeout: () => 'The step took too long and was stopped.',
     stillShown: () => 'The element was still shown when the time ran out.',
     noDownload: () => 'The click did not download a file.',
+    pageError: (p) => `The page had an error: “${p.message}”.`,
     noTab: () => 'The click did not open a new tab.',
     downloadName: (p) =>
       `The file downloaded is named “${p.received}”, without “${p.expected}” in its name.`,
@@ -267,6 +272,7 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
     timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',
     stillShown: () => 'L’élément était toujours affiché à la fin du délai.',
     noDownload: () => 'Le clic n’a pas téléchargé de fichier.',
+    pageError: (p) => `La page a eu une erreur\u00a0: «\u00a0${p.message}\u00a0».`,
     noTab: () => 'Le clic n’a pas ouvert de nouvel onglet.',
     downloadName: (p) =>
       `Le fichier téléchargé s’appelle «\u00a0${p.received}\u00a0», sans «\u00a0${p.expected}\u00a0» dans son nom.`,

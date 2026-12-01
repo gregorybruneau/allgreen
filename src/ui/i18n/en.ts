@@ -606,6 +606,15 @@ export default {
     treeitem: 'Tree item',
   },
   project: {
+    surprises: 'Surprises',
+    surprisesIntro: 'What may happen on any page, in every plan.',
+    pageErrors: 'Fail when the page has an error',
+    pageErrorsHelp:
+      'An error in the page’s code (JavaScript) fails the step it happened in. Many sites have harmless ones: turn it on if yours should have none.',
+    bannerShows: 'When this shows (a cookie banner, a newsletter window…)',
+    bannerClose: 'Click this to close it',
+    bannerAdd: 'Add something to close whenever it shows',
+    bannerRemove: 'Remove banner {n}',
     title: 'Project settings',
     intro: 'The site under test, and the browsers and devices every plan runs on.',
     name: 'Project name',

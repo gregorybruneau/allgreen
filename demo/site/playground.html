@@ -103,6 +103,19 @@
       srcdoc="<label>Card <input></label><button onclick=&quot;this.textContent='Paid'&quot;>Pay</button>"
     ></iframe>
 
+    <button type="button" id="break">Break the page</button>
+    <!-- ?banner=1: a cookie banner over the page, a moment after it loads -->
+    <div
+      id="banner"
+      role="dialog"
+      aria-label="Cookies"
+      hidden
+      style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.6); color: white; padding: 2rem"
+    >
+      <p>We use cookies</p>
+      <button type="button" id="accept">Accept</button>
+    </div>
+
     <div id="spacer"></div>
     <button type="button">Back to top</button>
 
@@ -152,6 +165,12 @@
         'click',
         () => ($('name-out').textContent = 'Hello ' + prompt('Your name?')),
       )
+      $('break').addEventListener('click', () => {
+        throw new Error('The cart is broken')
+      })
+      if (new URLSearchParams(location.search).get('banner') === '1')
+        setTimeout(() => ($('banner').hidden = false), 300)
+      $('accept').addEventListener('click', () => ($('banner').hidden = true))
     </script>
   </body>
 </html>

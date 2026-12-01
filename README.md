@@ -75,7 +75,7 @@ node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgr
 
 ## Roadmap
 
-- **All of Playwright, without code.** Allgreen covers 66 % of what Playwright lets a test do today; [docs/playwright-coverage.md](docs/playwright-coverage.md) lists every capability, what is covered and what comes next.
+- **All of Playwright, without code.** Allgreen covers 68 % of what Playwright lets a test do today; [docs/playwright-coverage.md](docs/playwright-coverage.md) lists every capability, what is covered and what comes next.
 - A desktop app, with nothing to install (no Node).
 - Several projects in the app.
 - Publication on npm.

@@ -48,7 +48,7 @@ test('show_in_app takes the window to a plan of another project', async ({ page,
 
 test('show_in_app asks first when the editor has unsaved changes', async ({ page, desktop }) => {
   const { b } = await twoShops(page, desktop)
-  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
   await page.getByRole('textbox', { name: 'Plan name' }).fill('Sign in again')
   const asked = tool(desktop, 'show_in_app', { project: b })
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
@@ -69,7 +69,7 @@ test('a plan the assistant saves shows in the plans list without a click', async
     slug: 'about',
     plan: { version: 1, name: 'About page', steps: [{ action: 'goto', path: '/about' }] },
   })
-  await expect(page.getByRole('link', { name: 'About page' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'About page', exact: true })).toBeVisible()
 })
 
 test('a project the assistant creates shows in My projects without a click', async ({
@@ -95,7 +95,7 @@ test('saving over a plan the assistant changed meanwhile asks to reload', async 
   desktop,
 }) => {
   const { a } = await twoShops(page, desktop)
-  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
   await expect(heading(page)).toHaveText('Sign in') // loaded: a later load would undo the edit
   await page.getByRole('textbox', { name: 'Plan name' }).fill('Mine')
   const read = await tool(desktop, 'read_plan', { project: a, slug: 'login' })
@@ -164,7 +164,7 @@ test('the editor shows a plan the assistant changed when it has no edits of its 
   desktop,
 }) => {
   const { a } = await twoShops(page, desktop)
-  await page.getByRole('link', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
   await expect(heading(page)).toHaveText('Sign in')
   const read = await tool(desktop, 'read_plan', { project: a, slug: 'login' })
   await tool(desktop, 'save_plan', {

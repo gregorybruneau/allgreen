@@ -20,7 +20,7 @@ the rows.
 | Actions                      | 18     | 0     | 0      | 4      | 100 %    |
 | Finding elements             | 11     | 1     | 1      | 0      | 88 %     |
 | Checks                       | 18     | 1     | 6      | 5      | 74 %     |
-| Pages, tabs, frames, dialogs | 4      | 0     | 3      | 1      | 57 %     |
+| Pages, tabs, frames, dialogs | 5      | 1     | 1      | 1      | 79 %     |
 | Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
 | Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
@@ -28,7 +28,7 @@ the rows.
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
 | Reports and debugging        | 7      | 0     | 0      | 2      | 100 %    |
 | Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
-| **Total**                    | **77** | **5** | **38** | **20** | **66 %** |
+| **Total**                    | **78** | **6** | **36** | **20** | **68 %** |
 
 <!-- coverage-summary:end -->
 
@@ -131,8 +131,8 @@ the rows.
 | Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ✅     | “Where is it?”: in an embedded frame, by its title or position                     |
 | Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ✅     | “Answer the next dialog” (accept, dismiss, type an answer); a check of its message |
 | Download a file                                      | `page.waitForEvent('download')`                              | ✅     | “Downloads a file” on a click, its name checked; the file kept in the report       |
-| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ❌     |                                                                                    |
-| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | ❌     |                                                                                    |
+| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ✅     | Project settings, “Surprises”: what shows, and what to click to close it           |
+| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | 🟡     | “Fail when the page has an error” (JavaScript errors); not yet console messages    |
 | Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                                                                    |
 | Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                                                                        |
 

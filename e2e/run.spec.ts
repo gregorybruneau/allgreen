@@ -99,7 +99,7 @@ test.describe('with the demo secrets', () => {
     await page.getByRole('combobox', { name: 'Language' }).click()
     await page.getByRole('option', { name: 'Français' }).click()
     await page.getByRole('link', { name: 'Plans', exact: true }).click()
-    await page.getByRole('link', { name: 'Add a product to the cart' }).click()
+    await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
     const posts: string[] = []
     page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()))
     await page.getByLabel('Nom du plan').fill('')

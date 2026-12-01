@@ -266,3 +266,13 @@ describe('phase 2b', () => {
     )
   })
 })
+
+describe('phase 2c', () => {
+  test('an error in the page', () => {
+    const f = classifyFailure('Error: allgreen:pageError "x is not defined"')
+    expect(f).toEqual({ code: 'pageError', params: { message: 'x is not defined' } })
+    expect(failureText({ stepIndex: 0, raw: '', ...f }, 'fr')).toBe(
+      'La page a eu une erreur : « x is not defined ».',
+    )
+  })
+})

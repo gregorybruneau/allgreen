@@ -194,6 +194,8 @@ export async function runProject(
       compilePlan({
         isLoginPlan: slug === project.loginPlan,
         plan,
+        ...(project.banners && { banners: project.banners }),
+        ...(project.pageErrors && { pageErrors: true as const }),
         locale: opts.locale ?? 'en',
         importFrom,
         filesDir: filesDir(store.dir),

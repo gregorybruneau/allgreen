@@ -408,6 +408,13 @@ export const ProjectSchema = z.strictObject({
       maxFailures: z.number().int().min(1).optional(),
     })
     .optional(),
+  /** Banners that may show anytime (cookies, newsletter): when `shows` appears, `close` is clicked, in every plan. */
+  banners: z
+    .array(z.strictObject({ shows: TargetSchema, close: TargetSchema }))
+    .max(10)
+    .optional(),
+  /** An error in the page's JavaScript fails the step it happened in. */
+  pageErrors: z.literal(true).optional(),
 })
 /** A project. */
 export type Project = z.infer<typeof ProjectSchema>

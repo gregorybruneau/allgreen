@@ -477,3 +477,32 @@ describe('phase 2b', () => {
     expect(compileTarget(target)).toBe(code)
   })
 })
+
+describe('phase 2c', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const banner = {
+    shows: { by: 'text', text: 'We use cookies' },
+    close: { by: 'role', role: 'button', name: 'Accept' },
+  } as const
+  const src = (extra: object) =>
+    compilePlan({
+      isLoginPlan: false,
+      plan: plan([{ action: 'click', target: t }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+      ...extra,
+    })
+  it('closes a banner whenever it shows', () => {
+    expect(src({ banners: [banner] })).toContain(
+      'await page.addLocatorHandler(page.getByText("We use cookies"), async () => { await page.getByRole("button", { name: "Accept" }).click() })',
+    )
+  })
+  it('fails the step in which the page had an error', () => {
+    const s = src({ pageErrors: true })
+    expect(s).toContain('page.context().on("weberror", (e) => pageErrors.push(e.error().message))')
+    expect(s).toContain(
+      'if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0].slice(0, 300)))',
+    )
+    expect(src({})).not.toContain('pageErrors')
+  })
+})

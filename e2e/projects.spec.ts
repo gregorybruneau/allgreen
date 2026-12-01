@@ -43,7 +43,7 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(page.getByRole('option')).toHaveText(['All projects…'])
   await page.keyboard.press('Escape')
   await openByPath(page, dir)
-  await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Place an order', exact: true })).toBeVisible()
   await expect(
     page.getByText(
       "Conflict copy of “checkout” — open it to compare, then delete the one you don't want",
@@ -338,7 +338,7 @@ test('the switcher names the open project and switches to another', async ({ pag
   await page.getByRole('option', { name: 'Demo shop' }).click()
   await expect(heading(page)).toHaveText('Plans')
   await expect(switcher(page)).toHaveAccessibleName('Switch project: Demo shop')
-  await expect(page.getByRole('link', { name: 'Place an order' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Place an order', exact: true })).toBeVisible()
 })
 
 test('switching during a run asks first', async ({ page, desktop }) => {

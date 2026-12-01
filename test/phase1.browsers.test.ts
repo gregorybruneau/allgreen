@@ -283,3 +283,41 @@ test('phase 2b: dialogs, a download, a new tab, an embedded frame', async () => 
     },
   ])
 }, 240_000)
+
+test('phase 2c: a banner is closed whenever it shows, an error in the page fails its step', async () => {
+  const dir = await project({
+    banner: [
+      { action: 'goto', path: '/playground.html?banner=1' },
+      { action: 'wait', ms: 800 }, // the banner is up, over the page
+      { action: 'click', target: role('button', 'Load later') },
+      { action: 'expectVisible', target: text('Loaded') },
+      { action: 'expectHidden', target: text('We use cookies') },
+    ],
+    broken: [
+      { action: 'goto', path: '/playground.html' },
+      { action: 'click', target: role('button', 'Break the page') },
+      { action: 'expectVisible', target: text('Playground') },
+    ],
+  })
+  const file = join(dir, 'allgreen', 'project.json')
+  const p = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  // without the setting, the banner is in the way: the test proves the setting
+  const without = await runProject(fileStore(dir), { plans: ['banner'] })
+  expect(without.cells[0]?.status).toBe('failed')
+  await writeFile(
+    file,
+    JSON.stringify({
+      ...p,
+      banners: [{ shows: text('We use cookies'), close: role('button', 'Accept') }],
+      pageErrors: true,
+    }),
+  )
+  const r = await runProject(fileStore(dir), { plans: ['banner', 'broken'], locale: 'fr' })
+  const banner = r.cells.find((x) => x.plan === 'banner')
+  expect(banner?.status, JSON.stringify(banner?.failure)).toBe('passed')
+  const f = r.cells.find((x) => x.plan === 'broken')?.failure
+  expect(f?.stepIndex).toBe(1)
+  expect(f && failureText(f, 'fr')).toBe(
+    'La page a eu une erreur\u00a0: «\u00a0The cart is broken\u00a0».',
+  )
+}, 180_000)

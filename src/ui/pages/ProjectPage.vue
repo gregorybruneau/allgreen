@@ -2,10 +2,11 @@
 import { useToast } from '@nuxt/ui/composables'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { BrowserName, Project } from '../../core/schema.js'
+import type { BrowserName, Project, Target } from '../../core/schema.js'
 import { api, ApiError } from '../api.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ReloadBanner from '../components/ReloadBanner.vue'
+import TargetField from '../components/TargetField.vue'
 import { errorText, issueText } from '../errors.js'
 import { useFormErrors } from '../form-errors.js'
 import { useLeaveGuard } from '../lib/leave-guard.js'
@@ -46,7 +47,14 @@ const form = reactive({
   retries: '1',
   patience: '',
   maxFailures: '',
+  banners: [] as { shows: Target; close: Target }[],
+  pageErrors: false,
 })
+const addBanner = () =>
+  form.banners.push({
+    shows: { by: 'text', text: '' },
+    close: { by: 'role', role: 'button', name: '' },
+  })
 const conflict = ref(false)
 const loadFailure = ref('')
 const busy = ref(false)
@@ -70,6 +78,8 @@ watch(
       retries: String(p.run?.retries ?? 1),
       patience: p.run?.patience?.toString() ?? '',
       maxFailures: p.run?.maxFailures?.toString() ?? '',
+      banners: structuredClone(p.banners ?? []),
+      pageErrors: !!p.pageErrors,
     })
     saved.value = JSON.stringify(form)
     // valid file, cross-file problems (unknown device, missing sign-in plan): shown on the fields to fix here
@@ -138,6 +148,8 @@ async function save() {
     }),
     ...(form.loginPlan !== NONE && { loginPlan: form.loginPlan }),
     ...(runSettings() && { run: runSettings() }),
+    ...(form.banners.length && { banners: form.banners }),
+    ...(form.pageErrors && { pageErrors: true as const }),
   }
   busy.value = true
   const sent = JSON.stringify(form)
@@ -294,6 +306,57 @@ const { asking, answer } = useLeaveGuard(dirty)
       >
         <UInput v-model="form.maxFailures" type="number" min="1" inputmode="numeric" class="w-28" />
       </UFormField>
+    </fieldset>
+    <fieldset class="grid gap-4">
+      <legend class="mb-1 text-base font-semibold">{{ t('project.surprises') }}</legend>
+      <p class="text-sm text-muted">{{ t('project.surprisesIntro') }}</p>
+      <UCheckbox
+        v-model="form.pageErrors"
+        :label="t('project.pageErrors')"
+        :description="t('project.pageErrorsHelp')"
+      />
+      <div
+        v-for="(b, i) in form.banners"
+        :key="i"
+        class="grid gap-4 rounded-md border border-default p-4"
+      >
+        <TargetField
+          v-model="b.shows"
+          :depth="0"
+          :prefix="`banners.${i}.shows`"
+          :errors="errors"
+          :legend="t('project.bannerShows')"
+          pick-from="/"
+        />
+        <TargetField
+          v-model="b.close"
+          :depth="0"
+          :prefix="`banners.${i}.close`"
+          :errors="errors"
+          :legend="t('project.bannerClose')"
+          pick-from="/"
+        />
+        <div>
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-trash-2"
+            @click="form.banners.splice(i, 1)"
+            >{{ t('project.bannerRemove', { n: i + 1 }) }}</UButton
+          >
+        </div>
+      </div>
+      <div>
+        <UButton
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-plus"
+          :disabled="form.banners.length >= 10"
+          @click="addBanner"
+          >{{ t('project.bannerAdd') }}</UButton
+        >
+      </div>
     </fieldset>
     <UAlert
       v-if="other.length"
