@@ -23,21 +23,16 @@
 
 ## Try it in one minute
 
-```sh
-npx allgreen demo
-```
+**The desktop app** (Windows, and Macs with an Apple chip): download it from the [latest release](https://github.com/gregorybruneau/allgreen/releases/latest), install it, and create a project for your site. [Install, step by step](https://gregorybruneau.github.io/allgreen/start/install/).
 
-It opens the editor on a demo project and a small demo shop, both on your machine. `Ctrl-C` stops everything.
-
-Allgreen is not published yet: until then, build it from a clone (Node 22.18 or later, pnpm via `corepack enable`):
+**Or the command line**, on any system with Node 22.18 or later:
 
 ```sh
-git clone https://github.com/gregorybruneau/allgreen.git && cd allgreen
-pnpm install
-pnpm build
-node dist/cli/main.js install-browsers   # Chromium, Firefox, WebKit and the ffmpeg runs need
-node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgreen` command of the docs
+npx allgreen install-browsers   # once: Chromium, Firefox, WebKit and the ffmpeg runs need
+npx allgreen demo               # the editor on a demo project and a small demo shop, on your machine
 ```
+
+`Ctrl-C` stops everything. To build Allgreen from its source, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it does
 
@@ -66,7 +61,7 @@ Allgreen covers 73 % of what Playwright lets a test do, measured line by line in
 - "Safari" means WebKit driven by Playwright, and "iPhone" means emulation in a desktop browser: not the real Safari, not a real phone.
 - A screenshot shows what is on the screen: a password field shows dots, but a secret typed into an ordinary field is readable in screenshots, videos and traces.
 - The recorder works in Chromium at the computer size and records actions, not checks: add the checks afterwards.
-- No release is published yet, on npm or as an installer: build it from a clone (above).
+- The installers are not signed yet: the first time, Windows and macOS warn before opening Allgreen ([what to do](https://gregorybruneau.github.io/allgreen/start/install/)).
 
 ## How it compares
 

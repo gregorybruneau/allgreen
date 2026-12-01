@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 First release.
 
 ### Write plans without code
@@ -44,3 +46,6 @@ First release.
 - A local server on 127.0.0.1 only, behind a session token, with host and origin checks.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
+
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/gregorybruneau/allgreen/releases/tag/v0.1.0
