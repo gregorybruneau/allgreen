@@ -63,6 +63,10 @@ In **Project settings**, under **Running**:
 Raise **Patience** if your site is slow, for example a test server. Do not add **Wait a moment** steps instead: every step already waits for the page to be ready.
 :::
 
+## Simulated conditions
+
+To test your site in another language or time zone, in dark mode, on a big computer screen, or in the real Google Chrome or Microsoft Edge, fill **Simulated conditions** in **Project settings**. They apply to every plan. See [Simulated conditions](/allgreen/reference/project-settings/#simulated-conditions).
+
 ## Flaky results
 
 A plan that failed once, then passed on a new try, shows **Passed, unstable**. It works, but not reliably. The report counts them: "1 plan passed only on a second try".

@@ -17,8 +17,8 @@ Fair ist deshalb der Vergleich mit den anderen Werkzeugen, die eine No-Code-Schi
 | --- | --- | --- | --- | --- |
 | Wie man einen Test schreibt | Schritte aus Listen gewählt oder in einem Browser aufgenommen | Ohne Code | Schritte in einfachem Englisch, von einem KI-Modell in Code umgewandelt | „No Code/Low Code“-IDE |
 | Wo es läuft | Ihr Computer: Desktop-App oder Kommandozeile, ohne Konto | Selbst gehosteter Server (Docker Compose), mit Benutzerkonten | Ihr Computer, ohne Konto; braucht einen KI-Anbieter (Cloud-Schlüssel oder lokales Ollama) | ? |
-| Browser | Chromium, Firefox, WebKit | Chromium als Ausführungsumgebung genannt | Chromium, Firefox, WebKit | Chrome- und Edge-Kanäle genannt; andere nicht angegeben |
-| Smartphones und Tablets | Jedes Gerät, das Playwright emuliert | Voreinstellungen (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulationsoptionen (Fenstergröße, Touch, Mobil, User-Agent) |
+| Browser | Chromium, Firefox, WebKit sowie das auf dem Computer installierte Chrome oder Edge | Chromium als Ausführungsumgebung genannt | Chromium, Firefox, WebKit | Chrome- und Edge-Kanäle genannt; andere nicht angegeben |
+| Smartphones und Tablets | Jedes Gerät, das Playwright emuliert, und eine Bildschirmgröße des Computers nach Wahl | Voreinstellungen (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulationsoptionen (Fenstergröße, Touch, Mobil, User-Agent) |
 | Bericht für Nicht-Entwickler | Ja: bestanden oder fehlgeschlagen je Browser und Gerät, Schritte als Sätze, Screenshots und Videos | ? (Schrittergebnisse, Screenshots, Traces, ein Dashboard) | ? (Berichte in seinem Studio; Allure-HTML-Berichte) | ? (HTML- und Extent-Berichte) |
 | Export als Playwright-Code | Ja: ein Zip aus der App oder `allgreen export` | Ja: `.spec.ts` oder ein Playwright-Projekt als Zip | ? (es erzeugt Playwright-Code; Export nicht angegeben) | ? |
 | Von einer KI steuerbar (MCP) | Ja | Ja (lokaler MCP-Server) | ? (es nutzt Playwright MCP, um Code zu schreiben; kein MCP-Server angegeben) | Ja (MCP-Server) |
@@ -39,7 +39,7 @@ Projekte ändern sich schnell. Wenn eine Zeile veraltet ist, [sagen Sie es uns](
 
 - **Ein gemeinsamer Server für ein Team**: WrightTest läuft auf einem Server mit Benutzerkonten und einem Dashboard. Allgreen läuft auf dem Computer jeder einzelnen Person; ein Team teilt Pläne über den Projektordner (zum Beispiel in Git).
 - **Aus einem Satz schreiben**: Assuremind macht mit einem KI-Modell aus einer Beschreibung in einfachem Englisch einen Test. In Allgreen wählen Sie jeden Schritt selbst oder [bitten eine verbundene KI](/allgreen/de/ai/overview/), den Plan für Sie zu schreiben.
-- **Echtes Chrome und Edge, jede Fenstergröße, mehr Emulationseinstellungen**: INGenious nennt Chrome- und Edge-Kanäle und Emulationsoptionen. Allgreen nutzt das Chromium von Playwright und dessen Geräteliste und lässt Sie Sprache, Zeitzone, Standort oder Dunkelmodus noch nicht einstellen (siehe [Playwright-Abdeckung](/allgreen/de/reference/playwright-coverage/)).
+- **Mehr Emulationseinstellungen**: INGenious nennt Chrome- und Edge-Kanäle und Emulationsoptionen wie Touch und User-Agent. Allgreen läuft ebenfalls im echten Chrome oder Edge und stellt Sprache, Zeitzone, Dunkelmodus und die Bildschirmgröße des Computers ein (siehe [Simulierte Bedingungen](/allgreen/de/reference/project-settings/#simulierte-bedingungen)), hat aber weniger Emulationsoptionen und kann noch keinen Standort einstellen (siehe [Playwright-Abdeckung](/allgreen/de/reference/playwright-coverage/)).
 
 ## Ehrliche Grenzen von Allgreen
 

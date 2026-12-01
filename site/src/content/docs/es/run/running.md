@@ -63,6 +63,10 @@ En **Ajustes del proyecto**, en **Ejecución**:
 Sube la **Paciencia** si tu sitio es lento, por ejemplo un servidor de pruebas. No añadas pasos **Esperar un momento** en su lugar: cada paso ya espera a que la página esté lista.
 :::
 
+## Condiciones simuladas
+
+Para probar tu sitio en otro idioma o zona horaria, en modo oscuro, en una pantalla de ordenador grande, o en el Google Chrome o Microsoft Edge de verdad, rellena **Condiciones simuladas** en **Ajustes del proyecto**. Se aplican a todos los planes. Consulta [Condiciones simuladas](/allgreen/es/reference/project-settings/#condiciones-simuladas).
+
 ## Resultados inestables
 
 Un plan que falló una vez y luego pasó en un nuevo intento muestra **Correcto, inestable**. Funciona, pero no de forma fiable. El informe los cuenta: «1 plan pasó solo al segundo intento».

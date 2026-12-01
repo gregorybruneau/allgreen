@@ -17,8 +17,8 @@ La comparaison juste se fait donc avec les autres outils qui posent une couche s
 | --- | --- | --- | --- | --- |
 | Comment on écrit un test | Étapes choisies dans des listes, ou enregistrées dans un navigateur | Sans code | Étapes en anglais courant, transformées en code par un modèle d’IA | IDE « No Code/Low Code » |
 | Où il tourne | Votre ordinateur : application de bureau ou ligne de commande, sans compte | Serveur auto-hébergé (Docker Compose), avec des comptes utilisateurs | Votre ordinateur, sans compte ; un fournisseur d’IA est nécessaire (clé dans le cloud ou Ollama en local) | ? |
-| Navigateurs | Chromium, Firefox, WebKit | Chromium cité comme moteur d’exécution | Chromium, Firefox, WebKit | Canaux Chrome et Edge cités ; les autres non mentionnés |
-| Téléphones et tablettes | Tous les appareils qu’émule Playwright | Préréglages (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Options d’émulation (taille de fenêtre, toucher, mobile, agent utilisateur) |
+| Navigateurs | Chromium, Firefox, WebKit, et les Chrome ou Edge installés sur l’ordinateur | Chromium cité comme moteur d’exécution | Chromium, Firefox, WebKit | Canaux Chrome et Edge cités ; les autres non mentionnés |
+| Téléphones et tablettes | Tous les appareils qu’émule Playwright, et la taille d’écran d’ordinateur de votre choix | Préréglages (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Options d’émulation (taille de fenêtre, toucher, mobile, agent utilisateur) |
 | Rapport pour un non-développeur | Oui : réussi ou échec par navigateur et appareil, étapes sous forme de phrases, captures d’écran et vidéos | ? (résultats des étapes, captures, traces, un tableau de bord) | ? (rapports dans son Studio ; rapports HTML Allure) | ? (rapports HTML et Extent) |
 | Export en code Playwright | Oui : un zip depuis l’application, ou `allgreen export` | Oui : `.spec.ts`, ou un projet Playwright en zip | ? (il génère du code Playwright ; export non mentionné) | ? |
 | Pilotable par une IA (MCP) | Oui | Oui (serveur MCP local) | ? (il utilise Playwright MCP pour écrire du code ; pas de serveur MCP mentionné) | Oui (serveur MCP) |
@@ -39,7 +39,7 @@ Les projets changent vite. Si une ligne n’est plus à jour, [dites-le-nous](/a
 
 - **Un serveur partagé pour une équipe** : WrightTest tourne sur un serveur avec des comptes utilisateurs et un tableau de bord. Allgreen tourne sur l’ordinateur de chacun ; une équipe partage ses plans par le dossier du projet (par exemple dans Git).
 - **Écrire à partir d’une phrase** : Assuremind transforme une description en anglais courant en test grâce à un modèle d’IA. Dans Allgreen, vous choisissez chaque étape, ou vous [demandez à une IA connectée](/allgreen/fr/ai/overview/) d’écrire le plan pour vous.
-- **Les vrais Chrome et Edge, n’importe quelle taille de fenêtre, plus de réglages d’émulation** : INGenious cite les canaux Chrome et Edge et des options d’émulation. Allgreen utilise le Chromium de Playwright et sa liste d’appareils, et ne permet pas encore de régler la langue, le fuseau horaire, la position ou le mode sombre (voir [Couverture de Playwright](/allgreen/fr/reference/playwright-coverage/)).
+- **Plus de réglages d’émulation** : INGenious cite les canaux Chrome et Edge et des options d’émulation comme le toucher et l’agent utilisateur. Allgreen tourne aussi dans les vrais Chrome ou Edge et règle la langue, le fuseau horaire, le mode sombre et la taille de l’écran d’ordinateur (voir [Conditions simulées](/allgreen/fr/reference/project-settings/#conditions-simulées)), mais il a moins d’options d’émulation et ne règle pas encore la position (voir [Couverture de Playwright](/allgreen/fr/reference/playwright-coverage/)).
 
 ## Les limites d’Allgreen, en toute honnêteté
 

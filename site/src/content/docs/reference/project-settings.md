@@ -44,6 +44,20 @@ See [Secrets and signing in](/allgreen/write/sign-in-and-secrets/).
 
 Some limits are fixed: opening a page may take up to 30 seconds, and one try of a plan up to 2 minutes.
 
+## Simulated conditions
+
+How the browser presents itself to your site, in every plan: in runs, and in the Playwright code you export.
+
+| Setting | What it is | Default | Playwright |
+| --- | --- | --- | --- |
+| **Language of the browser** | The language the browser asks the site for, and the one dates and numbers are written in: `fr-FR`, `en-US`, or just `fr`. | Empty: the browser's own (English) | [`locale`](https://playwright.dev/docs/api/class-testoptions#test-options-locale) |
+| **Time zone** | The place whose clock the browser follows, chosen from the list, for example `Europe/Paris`. | Empty: the computer's | [`timezoneId`](https://playwright.dev/docs/api/class-testoptions#test-options-timezone-id) |
+| **Look** | **As the site chooses**, **Light** or **Dark**: the browser asks the site for its light or dark look, as when the system is set that way. | **As the site chooses** | [`colorScheme`](https://playwright.dev/docs/api/class-testoptions#test-options-color-scheme) |
+| **Reduce motion** | The browser asks the site to drop its animations, as people who turn animations off in their system settings. | Off | [`reducedMotion: 'reduce'`](https://playwright.dev/docs/api/class-testoptions#test-options-reduced-motion) |
+| **Computer screen size** | **Width** (320 to 3840) and **Height** (320 to 2400) of the **Computer** device, in pixels. Fill both, or neither. Phones and tablets keep their own. | Empty: 1440 × 900 | [`viewport`](https://playwright.dev/docs/api/class-testoptions#test-options-viewport) |
+| **Chromium plans run in** | **Chromium (downloaded by Allgreen)**, **Google Chrome installed on this computer** or **Microsoft Edge installed on this computer**. Firefox and WebKit plans do not change. Chrome or Edge must be installed: if not, the run fails and says so. | **Chromium (downloaded by Allgreen)** | [`channel`](https://playwright.dev/docs/api/class-testoptions#test-options-channel) |
+| **Accept a certificate the browser does not trust** | Opens a site whose certificate the browser rejects, such as a test or staging server with a self-signed certificate. Never for a real site: there, an untrusted certificate is a problem to see. | Off | [`ignoreHTTPSErrors`](https://playwright.dev/docs/api/class-testoptions#test-options-ignore-https-errors) |
+
 ## Surprises
 
 | Setting | What it is |

@@ -44,6 +44,20 @@ Voir [Secrets et connexion](/allgreen/fr/write/sign-in-and-secrets/).
 
 Certaines limites sont fixes : ouvrir une page peut prendre jusqu’à 30 secondes, et un essai d’un plan jusqu’à 2 minutes.
 
+## Conditions simulées
+
+Comment le navigateur se présente à votre site, dans tous les plans : pendant les exécutions, et dans le code Playwright que vous exportez.
+
+| Réglage | Ce que c’est | Par défaut | Playwright |
+| --- | --- | --- | --- |
+| **Langue du navigateur** | La langue que le navigateur demande au site, et celle dans laquelle s’écrivent les dates et les nombres : `fr-FR`, `en-US`, ou simplement `fr`. | Vide : celle du navigateur (anglais) | [`locale`](https://playwright.dev/docs/api/class-testoptions#test-options-locale) |
+| **Fuseau horaire** | Le lieu dont le navigateur suit l’heure, choisi dans la liste, par exemple `Europe/Paris`. | Vide : celui de l’ordinateur | [`timezoneId`](https://playwright.dev/docs/api/class-testoptions#test-options-timezone-id) |
+| **Apparence** | **Comme le site le choisit**, **Claire** ou **Sombre** : le navigateur demande au site son apparence claire ou sombre, comme quand le système est réglé ainsi. | **Comme le site le choisit** | [`colorScheme`](https://playwright.dev/docs/api/class-testoptions#test-options-color-scheme) |
+| **Réduire les animations** | Le navigateur demande au site de retirer ses animations, comme les personnes qui les coupent dans les réglages de leur système. | Désactivé | [`reducedMotion: 'reduce'`](https://playwright.dev/docs/api/class-testoptions#test-options-reduced-motion) |
+| **Taille de l’écran d’ordinateur** | **Largeur** (de 320 à 3840) et **Hauteur** (de 320 à 2400) de l’appareil **Ordinateur**, en pixels. Remplissez les deux, ou aucune. Les téléphones et tablettes gardent la leur. | Vide : 1440 × 900 | [`viewport`](https://playwright.dev/docs/api/class-testoptions#test-options-viewport) |
+| **Les plans Chromium tournent dans** | **Chromium (téléchargé par Allgreen)**, **Google Chrome installé sur cet ordinateur** ou **Microsoft Edge installé sur cet ordinateur**. Les plans Firefox et WebKit ne changent pas. Chrome ou Edge doit être installé : sinon, l’exécution échoue et le dit. | **Chromium (téléchargé par Allgreen)** | [`channel`](https://playwright.dev/docs/api/class-testoptions#test-options-channel) |
+| **Accepter un certificat que le navigateur ne reconnaît pas** | Ouvre un site dont le navigateur refuse le certificat, comme un serveur de test ou de préproduction au certificat auto-signé. Jamais pour un vrai site : là, un certificat non reconnu est un problème à voir. | Désactivé | [`ignoreHTTPSErrors`](https://playwright.dev/docs/api/class-testoptions#test-options-ignore-https-errors) |
+
 ## Imprévus
 
 | Réglage | Ce que c’est |

@@ -44,6 +44,20 @@ Vedi [Segreti e accesso](/allgreen/it/write/sign-in-and-secrets/).
 
 Alcuni limiti sono fissi: aprire una pagina può richiedere fino a 30 secondi, e un tentativo di un piano fino a 2 minuti.
 
+## Condizioni simulate
+
+Come il browser si presenta al tuo sito, in tutti i piani: nelle esecuzioni e nel codice Playwright che esporti.
+
+| Impostazione | Cos’è | Predefinito | Playwright |
+| --- | --- | --- | --- |
+| **Lingua del browser** | La lingua che il browser chiede al sito, e quella in cui si scrivono date e numeri: `it-IT`, `en-US`, o solo `it`. | Vuoto: quella del browser (inglese) | [`locale`](https://playwright.dev/docs/api/class-testoptions#test-options-locale) |
+| **Fuso orario** | Il luogo di cui il browser segue l’ora, scelto dall’elenco, per esempio `Europe/Rome`. | Vuoto: quello del computer | [`timezoneId`](https://playwright.dev/docs/api/class-testoptions#test-options-timezone-id) |
+| **Aspetto** | **Come sceglie il sito**, **Chiaro** o **Scuro**: il browser chiede al sito il suo aspetto chiaro o scuro, come quando il sistema è impostato così. | **Come sceglie il sito** | [`colorScheme`](https://playwright.dev/docs/api/class-testoptions#test-options-color-scheme) |
+| **Riduci le animazioni** | Il browser chiede al sito di togliere le animazioni, come chi le disattiva nelle impostazioni del sistema. | Disattivato | [`reducedMotion: 'reduce'`](https://playwright.dev/docs/api/class-testoptions#test-options-reduced-motion) |
+| **Dimensioni dello schermo del computer** | **Larghezza** (da 320 a 3840) e **Altezza** (da 320 a 2400) del dispositivo **Computer**, in pixel. Compila entrambe, o nessuna. Telefoni e tablet mantengono le proprie. | Vuoto: 1440 × 900 | [`viewport`](https://playwright.dev/docs/api/class-testoptions#test-options-viewport) |
+| **I piani Chromium girano in** | **Chromium (scaricato da Allgreen)**, **Google Chrome installato su questo computer** o **Microsoft Edge installato su questo computer**. I piani Firefox e WebKit non cambiano. Chrome o Edge deve essere installato: altrimenti l’esecuzione non riesce e lo dice. | **Chromium (scaricato da Allgreen)** | [`channel`](https://playwright.dev/docs/api/class-testoptions#test-options-channel) |
+| **Accetta un certificato di cui il browser non si fida** | Apre un sito il cui certificato è rifiutato dal browser, come un server di test o di staging con certificato autofirmato. Mai per un sito reale: lì, un certificato non attendibile è un problema da vedere. | Disattivato | [`ignoreHTTPSErrors`](https://playwright.dev/docs/api/class-testoptions#test-options-ignore-https-errors) |
+
 ## Imprevisti
 
 | Impostazione | Cos’è |

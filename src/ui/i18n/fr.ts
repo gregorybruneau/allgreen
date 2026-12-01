@@ -661,7 +661,7 @@ export default {
     chromiumEdge: 'Microsoft Edge installé sur cet ordinateur',
     screen: 'Taille de l’écran d’ordinateur',
     screenHelp:
-      'En pixels\u00a0; vide\u00a0: 1280 × 720. Les téléphones et tablettes gardent la leur.',
+      'En pixels\u00a0; vide\u00a0: 1440 × 900. Les téléphones et tablettes gardent la leur.',
     width: 'Largeur',
     height: 'Hauteur',
     reducedMotion: 'Réduire les animations',

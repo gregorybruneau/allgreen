@@ -63,6 +63,10 @@ Dans **Réglages du projet**, sous **Exécution** :
 Augmentez **Patience** si votre site est lent, par exemple un serveur de test. N’ajoutez pas plutôt des étapes **Attendre un moment** : chaque étape attend déjà que la page soit prête.
 :::
 
+## Conditions simulées
+
+Pour tester votre site dans une autre langue ou un autre fuseau horaire, en mode sombre, sur un grand écran d’ordinateur, ou dans le vrai Google Chrome ou Microsoft Edge, remplissez **Conditions simulées** dans **Réglages du projet**. Elles s’appliquent à chaque plan. Voir [Conditions simulées](/allgreen/fr/reference/project-settings/#conditions-simulées).
+
 ## Résultats instables
 
 Un plan qui a échoué une fois, puis réussi à une nouvelle tentative, affiche **Réussi, instable**. Il marche, mais pas de façon fiable. Le rapport les compte : « 1 plan n’a réussi qu’au second essai ».

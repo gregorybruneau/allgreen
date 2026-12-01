@@ -432,7 +432,7 @@ const { asking, answer } = useLeaveGuard(dirty)
               type="number"
               min="320"
               max="3840"
-              placeholder="1280"
+              placeholder="1440"
               class="w-32"
             />
           </UFormField>
@@ -442,7 +442,7 @@ const { asking, answer } = useLeaveGuard(dirty)
               type="number"
               min="320"
               max="2400"
-              placeholder="720"
+              placeholder="900"
               class="w-32"
             />
           </UFormField>

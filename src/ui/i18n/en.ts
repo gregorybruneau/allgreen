@@ -632,7 +632,7 @@ export default {
     chromiumChrome: 'Google Chrome installed on this computer',
     chromiumEdge: 'Microsoft Edge installed on this computer',
     screen: 'Computer screen size',
-    screenHelp: 'In pixels; empty: 1280 × 720. Phones and tablets keep their own.',
+    screenHelp: 'In pixels; empty: 1440 × 900. Phones and tablets keep their own.',
     width: 'Width',
     height: 'Height',
     reducedMotion: 'Reduce motion',

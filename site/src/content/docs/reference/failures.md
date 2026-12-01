@@ -65,6 +65,7 @@ Under **First lines of the error**, the detail also shows Playwright's own messa
 | Message | What it means | What to do |
 | --- | --- | --- |
 | The site cannot be reached at https://…: check that it is running and the address is right. | The browser could not open the site. | Check that the site is running and that the **Site address** in Project settings is right. A test server on your computer must be started before the run. |
+| Microsoft Edge is not installed on this computer: install it, or choose Chromium in the project settings. | **Chromium plans run in** is set to Google Chrome or Microsoft Edge, and that browser is not installed on this computer. | Install it, or set **Chromium plans run in** back to **Chromium (downloaded by Allgreen)** in Project settings (see [Simulated conditions](/allgreen/reference/project-settings/#simulated-conditions)). |
 | The step took too long and was stopped. | The step, or the whole plan, ran out of time (a page that never finished loading, for example). | Check the site's speed. Raise **Patience**. Avoid long **Wait a moment** steps. |
 | The element was still shown when the time ran out. | A **Wait until…** step waited for an element to disappear, and it did not, within its time. | Give it more seconds, or check why it stays. |
 | The step failed with an unexpected error (details below). | Something Allgreen does not recognize went wrong. | Read **First lines of the error**, or ask a developer. If it keeps happening, [report it](/allgreen/help/faq/#reporting-a-problem). |

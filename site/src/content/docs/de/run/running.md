@@ -63,6 +63,10 @@ In den **Projekteinstellungen**, unter **Ausführung**:
 Erhöhen Sie die **Geduld**, wenn Ihre Website langsam ist, zum Beispiel ein Testserver. Fügen Sie stattdessen keine Schritte **Kurz warten** ein: Jeder Schritt wartet bereits, bis die Seite bereit ist.
 :::
 
+## Simulierte Bedingungen
+
+Um Ihre Website in einer anderen Sprache oder Zeitzone, im Dunkelmodus, auf einem großen Computerbildschirm oder im echten Google Chrome oder Microsoft Edge zu testen, füllen Sie **Simulierte Bedingungen** in den **Projekteinstellungen** aus. Sie gelten für jeden Plan. Siehe [Simulierte Bedingungen](/allgreen/de/reference/project-settings/#simulierte-bedingungen).
+
 ## Instabile Ergebnisse
 
 Ein Plan, der einmal fehlgeschlagen ist und dann bei einem neuen Versuch erfolgreich war, zeigt **Erfolgreich, instabil**. Er funktioniert, aber nicht zuverlässig. Der Bericht zählt solche Pläne: „1 Plan war erst beim zweiten Versuch erfolgreich“.

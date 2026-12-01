@@ -17,8 +17,8 @@ So the fair comparison is with the other tools that put a no-code layer over Pla
 | --- | --- | --- | --- | --- |
 | How you write a test | Steps picked from lists, or recorded in a browser | No code | Plain-English steps, turned into code by an AI model | "No Code/Low Code" IDE |
 | Where it runs | Your computer: desktop app or command line, no account | Self-hosted server (Docker Compose), with user accounts | Your computer, no account; needs an AI provider (cloud key or local Ollama) | ? |
-| Browsers | Chromium, Firefox, WebKit | Chromium named as the runner | Chromium, Firefox, WebKit | Chrome and Edge channels named; others not stated |
-| Phones and tablets | Every device Playwright emulates | Presets (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulation options (window size, touch, mobile, user agent) |
+| Browsers | Chromium, Firefox, WebKit, and the Chrome or Edge installed on the computer | Chromium named as the runner | Chromium, Firefox, WebKit | Chrome and Edge channels named; others not stated |
+| Phones and tablets | Every device Playwright emulates, and a computer screen size of your choice | Presets (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulation options (window size, touch, mobile, user agent) |
 | Report for a non-developer | Yes: pass or fail per browser and device, steps as sentences, screenshots and videos | ? (step results, screenshots, traces, a dashboard) | ? (reports in its Studio; Allure HTML reports) | ? (HTML and Extent reports) |
 | Export as Playwright code | Yes: a zip from the app, or `allgreen export` | Yes: `.spec.ts`, or a Playwright project as a zip | ? (it generates Playwright code; export not stated) | ? |
 | Drivable by an AI (MCP) | Yes | Yes (local MCP server) | ? (it uses Playwright MCP to write code; no MCP server stated) | Yes (MCP server) |
@@ -39,7 +39,7 @@ Projects change quickly. If a line is out of date, please [tell us](/allgreen/he
 
 - **A shared server for a team**: WrightTest runs on a server with user accounts and a dashboard. Allgreen runs on each person's computer; a team shares plans through the project folder (for example in Git).
 - **Writing from a sentence**: Assuremind turns a plain-English description into a test with an AI model. In Allgreen you pick each step, or [ask a connected AI](/allgreen/ai/overview/) to write the plan for you.
-- **Real Chrome and Edge, any window size, more emulation settings**: INGenious names Chrome and Edge channels and emulation options. Allgreen uses Playwright's Chromium and its device list, and does not yet let you set the language, time zone, location or dark mode (see [Playwright coverage](/allgreen/reference/playwright-coverage/)).
+- **More emulation settings**: INGenious names Chrome and Edge channels and emulation options such as touch and the user agent. Allgreen also runs in the real Chrome or Edge and sets the language, time zone, dark mode and computer screen size (see [Simulated conditions](/allgreen/reference/project-settings/#simulated-conditions)), but it has fewer emulation options and cannot set a location yet (see [Playwright coverage](/allgreen/reference/playwright-coverage/)).
 
 ## Honest limits of Allgreen
 
