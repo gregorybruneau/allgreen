@@ -21,9 +21,9 @@ The security policy names three areas:
 
 ## Supported versions
 
-Allgreen has no released version yet: it is not yet published on npm, and the project's workflows do not publish the desktop app. The security policy does not list supported versions.
+Only the latest version is supported: a fix comes in a new version, not in an older one.
 
-When Allgreen is published on npm, each version will be published from the project's GitHub workflow with npm's provenance, which lets you check that it was built from this repository.
+Each version is published to npm from the project's GitHub workflow with npm's provenance, which lets you check that it was built from this repository. The desktop installers are attached to the [GitHub release](https://github.com/gregorybruneau/allgreen/releases) of the same version.
 
 ## How the project checks itself
 

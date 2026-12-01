@@ -17,9 +17,13 @@ Entrambi ti danno lo stesso editor, gli stessi piani e gli stessi report.
 1. Apri la [pagina delle versioni di Allgreen](https://github.com/gregorybruneau/allgreen/releases).
 2. Sotto l’ultima versione, scarica il file per il tuo sistema:
    - **Windows**: il programma di installazione, il cui nome finisce con `-setup.exe`.
-   - **macOS**: l’app Allgreen.
+   - **macOS**: il file il cui nome finisce con `_macos-arm64.zip`, per i Mac con chip Apple (M1 e successivi). Aprilo, poi trascina Allgreen nella cartella Applicazioni.
 3. Su Windows, fai doppio clic sul programma di installazione. Installa Allgreen solo per te, quindi non chiede una password di amministratore.
 4. Apri Allgreen.
+
+:::caution[Windows potrebbe avvisarti la prima volta]
+Il programma di installazione per Windows non è ancora firmato, quindi Windows potrebbe mostrare «PC protetto da Windows». Scegli **Ulteriori informazioni**, poi **Esegui comunque**.
+:::
 
 :::caution[macOS potrebbe rifiutarsi di aprirla la prima volta]
 L’app per macOS non è ancora autenticata da Apple, quindi macOS potrebbe dire che non può verificarla. Per aprirla comunque, vai in **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e scegli **Apri comunque** accanto al messaggio su Allgreen.

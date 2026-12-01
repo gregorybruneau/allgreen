@@ -1,4 +1,4 @@
-# Pushing a tag `v*` PUBLISHES the package to npm. Nothing else triggers this workflow:
+# Pushing a tag `v*` PUBLISHES the package to npm, and drafts a GitHub release with the installers. Nothing else triggers this workflow:
 # scripts/check-package.mjs fails the CI if the `on:` block is anything but `push: tags: ['v*']`.
 name: Release
 on:
@@ -50,3 +50,35 @@ jobs:
       - run: npm publish "./allgreen-$(node -p "require('./package.json').version").tgz" --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # the installers, built and smoke-tested by the Desktop workflow (macOS only if GitHub has a runner for it)
+  desktop:
+    needs: verify
+    permissions:
+      contents: read
+    uses: ./.github/workflows/desktop.yml
+
+  # a DRAFT release: the maintainer reads it, then publishes it by hand
+  github-release:
+    needs: [verify, desktop]
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allgreen-*
+          path: assets
+          merge-multiple: true
+      - name: The Windows installer is there
+        run: ls assets && ls assets/*-setup.exe
+      - name: Notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^(## |\[[^]]+\]: )/ {exit} on' CHANGELOG.md > notes.md
+          test -s notes.md
+      - run: gh release create "$GITHUB_REF_NAME" assets/* --draft --title "Allgreen ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
