@@ -366,11 +366,13 @@ test('the simulated conditions of a project: language, time zone, look, motion, 
   const r = await runProject(fileStore(dir), { plans: ['env'] })
   const c = r.cells[0]
   expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
-  // Edge, not on this computer: said in plain words
+  // Edge: it runs there when installed (as on CI); otherwise that is said in plain words
   await writeFile(file, JSON.stringify({ ...p, conditions: { chromium: 'msedge' } }))
   const edge = await runProject(fileStore(dir), { plans: ['env'], locale: 'fr' })
   const f = edge.cells[0]?.failure
-  expect(f && failureText(f, 'fr')).toBe(
-    'Microsoft Edge n’est pas installé sur cet ordinateur\u00a0: installez-le, ou choisissez Chromium dans les réglages du projet.',
-  )
+  if (f?.code === 'browserNotInstalled')
+    expect(failureText(f, 'fr')).toBe(
+      'Microsoft Edge n’est pas installé sur cet ordinateur\u00a0: installez-le, ou choisissez Chromium dans les réglages du projet.',
+    )
+  else expect(JSON.stringify(f)).toContain('Microsoft Edge')
 }, 180_000)

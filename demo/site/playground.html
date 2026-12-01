@@ -125,8 +125,11 @@
     <script>
       const $ = (id) => document.getElementById(id)
       // ?v=2: the same page, changed (look checks); the clock changes all the time (areas to ignore)
-      if (new URLSearchParams(location.search).get('v') === '2')
+      // a change no font or screen can hide: other text, and a coloured box
+      if (new URLSearchParams(location.search).get('v') === '2') {
         $('look').textContent = 'A box that moved a lot, with much more text in it.'
+        $('look').style.background = '#b91c1c'
+      }
       setInterval(() => ($('clock').textContent = String(Date.now())), 50)
       $('twice').addEventListener('dblclick', () => ($('twice-out').textContent = 'Double-clicked'))
       $('board').addEventListener('contextmenu', (e) => {
