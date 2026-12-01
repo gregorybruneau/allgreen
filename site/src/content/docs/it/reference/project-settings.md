@@ -1,0 +1,82 @@
+---
+title: Impostazioni del progetto
+description: Tutte le impostazioni del progetto, e cosa contiene la cartella di un progetto.
+sidebar:
+  order: 4
+---
+
+Apri **Impostazioni del progetto** nella barra laterale. Cambia quello che ti serve, poi fai clic su **Salva**. Le impostazioni valgono per tutti i piani del progetto.
+
+![Impostazioni del progetto](../../../../assets/screens/it/project-settings.png)
+
+## Il sito
+
+| Impostazione | Cos’è |
+| --- | --- |
+| **Nome del progetto** | Il nome mostrato in Allgreen, da 1 a 120 caratteri. |
+| **Indirizzo del sito** | L’indirizzo da cui parte ogni piano, per esempio `https://shop.example.com`. Deve iniziare con `http://` o `https://`, e non deve contenere un nome utente o una password. Un passaggio **Vai a una pagina** ci aggiunge l’indirizzo della sua pagina: `/cart` apre `https://shop.example.com/cart`. |
+
+## Browser e dispositivi
+
+| Impostazione | Cos’è |
+| --- | --- |
+| **Browser** | Chromium, Firefox e WebKit (il motore su cui è costruito Safari). Almeno uno. |
+| **Dispositivi** | **Computer** (una finestra da computer, 1440×900) e qualsiasi telefono o tablet che Playwright conosce. Almeno uno. Telefoni e tablet sono emulati, non veri. |
+
+Ogni piano gira su ogni browser con ogni dispositivo. Firefox non può emulare i telefoni: quei risultati mostrano **N/D**. Vedi [Esegui i tuoi piani](/allgreen/it/guides/running/).
+
+## Accesso
+
+| Impostazione | Cos’è |
+| --- | --- |
+| **Il sito chiede una password prima di mostrare qualcosa** | Per un sito dietro una finestra di accesso del browser (autenticazione HTTP «Basic»). Poi compila **Nome utente**, e in **Password** il nome del segreto che contiene la password. |
+| **Piano di accesso** | Un piano che gira prima degli altri, così partono con l’accesso già fatto. **Nessuno** per impostazione predefinita. |
+
+Vedi [Segreti e accesso](/allgreen/it/guides/secrets-and-sign-in/).
+
+## Esecuzione
+
+| Impostazione | Cos’è | Predefinito |
+| --- | --- | --- |
+| **Nuovi tentativi dopo un errore** | 0, 1 o 2. Un piano che non riesce viene riprovato questo numero di volte prima di contare come non riuscito, o come **Riuscito, instabile** se un nuovo tentativo riesce. | 1 |
+| **Pazienza (secondi)** | Quanto aspetta un passaggio un elemento o una verifica prima di non riuscire, da 1 a 60. | **Predefinita**: 10 secondi per le azioni, 5 per le verifiche |
+| **Fermati dopo questo numero di errori** | L’esecuzione si ferma dopo questo numero di risultati non riusciti. | Vuoto: l’esecuzione arriva fino alla fine |
+
+Alcuni limiti sono fissi: aprire una pagina può richiedere fino a 30 secondi, e un tentativo di un piano fino a 2 minuti.
+
+## Imprevisti
+
+| Impostazione | Cos’è |
+| --- | --- |
+| **Quando compare questo** / **Fai clic qui per chiuderlo** | Qualcosa che può comparire su qualsiasi pagina (un banner dei cookie, una finestra della newsletter), e l’elemento che lo chiude. Allgreen lo chiude ogni volta che è d’intralcio, in ogni piano. Fino a 10. |
+| **Passaggio non riuscito se la pagina ha un errore** | Un errore nel codice della pagina (JavaScript) fa fallire il passaggio in cui è avvenuto. Disattivato per impostazione predefinita. |
+
+Vedi [Imprevisti](/allgreen/it/guides/surprises/).
+
+## La cartella del progetto
+
+Un progetto è una cartella sul tuo computer. Allgreen tiene tutto quello che gli serve in una cartella `allgreen` al suo interno:
+
+```
+your-project/
+└── allgreen/
+    ├── project.json         the project settings
+    ├── plans/               one file per plan, such as checkout.json
+    ├── files/               the files your plans upload
+    ├── references/          the reference images of "looks the same" checks
+    ├── secrets.local.json   secret values (command line only)
+    └── .gitignore           keeps secrets.local.json out of Git
+```
+
+- **`plans/`**: ogni piano è un file `.json`. Il nome del suo file (senza `.json`) è il modo in cui lo indica la riga di comando, per esempio `allgreen run checkout`.
+- **`files/`**: quando un passaggio carica un file, Allgreen lo copia qui, così il piano lo trova su qualsiasi computer.
+- **`references/`**: un’immagine per verifica, browser, dispositivo e sistema, fatta dalla prima esecuzione di ogni verifica «ha lo stesso aspetto».
+- **`secrets.local.json`**: solo con la riga di comando. L’app desktop tiene invece i segreti nel portachiavi del tuo computer.
+
+Puoi condividere la cartella `allgreen` con il tuo team, per esempio in Git o in una cartella sincronizzata, ma **non condividere mai `secrets.local.json`**.
+
+Le esecuzioni sono tenute separate dai piani: in `.allgreen/runs/` accanto a `allgreen/` con la riga di comando, o nella cartella dei dati dell’app con l’app desktop. Vedi [dove sono conservati i file](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file).
+
+:::caution
+`.allgreen/` contiene tracce, screenshot e sessioni di accesso salvate, che possono contenere segreti in chiaro. Non condividerla.
+:::

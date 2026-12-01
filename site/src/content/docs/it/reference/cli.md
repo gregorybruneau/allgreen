@@ -1,0 +1,115 @@
+---
+title: Riga di comando
+description: Tutti i comandi e le opzioni di allgreen.
+sidebar:
+  order: 3
+---
+
+Allgreen funziona anche da un terminale, con Node 22.18 o successivo. Esegui i comandi nella cartella del progetto, quella che contiene (o conterrà) `allgreen/`. Ognuno inizia con `npx allgreen`; qui sotto è abbreviato in `allgreen`.
+
+`allgreen --help` elenca i comandi, `allgreen <command> --help` le opzioni di uno di essi, e `allgreen --version` mostra la versione.
+
+## `allgreen ui`
+
+```sh
+allgreen ui [--port <n>] [--no-open]
+```
+
+Avvia l’editor e lo apre nel tuo browser. È il comando predefinito: `allgreen` da solo fa la stessa cosa. Se la cartella non ha ancora un progetto, l’editor propone di crearne uno.
+
+| Opzione | Cosa fa |
+| --- | --- |
+| `--port <n>` | La porta da usare. Senza, Allgreen usa la 4747, o un’altra porta libera se quella è occupata. |
+| `--no-open` | Non apre il browser. Apri tu l’indirizzo mostrato. |
+
+L’indirizzo mostrato contiene una chiave: l’editor risponde solo a quella pagina, su questo computer. `Ctrl-C` lo ferma.
+
+## `allgreen demo`
+
+```sh
+allgreen demo [--no-open]
+```
+
+La prova da un minuto. Copia un progetto demo in una cartella temporanea, avvia un piccolo negozio demo sul tuo computer, e apre l’editor su di esso. Vengono mostrati entrambi gli indirizzi. `Ctrl-C` ferma tutto ed elimina la copia.
+
+| Opzione | Cosa fa |
+| --- | --- |
+| `--no-open` | Non apre il browser. |
+
+## `allgreen init`
+
+```sh
+allgreen init [--name <name>] [--url <url>]
+```
+
+Crea `allgreen/` nella cartella corrente, con le impostazioni del progetto, un piano di esempio che verifica che la home page mostri un titolo, e un file dei segreti vuoto. Si rifiuta se la cartella ha già un progetto.
+
+| Opzione | Cosa fa | Predefinito |
+| --- | --- | --- |
+| `--name <name>` | Il nome del progetto. | Il nome della cartella |
+| `--url <url>` | L’indirizzo del sito. | `http://localhost:3000` |
+
+## `allgreen run`
+
+```sh
+allgreen run [plans...] [--lang <language>]
+```
+
+Esegue tutti i piani, o solo quelli che indichi, su ogni browser e dispositivo del progetto, poi mostra un riepilogo. Indica i piani con il nome del loro file senza `.json`, per esempio `allgreen run checkout add-to-cart`. Gira sempre anche il piano di accesso, per primo.
+
+| Opzione | Cosa fa | Predefinito |
+| --- | --- | --- |
+| `--lang <language>` | La lingua delle frasi dei passaggi e dei messaggi di errore: `en`, `fr`, `de`, `es` o `it`. | `en` |
+
+Quando finisce, dice com’è andata con il suo codice di uscita, per gli script:
+
+| Codice di uscita | Significato |
+| --- | --- |
+| `0` | Ogni piano è riuscito. |
+| `1` | Un piano non è riuscito, o non è potuto partire (per esempio dopo un accesso non riuscito). |
+| `2` | Un problema con il progetto, un segreto o i browser: non è potuto partire niente. |
+
+Ogni esecuzione viene conservata in `.allgreen/runs/` nella cartella del progetto, con i suoi screenshot e video. Elimina le vecchie cartelle delle esecuzioni per liberare spazio.
+
+## `allgreen export`
+
+```sh
+allgreen export <outDir> [plans...] [--lang <language>]
+```
+
+Scrive i piani come un progetto Playwright standard nella cartella `<outDir>`, che deve essere nuova o vuota. Senza nomi di piani, vengono esportati tutti i piani; il piano di accesso viene esportato sempre. Vedi [Esporta per l’integrazione continua](/allgreen/it/guides/export-ci/).
+
+| Opzione | Cosa fa | Predefinito |
+| --- | --- | --- |
+| `--lang <language>` | La lingua dei nomi dei passaggi nei test: `en`, `fr`, `de`, `es` o `it`. | `en` |
+
+## `allgreen install-browsers`
+
+```sh
+allgreen install-browsers
+```
+
+Scarica Chromium, Firefox e WebKit per Allgreen, e il programma ffmpeg che registra i video dei tentativi non riusciti. Eseguilo una volta prima della tua prima esecuzione.
+
+Su Linux, non installa le librerie di sistema di cui hanno bisogno i browser. Per quelle esegui `npx playwright install-deps` (potrebbe chiederti la password dell’amministratore).
+
+L’app desktop lo fa per te, nella sua schermata **Browser**.
+
+## `allgreen mcp`
+
+```sh
+allgreen mcp [--project <dir>]...
+allgreen mcp --app --data-dir <dir>
+```
+
+Permette a un’app di IA di usare Allgreen tramite MCP. Non lo esegui tu: lo avvia la tua app di IA. Vedi [Collega un’IA](/allgreen/it/guides/ai/).
+
+| Opzione | Cosa fa |
+| --- | --- |
+| `--project <dir>` | Una cartella di progetto che l’IA può usare. Ripetilo per più cartelle. Senza, l’unico progetto è la cartella corrente. |
+| `--app` | Lavora invece sui progetti dell’app desktop aperta. Richiede `--data-dir`, e nessun `--project`. |
+| `--data-dir <dir>` | La cartella dei dati dell’app desktop. La pagina **Collega un’IA** dell’app dà il comando completo, con questa già compilata. |
+
+## Comando nascosto
+
+`allgreen app` è il modo in cui l’app desktop avvia Allgreen al suo interno. Non è fatto per essere eseguito a mano.

@@ -15,3 +15,27 @@ hero:
       icon: external
       variant: minimal
 ---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import editor from '../../assets/screens/en/editor.png'
+
+<CardGrid stagger>
+  <Card title="Plain words, no code" icon="pencil">
+    Pick “Click”, “Fill”, “Check that…” and say which button or field. Or record yourself using the site, or click the element in the page.
+  </Card>
+  <Card title="Real browsers and phones" icon="laptop">
+    Every plan runs on Chromium, Firefox and WebKit (Safari), on a computer and on phone or tablet screens.
+  </Card>
+  <Card title="Reports anyone can read" icon="document">
+    A grid of green and red, and for each failure one sentence saying what was expected and what the page showed, with its screenshot and video.
+  </Card>
+  <Card title="Yours, on your computer" icon="approve-check">
+    Plans are files in your project folder. Runs and passwords stay on your machine. Export standard Playwright tests whenever you want.
+  </Card>
+</CardGrid>
+
+<figure>
+  <Image src={editor} alt="A plan, as you write it" />
+  <figcaption>A plan, as you write it</figcaption>
+</figure>

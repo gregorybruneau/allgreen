@@ -1,0 +1,41 @@
+---
+title: Allgreen
+description: "Des tests Playwright en langage clair pour votre site, sans écrire de code."
+template: splash
+hero:
+  tagline: "Écrivez en mots simples ce qu’un visiteur fait sur votre site. Allgreen le joue dans de vrais navigateurs et vous dit, en mots simples, ce qui marche et ce qui ne marche plus."
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: Commencer
+      link: /allgreen/fr/start/install/
+      icon: right-arrow
+    - text: Voir sur GitHub
+      link: https://github.com/gregorybruneau/allgreen
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import editor from '../../../assets/screens/fr/editor.png'
+
+<CardGrid stagger>
+  <Card title="Des mots simples, sans code" icon="pencil">
+    Choisissez « Cliquer », « Remplir », « Vérifier que… » et dites quel bouton ou quel champ. Ou enregistrez-vous en parcourant le site, ou cliquez sur l’élément dans la page.
+  </Card>
+  <Card title="De vrais navigateurs et téléphones" icon="laptop">
+    Chaque plan tourne dans Chromium, Firefox et WebKit (Safari), sur ordinateur et sur des écrans de téléphone ou de tablette.
+  </Card>
+  <Card title="Des rapports lisibles par tous" icon="document">
+    Une grille de vert et de rouge et, pour chaque échec, une phrase qui dit ce qui était attendu et ce que la page affichait, avec sa capture et sa vidéo.
+  </Card>
+  <Card title="À vous, sur votre ordinateur" icon="approve-check">
+    Les plans sont des fichiers dans le dossier de votre projet. Les exécutions et les mots de passe restent sur votre machine. Exportez des tests Playwright standard quand vous voulez.
+  </Card>
+</CardGrid>
+
+<figure>
+  <Image src={editor} alt="Un plan, tel que vous l’écrivez" />
+  <figcaption>Un plan, tel que vous l’écrivez</figcaption>
+</figure>
