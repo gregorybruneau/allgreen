@@ -166,7 +166,10 @@ try {
   // "Add a step": a window of actions, a check of an element chosen (it starts as "is shown")
   await page.getByRole('button', { name: 'Add a step' }).click()
   await pause(page, 600)
-  await page.getByRole('dialog').getByRole('option', { name: /^Check an element/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('option', { name: /^Check an element/ })
+    .click()
   const added = page.getByRole('group', { name: 'Step 5', exact: true })
   await added.scrollIntoViewIfNeeded()
   await pause(page, 400)
