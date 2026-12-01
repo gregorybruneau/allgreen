@@ -24,7 +24,7 @@ It opens the editor on a demo project and a small demo shop, both on your machin
 Allgreen is not published yet: until then, build it from a clone (Node 22.18 or later, pnpm via `corepack enable`):
 
 ```sh
-git clone <this repository> && cd allgreen
+git clone https://github.com/gregorybruneau/allgreen.git && cd allgreen
 pnpm install
 pnpm build
 node dist/cli/main.js install-browsers   # Chromium, Firefox, WebKit and the ffmpeg runs need
