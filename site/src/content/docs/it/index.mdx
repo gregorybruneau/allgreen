@@ -1,0 +1,118 @@
+---
+title: "Allgreen — un’interfaccia grafica per Playwright"
+description: "Un’interfaccia grafica per Playwright: scrivi test del browser per il tuo sito in parole semplici, eseguili su browser e telefoni veri e leggi report chiari. Senza codice."
+template: splash
+hero:
+  title: "Un’interfaccia grafica per Playwright"
+  tagline: "Scrivi in parole semplici cosa fa un visitatore sul tuo sito. Allgreen lo esegue con Playwright su browser e telefoni veri, e ti dice in parole semplici cosa funziona e cosa non funziona più. Nessun codice da scrivere, niente inviato al cloud."
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: "Inizia"
+      link: /allgreen/it/start/install/
+      icon: right-arrow
+    - text: "Scrivi il tuo primo piano"
+      link: /allgreen/it/start/first-plan/
+      variant: secondary
+    - text: "Vedi su GitHub"
+      link: https://github.com/gregorybruneau/allgreen
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import editor from '../../../assets/screens/it/editor.png'
+import reportpass from '../../../assets/screens/it/report-pass.png'
+import reportfail from '../../../assets/screens/it/report-fail.png'
+
+## Playwright, senza il codice
+
+[Playwright](https://playwright.dev) è lo strumento libero di test del browser creato da Microsoft, usato da migliaia di team per verificare i loro siti in Chromium, Firefox e WebKit (Safari). È potente, ma è codice. Allgreen gli dà una finestra: scegli i passaggi da un elenco, chiami pulsanti e campi come li vedi, e leggi i risultati come frasi.
+
+Sotto c’è Playwright vero: gli stessi browser, la stessa attesa automatica, le stesse tracce e gli stessi video. E i tuoi piani si esportano in test Playwright standard quando uno sviluppatore ne ha bisogno.
+
+## Come funziona
+
+<Steps>
+
+1. **Indica il tuo sito.** Dai il suo indirizzo, poi scegli i browser e i dispositivi: computer, telefoni, tablet.
+2. **Scrivi un piano.** Aggiungi passaggi come «Vai a una pagina», «Clic», «Compila un campo» o «Verifica un elemento». Oppure «Registra nel browser» mentre usi il sito, o «Scegli nella pagina» per indicare un pulsante.
+3. **Eseguilo.** Un clic esegue ogni piano su ogni browser e dispositivo.
+4. **Leggi il report.** Verde o rosso per ciascuno e, per ogni errore, una frase che dice cosa ci si aspettava e cosa mostrava la pagina, con schermata e video.
+
+</Steps>
+
+## Cosa ottieni
+
+<CardGrid>
+  <Card title="Parole semplici, niente codice" icon="pencil">
+    I passaggi si leggono come frasi: «Fare clic sul pulsante «Aggiungi al carrello» nell’area «Prodotto B»». Li scegli da un elenco, con una riga che dice cosa fa ciascuno.
+  </Card>
+  <Card title="Registra, o indica" icon="rocket">
+    Usa il tuo sito in una finestra del browser e ogni clic e ogni inserimento diventano un passaggio. Oppure fai clic su un elemento della pagina per compilare come riconoscerlo.
+  </Card>
+  <Card title="Browser e telefoni veri" icon="laptop">
+    Chromium, Firefox e WebKit (Safari), su computer e su schermi di telefono e tablet, tutto in una griglia.
+  </Card>
+  <Card title="Report che tutti capiscono" icon="document">
+    Niente stack trace: «“Blue Top” non è visibile nella pagina.», con schermata, video e la traccia di Playwright per gli sviluppatori.
+  </Card>
+  <Card title="Uguale a prima" icon="seti:image">
+    Confronta una pagina o un elemento con il suo aspetto dell’ultima volta, ignora le zone che cambiano sempre e accetta un nuovo aspetto con un clic.
+  </Card>
+  <Card title="Gli imprevisti, gestiti" icon="puzzle">
+    Banner dei cookie chiusi appena compaiono, finestre «Sei sicuro?» risposte, nuove schede seguite, download verificati, moduli di pagamento incorporati raggiunti.
+  </Card>
+  <Card title="Guardare, passo dopo passo" icon="setting">
+    Esegui un piano in un browser visibile, un passaggio alla volta, o ripetilo per cogliere un risultato instabile. Nuovi tentativi e pazienza li decidi tu.
+  </Card>
+  <Card title="Chiedi a un’IA" icon="comment-alt">
+    Collega Claude o qualsiasi app che parli MCP: può scrivere piani, eseguirli e leggere i risultati per te, nel tuo Allgreen.
+  </Card>
+  <Card title="Cinque lingue" icon="translate">
+    L’app, le frasi dei passaggi e i report in inglese, francese, tedesco, spagnolo e italiano.
+  </Card>
+  <Card title="Tuo, sul tuo computer" icon="approve-check">
+    I piani sono semplici file nella cartella del tuo progetto. Le esecuzioni e le password restano sul tuo computer. Esporta test Playwright standard quando vuoi.
+  </Card>
+</CardGrid>
+
+## Guardalo
+
+<figure>
+  <Image src={editor} alt="Un piano, così come lo scrivi" />
+  <figcaption>Un piano, così come lo scrivi</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportpass} alt="Il report, con ciò che ogni browser e telefono ha visto" />
+  <figcaption>Il report, con ciò che ogni browser e telefono ha visto</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportfail} alt="Un errore, spiegato in una frase" />
+  <figcaption>Un errore, spiegato in una frase</figcaption>
+</figure>
+
+## Per chi
+
+- **Tester e QA** che vogliono un’ampia copertura senza codice da mantenere.
+- **Team di prodotto e designer** che vogliono verificare i propri percorsi da soli, dopo ogni rilascio.
+- **Agenzie e piccoli team** senza nessuno che scriva codice di test.
+- **Sviluppatori** che vogliono che i colleghi scrivano test da esportare ed eseguire nell’integrazione continua.
+
+## Quanto di Playwright
+
+Allgreen copre il **68%** di ciò che Playwright permette a un test di fare, misurato funzione per funzione, e la quota cresce a ogni versione.
+
+<LinkCard title="Copertura di Playwright" description="Cosa copre Allgreen e cosa viene dopo." href="/allgreen/it/reference/playwright-coverage/" />
+
+## Inizia
+
+<CardGrid>
+  <LinkCard title="Installa Allgreen" description="L’app desktop o la riga di comando." href="/allgreen/it/start/install/" />
+  <LinkCard title="Il tuo primo piano" description="Da un piano vuoto a un’esecuzione tutta verde." href="/allgreen/it/start/first-plan/" />
+  <LinkCard title="Collegare un’IA" description="Cosa può fare per te e come collegarla." href="/allgreen/it/ai/overview/" />
+  <LinkCard title="Sicurezza e privacy" description="Cosa resta sul tuo computer e come sono custoditi i segreti." href="/allgreen/it/security/overview/" />
+</CardGrid>

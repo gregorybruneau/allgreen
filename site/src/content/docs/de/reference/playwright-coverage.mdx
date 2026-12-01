@@ -1,0 +1,36 @@
+---
+title: Playwright-Abdeckung
+description: Wie viel von Playwright Allgreen Ihnen ohne Code zugänglich macht und wie das gemessen wird.
+sidebar:
+  order: 5
+---
+
+import CoverageTable from '../../../../components/CoverageTable.astro'
+
+
+Das Ziel von Allgreen ist, dass Menschen, die keinen Code schreiben, **ganz Playwright** nutzen können, das Testwerkzeug, auf dem es läuft. Um zu wissen, wie weit es ist, führt es eine Liste aller Fähigkeiten, die Playwright jemandem gibt, der Tests schreibt, und bewertet jede einzelne.
+
+## Wie gemessen wird
+
+Jede Fähigkeit von Playwright 1.65 (seine Seiten, Elemente, Prüfungen und Testoptionen) erhält eine von vier Bewertungen:
+
+- **Abgedeckt**: Sie können es in Allgreen tun.
+- **Teilweise abgedeckt**: Sie können einen Teil davon tun.
+- **Noch nicht**: geplant, aber noch nicht da.
+- **Bewusst nicht**: Technik für Entwickler oder gegen das Versprechen „ohne Code“. Diese werden nicht mitgezählt.
+
+Der Wert ist (abgedeckt + die Hälfte von teilweise abgedeckt) ÷ (abgedeckt + teilweise abgedeckt + noch nicht). Ein automatischer Test prüft, dass die Zusammenfassung zur Liste passt.
+
+## Wo es steht
+
+**68 %** von Playwright heute: 78 Fähigkeiten abgedeckt, 6 teilweise abgedeckt, 36 noch nicht, 20 bewusst nicht. Jede Zeile unten verlinkt auf die Playwright-Dokumentation dessen, was sie abdeckt.
+
+<CoverageTable locale="de" />
+
+## Was das für Sie bedeutet
+
+- **Gut abgedeckt:** alles, was Sie auf einer Seite tun (klicken, tippen, auswählen, ziehen, hochladen…), Elemente finden, die meisten Prüfungen, Tabs, Dialoge, Downloads, Rahmen, Ausführen und Berichte.
+- **Als Nächstes:** Browsereinstellungen wie Sprache, Zeitzone, dunkler Modus oder Fenstergröße; mehrere angemeldete Personen; ändern, was das Netzwerk antwortet; einen Plan für jede Zeile einer Tabelle ausführen.
+- **Bewusst nicht:** Dinge, die nur in Code Sinn ergeben, etwa Mausbewegungen nach Koordinaten oder eigene Berichtsformate. Dafür [exportieren Sie Ihre Pläne](/allgreen/de/teams/export-ci/) und geben sie an einen Entwickler weiter.
+
+Die vollständige Liste, Fähigkeit für Fähigkeit, mit dem, was Allgreen jeweils bietet: [docs/playwright-coverage.md auf GitHub](https://github.com/gregorybruneau/allgreen/blob/main/docs/playwright-coverage.md).

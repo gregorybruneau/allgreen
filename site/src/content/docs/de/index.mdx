@@ -1,0 +1,118 @@
+---
+title: "Allgreen — eine grafische Oberfläche für Playwright"
+description: "Eine grafische Oberfläche für Playwright: Browsertests für Ihre Website in einfachen Worten schreiben, auf echten Browsern und Telefonen ausführen und verständliche Berichte lesen. Ohne Code."
+template: splash
+hero:
+  title: "Eine grafische Oberfläche für Playwright"
+  tagline: "Beschreiben Sie in einfachen Worten, was ein Besucher auf Ihrer Website tut. Allgreen spielt es mit Playwright in echten Browsern und auf Telefonen ab und sagt Ihnen in einfachen Worten, was funktioniert und was nicht mehr. Kein Code, nichts geht in eine Cloud."
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: "Loslegen"
+      link: /allgreen/de/start/install/
+      icon: right-arrow
+    - text: "Ihren ersten Plan schreiben"
+      link: /allgreen/de/start/first-plan/
+      variant: secondary
+    - text: "Auf GitHub ansehen"
+      link: https://github.com/gregorybruneau/allgreen
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import editor from '../../../assets/screens/de/editor.png'
+import reportpass from '../../../assets/screens/de/report-pass.png'
+import reportfail from '../../../assets/screens/de/report-fail.png'
+
+## Playwright, ohne Code
+
+[Playwright](https://playwright.dev) ist das quelloffene Browser-Testwerkzeug von Microsoft, mit dem Tausende Teams ihre Websites in Chromium, Firefox und WebKit (Safari) prüfen. Es ist mächtig, aber es ist Code. Allgreen gibt ihm ein Fenster: Sie wählen Schritte aus einer Liste, benennen Schaltflächen und Felder so, wie Sie sie sehen, und lesen die Ergebnisse als Sätze.
+
+Darunter steckt echtes Playwright: dieselben Browser, dasselbe automatische Warten, dieselben Traces und Videos. Und Ihre Pläne lassen sich jederzeit als Standard-Playwright-Tests exportieren, wenn ein Entwickler sie braucht.
+
+## So funktioniert es
+
+<Steps>
+
+1. **Ihre Website angeben.** Geben Sie ihre Adresse an und wählen Sie Browser und Geräte: Computer, Telefone, Tablets.
+2. **Einen Plan schreiben.** Fügen Sie Schritte hinzu wie „Eine Seite aufrufen“, „Klicken“, „Ein Feld ausfüllen“ oder „Ein Element prüfen“. Oder „Im Browser aufnehmen“, während Sie die Website benutzen, oder „Auf der Seite auswählen“, um auf eine Schaltfläche zu zeigen.
+3. **Ausführen.** Ein Klick führt jeden Plan in jedem Browser und auf jedem Gerät aus.
+4. **Den Bericht lesen.** Grün oder Rot für jedes Ergebnis und für jeden Fehler ein Satz, was erwartet wurde und was die Seite zeigte, mit Bildschirmfoto und Video.
+
+</Steps>
+
+## Was Sie bekommen
+
+<CardGrid>
+  <Card title="Einfache Worte, kein Code" icon="pencil">
+    Schritte lesen sich wie Sätze: „Auf die Schaltfläche „In den Warenkorb“ im Bereich „Produkt B“ klicken“. Sie wählen sie aus einer Liste, mit einer Zeile, was jeder tut.
+  </Card>
+  <Card title="Aufnehmen oder zeigen" icon="rocket">
+    Benutzen Sie Ihre Website in einem Browserfenster, und jeder Klick und jede Eingabe wird ein Schritt. Oder klicken Sie ein Element in der Seite an, um auszufüllen, wie es zu erkennen ist.
+  </Card>
+  <Card title="Echte Browser und Telefone" icon="laptop">
+    Chromium, Firefox und WebKit (Safari), auf dem Computer und auf Telefon- und Tablet-Bildschirmen, alles in einem Raster.
+  </Card>
+  <Card title="Berichte, die jeder versteht" icon="document">
+    Keine Stacktraces: „„Blue Top“ wird auf der Seite nicht angezeigt.“, mit Bildschirmfoto, Video und dem Playwright-Trace für die Entwickler.
+  </Card>
+  <Card title="Sieht aus wie vorher" icon="seti:image">
+    Vergleichen Sie eine Seite oder ein Element mit dem letzten Aussehen, ignorieren Sie Bereiche, die sich immer ändern, und übernehmen Sie ein neues Aussehen mit einem Klick.
+  </Card>
+  <Card title="Unvorhergesehenes im Griff" icon="puzzle">
+    Cookie-Banner werden geschlossen, sobald sie erscheinen, „Sind Sie sicher?“-Fenster beantwortet, neue Tabs verfolgt, Downloads geprüft, eingebettete Zahlungsformulare erreicht.
+  </Card>
+  <Card title="Zusehen, Schritt für Schritt" icon="setting">
+    Führen Sie einen Plan in einem sichtbaren Browser aus, Schritt für Schritt, oder wiederholen Sie ihn, um ein instabiles Ergebnis zu erwischen. Wiederholungen und Geduld stellen Sie selbst ein.
+  </Card>
+  <Card title="Eine KI fragen" icon="comment-alt">
+    Verbinden Sie Claude oder jede App, die MCP spricht: Sie kann Pläne schreiben, ausführen und die Ergebnisse für Sie lesen, in Ihrem Allgreen.
+  </Card>
+  <Card title="Fünf Sprachen" icon="translate">
+    Die App, die Schrittsätze und die Berichte auf Englisch, Französisch, Deutsch, Spanisch und Italienisch.
+  </Card>
+  <Card title="Ihres, auf Ihrem Computer" icon="approve-check">
+    Pläne sind einfache Dateien in Ihrem Projektordner. Durchläufe und Passwörter bleiben auf Ihrem Rechner. Exportieren Sie jederzeit Standard-Playwright-Tests.
+  </Card>
+</CardGrid>
+
+## So sieht es aus
+
+<figure>
+  <Image src={editor} alt="Ein Plan, so wie Sie ihn schreiben" />
+  <figcaption>Ein Plan, so wie Sie ihn schreiben</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportpass} alt="Der Bericht, mit dem, was jeder Browser und jedes Telefon gesehen hat" />
+  <figcaption>Der Bericht, mit dem, was jeder Browser und jedes Telefon gesehen hat</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportfail} alt="Ein Fehler, in einem Satz erklärt" />
+  <figcaption>Ein Fehler, in einem Satz erklärt</figcaption>
+</figure>
+
+## Für wen
+
+- **Tester und QA**, die eine breite Abdeckung ohne zu wartenden Code wollen.
+- **Produktteams und Designer**, die ihre Abläufe nach jeder Veröffentlichung selbst prüfen wollen.
+- **Agenturen und kleine Teams**, die niemanden haben, der Testcode schreibt.
+- **Entwickler**, die möchten, dass Kollegen Tests schreiben, die sie exportieren und in der kontinuierlichen Integration ausführen können.
+
+## Wie viel von Playwright
+
+Allgreen deckt **68 %** dessen ab, was Playwright einem Test ermöglicht, Funktion für Funktion gemessen, und der Anteil wächst mit jeder Version.
+
+<LinkCard title="Playwright-Abdeckung" description="Was Allgreen abdeckt und was als Nächstes kommt." href="/allgreen/de/reference/playwright-coverage/" />
+
+## Loslegen
+
+<CardGrid>
+  <LinkCard title="Allgreen installieren" description="Die Desktop-App oder die Befehlszeile." href="/allgreen/de/start/install/" />
+  <LinkCard title="Ihr erster Plan" description="Von einem leeren Plan zu einem grünen Durchlauf." href="/allgreen/de/start/first-plan/" />
+  <LinkCard title="Eine KI verbinden" description="Was sie für Sie tun kann und wie Sie sie verbinden." href="/allgreen/de/ai/overview/" />
+  <LinkCard title="Sicherheit und Datenschutz" description="Was auf Ihrem Computer bleibt und wie Geheimwerte aufbewahrt werden." href="/allgreen/de/security/overview/" />
+</CardGrid>

@@ -90,7 +90,6 @@ figure img {
 .sidebar-content a[aria-current='page']:focus {
   background-color: var(--sl-color-gray-6);
   color: var(--sl-color-accent);
-  font-weight: 600;
   border-radius: 0.375rem;
 }
 :root:not([data-theme='light']) .sidebar-content a[aria-current='page'] {
@@ -144,4 +143,32 @@ figure img {
 }
 .right-sidebar-panel {
   padding-inline: 1rem;
+}
+
+/* "On this page" gets its own, narrower column than the menu (Starlight sizes both alike) */
+:root {
+  --allgreen-toc-width: 12rem;
+}
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: max(
+      var(--allgreen-toc-width),
+      calc(var(--allgreen-toc-width) + (100% - var(--sl-content-width) - var(--allgreen-toc-width)) / 2)
+    );
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    width: min(
+      calc(100% - var(--allgreen-toc-width)),
+      calc(var(--sl-content-width) + (100% - var(--sl-content-width) - var(--allgreen-toc-width)) / 2)
+    );
+  }
+  .right-sidebar-panel {
+    font-size: var(--sl-text-xs);
+  }
+}
+
+/* the current page keeps its weight: bold would widen it and wrap a long title onto two lines */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page'] * {
+  font-weight: inherit;
 }
