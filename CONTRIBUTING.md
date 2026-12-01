@@ -31,7 +31,8 @@ Ubuntu runs on every push and pull request. Windows and macOS (billed at 2x and 
 
 ## Commits and pull requests
 
-- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, with an optional scope (`fix(mcp): ...`).
+- [Gitmoji](https://gitmoji.dev/) then a conventional type: the emoji says the intention, the type keeps the history easy to filter.
+  `✨ feat: …`, `🐛 fix: …`, `📝 docs: …`, `♻️ refactor: …`, `✅ test: …`, `🎨 style: …`, `💄 feat(ui): …` (look), `🌐 feat(i18n): …` (translations), `🔒️ fix: …` (security), `⚡️ perf: …`, `📦️ build: …`, `👷 ci: …`, `⬆️ build: …` (dependency upgrade), `🔧 chore: …` (configuration). An optional scope goes after the type (`🐛 fix(mcp): …`).
 - One pull request, one change. It is mergeable when CI is green. Update `CHANGELOG.md` under `## [Unreleased]`.
 - `@playwright/test` is pinned to an exact version on purpose (it also fixes the browsers): do not bump it with other changes.
 
