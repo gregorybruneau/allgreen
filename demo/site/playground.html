@@ -91,6 +91,18 @@
     <button type="button" id="touch">Touch me</button>
     <p id="touch-out"></p>
 
+    <h2>Other pages</h2>
+    <button type="button" id="ask">Delete the list</button>
+    <p id="ask-out"></p>
+    <button type="button" id="name">Say your name</button>
+    <p id="name-out"></p>
+    <a href="data:text/plain,Order%2042" download="order-42.txt">Download the order</a>
+    <a href="/thanks.html" target="_blank">Open the thanks page</a>
+    <iframe
+      title="Payment"
+      srcdoc="<label>Card <input></label><button onclick=&quot;this.textContent='Paid'&quot;>Pay</button>"
+    ></iframe>
+
     <div id="spacer"></div>
     <button type="button">Back to top</button>
 
@@ -132,6 +144,14 @@
       $('touch').addEventListener('click', () => {
         if (!$('touch-out').textContent) $('touch-out').textContent = 'Clicked'
       })
+      $('ask').addEventListener(
+        'click',
+        () => ($('ask-out').textContent = confirm('Delete the whole list?') ? 'Deleted' : 'Kept'),
+      )
+      $('name').addEventListener(
+        'click',
+        () => ($('name-out').textContent = 'Hello ' + prompt('Your name?')),
+      )
     </script>
   </body>
 </html>

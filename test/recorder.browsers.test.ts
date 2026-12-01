@@ -321,3 +321,32 @@ test('a path that resolves to another site is refused before any browser opens',
     await expect(recorder.start(fileStore(dir), { path })).rejects.toBeInstanceOf(OffSitePathError)
   expect(recorder.view()).toBeNull()
 })
+
+test('follows a tab a click opens, goes back to the first one, and marks a download', async () => {
+  const dir = await demoCopy()
+  recorder = createRecorder({ headless: true })
+  await recorder.start(fileStore(dir), { path: '/playground.html' })
+  const page = recorder.page()!
+  await page.waitForTimeout(500) // the recorder is in place
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Open the thanks page' }).click()
+  const tab = await popup
+  await tab.waitForLoadState()
+  await tab.waitForTimeout(500)
+  await tab.getByRole('heading').first().click()
+  await page.bringToFront()
+  await page.waitForTimeout(300)
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download the order' }).click()
+  await downloading
+  await expect.poll(stepCount).toBe(5)
+  const done = await recorder.finish(fileStore(dir))
+  expect(done.steps.map((s) => ({ ...s, target: undefined }))).toEqual([
+    { action: 'goto', path: '/playground.html' },
+    { action: 'click', opensTab: true },
+    { action: 'click' },
+    { action: 'firstTab' },
+    { action: 'click', download: {} },
+  ])
+  for (const s of done.steps) expect(StepSchema.safeParse(s).success).toBe(true)
+})

@@ -12,6 +12,9 @@ export type FailureCode =
   | 'timeout'
   | 'stillShown'
   | 'badCode'
+  | 'noDownload'
+  | 'noTab'
+  | 'downloadName'
   | 'unknown'
 
 /**
@@ -61,6 +64,13 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
     return { code: 'lookChanged', params: pixels ? { pixels: Number(pixels[1]) } : {} }
   }
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
+  if (/while waiting for event "download"/.test(text)) return { code: 'noDownload', params: {} }
+  if (/while waiting for event "(page|popup)"/.test(text)) return { code: 'noTab', params: {} }
+  const name = /allgreen:downloadName (\{.*\})/.exec(text)
+  if (name) {
+    const { expected, received } = JSON.parse(name[1]!) as { expected: string; received: string }
+    return { code: 'downloadName', params: { expected, received } }
+  }
   // "Its code in the page" that Playwright cannot read
   if (/while parsing (css )?selector|Unexpected token .* selector/.test(text))
     return { code: 'badCode', params: {} }
@@ -130,6 +140,11 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
           (p.received
             ? `The page address was ${p.received}: it does not contain ${p.expected}.`
             : `The page address does not contain ${p.expected}.`),
+        expectDialog:
+          p.expected &&
+          (p.received
+            ? `The last dialog said “${p.received}”: it does not contain “${p.expected}”.`
+            : `No dialog showed, so none said “${p.expected}”.`),
         expectTitle:
           p.expected &&
           (p.received !== undefined
@@ -176,6 +191,10 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
       `The site cannot be reached at ${p.url}: check that it is running and the address is right.`,
     timeout: () => 'The step took too long and was stopped.',
     stillShown: () => 'The element was still shown when the time ran out.',
+    noDownload: () => 'The click did not download a file.',
+    noTab: () => 'The click did not open a new tab.',
+    downloadName: (p) =>
+      `The file downloaded is named “${p.received}”, without “${p.expected}” in its name.`,
     badCode: () =>
       'The element’s code in the page is not valid: check it, or recognize the element another way.',
     unknown: () => 'The step failed with an unexpected error (details below).',
@@ -194,6 +213,11 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
           (p.received
             ? `L’adresse de la page était ${p.received}\u00a0: elle ne contient pas ${p.expected}.`
             : `L’adresse de la page ne contient pas ${p.expected}.`),
+        expectDialog:
+          p.expected &&
+          (p.received
+            ? `La dernière boîte de dialogue disait «\u00a0${p.received}\u00a0»\u00a0: cela ne contient pas «\u00a0${p.expected}\u00a0».`
+            : `Aucune boîte de dialogue ne s’est affichée, donc aucune ne disait «\u00a0${p.expected}\u00a0».`),
         expectTitle:
           p.expected &&
           (p.received !== undefined
@@ -242,6 +266,10 @@ const texts: Record<Locale, Record<FailureCode, (p: Failure['params']) => string
       `Le site est injoignable à ${p.url}\u00a0: vérifiez qu’il tourne et que l’adresse est la bonne.`,
     timeout: () => 'L’étape a pris trop de temps et a été arrêtée.',
     stillShown: () => 'L’élément était toujours affiché à la fin du délai.',
+    noDownload: () => 'Le clic n’a pas téléchargé de fichier.',
+    noTab: () => 'Le clic n’a pas ouvert de nouvel onglet.',
+    downloadName: (p) =>
+      `Le fichier téléchargé s’appelle «\u00a0${p.received}\u00a0», sans «\u00a0${p.expected}\u00a0» dans son nom.`,
     badCode: () =>
       'Le code de l’élément dans la page n’est pas valide\u00a0: vérifiez-le, ou reconnaissez l’élément autrement.',
     unknown: () => 'L’étape a échoué sur une erreur inattendue (détails ci-dessous).',

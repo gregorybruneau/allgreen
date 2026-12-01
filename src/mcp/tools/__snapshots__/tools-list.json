@@ -123,6 +123,20 @@
                       "button": {
                         "type": "string",
                         "const": "right"
+                      },
+                      "opensTab": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "download": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -338,6 +352,57 @@
                     },
                     "required": [
                       "action"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "firstTab"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "dialog"
+                      },
+                      "accept": {
+                        "type": "boolean"
+                      },
+                      "answer": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "accept"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "expectDialog"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "text"
                     ],
                     "additionalProperties": false
                   },
@@ -1058,6 +1123,37 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "frame": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "nth": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20
+                        }
+                      },
+                      "required": [
+                        "nth"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
                 "within": {
                   "$ref": "#/$defs/__schema0"
                 }
@@ -1102,6 +1198,37 @@
                 "hasText": {
                   "type": "string",
                   "minLength": 1
+                },
+                "frame": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "nth": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20
+                        }
+                      },
+                      "required": [
+                        "nth"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
                 },
                 "within": {
                   "$ref": "#/$defs/__schema0"

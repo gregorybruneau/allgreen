@@ -116,6 +116,13 @@ const common = {
   last: z.literal(true).optional(),
   /** Only those that contain this text somewhere inside (a row, a card…). */
   hasText: z.string().min(1).optional(),
+  /** Inside an embedded frame (a payment form…): the one with this title, or the nth of the page. */
+  frame: z
+    .union([
+      z.strictObject({ title: z.string().min(1) }),
+      z.strictObject({ nth: z.number().int().min(1).max(20) }),
+    ])
+    .optional(),
 }
 
 const withinDepth = (t: { within?: { within?: unknown } | undefined }): number =>
@@ -158,6 +165,7 @@ export type Target = (
   last?: true | undefined
   hasText?: string | undefined
   within?: Target | undefined
+  frame?: { title: string } | { nth: number } | undefined
 }
 
 const path = z.string().regex(/^\//, 'Path must start with /')
@@ -224,10 +232,18 @@ export const StepSchema = z.discriminatedUnion('action', [
       target: TargetSchema,
       double: z.literal(true).optional(),
       button: z.literal('right').optional(),
+      /** The click opens a new tab: the next steps happen in it. */
+      opensTab: z.literal(true).optional(),
+      /** The click downloads a file, whose name contains `name` if given; the file is kept in the report. */
+      download: z.strictObject({ name: z.string().min(1).optional() }).optional(),
     })
     .refine((s) => !(s.double && s.button), {
       message: 'A double click is a left click',
       path: ['button'],
+    })
+    .refine((s) => !(s.opensTab && s.download), {
+      message: 'A click opens a tab or downloads a file: not both',
+      path: ['download'],
     }),
   z.strictObject({ action: z.literal('hover'), target: TargetSchema }),
   z.strictObject({ action: z.literal('scrollTo'), target: TargetSchema }),
@@ -262,6 +278,14 @@ export const StepSchema = z.discriminatedUnion('action', [
   }),
   z.strictObject({ action: z.literal('wait'), ms: z.number().int().min(1).max(30_000) }),
   z.strictObject({ action: z.literal('goBack') }),
+  z.strictObject({ action: z.literal('firstTab') }),
+  /** How to answer the next browser dialog (alert, confirm, prompt); unanswered, a dialog is dismissed. */
+  z.strictObject({
+    action: z.literal('dialog'),
+    accept: z.boolean(),
+    answer: z.string().optional(),
+  }),
+  z.strictObject({ action: z.literal('expectDialog'), text: z.string().min(1) }),
   z.strictObject({ action: z.literal('goForward') }),
   z.strictObject({ action: z.literal('reload') }),
   z.strictObject({ action: z.literal('focus'), target: TargetSchema }),

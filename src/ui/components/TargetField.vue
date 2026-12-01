@@ -75,6 +75,22 @@ const roleItems = computed(() => {
   return [COMMON.map(item), [{ type: 'label' as const, label: t('plan.moreKinds') }, ...rest]]
 })
 
+// in an embedded frame (the element and its areas): by its title, or its position in the page
+const where = computed({
+  get: () => (!target.value.frame ? 'page' : 'title' in target.value.frame ? 'title' : 'nth'),
+  set: (w: string) => {
+    target.value.frame = w === 'title' ? { title: '' } : w === 'nth' ? { nth: 1 } : undefined
+  },
+})
+const frameTitle = computed({
+  get: () => (target.value.frame && 'title' in target.value.frame ? target.value.frame.title : ''),
+  set: (v: string) => (target.value.frame = { title: v }),
+})
+const frameNth = computed({
+  get: () =>
+    target.value.frame && 'nth' in target.value.frame ? String(target.value.frame.nth) : '',
+  set: (v: string) => (target.value.frame = { nth: Number(v) }),
+})
 const by = computed({
   get: () => target.value.by,
   set: (v) => (target.value = changeBy(target.value, v)),
@@ -171,6 +187,29 @@ const exact = computed({
         :label="t('plan.exact')"
         class="self-center"
       />
+      <template v-if="depth === 0">
+        <UFormField :label="t('plan.where')">
+          <USelect
+            v-model="where"
+            :items="[
+              { value: 'page', label: t('plan.wherePage') },
+              { value: 'title', label: t('plan.whereFrameTitle') },
+              { value: 'nth', label: t('plan.whereFrameNth') },
+            ]"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          v-if="where === 'title'"
+          :label="t('plan.frameTitle')"
+          :error="err('frame.title')"
+        >
+          <UInput v-model="frameTitle" class="w-full" autocomplete="off" />
+        </UFormField>
+        <UFormField v-if="where === 'nth'" :label="t('plan.frameNth')" :error="err('frame.nth')">
+          <UInput v-model="frameNth" type="number" min="1" max="20" step="1" class="w-28" />
+        </UFormField>
+      </template>
       <UFormField
         :label="t('plan.hasText')"
         :help="t('plan.hasTextHelp')"

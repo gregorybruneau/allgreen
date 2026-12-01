@@ -86,6 +86,33 @@ const exactly = computed({
       s.exact = v || undefined
   },
 })
+// what the click does besides: open a tab, download a file (one or the other)
+const clickThen = computed({
+  get: () =>
+    step.value.action !== 'click'
+      ? 'nothing'
+      : step.value.opensTab
+        ? 'tab'
+        : step.value.download
+          ? 'download'
+          : 'nothing',
+  set: (k: string) => {
+    if (step.value.action !== 'click') return
+    step.value.opensTab = k === 'tab' || undefined
+    step.value.download = k === 'download' ? (step.value.download ?? {}) : undefined
+  },
+})
+const downloadName = computed({
+  get: () => (step.value.action === 'click' ? (step.value.download?.name ?? '') : ''),
+  set: (v: string) => {
+    if (step.value.action === 'click' && step.value.download)
+      step.value.download = v ? { name: v } : {}
+  },
+})
+const dialogAnswer = computed({
+  get: () => (step.value.action === 'dialog' ? (step.value.answer ?? '') : ''),
+  set: (v: string) => step.value.action === 'dialog' && (step.value.answer = v || undefined),
+})
 const clickKind = computed({
   get: () =>
     step.value.action === 'click'
@@ -325,6 +352,54 @@ function pressIn(on: boolean) {
           ]"
           class="w-full sm:w-60"
         />
+      </UFormField>
+      <template v-if="step.action === 'click'">
+        <UFormField :label="t('plan.clickThen')">
+          <USelect
+            v-model="clickThen"
+            :items="[
+              { value: 'nothing', label: t('plan.clickNothing') },
+              { value: 'tab', label: t('plan.clickTab') },
+              { value: 'download', label: t('plan.clickDownload') },
+            ]"
+            class="w-full sm:w-72"
+          />
+        </UFormField>
+        <UFormField
+          v-if="step.download"
+          :label="t('plan.downloadName')"
+          :help="t('plan.downloadNameHelp')"
+          :error="errors['download.name']"
+        >
+          <UInput v-model="downloadName" class="w-full" autocomplete="off" />
+        </UFormField>
+      </template>
+      <template v-if="step.action === 'dialog'">
+        <UFormField :label="t('plan.dialogHow')">
+          <USelect
+            v-model="step.accept"
+            :items="[
+              { value: true, label: t('plan.dialogAccept') },
+              { value: false, label: t('plan.dialogDismiss') },
+            ]"
+            class="w-full sm:w-60"
+          />
+        </UFormField>
+        <UFormField
+          v-if="step.accept"
+          :label="t('plan.dialogAnswer')"
+          :help="t('plan.dialogAnswerHelp')"
+          :error="errors.answer"
+        >
+          <UInput v-model="dialogAnswer" class="w-full" autocomplete="off" />
+        </UFormField>
+      </template>
+      <UFormField
+        v-if="step.action === 'expectDialog'"
+        :label="t('plan.dialogText')"
+        :error="errors.text"
+      >
+        <UInput v-model="step.text" class="w-full" autocomplete="off" />
       </UFormField>
       <UFormField
         v-if="step.action === 'goto' || step.action === 'expectUrl'"

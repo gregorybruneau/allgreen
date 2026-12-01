@@ -26,6 +26,11 @@ export async function startRecording(
       on(kind, page, JSON.parse(code) as RecordedAction)
   await ctx._startRecording(
     { language: 'jsonl' },
-    { actionAdded: sink('added'), actionUpdated: sink('updated'), signalAdded: () => {} },
+    {
+      actionAdded: sink('added'),
+      actionUpdated: sink('updated'),
+      // a popup or a download after a click: `code` is that click with its signal, or empty
+      signalAdded: (page, action, code) => code && sink('updated')(page, action, code),
+    },
   )
 }

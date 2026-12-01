@@ -255,3 +255,26 @@ describe('phase 2a', () => {
     expect(ok({ action: 'waitFor', target: t, state: 'visible', seconds: 121 })).toBe(false)
   })
 })
+
+describe('phase 2b', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const ok = (step: unknown) =>
+    PlanSchema.safeParse({ version: 1, name: 'P', steps: [step] }).success
+  it('accepts tabs, downloads, dialogs and frames', () => {
+    expect(ok({ action: 'click', target: t, opensTab: true })).toBe(true)
+    expect(ok({ action: 'click', target: t, download: {} })).toBe(true)
+    expect(ok({ action: 'click', target: t, download: { name: 'report' } })).toBe(true)
+    expect(ok({ action: 'firstTab' })).toBe(true)
+    expect(ok({ action: 'dialog', accept: true, answer: 'Bob' })).toBe(true)
+    expect(ok({ action: 'dialog', accept: false })).toBe(true)
+    expect(ok({ action: 'expectDialog', text: 'Sure?' })).toBe(true)
+    expect(TargetSchema.safeParse({ ...t, frame: { title: 'Payment' } }).success).toBe(true)
+    expect(TargetSchema.safeParse({ ...t, frame: { nth: 2 } }).success).toBe(true)
+  })
+  it('refuses what makes no sense', () => {
+    expect(ok({ action: 'click', target: t, opensTab: true, download: {} })).toBe(false)
+    expect(ok({ action: 'expectDialog', text: '' })).toBe(false)
+    expect(TargetSchema.safeParse({ ...t, frame: { nth: 0 } }).success).toBe(false)
+    expect(TargetSchema.safeParse({ ...t, frame: {} }).success).toBe(false)
+  })
+})

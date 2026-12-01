@@ -8,7 +8,13 @@ const J = JSON.stringify
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
-  const base = target.within ? compileTarget(target.within, parent) : parent
+  // a frame holds the whole chain: its areas too
+  const root = !target.frame
+    ? parent
+    : 'title' in target.frame
+      ? `${parent}.locator(${J(`iframe[title=${JSON.stringify(target.frame.title)}]`)}).contentFrame()`
+      : `${parent}.locator("iframe").nth(${target.frame.nth - 1}).contentFrame()`
+  const base = target.within ? compileTarget(target.within, root) : root
   const exact = target.exact === undefined ? '' : `exact: ${Boolean(target.exact)}`
   let call: string
   if (target.by === 'role') {
@@ -75,9 +81,39 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
-    case 'click':
+    case 'click': {
+      const click = `await ${compileTarget(step.target)}.${step.double ? 'dblclick()' : step.button ? `click({ button: ${J(step.button)} })` : 'click()'}`
+      if (step.opensTab)
+        return [
+          'const opening = context.waitForEvent("page")',
+          click,
+          'page = await opening',
+          'await page.waitForLoadState()',
+        ]
+      if (step.download)
+        return [
+          'const downloading = page.waitForEvent("download")',
+          click,
+          'const download = await downloading',
+          'const name = download.suggestedFilename()',
+          ...(step.download.name === undefined
+            ? []
+            : [
+                `if (!name.includes(${J(step.download.name)})) throw new Error("allgreen:downloadName " + JSON.stringify({ expected: ${J(step.download.name)}, received: name }))`,
+              ]),
+          `await test.info().attach(${J(`allgreen-download:${i}:`)} + name, { path: await download.path() })`,
+        ]
+      return [click]
+    }
+    case 'firstTab':
+      return ['page = firstPage', 'await page.bringToFront()']
+    case 'dialog':
       return [
-        `await ${compileTarget(step.target)}.${step.double ? 'dblclick()' : step.button ? `click({ button: ${J(step.button)} })` : 'click()'}`,
+        `dialogs.next.push({ accept: ${step.accept}${step.answer === undefined ? '' : `, answer: ${J(step.answer)}`} })`,
+      ]
+    case 'expectDialog':
+      return [
+        `await expect.poll(() => dialogs.last, { message: "dialog message" }).toContain(${J(step.text)})`,
       ]
     case 'hover':
       return [`await ${compileTarget(step.target)}.hover()`]
@@ -280,6 +316,11 @@ export function compilePlan(input: {
         `join(test.info().project.testDir, "..", "files", ${J(name)})`
       : J(join(filesDir, name))
   const uploads = plan.steps.some((s) => s.action === 'upload')
+  const tabs = plan.steps.some(
+    (s) => s.action === 'firstTab' || (s.action === 'click' && s.opensTab),
+  )
+  const dialogs = plan.steps.some((s) => s.action === 'dialog' || s.action === 'expectDialog')
+  const fixtures = [tabs ? 'page: firstPage' : 'page', ...(tabs || dialogs ? ['context'] : [])]
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
@@ -288,7 +329,25 @@ export function compilePlan(input: {
       : []),
     '',
     ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
-    `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
+    `test(${J(plan.name)}, async ({ ${fixtures.join(', ')} }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
+    ...(tabs
+      ? [
+          '  let page = firstPage',
+          '  // a tab closed: back to the first one',
+          '  context.on("page", (p) => p.on("close", () => { if (page === p) page = firstPage }))',
+        ]
+      : []),
+    ...(dialogs
+      ? [
+          '  // each "At the next dialog" step answers one; the others are dismissed, as without Allgreen',
+          '  const dialogs: { next: { accept: boolean; answer?: string }[]; last: string } = { next: [], last: "" }',
+          '  context.on("dialog", async (d) => {',
+          '    dialogs.last = d.message()',
+          '    const how = dialogs.next.shift()',
+          '    await (how?.accept ? d.accept(how.answer) : d.dismiss())',
+          '  })',
+        ]
+      : []),
     // a step may wait for the user as long as they like
     ...(input.stepByStep ? ['  test.setTimeout(0)'] : []),
   ]

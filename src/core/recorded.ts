@@ -27,7 +27,7 @@ export type RecordedAction = {
 
 /** Why an action could not become a step. */
 export type SkipReason =
-  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
+  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherSite' | 'unsupported'
 
 /** A step, a skipped action (with the element's visible name when known), or `null` for an action ignored on purpose. */
 export type Converted = { step: Step } | { skip: SkipReason; action: string; hint?: string } | null
@@ -115,7 +115,8 @@ export function convertAction(
     action: action.name,
     ...(hint ? { hint } : {}),
   })
-  if (action.pageGuid !== ctx.mainPage) return skip('otherTab')
+  const signalled = (name: string) =>
+    action.signals.some((s) => (s as { name?: unknown } | null)?.name === name)
 
   const build = (): Step | Converted => {
     if (action.name === 'click' && action.clickCount === 0) return null // the duplicate click of an Enter submit
@@ -141,6 +142,10 @@ export function convertAction(
           ...((action.clickCount ?? 1) >= 2 &&
             action.button === 'left' && { double: true as const }),
           ...(action.button === 'right' && { button: 'right' as const }),
+          // Playwright tells after the click, as an update of it
+          ...(signalled('popup')
+            ? { opensTab: true as const }
+            : signalled('download') && { download: {} }),
         }
       case 'setInputFiles': {
         // the recorder gives the files' names only: a file the project already has, or one to choose by hand

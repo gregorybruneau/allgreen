@@ -244,3 +244,25 @@ describe('the opposite of a check', () => {
     ).toEqual({ code: 'expectationFailed', params: {} })
   })
 })
+
+describe('phase 2b', () => {
+  test('no download, no tab, a wrong file name', () => {
+    expect(
+      classifyFailure(
+        'TimeoutError: page.waitForEvent: Timeout 10000ms exceeded while waiting for event "download"',
+      ).code,
+    ).toBe('noDownload')
+    expect(
+      classifyFailure(
+        'TimeoutError: browserContext.waitForEvent: Timeout 10000ms exceeded while waiting for event "page"',
+      ).code,
+    ).toBe('noTab')
+    const wrong = classifyFailure(
+      'Error: allgreen:downloadName {"expected":"pdf","received":"a.txt"}',
+    )
+    expect(wrong).toEqual({ code: 'downloadName', params: { expected: 'pdf', received: 'a.txt' } })
+    expect(failureText({ stepIndex: 0, raw: '', ...wrong }, 'fr')).toBe(
+      'Le fichier téléchargé s’appelle « a.txt », sans « pdf » dans son nom.',
+    )
+  })
+})

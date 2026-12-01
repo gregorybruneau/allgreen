@@ -420,3 +420,56 @@ describe('phase 2a', () => {
     expect(compileTarget(target)).toBe(code)
   })
 })
+
+describe('phase 2b', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const src = (steps: Plan['steps']) => compile(plan(steps))
+  it('follows a tab the click opens, and goes back to the first', () => {
+    const s = src([{ action: 'click', target: t, opensTab: true }, { action: 'firstTab' }])
+    expect(s).toContain('async ({ page: firstPage, context }) => {')
+    expect(s).toContain('let page = firstPage')
+    expect(s).toContain('const opening = context.waitForEvent("page")')
+    expect(s).toContain('page = await opening')
+    expect(s).toContain('page = firstPage')
+  })
+  it('passes testInfo to a login plan as the second argument, never as a fixture', () => {
+    const s = compilePlan({
+      isLoginPlan: true,
+      plan: plan([{ action: 'click', target: t, opensTab: true }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+    })
+    expect(s).toContain('async ({ page: firstPage, context }, testInfo) => {')
+  })
+  it('keeps a plain plan as it was', () => {
+    expect(src([{ action: 'click', target: t }])).toContain('async ({ page }) => {')
+  })
+  it('keeps the file a click downloads, its name checked', () => {
+    const s = src([{ action: 'click', target: t, download: { name: 'report' } }])
+    expect(s).toContain('const downloading = page.waitForEvent("download")')
+    expect(s).toContain('if (!name.includes("report"))')
+    expect(s).toContain(
+      'await test.info().attach("allgreen-download:0:" + name, { path: await download.path() })',
+    )
+  })
+  it('answers the next dialog and checks the last one', () => {
+    const s = src([
+      { action: 'dialog', accept: true, answer: 'Bob' },
+      { action: 'expectDialog', text: 'Sure?' },
+    ])
+    expect(s).toContain('context.on("dialog"')
+    expect(s).toContain('dialogs.next.push({ accept: true, answer: "Bob" })')
+    expect(s).toContain(
+      'await expect.poll(() => dialogs.last, { message: "dialog message" }).toContain("Sure?")',
+    )
+  })
+  it.each([
+    [
+      { ...t, frame: { title: 'Pay "now"' } },
+      'page.locator("iframe[title=\\"Pay \\\\\\"now\\\\\\"\\"]").contentFrame().getByText("X")',
+    ],
+    [{ ...t, frame: { nth: 2 } }, 'page.locator("iframe").nth(1).contentFrame().getByText("X")'],
+  ] as [Parameters<typeof compileTarget>[0], string][])('finds %o in its frame', (target, code) => {
+    expect(compileTarget(target)).toBe(code)
+  })
+})

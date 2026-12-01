@@ -24,6 +24,7 @@ const GROUPS: [string, [string, Step['action'], string][]][] = [
       ['actions.goBack', 'goBack', 'i-lucide-arrow-left'],
       ['actions.goForward', 'goForward', 'i-lucide-arrow-right'],
       ['actions.reload', 'reload', 'i-lucide-rotate-cw'],
+      ['actions.firstTab', 'firstTab', 'i-lucide-panel-top'],
       ['actions.waitFor', 'waitFor', 'i-lucide-hourglass'],
       ['actions.wait', 'wait', 'i-lucide-timer'],
     ],
@@ -43,6 +44,7 @@ const GROUPS: [string, [string, Step['action'], string][]][] = [
       ['actions.scroll', 'scroll', 'i-lucide-arrow-down-up'],
       ['actions.focus', 'focus', 'i-lucide-focus'],
       ['actions.tap', 'tap', 'i-lucide-pointer'],
+      ['actions.dialog', 'dialog', 'i-lucide-message-square-warning'],
     ],
   ],
   [
@@ -112,6 +114,7 @@ function pickFirstIfNone(event: KeyboardEvent) {
         :groups="groups"
         :placeholder="t('plan.searchAction')"
         :fuse="{
+          resultLimit: 50, // every action of a group, not the first 12
           fuseOptions: {
             keys: ['label', 'description', 'keywords'],
             threshold: 0.3,

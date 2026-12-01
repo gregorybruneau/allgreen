@@ -207,3 +207,79 @@ test('phase 2a: a tap on a touch screen is a touch', async () => {
   const c = r.cells.find((x) => x.plan === 'tap')
   expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
 }, 180_000)
+
+test('phase 2b: dialogs, a download, a new tab, an embedded frame', async () => {
+  const steps: Step[] = [
+    { action: 'goto', path: '/playground.html' },
+    { action: 'click', target: role('button', 'Delete the list') }, // unanswered: dismissed
+    { action: 'expectText', target: { by: 'css', text: '#ask-out' }, text: 'Kept' },
+    { action: 'dialog', accept: true },
+    { action: 'click', target: role('button', 'Delete the list') },
+    { action: 'expectDialog', text: 'whole list' },
+    { action: 'expectText', target: { by: 'css', text: '#ask-out' }, text: 'Deleted' },
+    { action: 'dialog', accept: true, answer: 'Ada' },
+    { action: 'click', target: role('button', 'Say your name') },
+    { action: 'expectText', target: { by: 'css', text: '#name-out' }, text: 'Hello Ada' },
+    { action: 'click', target: role('link', 'Download the order'), download: { name: 'order' } },
+    { action: 'fill', target: { ...label('Card'), frame: { title: 'Payment' } }, value: '4242' },
+    { action: 'click', target: { ...role('button', 'Pay'), frame: { nth: 1 } } },
+    { action: 'expectVisible', target: { ...role('button', 'Paid'), frame: { title: 'Payment' } } },
+    { action: 'click', target: role('link', 'Open the thanks page'), opensTab: true },
+    { action: 'expectUrl', path: '/thanks.html' },
+    { action: 'firstTab' },
+    { action: 'expectUrl', path: '/playground.html' },
+  ]
+  const wrong: Record<string, Step[]> = {
+    'no-tab': [{ action: 'click', target: role('button', 'Load later'), opensTab: true }],
+    'no-download': [{ action: 'click', target: role('button', 'Load later'), download: {} }],
+    'file-name': [
+      { action: 'click', target: role('link', 'Download the order'), download: { name: 'pdf' } },
+    ],
+    'no-dialog': [{ action: 'expectDialog', text: 'Sure?' }],
+    'other-dialog': [
+      { action: 'click', target: role('button', 'Delete the list') },
+      { action: 'expectDialog', text: 'Sure?' },
+    ],
+  }
+  const plans = Object.fromEntries(
+    Object.entries(wrong).map(([k, s]) => [
+      k,
+      [{ action: 'goto', path: '/playground.html' }, ...s],
+    ]),
+  ) as Record<string, Step[]>
+  const dir = await project({ all: steps, ...plans })
+  // the good plan on every browser
+  const file = join(dir, 'allgreen', 'project.json')
+  const p = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+  await writeFile(file, JSON.stringify({ ...p, browsers: ['chromium', 'firefox', 'webkit'] }))
+  const every = await runProject(fileStore(dir), { plans: ['all'] })
+  for (const cell of every.cells)
+    expect(cell.status, `${cell.browser} ${JSON.stringify(cell.failure)}`).toBe('passed')
+  await writeFile(file, JSON.stringify(p))
+  const r = await runProject(fileStore(dir), {
+    plans: ['all', ...Object.keys(plans)],
+    locale: 'fr',
+  })
+  const c = r.cells.find((x) => x.plan === 'all')
+  expect(c?.status, JSON.stringify(c?.failure)).toBe('passed')
+  const said = (plan: string) => {
+    const f = r.cells.find((x) => x.plan === plan)?.failure
+    return f && failureText(f, 'fr')
+  }
+  expect(Object.keys(wrong).map(said)).toEqual([
+    'Le clic n’a pas ouvert de nouvel onglet.',
+    'Le clic n’a pas téléchargé de fichier.',
+    'Le fichier téléchargé s’appelle «\u00a0order-42.txt\u00a0», sans «\u00a0pdf\u00a0» dans son nom.',
+    'Aucune boîte de dialogue ne s’est affichée, donc aucune ne disait «\u00a0Sure?\u00a0».',
+    'La dernière boîte de dialogue disait «\u00a0Delete the whole list?\u00a0»\u00a0: cela ne contient pas «\u00a0Sure?\u00a0».',
+  ])
+  // the file downloaded is kept with the captures
+  expect(c?.captures).toEqual([
+    {
+      stepIndex: 10,
+      name: 'order-42.txt',
+      path: expect.stringMatching(/^artifacts\//),
+      file: true,
+    },
+  ])
+}, 240_000)

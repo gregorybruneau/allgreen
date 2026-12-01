@@ -233,6 +233,7 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
           })
           await context.addInitScript(FOCUS_SCRIPT)
           let mainPage = ''
+          let lastPage = ''
           let lastCounted = false
           // shortcut: an action made while Playwright re-attaches its recorder after a navigation is not recorded, upgrade: install the recorder before the page's first input
           await startRecording(context, (kind, _page, action) => {
@@ -241,6 +242,12 @@ export function createRecorder(opts: { headless?: boolean } = {}): Recorder {
             const prev = kind === 'updated' && lastCounted ? s.entries.pop() : undefined
             lastCounted = c !== null
             if (!c) return
+            // back in the first tab after acting in one a click opened: the plan goes back too
+            if (kind === 'added' && action.name !== 'openPage') {
+              if (action.pageGuid === mainPage && lastPage && lastPage !== mainPage)
+                s.entries.push({ step: { action: 'firstTab' } })
+              lastPage = action.pageGuid
+            }
             const entry: Entry =
               'step' in c && c.step.action === 'fill'
                 ? {

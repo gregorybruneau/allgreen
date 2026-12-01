@@ -20,7 +20,7 @@ the rows.
 | Actions                      | 18     | 0     | 0      | 4      | 100 %    |
 | Finding elements             | 11     | 1     | 1      | 0      | 88 %     |
 | Checks                       | 18     | 1     | 6      | 5      | 74 %     |
-| Pages, tabs, frames, dialogs | 0      | 0     | 7      | 1      | 0 %      |
+| Pages, tabs, frames, dialogs | 4      | 0     | 3      | 1      | 57 %     |
 | Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
 | Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
@@ -28,7 +28,7 @@ the rows.
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
 | Reports and debugging        | 7      | 0     | 0      | 2      | 100 %    |
 | Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
-| **Total**                    | **73** | **5** | **42** | **20** | **63 %** |
+| **Total**                    | **77** | **5** | **38** | **20** | **66 %** |
 
 <!-- coverage-summary:end -->
 
@@ -125,16 +125,16 @@ the rows.
 
 ## Pages, tabs, frames, dialogs
 
-| Capability                                           | Playwright                                                   | Status | In Allgreen / notes                |
-| ---------------------------------------------------- | ------------------------------------------------------------ | ------ | ---------------------------------- |
-| A link that opens a new tab or window                | `context.waitForEvent('page')`, `page.waitForEvent('popup')` | ❌     |                                    |
-| Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ❌     |                                    |
-| Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ❌     | Dismissed by default today, unsaid |
-| Download a file                                      | `page.waitForEvent('download')`                              | ❌     |                                    |
-| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ❌     |                                    |
-| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | ❌     |                                    |
-| Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                    |
-| Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                        |
+| Capability                                           | Playwright                                                   | Status | In Allgreen / notes                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------ | ------ | ---------------------------------------------------------------------------------- |
+| A link that opens a new tab or window                | `context.waitForEvent('page')`, `page.waitForEvent('popup')` | ✅     | “Opens a new tab” on a click (the recorder sets it); “Go back to the first tab”    |
+| Inside a frame (embedded payment form…)              | `frameLocator`, `contentFrame`                               | ✅     | “Where is it?”: in an embedded frame, by its title or position                     |
+| Accept or dismiss a browser dialog                   | `page.on('dialog')`                                          | ✅     | “Answer the next dialog” (accept, dismiss, type an answer); a check of its message |
+| Download a file                                      | `page.waitForEvent('download')`                              | ✅     | “Downloads a file” on a click, its name checked; the file kept in the report       |
+| Close something that pops up anytime (cookie banner) | `page.addLocatorHandler`                                     | ❌     |                                                                                    |
+| No error in the page's console                       | `page.on('pageerror')`, `consoleMessages`                    | ❌     |                                                                                    |
+| Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                                                                    |
+| Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                                                                        |
 
 ## Browser and device
 

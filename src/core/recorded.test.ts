@@ -65,12 +65,20 @@ describe('convertAction', () => {
     expect(convertAction({ ...lines[6]!, locator: lines[11]!.locator }, ctx)).toBeNull()
   })
 
+  it('follows a tab a click opened, and keeps what a click downloads', () => {
+    // in another tab: a step all the same (the plan follows the tab the click opened)
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
+      step: { action: 'click' },
+    })
+    const signal = (name: string) =>
+      convertAction({ ...lines[3]!, signals: [{ name }] } as never, ctx) as { step: object }
+    expect(signal('popup').step).toMatchObject({ action: 'click', opensTab: true })
+    expect(signal('download').step).toMatchObject({ action: 'click', download: {} })
+    expect(signal('dialog').step).not.toHaveProperty('opensTab')
+  })
+
   it('skips with a reason', () => {
     expect(at(11)).toMatchObject({ skip: 'unnamedElement', action: 'click' })
-    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
-      skip: 'otherTab',
-      hint: 'Sign in',
-    })
     expect(convertAction({ ...lines[3]!, button: 'middle' }, ctx)).toMatchObject({
       skip: 'otherButton',
     })

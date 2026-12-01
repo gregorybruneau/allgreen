@@ -1,14 +1,33 @@
 <script setup lang="ts">
 // The run's screenshot steps: per plan and step, one image per browser x device (a grid), each opening whole.
-import { ref } from 'vue'
+import { useToast } from '@nuxt/ui/composables'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { fileUrl } from '../api.js'
+import { api, fileUrl } from '../api.js'
+import { appState } from '../app-mode.js'
+import { errorText } from '../errors.js'
 import type { groupCaptures } from '../lib/captures.js'
 import { columnLabel } from '../lib/grid.js'
 import ImageViewer from './ImageViewer.vue'
 
-defineProps<{ runId: string; groups: ReturnType<typeof groupCaptures> }>()
-const { t } = useI18n()
+const props = defineProps<{ runId: string; groups: ReturnType<typeof groupCaptures> }>()
+const i18n = useI18n()
+const { t } = i18n
+const toast = useToast()
+const files = computed(() => props.groups.some((g) => g.shots.some((s) => s.file)))
+// a downloaded file is never opened here: it comes from the site tested
+async function reveal(file: string) {
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(props.runId)}/reveal`, { file })
+  } catch (e) {
+    toast.add({
+      title: t('viewer.revealFailed'),
+      description: errorText(e, i18n),
+      color: 'error',
+      icon: 'i-lucide-circle-alert',
+    })
+  }
+}
 const label = (name: string, column: Parameters<typeof columnLabel>[0]) =>
   `${name} — ${columnLabel(column, t('devices.desktop'))}`
 /** The screenshot shown whole, if any. */
@@ -18,13 +37,35 @@ const viewing = ref<{ file: string; title: string }>()
 <template>
   <section aria-labelledby="run-captures" class="grid gap-6">
     <h2 id="run-captures" class="text-xl font-semibold tracking-tight">
-      {{ t('report.captures') }}
+      {{ t(files ? 'report.capturesAndFiles' : 'report.captures') }}
     </h2>
     <div v-for="group in groups" :key="group.slug" class="grid gap-4">
       <h3 class="text-lg font-medium text-highlighted">{{ group.plan }}</h3>
       <div v-for="shot in group.shots" :key="shot.stepIndex" class="grid gap-2">
         <h4 class="font-medium">{{ shot.name }}</h4>
-        <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-4">
+        <ul v-if="shot.file" class="grid gap-2">
+          <li
+            v-for="image in shot.images"
+            :key="image.path"
+            class="flex flex-wrap items-center gap-3"
+          >
+            <UIcon name="i-lucide-file-down" class="size-5 text-muted" aria-hidden="true" />
+            <span>{{
+              t('report.downloaded', { where: columnLabel(image.column, t('devices.desktop')) })
+            }}</span>
+            <UButton
+              v-if="appState"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              icon="i-lucide-folder-open"
+              :aria-label="`${t('viewer.reveal')} — ${label(shot.name, image.column)}`"
+              @click="reveal(image.path)"
+              >{{ t('viewer.reveal') }}</UButton
+            >
+          </li>
+        </ul>
+        <ul v-else class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-4">
           <li v-for="image in shot.images" :key="image.path">
             <figure class="grid w-full gap-1">
               <button

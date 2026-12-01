@@ -478,7 +478,10 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
         device: 'Desktop',
         status: 'passed',
         durationMs: 10,
-        captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
+        captures: [
+          { stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' },
+          { stepIndex: 1, name: 'order.txt', path: 'artifacts/cell/order.dat', file: true },
+        ],
       },
     ],
     summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
@@ -505,5 +508,14 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
   await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveCount(0)
   await viewer.getByRole('button', { name: 'Show in its folder' }).click()
   await expect.poll(() => revealed).toEqual([{ file: 'artifacts/cell/shot.png' }])
+  await page.keyboard.press('Escape')
+  // a file the click downloaded: never opened here, shown in its folder
+  const files = page.getByRole('region', { name: 'Screenshots and files downloaded' })
+  await expect(files.getByRole('heading', { name: 'order.txt' })).toBeVisible()
+  await files
+    .getByRole('button', { name: 'Show in its folder — order.txt — Chromium · Computer' })
+    .click()
+  await expect.poll(() => revealed).toHaveLength(2)
+  expect(revealed[1]).toEqual({ file: 'artifacts/cell/order.dat' })
   await checkA11y(page)
 })

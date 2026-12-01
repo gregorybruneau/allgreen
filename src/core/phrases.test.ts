@@ -347,3 +347,57 @@ describe('phase 2a', () => {
     expect([targetPhrase(target, 'en'), targetPhrase(target, 'fr')]).toEqual([en, fr])
   })
 })
+
+describe('phase 2b', () => {
+  const btn: Target = { by: 'role', role: 'button', name: 'Buy' }
+  it.each([
+    [
+      { action: 'click', target: btn, opensTab: true },
+      'Click the "Buy" button, which opens a new tab',
+      `Cliquer sur le bouton «${NB}Buy${NB}», qui ouvre un nouvel onglet`,
+    ],
+    [
+      { action: 'click', target: btn, download: {} },
+      'Click the "Buy" button and download a file',
+      `Cliquer sur le bouton «${NB}Buy${NB}» et télécharger un fichier`,
+    ],
+    [
+      { action: 'click', target: btn, download: { name: 'pdf' } },
+      'Click the "Buy" button and download a file whose name contains "pdf"',
+      `Cliquer sur le bouton «${NB}Buy${NB}» et télécharger un fichier dont le nom contient «${NB}pdf${NB}»`,
+    ],
+    [{ action: 'firstTab' }, 'Go back to the first tab', 'Revenir au premier onglet'],
+    [
+      { action: 'dialog', accept: true },
+      'At the next dialog, accept',
+      'À la prochaine boîte de dialogue, accepter',
+    ],
+    [
+      { action: 'dialog', accept: true, answer: 'Bob' },
+      'At the next dialog, accept, answering "Bob"',
+      `À la prochaine boîte de dialogue, accepter en répondant «${NB}Bob${NB}»`,
+    ],
+    [
+      { action: 'dialog', accept: false },
+      'At the next dialog, dismiss',
+      'À la prochaine boîte de dialogue, refuser',
+    ],
+    [
+      { action: 'expectDialog', text: 'Sure?' },
+      'Verify that the last dialog’s message contains "Sure?"',
+      `Vérifier que le message de la dernière boîte de dialogue contient «${NB}Sure?${NB}»`,
+    ],
+    [
+      { action: 'click', target: { ...btn, frame: { title: 'Pay' } } },
+      'Click the "Buy" button in the embedded frame "Pay"',
+      `Cliquer sur le bouton «${NB}Buy${NB}» dans le cadre intégré «${NB}Pay${NB}»`,
+    ],
+    [
+      { action: 'click', target: { ...btn, frame: { nth: 2 } } },
+      'Click the "Buy" button in the 2nd embedded frame',
+      `Cliquer sur le bouton «${NB}Buy${NB}» dans le 2e cadre intégré`,
+    ],
+  ] as [Step, string, string][])('%o', (step, en, fr) => {
+    expect([stepPhrase(step, 'en'), stepPhrase(step, 'fr')]).toEqual([en, fr])
+  })
+})

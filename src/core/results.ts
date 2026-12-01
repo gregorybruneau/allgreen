@@ -34,7 +34,8 @@ export type Cell = {
 }
 
 /** A screenshot taken by a plan step. */
-export type Capture = { stepIndex: number; name: string; path: string }
+/** A screenshot, or with `file` a file a click downloaded (`name`: as the site named it). */
+export type Capture = { stepIndex: number; name: string; path: string; file?: true }
 
 /** What `result.json` holds. `summary.ok` is true when no cell is `failed` or `notRun` (`flaky` keeps it true). */
 export type RunResult = {
@@ -79,10 +80,21 @@ function capturesOf(
   runDir: string,
   secrets: Record<string, string>,
 ): { captures?: Capture[] } {
-  const captures = result.attachments.flatMap((a) => {
+  const captures = result.attachments.flatMap((a): Capture[] => {
+    if (!a.path) return []
+    const got = /^allgreen-download:(\d+):(.*)$/s.exec(a.name)
+    if (got && steps[Number(got[1])]?.action === 'click')
+      return [
+        {
+          stepIndex: Number(got[1]),
+          name: redactSecrets(got[2]!, secrets),
+          path: runPath(runDir, a.path),
+          file: true,
+        },
+      ]
     const stepIndex = Number(/^allgreen-capture:(\d+)$/.exec(a.name)?.[1] ?? NaN)
     const step = steps[stepIndex]
-    return step?.action === 'screenshot' && a.path
+    return step?.action === 'screenshot'
       ? [{ stepIndex, name: redactSecrets(step.name, secrets), path: runPath(runDir, a.path) }]
       : []
   })
@@ -109,7 +121,9 @@ export function checkParams(
   const expected =
     step.action === 'expectUrl'
       ? step.path
-      : step.action === 'expectTitle' || step.action === 'expectText'
+      : step.action === 'expectTitle' ||
+          step.action === 'expectText' ||
+          step.action === 'expectDialog'
         ? step.text
         : step.action === 'expectValue'
           ? (step.value ?? step.values?.join(', '))

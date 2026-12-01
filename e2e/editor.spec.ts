@@ -367,7 +367,7 @@ test('the "Add a step" window explains each action, searches them, and adds noth
   // grouped by intent, each with a sentence
   for (const group of ['Go somewhere', 'Act on the page', 'Check', 'Keep a record'])
     await expect(dialog.getByText(group, { exact: true })).toBeVisible()
-  await expect(dialog.getByRole('option')).toHaveCount(22)
+  await expect(dialog.getByRole('option')).toHaveCount(24)
   await expect(dialog.getByRole('option', { name: /^Wait a moment/ })).toContainText(
     'only as a last resort',
   )
@@ -671,5 +671,28 @@ test('the page scrolls by screens, a step waits until an element shows, an image
   await w.getByRole('textbox', { name: 'Text to look for' }).fill('Spinner')
   await w.getByRole('spinbutton', { name: 'At most (seconds)' }).fill('20')
   await expect(w).toContainText('Wait until the image "Spinner" disappears (up to 20 s)')
+  await checkA11y(page)
+})
+
+test('a click downloads a file or opens a tab, a dialog is answered, an element is found in a frame', async ({
+  page,
+  app,
+}) => {
+  await open(page, app.url, 'Add a product to the cart')
+  await edit(page, 2)
+  const s = step(page, 2)
+  await choose(s, 'What the click does', 'Downloads a file')
+  await s.getByRole('textbox', { name: 'Its name contains (optional)' }).fill('.pdf')
+  await expect(s).toContainText('and download a file whose name contains ".pdf"')
+  await choose(s, 'Where is it?', 'In an embedded frame, by its title')
+  await s.getByRole('textbox', { name: 'Title of the frame' }).fill('Payment')
+  await expect(s).toContainText('in the embedded frame "Payment"')
+  await addStep(page, 'Answer the next dialog')
+  const d = step(page, 5)
+  await d.getByRole('textbox', { name: 'Text to type (optional)' }).fill('Ada')
+  await expect(d).toContainText('At the next dialog, accept, answering "Ada"')
+  await choose(d, 'Answer', 'Dismiss (Cancel)')
+  await expect(d).toContainText('At the next dialog, dismiss')
+  await expect(d.getByRole('textbox', { name: 'Text to type (optional)' })).toBeHidden()
   await checkA11y(page)
 })

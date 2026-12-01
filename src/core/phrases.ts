@@ -94,9 +94,14 @@ export function targetPhrase(target: Target, locale: Locale): string {
         ? ` qui contient ${q(target.hasText)}`
         : ` that contains ${q(target.hasText)}`
   const base = article + body + contains
-  return target.within
+  const inArea = target.within
     ? `${base} ${fr ? 'dans' : 'in'} ${targetPhrase(target.within, locale)}`
     : base
+  const f = target.frame
+  if (!f) return inArea
+  return fr
+    ? `${inArea} dans ${'title' in f ? `le cadre intégré ${q(f.title)}` : `le ${ordinal(f.nth, locale)} cadre intégré`}`
+    : `${inArea} in ${'title' in f ? `the embedded frame ${q(f.title)}` : `the ${ordinal(f.nth, locale)} embedded frame`}`
 }
 
 /** The grammatical gender of a target's French phrase (the role's noun; a quoted text reads as masculine). */
@@ -152,8 +157,20 @@ export function stepPhrase(step: Step, locale: Locale): string {
   switch (step.action) {
     case 'goto':
       return fr ? `Aller à ${step.path}` : `Go to ${step.path}`
-    case 'click':
-      return step.double
+    case 'click': {
+      const how = step.opensTab
+        ? fr
+          ? ', qui ouvre un nouvel onglet'
+          : ', which opens a new tab'
+        : step.download
+          ? (fr ? ' et télécharger un fichier' : ' and download a file') +
+            (step.download.name === undefined
+              ? ''
+              : fr
+                ? ` dont le nom contient ${q(step.download.name)}`
+                : ` whose name contains ${q(step.download.name)}`)
+          : ''
+      const base = step.double
         ? fr
           ? `Double-cliquer sur ${t}`
           : `Double-click ${t}`
@@ -164,6 +181,18 @@ export function stepPhrase(step: Step, locale: Locale): string {
           : fr
             ? `Cliquer sur ${t}`
             : `Click ${t}`
+      return base + how
+    }
+    case 'firstTab':
+      return fr ? 'Revenir au premier onglet' : 'Go back to the first tab'
+    case 'dialog':
+      return fr
+        ? `À la prochaine boîte de dialogue, ${step.accept ? 'accepter' : 'refuser'}${step.answer === undefined ? '' : ` en répondant ${q(step.answer)}`}`
+        : `At the next dialog, ${step.accept ? 'accept' : 'dismiss'}${step.answer === undefined ? '' : `, answering ${q(step.answer)}`}`
+    case 'expectDialog':
+      return fr
+        ? `Vérifier que le message de la dernière boîte de dialogue contient ${q(step.text)}`
+        : `Verify that the last dialog’s message contains ${q(step.text)}`
     case 'hover':
       return fr ? `Survoler ${t}` : `Hover over ${t}`
     case 'scrollTo':
