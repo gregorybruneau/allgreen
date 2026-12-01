@@ -47,7 +47,7 @@ test('sync leftovers in plans/ do not break the plans page', async ({ page, app 
   await expect(page.getByRole('option', { name: 'Place an order' })).toBeVisible()
 })
 
-test('a plan written without code is saved, reloaded and read back in English and French', async ({
+test('a plan written without code is saved, reloaded and read back in every language', async ({
   page,
   app,
 }) => {
@@ -122,6 +122,20 @@ test('a plan written without code is saved, reloaded and read back in English an
     await expect(page.getByRole('group', { name: `Étape ${i + 1}`, exact: true })).toContainText(
       phrase,
     )
+  // and the three other languages, each with its own grammar
+  const others = [
+    ['Deutsch', 'Schritt', 'Auf den Link „Shop“ klicken'],
+    ['Español', 'Paso', 'Hacer clic en el enlace «Shop»'],
+    ['Italiano', 'Passaggio', 'Fare clic sul link «Shop»'],
+  ] as const
+  for (const [language, stepWord, phrase] of others) {
+    await page.getByRole('combobox', { name: /^(Langue|Sprache|Idioma|Lingua)$/ }).click()
+    await page.getByRole('option', { name: language }).click()
+    await expect(page.getByRole('group', { name: `${stepWord} 2`, exact: true })).toContainText(
+      phrase,
+    )
+    await checkA11y(page)
+  }
 })
 
 test('a screenshot step is named, saved and read back', async ({ page, app }) => {

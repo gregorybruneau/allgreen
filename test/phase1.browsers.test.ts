@@ -321,3 +321,16 @@ test('phase 2c: a banner is closed whenever it shows, an error in the page fails
     'La page a eu une erreur\u00a0: «\u00a0The cart is broken\u00a0».',
   )
 }, 180_000)
+
+test('a run in German says its steps and failures in German', async () => {
+  const dir = await project({
+    de: [
+      { action: 'goto', path: '/playground.html' },
+      { action: 'expectText', target: text('Playground'), text: 'Shop', exact: true },
+    ],
+  })
+  const r = await runProject(fileStore(dir), { plans: ['de'], locale: 'de' })
+  const f = r.cells[0]?.failure
+  expect(f?.stepPhrase).toBe('Prüfen, dass „Playground“ genau den Text „Shop“ hat')
+  expect(f && failureText(f, 'de')).toMatch(/„Playground“.*„Shop“/)
+}, 120_000)

@@ -46,7 +46,7 @@ node dist/cli/main.js demo               # `node dist/cli/main.js` is the `allgr
 - **Create a plan by clicking.** "Record in browser" opens your site; your clicks and typing become steps (see [Record in browser](#record-in-browser)).
 - **Export to Playwright.** `allgreen export` writes your plans as standard Playwright tests, if you later want code.
 - **Let an AI assistant use it.** `allgreen mcp` lets an assistant write plans, run them and read the report (see [Use it from your AI assistant](#use-it-from-your-ai-assistant)).
-- **English and French** interface and reports.
+- **English, French, German, Spanish and Italian** interface, step phrases and reports (German, Spanish and Italian are machine-written and await a native review: corrections welcome).
 
 ## Honest limits
 
