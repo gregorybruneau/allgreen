@@ -41,6 +41,13 @@ To keep runs short: a change that only touches documentation (site pages, Markdo
 - One pull request, one change. It is mergeable when CI is green. Update `CHANGELOG.md` under `## [Unreleased]`.
 - `@playwright/test` is pinned to an exact version on purpose (it also fixes the browsers): do not bump it with other changes.
 
+## Releasing
+
+1. Bump `version` in `package.json` (and `desktop/src-tauri/Cargo.toml`), date the `CHANGELOG.md` section, and bring it to `main` through `develop`.
+2. Push the tag `v<version>` on `main`. The Release workflow runs every check again, then:
+   - submits the package to npm through trusted publishing (no token): approve it with 2FA in npmjs.com's **Staged Packages** (or `npm stage approve`), and only then it is public;
+   - builds the installers and drafts a GitHub release with them: read it, then **Publish release**.
+
 ## Adding an MCP tool
 
 The recipe is the comment at the top of `src/mcp/tools/index.ts`: a new file exporting a tool factory, one line in `mcpTools`, then update the contract snapshot:

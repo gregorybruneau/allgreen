@@ -1,4 +1,4 @@
-# Pushing a tag `v*` PUBLISHES the package to npm, and drafts a GitHub release with the installers. Nothing else triggers this workflow:
+# Pushing a tag `v*` SUBMITS the package to npm (published once the maintainer approves it), and drafts a GitHub release with the installers. Nothing else triggers this workflow:
 # scripts/check-package.mjs fails the CI if the `on:` block is anything but `push: tags: ['v*']`.
 name: Release
 on:
@@ -47,9 +47,11 @@ jobs:
       - run: pnpm build
       # The tarball check:package verified is made the same way (`pnpm pack`); publish that file, not a re-pack by npm.
       - run: pnpm pack
-      - run: npm publish "./allgreen-$(node -p "require('./package.json').version").tgz" --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # npm trusts this workflow (OIDC, no token) to SUBMIT the version only: the maintainer approves it
+      # with 2FA on npmjs.com (Staged Packages) or with `npm stage approve`, and only then it is public.
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm install -g npm@latest
+      - run: npm stage publish "./allgreen-$(node -p "require('./package.json').version").tgz" --access public
 
   # the installers, built and smoke-tested by the Desktop workflow (macOS only if GitHub has a runner for it)
   desktop:
