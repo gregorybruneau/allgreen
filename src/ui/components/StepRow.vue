@@ -25,6 +25,8 @@ const props = defineProps<{
   issues: { field: string; message: string }[]
   /** Its fields are shown (one step at a time); closed, a step with issues says it is to fix. */
   open: boolean
+  /** The page the step acts on (the last "Go to" before it): where its element is chosen by clicking. */
+  pickFrom: string
 }>()
 defineEmits<{ move: [by: -1 | 1]; remove: []; toggle: [] }>()
 const { t, te, locale } = useI18n()
@@ -341,6 +343,7 @@ function pressIn(on: boolean) {
         prefix="target"
         :errors="errors"
         :legend="step.action === 'drag' ? t('plan.dragWhat') : undefined"
+        :pick-from="pickFrom"
       />
       <TargetField
         v-if="step.action === 'drag'"
@@ -349,6 +352,7 @@ function pressIn(on: boolean) {
         prefix="to"
         :errors="errors"
         :legend="t('plan.dropOn')"
+        :pick-from="pickFrom"
       />
       <FileField v-if="step.action === 'upload'" v-model="step.files" :error="errors.files" />
       <USwitch

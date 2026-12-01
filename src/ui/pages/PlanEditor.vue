@@ -252,6 +252,11 @@ function addRecorded(steps: Step[], newSecrets: string[]) {
   if (secretsWithValue.value) secretsWithValue.value = [...secretsWithValue.value, ...newSecrets]
 }
 
+/** The page step `i` acts on: the address of the last "Go to" before it, or the home page. */
+function pageOf(i: number): string {
+  const go = rows.value.slice(0, i).findLast((r) => r.step.action === 'goto')?.step
+  return go?.action === 'goto' ? go.path : '/'
+}
 const { asking, answer } = useLeaveGuard(dirty)
 </script>
 
@@ -300,6 +305,7 @@ const { asking, answer } = useLeaveGuard(dirty)
             :count="rows.length"
             :issues="byStep.get(i) ?? []"
             :open="openId === row.id"
+            :pick-from="pageOf(i)"
             @move="(by) => move(i, by)"
             @remove="remove(i)"
             @toggle="toggle(row.id)"

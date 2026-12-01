@@ -33,6 +33,7 @@ export default {
     tooLarge: 'This is too large to save (over 1 MB).',
     request: 'Allgreen could not understand this request. Reload the page and try again.',
     runInProgress: 'A run is already in progress. Wait for it to finish, then try again.',
+    cannotName: 'Allgreen cannot name this element yet: describe it in the fields instead.',
     referenceNewer:
       'A newer reference exists since this run: run the plan again to compare with it.',
     missingFiles:
@@ -311,6 +312,9 @@ export default {
     toleranceStrict: 'Strict: the very same',
     toleranceNormal: 'Normal',
     toleranceLoose: 'Loose',
+    pick: 'Choose in the page',
+    pickCancel: 'Cancel',
+    picking: 'Click the element in the window that opened…',
     leaveTitle: 'Leave without saving?',
     leaveText: 'Your changes to this plan will be lost.',
     stay: 'Stay',

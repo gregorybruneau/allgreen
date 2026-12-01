@@ -26,6 +26,7 @@ const CODES: Record<string, string> = {
   recorderFailedToStart: 'errors.recorderFailedToStart',
   offSitePath: 'errors.offSitePath',
   referenceNewer: 'errors.referenceNewer',
+  cannotName: 'errors.cannotName',
   noProjectOpen: 'projects.gone',
   projectChanged: 'projects.gone',
 }

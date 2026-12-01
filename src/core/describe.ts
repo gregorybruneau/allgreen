@@ -10,6 +10,7 @@ import {
   RecordingInProgressError,
 } from './recorder.js'
 import { LookError } from './looks.js'
+import { CannotNameError } from './recorder.js'
 import { BrowsersMissingError, MissingFilesError, MissingSecretsError } from './run.js'
 import { RunInProgressError } from './run-registry.js'
 import { redactSecrets, SecretsFileError } from './secrets.js'
@@ -97,6 +98,7 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
       issues: e.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     })
   if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
+  if (e instanceof CannotNameError) return r(422, 'cannotName', { described: e.described })
   if (e instanceof LookError) return r(e.code === 'notFound' ? 404 : 409, e.code, {})
   if (e instanceof MissingFilesError) return r(422, 'missingFiles', { names: e.names })
   if (e instanceof BrowsersMissingError) return r(422, 'browsersMissing', { browsers: e.browsers })

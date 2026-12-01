@@ -37,6 +37,8 @@ export default {
     tooLarge: 'C’est trop volumineux pour être enregistré (plus de 1\u00a0Mo).',
     request: 'Allgreen n’a pas compris cette demande. Rechargez la page et réessayez.',
     runInProgress: 'Une exécution est déjà en cours. Attendez qu’elle se termine, puis réessayez.',
+    cannotName:
+      'Allgreen ne sait pas encore désigner cet élément\u00a0: décrivez-le plutôt dans les champs.',
     referenceNewer:
       'Une référence plus récente existe depuis cette exécution\u00a0: relancez le plan pour comparer avec elle.',
     missingFiles:
@@ -331,6 +333,9 @@ export default {
     toleranceStrict: 'Stricte\u00a0: exactement pareil',
     toleranceNormal: 'Normale',
     toleranceLoose: 'Souple',
+    pick: 'Choisir dans la page',
+    pickCancel: 'Annuler',
+    picking: 'Cliquez sur l’élément dans la fenêtre qui s’est ouverte…',
     leaveTitle: 'Quitter sans enregistrer\u00a0?',
     leaveText: 'Vos modifications de ce plan seront perdues.',
     stay: 'Rester',

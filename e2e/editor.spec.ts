@@ -638,3 +638,18 @@ test.describe('phase 1 in the editor', () => {
     await expect(s).toContainText('the last "Add to cart" button that contains "B"')
   })
 })
+
+test('an element is chosen by clicking it in the page', async ({ page, app }) => {
+  const asked: unknown[] = []
+  await page.route('**/api/pick', (route) => {
+    asked.push(route.request().postDataJSON())
+    return route.fulfill({ json: { target: { by: 'role', role: 'button', name: 'Order' } } })
+  })
+  await open(page, app.url, 'Add a product to the cart')
+  await edit(page, 3)
+  await step(page, 3).getByRole('button', { name: 'Choose in the page' }).first().click()
+  await expect(step(page, 3)).toContainText('Click the "Order" button')
+  // the page of the step: the last "Go to" before it
+  expect(asked).toEqual([{ path: '/' }])
+  await checkA11y(page)
+})

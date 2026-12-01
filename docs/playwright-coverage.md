@@ -27,8 +27,8 @@ the rows.
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
 | Reports and debugging        | 7      | 0     | 1      | 1      | 88 %     |
-| Writing tests                | 2      | 1     | 2      | 1      | 50 %     |
-| **Total**                    | **62** | **6** | **53** | **19** | **54 %** |
+| Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
+| **Total**                    | **63** | **6** | **52** | **19** | **55 %** |
 
 <!-- coverage-summary:end -->
 
@@ -223,11 +223,11 @@ the rows.
 
 ## Writing tests
 
-| Capability                     | Playwright                           | Status | In Allgreen / notes                    |
-| ------------------------------ | ------------------------------------ | ------ | -------------------------------------- |
-| Record actions in a browser    | `codegen`                            | 🟡     | Chromium at desktop size, actions only |
-| Plans as Playwright code       | —                                    | ✅     | `allgreen export`                      |
-| Readable steps in the report   | `test.step`                          | ✅     | Every step is a sentence               |
-| Record checks too              | `codegen` assertions                 | ❌     |                                        |
-| Pick an element by clicking it | `page.pickLocator`, codegen's picker | ❌     |                                        |
-| UI mode, VS Code extension     | —                                    | ➖     | Allgreen is that interface             |
+| Capability                     | Playwright                           | Status | In Allgreen / notes                                                              |
+| ------------------------------ | ------------------------------------ | ------ | -------------------------------------------------------------------------------- |
+| Record actions in a browser    | `codegen`                            | 🟡     | Chromium at desktop size, actions only                                           |
+| Plans as Playwright code       | —                                    | ✅     | `allgreen export`                                                                |
+| Readable steps in the report   | `test.step`                          | ✅     | Every step is a sentence                                                         |
+| Record checks too              | `codegen` assertions                 | ❌     |                                                                                  |
+| Pick an element by clicking it | `page.pickLocator`, codegen's picker | ✅     | “Choose in the page” on an element: a click in a browser window fills the fields |
+| UI mode, VS Code extension     | —                                    | ➖     | Allgreen is that interface                                                       |

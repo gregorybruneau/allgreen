@@ -362,6 +362,25 @@ const routes: Route<Ctx>[] = [
     },
   ],
   [
+    'POST',
+    /^\/api\/pick$/,
+    async ({ store, recording }, _, body) => {
+      const path = str(await body(), 'path')
+      // a page of the project's site only: `//host` or `\\host` would leave it
+      if (!/^\/(?![/\\])/.test(path))
+        throw new HttpError(400, 'badRequest', '"path" must start with a single /')
+      return { body: await recording.recorder.pick(store, { path }) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/pick\/cancel$/,
+    async ({ recording }) => {
+      await recording.recorder.cancelPick()
+      return { status: 204 }
+    },
+  ],
+  [
     'GET',
     /^\/api\/recording$/,
     async ({ recording: { recorder, plan, result } }) => {

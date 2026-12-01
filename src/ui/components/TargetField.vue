@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // "How to recognize it", "which one" and "in the area" (itself a target, nested up to MAX_WITHIN_DEPTH).
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ARIA_ROLES, MAX_WITHIN_DEPTH, type AriaRole, type Target } from '../../core/schema.js'
+import { api } from '../api.js'
+import { errorText } from '../errors.js'
 import { changeBy } from '../lib/step-form.js'
 
 const COMMON: AriaRole[] = [
@@ -30,8 +32,28 @@ const props = defineProps<{
   errors: Record<string, string>
   /** The fieldset's title when it is not "The element" (a drop target). */
   legend?: string
+  /** The page the element is on (the step's): "Choose in the page" opens it. */
+  pickFrom?: string
 }>()
-const { t } = useI18n()
+const i18n = useI18n()
+const { t } = i18n
+
+// "Choose in the page": a window opens on the step's page, a click there fills the fields
+const picking = ref(false)
+const pickFailure = ref('')
+async function pick() {
+  picking.value = true
+  pickFailure.value = ''
+  try {
+    const r = await api<{ target?: Target }>('POST', '/api/pick', { path: props.pickFrom })
+    if (r.target) target.value = r.target
+  } catch (e) {
+    pickFailure.value = errorText(e, i18n)
+  } finally {
+    picking.value = false
+  }
+}
+const cancelPick = () => api('POST', '/api/pick/cancel', {}).catch(() => undefined)
 const err = (field?: string) => props.errors[field ? `${props.prefix}.${field}` : props.prefix]
 
 const byItems = computed(() => BY.map((value) => ({ value, label: t(`by.${value}`) })))
@@ -85,6 +107,27 @@ const exact = computed({
     <legend class="mb-1 text-sm font-medium text-toned">
       {{ legend ?? t(depth ? 'plan.area' : 'plan.element') }}
     </legend>
+    <div v-if="pickFrom !== undefined && depth === 0" class="grid gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="sm"
+          icon="i-lucide-mouse-pointer-click"
+          :loading="picking"
+          :disabled="picking"
+          @click="pick"
+          >{{ t('plan.pick') }}</UButton
+        >
+        <UButton v-if="picking" color="neutral" variant="ghost" size="sm" @click="cancelPick">{{
+          t('plan.pickCancel')
+        }}</UButton>
+      </div>
+      <p role="status" class="text-sm text-muted">
+        <template v-if="picking">{{ t('plan.picking') }}</template>
+      </p>
+      <p v-if="pickFailure" role="alert" class="text-sm text-error">{{ pickFailure }}</p>
+    </div>
     <div class="grid gap-4 sm:grid-cols-2">
       <UFormField :label="t('plan.by')" :error="err()">
         <USelect v-model="by" :items="byItems" class="w-full" />
