@@ -359,10 +359,19 @@ export function compilePlan(input: {
       : []),
     // a step may wait for the user as long as they like
     ...(input.stepByStep ? ['  test.setTimeout(0)'] : []),
-    ...(input.banners ?? []).map(
-      (b) =>
-        `  await page.addLocatorHandler(${compileTarget(b.shows)}, async () => { await ${compileTarget(b.close)}.click() })`,
-    ),
+    ...(input.banners?.length
+      ? [
+          '  // closed whenever they show, in every tab',
+          `  const closeBanners = async (p: typeof ${tabs ? 'firstPage' : 'page'}) => {`,
+          ...input.banners.map(
+            (b) =>
+              `    await p.addLocatorHandler(${compileTarget(b.shows, 'p')}, async () => { await ${compileTarget(b.close, 'p')}.click() })`,
+          ),
+          '  }',
+          '  await closeBanners(page)',
+          ...(tabs ? ['  context.on("page", (p) => void closeBanners(p))'] : []),
+        ]
+      : []),
     ...(input.pageErrors
       ? [
           '  const pageErrors: string[] = []',
@@ -377,7 +386,9 @@ export function compilePlan(input: {
     for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
     if (input.pageErrors)
       lines.push(
-        '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0].slice(0, 300)))',
+        // a round trip to the page first: an error its last action raised has arrived by then
+        '    await page.evaluate(() => 0).catch(() => {})',
+        '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
       )
     lines.push('  }, { box: true })')
   })

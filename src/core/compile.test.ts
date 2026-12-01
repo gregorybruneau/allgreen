@@ -493,16 +493,30 @@ describe('phase 2c', () => {
       ...extra,
     })
   it('closes a banner whenever it shows', () => {
-    expect(src({ banners: [banner] })).toContain(
-      'await page.addLocatorHandler(page.getByText("We use cookies"), async () => { await page.getByRole("button", { name: "Accept" }).click() })',
+    const s = src({ banners: [banner] })
+    expect(s).toContain(
+      'await p.addLocatorHandler(p.getByText("We use cookies"), async () => { await p.getByRole("button", { name: "Accept" }).click() })',
     )
+    expect(s).toContain('await closeBanners(page)')
+  })
+  it('closes a banner in a tab a click opens too', () => {
+    const s = compilePlan({
+      isLoginPlan: false,
+      plan: plan([{ action: 'click', target: t, opensTab: true }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+      banners: [banner],
+    })
+    expect(s).toContain('const closeBanners = async (p: typeof firstPage) => {')
+    expect(s).toContain('context.on("page", (p) => void closeBanners(p))')
   })
   it('fails the step in which the page had an error', () => {
     const s = src({ pageErrors: true })
     expect(s).toContain('page.context().on("weberror", (e) => pageErrors.push(e.error().message))')
     expect(s).toContain(
-      'if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0].slice(0, 300)))',
+      'if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
     )
+    expect(s).toContain('await page.evaluate(() => 0).catch(() => {})')
     expect(src({})).not.toContain('pageErrors')
   })
 })

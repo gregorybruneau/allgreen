@@ -19,6 +19,15 @@ const BROWSERS = [
   { label: 'WebKit', value: 'webkit', description: 'Safari' },
 ]
 
+// a banner's fields, the specific ones first (the first that a path starts with takes its error)
+const BANNER_FIELDS = Array.from({ length: 10 }, (_, i) =>
+  ['shows', 'close'].flatMap((side) =>
+    ['role', 'name', 'text', 'nth', 'hasText', 'frame.title', 'frame.nth', ''].map(
+      (f) => `banners.${i}.${side}${f && `.${f}`}`,
+    ),
+  ),
+).flat()
+
 const i18n = useI18n()
 const { t } = i18n
 const toast = useToast()
@@ -33,6 +42,7 @@ const { errors, other, clear, show } = useFormErrors([
   'run.retries',
   'run.patience',
   'run.maxFailures',
+  ...BANNER_FIELDS,
 ])
 const form = reactive({
   name: '',
@@ -50,6 +60,21 @@ const form = reactive({
   banners: [] as { shows: Target; close: Target }[],
   pageErrors: false,
 })
+// a banner's key stays when one above it goes: a pick in progress fills the right one
+let nextKey = 0
+const keys = ref<number[]>([])
+watch(
+  () => form.banners.length,
+  (n) => {
+    while (keys.value.length < n) keys.value.push(nextKey++)
+    keys.value.length = n
+  },
+  { immediate: true },
+)
+function removeBanner(i: number) {
+  form.banners.splice(i, 1)
+  keys.value.splice(i, 1)
+}
 const addBanner = () =>
   form.banners.push({
     shows: { by: 'text', text: '' },
@@ -317,7 +342,7 @@ const { asking, answer } = useLeaveGuard(dirty)
       />
       <div
         v-for="(b, i) in form.banners"
-        :key="i"
+        :key="keys[i]"
         class="grid gap-4 rounded-md border border-default p-4"
       >
         <TargetField
@@ -342,7 +367,7 @@ const { asking, answer } = useLeaveGuard(dirty)
             variant="outline"
             size="sm"
             icon="i-lucide-trash-2"
-            @click="form.banners.splice(i, 1)"
+            @click="removeBanner(i)"
             >{{ t('project.bannerRemove', { n: i + 1 }) }}</UButton
           >
         </div>

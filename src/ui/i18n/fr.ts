@@ -688,6 +688,13 @@ export default {
       username: 'Saisissez l’identifiant.',
       passwordSecret:
         'Utilisez des majuscules, des chiffres et des tirets bas, en commençant par une lettre (par exemple SITE_PASSWORD).',
+      shows: 'Dites comment reconnaître ce qui apparaît.',
+      close: 'Dites comment reconnaître ce sur quoi cliquer.',
+      role: 'Choisissez un type d’élément.',
+      text: 'Saisissez le texte à chercher.',
+      nth: 'Saisissez 1 ou plus, ou laissez vide.',
+      hasText: 'Saisissez le texte qu’il contient, ou laissez vide.',
+      title: 'Saisissez le titre du cadre.',
       loginPlan: 'Choisissez un plan existant.',
       dir: 'Saisissez le chemin complet du dossier, par exemple /Users/vous/Sites/boutique ou C:\\Sites\\boutique.',
       to: 'Saisissez le chemin complet du dossier, par exemple /Users/vous/Sites/boutique ou C:\\Sites\\boutique.',

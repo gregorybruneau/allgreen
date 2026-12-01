@@ -295,8 +295,8 @@ test('phase 2c: a banner is closed whenever it shows, an error in the page fails
     ],
     broken: [
       { action: 'goto', path: '/playground.html' },
+      // the last step: its error must not be lost
       { action: 'click', target: role('button', 'Break the page') },
-      { action: 'expectVisible', target: text('Playground') },
     ],
   })
   const file = join(dir, 'allgreen', 'project.json')

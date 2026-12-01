@@ -41,6 +41,16 @@ const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g
 /** Maps a raw Playwright error message to a failure code and its parameters. */
 export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   const text = raw.replace(ANSI, '')
+  // first: the page's own message may contain anything, "net::ERR_" included
+  const pageError = /allgreen:pageError ("(?:[^"\\]|\\.)*")/.exec(text)
+  if (pageError) {
+    const message = JSON.parse(pageError[1]!) as string
+    // cut here, after the run hid its secrets: never half a secret
+    return {
+      code: 'pageError',
+      params: { message: message.length > 300 ? `${message.slice(0, 300)}…` : message },
+    }
+  }
   const strict = /strict mode violation: .* resolved to (\d+) elements/.exec(text)
   if (strict) return { code: 'ambiguous', params: { count: Number(strict[1]) } }
   // WebKit: 'Could not connect to'/'Error resolving' captured on Linux; the rest covers its other ports, uncaptured.
@@ -67,9 +77,6 @@ export function classifyFailure(raw: string): Pick<Failure, 'code' | 'params'> {
   if (/\bexpect\(\w+\)(\.not)?\.\w+\(/.test(text)) return { code: 'expectationFailed', params: {} }
   if (/while waiting for event "download"/.test(text)) return { code: 'noDownload', params: {} }
   if (/while waiting for event "(page|popup)"/.test(text)) return { code: 'noTab', params: {} }
-  const pageError = /allgreen:pageError ("(?:[^"\\]|\\.)*")/.exec(text)
-  if (pageError)
-    return { code: 'pageError', params: { message: JSON.parse(pageError[1]!) as string } }
   const name = /allgreen:downloadName (\{.*\})/.exec(text)
   if (name) {
     const { expected, received } = JSON.parse(name[1]!) as { expected: string; received: string }

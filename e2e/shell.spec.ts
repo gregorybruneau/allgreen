@@ -409,6 +409,13 @@ test('a banner to close and page errors that fail are set in the project setting
   const surprises = page.getByRole('group', { name: 'Surprises' })
   await surprises.getByRole('checkbox', { name: 'Fail when the page has an error' }).check()
   await surprises.getByRole('button', { name: 'Add something to close whenever it shows' }).click()
+  // left empty: said on its own field
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(
+    surprises
+      .getByRole('group', { name: /^When this shows/ })
+      .getByText('Enter the text to look for.'),
+  ).toBeVisible()
   await surprises
     .getByRole('group', { name: /^When this shows/ })
     .getByRole('textbox', { name: 'Text to look for' })

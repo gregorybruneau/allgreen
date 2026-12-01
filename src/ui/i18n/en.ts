@@ -658,6 +658,13 @@ export default {
       username: 'Enter the user name.',
       passwordSecret:
         'Use capital letters, digits and underscores, starting with a letter (for example SITE_PASSWORD).',
+      shows: 'Say how to recognize what shows.',
+      close: 'Say how to recognize what to click.',
+      role: 'Choose a kind of element.',
+      text: 'Enter the text to look for.',
+      nth: 'Enter 1 or more, or leave empty.',
+      hasText: 'Enter the text it contains, or leave empty.',
+      title: 'Enter the title of the frame.',
       loginPlan: 'Choose an existing plan.',
       dir: 'Enter the full path of the folder, such as /Users/you/Sites/shop or C:\\Sites\\shop.',
       to: 'Enter the full path of the folder, such as /Users/you/Sites/shop or C:\\Sites\\shop.',
