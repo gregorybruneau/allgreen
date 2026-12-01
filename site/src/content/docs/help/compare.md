@@ -1,43 +1,41 @@
 ---
-title: Allgreen and other tools
-description: How Allgreen compares with other no-code Playwright tools and with Playwright's own codegen, from what each project says about itself.
+title: Allgreen and other no-code tools
+description: Allgreen is a layer over Playwright, not a rival to it. How it compares with the other no-code tools built on Playwright, from what each project says about itself.
 sidebar:
   order: 2
 ---
 
-Allgreen is not the only way to make Playwright tests without writing them by hand. Here is how it compares with the open projects closest to it, and with Playwright's own recorder. Each line comes from the project's own pages; a "?" means those pages did not say, not that the answer is no.
+**Allgreen is not an alternative to Playwright: it is built on it.** Every plan runs as a real Playwright test, in Playwright's browsers, and exports as plain Playwright code. If you already write Playwright tests, Allgreen does not replace them; it lets the people around you write and read tests too.
 
-## The table
+So the fair comparison is with the other tools that put a no-code layer over Playwright. Each line below comes from the project's own pages; a "?" means those pages did not say, not that the answer is no.
 
-| Project | No code | Local, no account | Browsers / devices | Report for a non-developer | Playwright export | Drivable by an AI (MCP) | License |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| WrightTest | Yes | Self-hosted (Docker Compose); has user accounts | Chromium named as the runner; device presets (iPhone 15, Pixel 7, iPad, …) | ? (step results, screenshots, traces, a dashboard) | Yes (`.spec.ts` or a Playwright project `.zip`) | Yes (local stdio MCP server) | Source-available (WrightTest Source-Available License v1.0) |
-| Assuremind | Yes (plain-English steps, turned into code by an AI model) | Yes ("No accounts, no cloud setup"); an AI provider is needed (cloud API key or local Ollama) | Chromium, Firefox, WebKit; device emulation (iPhone, Pixel, iPad, Galaxy) | ? (reports in its Studio; Allure HTML reports) | ? (it generates Playwright code; export not stated) | ? (it uses Playwright MCP to generate code; no MCP server stated) | Apache-2.0 |
-| INGenious | "No Code/Low Code" (an IDE) | ? | Chrome and Edge channels named; others not stated; emulation options (viewport, touch, mobile, user agent) | ? (built-in HTML and Extent reports) | ? | Yes (MCP server) | MIT |
-| Playwright codegen | No: it records your actions as test code | Yes (a local CLI, no account) | Chromium, Firefox, WebKit (`--browser`); device emulation (`--device`) | ? (it generates code) | Yes (JavaScript, Python, C#, Java) | ? | Apache-2.0 |
-| Allgreen | Yes | Yes | Chromium, Firefox, WebKit; Desktop and Playwright's emulated devices (Firefox has no mobile emulation) | Yes (pass/fail per browser and device, steps as sentences, screenshots) | Yes (`allgreen export`) | Yes (`allgreen mcp`) | MIT |
+## Side by side
 
-"?" means the project's own pages did not say. Checked on 2026-11-28, from these sources:
+| | Allgreen | WrightTest | Assuremind | INGenious |
+| --- | --- | --- | --- | --- |
+| How you write a test | Steps picked from lists, or recorded in a browser | No code | Plain-English steps, turned into code by an AI model | "No Code/Low Code" IDE |
+| Where it runs | Your computer: desktop app or command line, no account | Self-hosted server (Docker Compose), with user accounts | Your computer, no account; needs an AI provider (cloud key or local Ollama) | ? |
+| Browsers | Chromium, Firefox, WebKit | Chromium named as the runner | Chromium, Firefox, WebKit | Chrome and Edge channels named; others not stated |
+| Phones and tablets | Every device Playwright emulates | Presets (iPhone 15, Pixel 7, iPad, …) | iPhone, Pixel, iPad, Galaxy | Emulation options (window size, touch, mobile, user agent) |
+| Report for a non-developer | Yes: pass or fail per browser and device, steps as sentences, screenshots and videos | ? (step results, screenshots, traces, a dashboard) | ? (reports in its Studio; Allure HTML reports) | ? (HTML and Extent reports) |
+| Export as Playwright code | Yes: a zip from the app, or `allgreen export` | Yes: `.spec.ts`, or a Playwright project as a zip | ? (it generates Playwright code; export not stated) | ? |
+| Drivable by an AI (MCP) | Yes | Yes (local MCP server) | ? (it uses Playwright MCP to write code; no MCP server stated) | Yes (MCP server) |
+| Languages of the interface | English, French, German, Spanish, Italian | ? | ? | ? |
+| License | MIT | Source-available (WrightTest Source-Available License v1.0) | Apache-2.0 | MIT |
+
+Checked on 2026-11-28, from these sources:
 
 - WrightTest: [README](https://github.com/AlexFilippov-it/wrighttest) and [LICENSE](https://github.com/AlexFilippov-it/wrighttest/blob/main/LICENSE).
 - Assuremind: [npm package README](https://www.npmjs.com/package/assuremind) and [website](https://assuremind.in/).
 - INGenious: [README](https://github.com/ing-bank/INGenious), [browser configuration](https://ing-bank.github.io/ingenious-doc/browsertesting/config/), [reporting](https://ing-bank.github.io/ingenious-doc/hiddengems/playwrightreporting/), [MCP server](https://ing-bank.github.io/ingenious-doc/ai/mcpserver/).
-- Playwright codegen: [documentation](https://playwright.dev/docs/codegen), `npx playwright codegen --help` (Playwright 1.65.1), [license](https://github.com/microsoft/playwright/blob/main/LICENSE).
 
 Projects change quickly. If a line is out of date, please [tell us](/allgreen/help/faq/#reporting-a-problem).
 
-## Allgreen and Playwright's codegen
+## Where the others are ahead
 
-[Codegen](https://playwright.dev/docs/codegen) is the recorder that comes with Playwright: you click through your site, and it writes the test code for you. **Record in browser** in Allgreen runs the very same recorder, but turns your actions into plain-language steps instead of code.
-
-What is different:
-
-- **What you get**: codegen gives you code, for a developer to keep and edit. Allgreen gives you a plan of sentences you edit in menus, and can [export](/allgreen/teams/export-ci/) it as Playwright code when you want it.
-- **Checks**: Allgreen's recorder records actions only; you add the checks in the editor, from a list (see [Checks](/allgreen/write/checks/)).
-- **Running and reading**: codegen stops at the code; you run it with Playwright and read Playwright's report. Allgreen runs the plans on every browser and device of the project and shows a report in plain words.
-- **Passwords**: Allgreen keeps what you type in a password field as a [secret](/allgreen/write/sign-in-and-secrets/), never in the plan.
-
-What is the same: both run on your computer, need no account, and use Playwright's browsers.
+- **A shared server for a team**: WrightTest runs on a server with user accounts and a dashboard. Allgreen runs on each person's computer; a team shares plans through the project folder (for example in Git).
+- **Writing from a sentence**: Assuremind turns a plain-English description into a test with an AI model. In Allgreen you pick each step, or [ask a connected AI](/allgreen/ai/overview/) to write the plan for you.
+- **Real Chrome and Edge, any window size, more emulation settings**: INGenious names Chrome and Edge channels and emulation options. Allgreen uses Playwright's Chromium and its device list, and does not yet let you set the language, time zone, location or dark mode (see [Playwright coverage](/allgreen/reference/playwright-coverage/)).
 
 ## Honest limits of Allgreen
 

@@ -21,7 +21,9 @@ the rows.
 | Finding elements             | 11     | 1     | 1      | 0      | 88 %     |
 | Checks                       | 18     | 1     | 6      | 5      | 74 %     |
 | Pages, tabs, frames, dialogs | 5      | 1     | 1      | 1      | 79 %     |
-| Browser and device           | 3      | 0     | 15     | 3      | 17 %     |
+| Browsers and devices         | 2      | 0     | 2      | 0      | 50 %     |
+| Simulated conditions         | 0      | 0     | 8      | 1      | 0 %      |
+| Connection to the site       | 1      | 0     | 5      | 2      | 17 %     |
 | Sessions and sign-in         | 1      | 0     | 2      | 0      | 33 %     |
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
@@ -136,31 +138,41 @@ the rows.
 | Several pages at once (two users chatting)           | `context.newPage`, `browser.newContext`                      | ❌     |                                                                                    |
 | Save the page as PDF                                 | `page.pdf`                                                   | ➖     | Not a check                                                                        |
 
-## Browser and device
+## Browsers and devices
 
-| Capability                              | Playwright                                  | Status | In Allgreen / notes               |
-| --------------------------------------- | ------------------------------------------- | ------ | --------------------------------- |
-| Chromium, Firefox, WebKit               | `browserName`                               | ✅     | Every plan on each chosen browser |
-| Emulated devices (iPhone, Pixel…)       | `devices[…]`                                | ✅     | Every device Playwright knows     |
-| Sign in with HTTP authentication        | `httpCredentials`                           | ✅     | The password is a secret          |
-| Real Chrome or Edge                     | `channel`                                   | ❌     |                                   |
-| Any window size                         | `viewport`                                  | ❌     |                                   |
-| Language                                | `locale`                                    | ❌     |                                   |
-| Time zone                               | `timezoneId`                                | ❌     |                                   |
-| Location                                | `geolocation`                               | ❌     |                                   |
-| Permissions (camera, notifications…)    | `permissions`                               | ❌     |                                   |
-| Dark mode                               | `colorScheme`                               | ❌     |                                   |
-| Reduced motion, forced colors, contrast | `reducedMotion`, `forcedColors`, `contrast` | ❌     |                                   |
-| No network                              | `offline`                                   | ❌     |                                   |
-| Another user agent                      | `userAgent`                                 | ❌     |                                   |
-| Extra headers on every request          | `extraHTTPHeaders`                          | ❌     |                                   |
-| Client certificates                     | `clientCertificates`                        | ❌     |                                   |
-| Through a proxy                         | `proxy`                                     | ❌     |                                   |
-| Sites with a self-signed certificate    | `ignoreHTTPSErrors`                         | ❌     | Test and staging servers          |
-| Time set or stopped                     | `page.clock`                                | ❌     | “It is Christmas Eve”             |
-| JavaScript turned off                   | `javaScriptEnabled`                         | ➖     | Rare                              |
-| Ignore the page's security policy       | `bypassCSP`                                 | ➖     | Plumbing                          |
-| Service workers                         | `serviceWorkers`                            | ➖     | Plumbing                          |
+| Capability                        | Playwright    | Status | In Allgreen / notes               |
+| --------------------------------- | ------------- | ------ | --------------------------------- |
+| Chromium, Firefox, WebKit         | `browserName` | ✅     | Every plan on each chosen browser |
+| Emulated devices (iPhone, Pixel…) | `devices[…]`  | ✅     | Every device Playwright knows     |
+| Real Chrome or Edge               | `channel`     | ❌     |                                   |
+| Any window size                   | `viewport`    | ❌     |                                   |
+
+## Simulated conditions
+
+| Capability                              | Playwright                                  | Status | In Allgreen / notes   |
+| --------------------------------------- | ------------------------------------------- | ------ | --------------------- |
+| Language                                | `locale`                                    | ❌     |                       |
+| Time zone                               | `timezoneId`                                | ❌     |                       |
+| Location                                | `geolocation`                               | ❌     |                       |
+| Permissions (camera, notifications…)    | `permissions`                               | ❌     |                       |
+| Dark mode                               | `colorScheme`                               | ❌     |                       |
+| Reduced motion, forced colors, contrast | `reducedMotion`, `forcedColors`, `contrast` | ❌     |                       |
+| No network                              | `offline`                                   | ❌     |                       |
+| Time set or stopped                     | `page.clock`                                | ❌     | “It is Christmas Eve” |
+| JavaScript turned off                   | `javaScriptEnabled`                         | ➖     | Rare                  |
+
+## Connection to the site
+
+| Capability                           | Playwright           | Status | In Allgreen / notes      |
+| ------------------------------------ | -------------------- | ------ | ------------------------ |
+| Sign in with HTTP authentication     | `httpCredentials`    | ✅     | The password is a secret |
+| Another user agent                   | `userAgent`          | ❌     |                          |
+| Extra headers on every request       | `extraHTTPHeaders`   | ❌     |                          |
+| Client certificates                  | `clientCertificates` | ❌     |                          |
+| Through a proxy                      | `proxy`              | ❌     |                          |
+| Sites with a self-signed certificate | `ignoreHTTPSErrors`  | ❌     | Test and staging servers |
+| Ignore the page's security policy    | `bypassCSP`          | ➖     | Plumbing                 |
+| Service workers                      | `serviceWorkers`     | ➖     | Plumbing                 |
 
 ## Sessions and sign-in
 

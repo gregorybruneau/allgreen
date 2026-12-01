@@ -5,13 +5,15 @@
     "Finding elements": "Trouver les éléments",
     "Checks": "Vérifications",
     "Pages, tabs, frames, dialogs": "Pages, onglets, cadres, boîtes de dialogue",
-    "Browser and device": "Navigateur et appareil",
     "Sessions and sign-in": "Sessions et connexion",
     "Network and APIs": "Réseau et API",
     "Test data and reuse": "Données de test et réutilisation",
     "Running": "Exécution",
     "Reports and debugging": "Rapports et débogage",
-    "Writing tests": "Écriture des tests"
+    "Writing tests": "Écriture des tests",
+    "Browsers and devices": "Navigateurs et appareils",
+    "Simulated conditions": "Conditions simulées",
+    "Connection to the site": "Connexion au site"
   },
   "rows": {
     "Open a page": {
