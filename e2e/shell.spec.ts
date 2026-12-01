@@ -10,7 +10,7 @@ const readProject = async (dir: string) => JSON.parse(await readFile(projectFile
 
 /** Opens a sidebar page and fills its site address with `value`. */
 async function editAddress(page: Page, value: string) {
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await page.getByLabel('Site address').fill(value)
   await page.getByRole('button', { name: 'Save' }).click()
 }
@@ -20,8 +20,13 @@ test('the interface loads offline, without the token in the address, accessible 
   app,
 }) => {
   await page.goto(app.url)
-  for (const name of ['Plans', 'Runs', 'Project', 'Secrets'])
-    await expect(nav(page).getByRole('link', { name })).toBeVisible()
+  // the project's settings come last, after its everyday pages
+  await expect(nav(page).getByRole('link')).toHaveText([
+    'Plans',
+    'Runs',
+    'Secrets',
+    'Project settings',
+  ])
   expect(new URL(page.url()).searchParams.has('token')).toBe(false)
 
   for (const theme of ['Light', 'Dark']) {
@@ -76,7 +81,7 @@ test.describe('an empty folder', () => {
     await page.getByLabel('Project name').fill('My shop')
     await page.getByLabel('Site address').fill('https://shop.example')
     await page.getByRole('button', { name: 'Create project' }).click()
-    await expect(page.getByRole('heading', { name: 'Project' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Project settings' })).toBeVisible()
     await expect(page.getByLabel('Site address')).toHaveValue('https://shop.example')
     expect((await readProject(app.dir)).name).toBe('My shop')
   })
@@ -87,7 +92,7 @@ test('a bad site address shows an error under the field; a good one is saved', a
   app,
 }) => {
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await page.getByRole('button', { name: 'Devices' }).click() // device icons load offline too
   await expect(page.getByRole('option', { name: 'iPhone 15', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -105,7 +110,7 @@ test('a bad site address shows an error under the field; a good one is saved', a
 
 test('a project changed on disk meanwhile offers to reload', async ({ page, app }) => {
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
   await writeFile(
     projectFile(app.dir),
@@ -143,7 +148,7 @@ test('a secret is set then cleared, its value never shown', async ({ page, app }
 test('a project file that cannot be read is explained in plain words', async ({ page, app }) => {
   await writeFile(projectFile(app.dir), '{ "name": ')
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await expect(page.getByText('The project file has problems')).toBeVisible()
   await expect(page.getByText('not written correctly')).toBeVisible()
   expect(await page.locator('main').innerText()).not.toMatch(/JSON|selector|locator|CSS/i)
@@ -166,7 +171,7 @@ test('a browser group left empty takes the keyboard to its first box and describ
   app,
 }) => {
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   for (const name of ['Chromium', 'Firefox', 'WebKit'])
     await page.getByRole('checkbox', { name }).click()
   await page.getByRole('button', { name: 'Save' }).click()
@@ -183,7 +188,7 @@ test('leaving the project page with unsaved changes asks first, in the page and 
   const asked: string[] = []
   page.on('dialog', (d) => (asked.push(d.type()), d.accept()))
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
   await page.reload() // nothing changed: no question
   await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
@@ -191,7 +196,7 @@ test('leaving the project page with unsaved changes asks first, in the page and 
   await nav(page).getByRole('link', { name: 'Plans' }).click() // untouched: leaves at once
   await expect(page.getByRole('heading', { name: 'Plans', level: 1 })).toBeVisible()
 
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await page.getByLabel('Project name').fill('Changed')
   await nav(page).getByRole('link', { name: 'Plans' }).click()
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
@@ -219,7 +224,7 @@ test('a project naming an unknown device opens in the form, the device in error,
     JSON.stringify({ ...(await readProject(app.dir)), devices: ['Desktop', 'Nokia 3310'] }),
   )
   await page.goto(app.url)
-  await nav(page).getByRole('link', { name: 'Project' }).click()
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
   await expect(page.getByLabel('Project name')).toHaveValue('Demo shop')
   await expect(page.getByText('Choose at least one known device.')).toBeVisible()
   await expect(page.getByText('The project file has problems')).toHaveCount(0)
@@ -378,4 +383,131 @@ test('disabled buttons stay readable in dark', async ({ page, app }) => {
     return { fg: c.slice(0, 3).map((v, i) => a * v + (1 - a) * back[i]!), bg: back }
   })
   expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3)
+})
+
+test('how a run goes is set in the project settings', async ({ page, app }) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const run = page.getByRole('region', { name: 'Running' })
+  await run.getByRole('combobox', { name: 'New tries after a failure' }).click()
+  await page.getByRole('option', { name: '2', exact: true }).click()
+  await run.getByRole('spinbutton', { name: 'Patience (seconds)' }).fill('20')
+  await run.getByRole('spinbutton', { name: 'Stop after this many failures' }).fill('3')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.run).toEqual({ retries: 2, patience: 20, maxFailures: 3 })
+})
+
+test('a banner to close and page errors that fail are set in the project settings', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const surprises = page.getByRole('region', { name: 'Banners and surprises' })
+  await surprises.getByRole('switch', { name: 'Fail when the page has an error' }).click()
+  await surprises.getByRole('button', { name: 'Add something to close whenever it shows' }).click()
+  // left empty: said on its own field
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(
+    surprises
+      .getByRole('group', { name: /^When this shows/ })
+      .getByText('Enter the text to look for.'),
+  ).toBeVisible()
+  await surprises
+    .getByRole('group', { name: /^When this shows/ })
+    .getByRole('textbox', { name: 'Text to look for' })
+    .fill('We use cookies')
+  await surprises
+    .getByRole('group', { name: 'Click this to close it' })
+    .getByRole('textbox', { name: 'Name shown' })
+    .fill('Accept')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.pageErrors).toBe(true)
+  expect(saved.banners).toEqual([
+    {
+      shows: { by: 'text', text: 'We use cookies' },
+      close: { by: 'role', role: 'button', name: 'Accept' },
+    },
+  ])
+  // opened again: the settings show, banner included
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Demo shop')
+  await expect(
+    page
+      .getByRole('group', { name: /^When this shows/ })
+      .getByRole('textbox', { name: 'Text to look for' }),
+  ).toHaveValue('We use cookies')
+})
+
+test('the simulated conditions are set in the project settings and read back', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  const group = page.getByRole('region', { name: 'What the site sees of the visitor' })
+  await group.getByRole('textbox', { name: 'Language of the browser' }).fill('fr-FR')
+  // a searchable list, as the project switcher
+  await group.getByRole('button', { name: /^Time zone/ }).click()
+  await page.getByPlaceholder('Search a city or region…').fill('Paris')
+  await page.getByRole('option', { name: 'Europe/Paris' }).click()
+  await expect(group.getByRole('button', { name: /^Time zone/ })).toContainText('Europe/Paris')
+  await group.getByRole('combobox', { name: 'Look' }).click()
+  await page.getByRole('option', { name: 'Dark' }).click()
+  const browsers = page.getByRole('region', { name: 'Browsers and devices' })
+  await browsers.getByRole('spinbutton', { name: 'Width' }).fill('1920')
+  await browsers.getByRole('spinbutton', { name: 'Height' }).fill('1080')
+  await browsers.getByRole('combobox', { name: 'Chromium plans run in' }).click()
+  await page.getByRole('option', { name: 'Google Chrome installed on this computer' }).click()
+  await group.getByRole('switch', { name: 'Reduce motion' }).click()
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(toast(page).getByText('Project saved')).toBeVisible()
+  const saved = JSON.parse(await readFile(join(app.dir, 'allgreen', 'project.json'), 'utf8'))
+  expect(saved.conditions).toEqual({
+    locale: 'fr-FR',
+    timezone: 'Europe/Paris',
+    colorScheme: 'dark',
+    reducedMotion: true,
+    desktopSize: { width: 1920, height: 1080 },
+    chromium: 'chrome',
+  })
+  await page.reload()
+  await expect(group.getByRole('textbox', { name: 'Language of the browser' })).toHaveValue('fr-FR')
+  await expect(browsers.getByRole('spinbutton', { name: 'Width' })).toHaveValue('1920')
+})
+
+test('the project settings are cards by subject, each explained, saved from a bar always at hand', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  await nav(page).getByRole('link', { name: 'Project settings' }).click()
+  for (const name of [
+    'The site',
+    'Browsers and devices',
+    'What the site sees of the visitor',
+    'Banners and surprises',
+    'Running',
+  ])
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+  // nothing changed: nothing to undo
+  await expect(page.getByRole('button', { name: 'Undo the changes' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: 'Project name' }).fill('Changed')
+  await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
+  // the save bar stays in view at the bottom, wherever the page is scrolled
+  await page
+    .getByRole('heading', { level: 2, name: 'The site', exact: true })
+    .scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Save' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Undo the changes' }).click()
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Demo shop')
+  await expect(page.getByRole('button', { name: 'Undo the changes' })).toHaveCount(0)
+  await checkA11y(page)
 })

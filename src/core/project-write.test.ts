@@ -19,7 +19,7 @@ import {
 } from './project-write.js'
 import { existsSync } from 'node:fs'
 import { prepareRun } from './run.js'
-import { fileStore } from './store.js'
+import { fileStore, SecretsUnavailableError } from './store.js'
 
 const ver = (p?: PlanEntry) => (p && 'version' in p ? p.version : undefined)
 let dir: string
@@ -222,6 +222,24 @@ describe('secrets', () => {
       projectVersion!,
     )
     expect(await secretStatus(fileStore(dir))).toEqual([{ name: 'PASSWORD', set: false }])
+  })
+  it('shows every secret as not set over an unreadable entry, but still throws when the keychain is locked', async () => {
+    const { project, projectVersion } = await inspectProject(dir)
+    await saveProject(
+      dir,
+      { ...project, basicAuth: { username: 'u', passwordSecret: 'PASSWORD' } },
+      projectVersion!,
+    )
+    const withLoad = (e: SecretsUnavailableError) => {
+      const store = fileStore(dir)
+      return { ...store, secrets: { ...store.secrets, load: () => Promise.reject(e) } }
+    }
+    expect(await secretStatus(withLoad(new SecretsUnavailableError('x', true)))).toEqual([
+      { name: 'PASSWORD', set: false },
+    ])
+    await expect(secretStatus(withLoad(new SecretsUnavailableError('x')))).rejects.toBeInstanceOf(
+      SecretsUnavailableError,
+    )
   })
 })
 

@@ -12,6 +12,17 @@ export type RunSummary = {
   status: 'done' | 'interrupted'
   ok?: boolean
   summary?: RunResult['summary']
+  /** Each plan that ran, by slug: true if it passed everywhere (a flaky pass counts), false if it failed somewhere. */
+  plans?: Record<string, boolean>
+}
+
+/** Per plan that ran (a cell not run tells nothing): whether none of its cells failed. */
+function planResults(cells: RunResult['cells']): Record<string, boolean> {
+  const plans: Record<string, boolean> = {}
+  for (const c of cells)
+    if (c.status !== 'notRun' && c.status !== 'notApplicable')
+      plans[c.plan] = (plans[c.plan] ?? true) && c.status !== 'failed'
+  return plans
 }
 
 /** Reads a run's `result.json`; the id must have the shape `runProject` produces, the result the current format. */
@@ -49,6 +60,7 @@ export async function listRuns(store: Pick<ProjectStore, 'runsDir'>): Promise<Ru
           status: 'done',
           ok: r.summary.ok,
           summary: r.summary,
+          plans: planResults(r.cells),
         }
       } catch {
         // missing, truncated or old-format result: shown as interrupted rather than failing the list
@@ -66,6 +78,10 @@ export function runFiles(result: RunResult): string[] {
       c.failure?.trace,
       c.failure?.video,
       ...(c.captures ?? []).map((x) => x.path),
+      c.failure?.look?.expected,
+      c.failure?.look?.actual,
+      c.failure?.look?.diff,
+      c.failure?.look?.previous,
     ].filter((f) => f !== undefined),
   )
 }

@@ -18,6 +18,8 @@ export type RecordedAction = {
   clickCount?: number
   button?: string
   options?: string[]
+  /** File names (not paths) of a file input. */
+  files?: string[]
   pageGuid: string
   signals: unknown[]
   locator?: RecordedLocator
@@ -25,7 +27,7 @@ export type RecordedAction = {
 
 /** Why an action could not become a step. */
 export type SkipReason =
-  'doubleClick' | 'otherButton' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
+  'otherButton' | 'uploadFile' | 'unnamedElement' | 'otherTab' | 'otherSite' | 'unsupported'
 
 /** A step, a skipped action (with the element's visible name when known), or `null` for an action ignored on purpose. */
 export type Converted = { step: Step } | { skip: SkipReason; action: string; hint?: string } | null
@@ -47,7 +49,7 @@ function hintOf(locator: RecordedLocator | undefined): string | undefined {
     const v =
       l.kind === 'role'
         ? l.options?.name
-        : ['label', 'text', 'placeholder'].includes(l.kind)
+        : ['label', 'text', 'placeholder', 'alt', 'title'].includes(l.kind)
           ? l.body
           : undefined
     if (typeof v === 'string' && v) return v
@@ -60,6 +62,11 @@ function toTarget(locator: RecordedLocator): Target | undefined {
   let target: Target | undefined
   let levels = 0
   for (const { kind, body, options = {} } of chain(locator)) {
+    if (kind === 'last') {
+      if (!target) return undefined
+      target.last = true
+      continue
+    }
     if (kind === 'nth' || kind === 'first') {
       if (!target || (kind === 'nth' && !(typeof body === 'number' && body >= 0))) return undefined
       target.nth = kind === 'first' ? 1 : (body as number) + 1
@@ -74,9 +81,19 @@ function toTarget(locator: RecordedLocator): Target | undefined {
       if (!role || (Array.isArray(attrs) && attrs.length > 0)) return undefined
       const name = typeof options.name === 'string' ? { name: options.name } : {}
       target = { by: 'role', role, ...name, ...exact, ...within }
-    } else if (kind === 'label' || kind === 'text' || kind === 'placeholder') {
+    } else if (
+      kind === 'label' ||
+      kind === 'text' ||
+      kind === 'placeholder' ||
+      kind === 'alt' ||
+      kind === 'title' ||
+      kind === 'test-id'
+    ) {
       if (typeof body !== 'string' || !body) return undefined
-      target = { by: kind, text: body, ...exact, ...within }
+      target =
+        kind === 'test-id'
+          ? { by: 'testId', text: body, ...within } // a test id is always exact
+          : { by: kind, text: body, ...exact, ...within }
     } else return undefined
   }
   return target
@@ -88,7 +105,8 @@ function toTarget(locator: RecordedLocator): Target | undefined {
  */
 export function convertAction(
   action: RecordedAction,
-  ctx: { baseUrl: string; mainPage: string },
+  /** `files`: the project's files, those an upload may name. */
+  ctx: { baseUrl: string; mainPage: string; files?: string[]; tab?: string },
 ): Converted {
   if (action.name === 'openPage') return null
   const hint = hintOf(action.locator)
@@ -97,7 +115,10 @@ export function convertAction(
     action: action.name,
     ...(hint ? { hint } : {}),
   })
-  if (action.pageGuid !== ctx.mainPage) return skip('otherTab')
+  // the first tab, or the one the last "opens a new tab" click opened: the plan follows no other
+  if (action.pageGuid !== ctx.mainPage && action.pageGuid !== ctx.tab) return skip('otherTab')
+  const signalled = (name: string) =>
+    action.signals.some((s) => (s as { name?: unknown } | null)?.name === name)
 
   const build = (): Step | Converted => {
     if (action.name === 'click' && action.clickCount === 0) return null // the duplicate click of an Enter submit
@@ -115,14 +136,35 @@ export function convertAction(
         return { action: 'goto', path: u.pathname + u.search + u.hash }
       }
       case 'click':
-        if ((action.clickCount ?? 1) >= 2) return skip('doubleClick')
-        if (action.button !== 'left' || action.modifiers) return skip('otherButton')
-        return { action: 'click', target: target! }
+        if (action.modifiers || (action.button !== 'left' && action.button !== 'right'))
+          return skip('otherButton')
+        return {
+          action: 'click',
+          target: target!,
+          ...((action.clickCount ?? 1) >= 2 &&
+            action.button === 'left' && { double: true as const }),
+          ...(action.button === 'right' && { button: 'right' as const }),
+          // Playwright tells after the click, as an update of it
+          // a link that opens a tab only to download: the file is what counts
+          ...(signalled('download')
+            ? { download: {} }
+            : signalled('popup') && { opensTab: true as const }),
+        }
+      case 'setInputFiles': {
+        // the recorder gives the files' names only: a file the project already has, or one to choose by hand
+        const files = action.files ?? []
+        if (!files.length || files.some((f) => !ctx.files?.includes(f))) return skip('uploadFile')
+        return { action: 'upload', target: target!, files }
+      }
       case 'fill':
         return { action: 'fill', target: target!, value: action.text ?? '' }
-      case 'select':
-        if (action.options?.length !== 1) return skip('unsupported')
-        return { action: 'select', target: target!, option: action.options[0]! }
+      case 'select': {
+        const options = action.options ?? []
+        if (!options.length) return skip('unsupported')
+        return options.length === 1
+          ? { action: 'select', target: target!, option: options[0]! }
+          : { action: 'select', target: target!, options }
+      }
       case 'check':
       case 'uncheck':
         return { action: 'check', target: target!, checked: action.name === 'check' }

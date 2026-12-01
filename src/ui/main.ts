@@ -4,10 +4,17 @@ import { createApp, watchEffect } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import { captureToken, onProjectGone } from './api.js'
-import { appState, loadApp, notice, opened } from './app-mode.js'
+import { api } from './api.js'
+import { APP_PAGES, appState, browsersReady, loadApp, notice, opened } from './app-mode.js'
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
+import de from './i18n/de.js'
+import es from './i18n/es.js'
+import it from './i18n/it.js'
+import { isLocale, localeOf } from '../core/locales.js'
+import AssistantPage from './pages/AssistantPage.vue'
+import BrowsersPage from './pages/BrowsersPage.vue'
 import PlanEditor from './pages/PlanEditor.vue'
 import PlansPage from './pages/PlansPage.vue'
 import ProjectsPage from './pages/ProjectsPage.vue'
@@ -24,9 +31,13 @@ const saved = (() => {
     return null // storage blocked: fall back to the browser language
   }
 })()
-const locale =
-  saved === 'en' || saved === 'fr' ? saved : navigator.language.startsWith('fr') ? 'fr' : 'en'
-const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en, fr } })
+const locale = isLocale(saved) ? saved : localeOf(navigator.language)
+const i18n = createI18n({
+  legacy: false,
+  locale,
+  fallbackLocale: 'en',
+  messages: { en, fr, de, es, it },
+})
 watchEffect(() => {
   const l = i18n.global.locale.value
   document.documentElement.lang = l
@@ -48,12 +59,21 @@ const router = createRouter({
     { path: '/runs', component: RunsPage },
     { path: '/runs/:id', component: RunReport, props: true },
     { path: '/projects', component: ProjectsPage },
+    { path: '/browsers', component: BrowsersPage },
+    { path: '/assistant', component: AssistantPage },
   ],
 })
 // in the desktop app, "My projects" is all there is until a project is open
 router.beforeEach(async (to) => {
   await loadApp().catch(() => undefined) // App says why
-  if (appState.value?.open === null && to.path !== '/projects') return '/projects'
+  if (appState.value && !browsersReady.value && to.path !== '/browsers') {
+    // the plans cannot run without the browsers: download them first
+    const b = await api<{ state: string }>('GET', '/api/app/browsers').catch(() => undefined)
+    if (b?.state === 'ready') browsersReady.value = true
+    else if (b) return '/browsers'
+  }
+  if (!appState.value && (to.path === '/browsers' || to.path === '/assistant')) return '/'
+  if (appState.value?.open === null && !APP_PAGES.includes(to.path)) return '/projects'
   if (!appState.value && to.path === '/projects') return '/' // served by the CLI: no project list
 })
 onProjectGone(() => {

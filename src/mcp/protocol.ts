@@ -66,7 +66,7 @@ export async function callTool(tools: Tool[], name: string, args: unknown): Prom
 /**
  * Serves MCP (tools only) over JSON-RPC 2.0, one message per line: `initialize`, `ping`, `tools/list`, `tools/call`;
  * notifications are ignored. Requests are answered as they finish, so a long call never blocks a ping. The end of
- * `input` calls `onClose`.
+ * `input` calls `onClose` once the calls already received are answered.
  */
 export function serveStdio(opts: {
   input: Readable
@@ -127,9 +127,13 @@ export function serveStdio(opts: {
       )
     }
   }
+  const inFlight = new Set<Promise<void>>()
   const lines = createInterface({ input: opts.input, crlfDelay: Infinity })
   lines.on('line', (line) => {
-    if (line.trim()) void handle(line)
+    if (!line.trim()) return
+    const done = handle(line).then(() => void inFlight.delete(done))
+    inFlight.add(done)
   })
-  lines.on('close', () => opts.onClose())
+  // the calls sent before the end are answered first
+  lines.on('close', () => void Promise.allSettled(inFlight).then(() => opts.onClose()))
 }

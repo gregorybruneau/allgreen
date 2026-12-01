@@ -16,12 +16,14 @@ export const FILES = /^\/api\/runs\/[^/]+\/files\//
 
 /**
  * The trust boundary: `Host` must be `127.0.0.1:<port>` or `localhost:<port>` (DNS rebinding), a present `Origin`
- * must be that same host (other web pages), and `/api/*` needs the session token.
+ * must be that same host (other web pages), and `/api/*` needs the session token. `aiToken`, the one the AI relay
+ * reads from a file, opens the AI's route only: if that file leaks, the rest of the app stays closed.
  */
 export function isAllowed(
   req: { url?: string; method?: string; headers: IncomingHttpHeaders },
   port: number,
   token: string,
+  aiToken?: string,
 ): boolean {
   const host = req.headers.host ?? ''
   if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return false
@@ -36,5 +38,11 @@ export function isAllowed(
       : FILES.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')
         ? (url.searchParams.get('token') ?? '')
         : ''
-  return same(given, token)
+  if (same(given, token)) return true
+  return (
+    aiToken !== undefined &&
+    typeof header === 'string' &&
+    url.pathname === '/api/app/mcp' &&
+    same(header, aiToken)
+  )
 }

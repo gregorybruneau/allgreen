@@ -1,11 +1,20 @@
 <script setup lang="ts">
 // "My projects" in the desktop app: the folders opened so far, one open at a time, and adding one.
 import { useToast } from '@nuxt/ui/composables'
-import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, ApiError, type AppOpen, type AppProject } from '../api.js'
-import { notice, opened } from '../app-mode.js'
+import {
+  appState,
+  byName,
+  enter,
+  notice,
+  opened,
+  openProject,
+  projectLabel,
+  projectsChanged,
+} from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ProjectFields from '../components/ProjectFields.vue'
 import { errorText, focusFailure } from '../errors.js'
@@ -28,15 +37,17 @@ const shell = window.allgreenShell
 
 async function load() {
   try {
-    projects.value = await api<AppProject[]>('GET', '/api/app/projects')
+    projects.value = byName(await api<AppProject[]>('GET', '/api/app/projects'), locale.value)
   } catch (e) {
     failure.value = errorText(e, i18n)
   }
 }
 onMounted(load)
+watch(projectsChanged, load)
 onUnmounted(() => (notice.value = ''))
 
-const label = (p: AppProject) => p.name ?? p.dir.split(/[\\/]/).filter(Boolean).pop() ?? p.dir
+const isOpen = (p: AppProject) => p.dir === appState.value?.open?.dir
+const label = projectLabel
 
 /** "2 hours ago", in the interface language. */
 function ago(iso: string) {
@@ -87,14 +98,17 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
       await load()
       return
     }
-    const create = mode === 'new' ? { name: state.name, baseUrl: state.baseUrl } : undefined
+    const create =
+      mode === 'new'
+        ? { name: state.name, baseUrl: state.baseUrl, locale: locale.value }
+        : undefined
     const { open } = await api<{ open: AppOpen | null }>('POST', '/api/app/projects', {
       dir: state.dir,
       ...(create && { create }),
     })
-    await enter(open)
+    await showOpened(open)
   } catch (e) {
-    // New on a folder that is already a project: in the app, that is what Open… is for
+    // New on a folder that is already a project: in the app, that is what Open a folder… is for
     if (mode === 'new' && e instanceof ApiError && e.code === 'exists') {
       errors.value = { dir: t('projects.alreadyAProject') }
       await focusFailure()
@@ -104,17 +118,17 @@ async function submit(mode = form.value?.mode, from = form.value?.from) {
   }
 }
 
-/** Shows the project just opened, warned about first if a sync service keeps its folder. */
-async function enter(open: AppOpen | null) {
-  const listed = await api<AppProject[]>('GET', '/api/app/projects').catch(() => [])
-  await opened(open, listed.find((p) => p.dir === open?.dir)?.synced)
+/** Shows the project just opened. */
+async function showOpened(open: AppOpen | null) {
+  await enter(open)
   await router.push('/')
 }
 
 async function openListed(p: AppProject) {
   failure.value = ''
   try {
-    await enter((await api<{ open: AppOpen | null }>('POST', '/api/app/open', { dir: p.dir })).open)
+    await openProject(p.dir)
+    await router.push('/')
   } catch (e) {
     failure.value = errorText(e, i18n)
     await focusFailure()
@@ -239,15 +253,9 @@ async function remove(ok: boolean) {
       <!-- wide enough that a phone puts the buttons below -->
       <div class="grid min-w-0 flex-1 basis-60 gap-1">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-          <button
-            v-if="p.status === 'ok'"
-            type="button"
-            class="text-left font-medium text-highlighted hover:underline focus-visible:underline"
-            @click="openListed(p)"
-          >
-            {{ label(p) }}
-          </button>
-          <span v-else class="font-medium">{{ label(p) }}</span>
+          <span class="font-medium" :class="p.status === 'ok' && 'text-highlighted'">{{
+            label(p)
+          }}</span>
           <span v-if="p.lastOpenedAt" class="text-sm text-muted">{{ ago(p.lastOpenedAt) }}</span>
         </div>
         <span class="text-sm break-all text-muted">{{ p.dir }}</span>
@@ -270,7 +278,25 @@ async function remove(ok: boolean) {
           </template>
         </span>
       </div>
-      <div v-if="p.status === 'missing'" class="ml-9 flex gap-2 sm:ml-0">
+      <div v-if="p.status === 'ok'" class="ml-9 flex gap-2 sm:ml-0">
+        <UBadge
+          v-if="isOpen(p)"
+          color="primary"
+          variant="subtle"
+          size="lg"
+          icon="i-lucide-check"
+          :label="t('projects.current')"
+        />
+        <UButton
+          v-else
+          size="sm"
+          :aria-label="t('projects.openOneLabel', { name: label(p) })"
+          @click="openListed(p)"
+        >
+          {{ t('projects.openOne') }}
+        </UButton>
+      </div>
+      <div v-else class="ml-9 flex gap-2 sm:ml-0">
         <UButton color="neutral" variant="outline" size="sm" @click="choose('find', p)">
           {{ t('projects.find') }}
         </UButton>

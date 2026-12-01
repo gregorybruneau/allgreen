@@ -1,0 +1,580 @@
+{
+  "areas": {
+    "Navigation": "Navegación",
+    "Actions": "Acciones",
+    "Finding elements": "Encontrar elementos",
+    "Checks": "Comprobaciones",
+    "Pages, tabs, frames, dialogs": "Páginas, pestañas, marcos, cuadros de diálogo",
+    "Sessions and sign-in": "Sesiones e inicio de sesión",
+    "Network and APIs": "Red y API",
+    "Test data and reuse": "Datos de prueba y reutilización",
+    "Running": "Ejecución",
+    "Reports and debugging": "Informes y depuración",
+    "Writing tests": "Escribir pruebas",
+    "Browsers and devices": "Navegadores y dispositivos",
+    "Simulated conditions": "Condiciones simuladas",
+    "Connection to the site": "Conexión al sitio"
+  },
+  "rows": {
+    "Open a page": {
+      "capability": "Abrir una página",
+      "note": "Paso «Ir a una página»"
+    },
+    "Check where the browser went": {
+      "capability": "Comprobar adónde fue el navegador",
+      "note": "«Comprobar la página»: la dirección contiene un texto, o es exactamente esa dirección"
+    },
+    "Go back, go forward": {
+      "capability": "Volver atrás, avanzar",
+      "note": "Pasos «Volver atrás» y «Avanzar»"
+    },
+    "Reload the page": {
+      "capability": "Recargar la página",
+      "note": "Paso «Recargar la página»"
+    },
+    "Wait for the page to finish loading": {
+      "capability": "Esperar a que la página termine de cargar",
+      "note": "Los pasos ya esperan a aquello sobre lo que actúan"
+    },
+    "Write the page's HTML": {
+      "capability": "Escribir el HTML de la página",
+      "note": "Prueba un sitio, no un fragmento"
+    },
+    "Click": {
+      "capability": "Hacer clic",
+      "note": "Paso «Hacer clic»"
+    },
+    "Type a value in a field": {
+      "capability": "Escribir un valor en un campo",
+      "note": "Paso «Rellenar un campo», admite un secreto"
+    },
+    "Press a key or a shortcut": {
+      "capability": "Pulsar una tecla o un atajo",
+      "note": "Paso «Pulsar una tecla», en un elemento o en la página"
+    },
+    "Check or uncheck": {
+      "capability": "Marcar o desmarcar",
+      "note": "Paso «Marcar o desmarcar»"
+    },
+    "Choose an option in a list": {
+      "capability": "Elegir una opción en una lista",
+      "note": "Paso «Elegir en una lista»"
+    },
+    "Choose several options": {
+      "capability": "Elegir varias opciones",
+      "note": "«Varias opciones»"
+    },
+    "Wait a moment": {
+      "capability": "Esperar un momento",
+      "note": "«Esperar un momento» (un tiempo fijo) y «Esperar a que…» un elemento aparezca o desaparezca"
+    },
+    "Double-click": {
+      "capability": "Doble clic",
+      "note": "«Hacer clic», doble"
+    },
+    "Right-click": {
+      "capability": "Clic derecho",
+      "note": "«Hacer clic», derecho"
+    },
+    "Hover": {
+      "capability": "Pasar el ratón por encima",
+      "note": "«Pasar el ratón sobre un elemento»"
+    },
+    "Type one key at a time": {
+      "capability": "Escribir tecla por tecla",
+      "note": "«Rellenar un campo», tecla por tecla"
+    },
+    "Clear a field": {
+      "capability": "Vaciar un campo",
+      "note": "«Rellenar un campo» sin nada se lee «Vaciar»"
+    },
+    "Upload a file": {
+      "capability": "Subir un archivo",
+      "note": "El archivo se guarda en el proyecto (`allgreen/files/`)"
+    },
+    "Drag and drop": {
+      "capability": "Arrastrar y soltar",
+      "note": "«Arrastrar y soltar»"
+    },
+    "Scroll to an element": {
+      "capability": "Desplazarse hasta un elemento",
+      "note": "«Desplazarse hasta un elemento»"
+    },
+    "Scroll the page": {
+      "capability": "Desplazar la página",
+      "note": "«Desplazar la página» hacia arriba o hacia abajo, por pantallas"
+    },
+    "Tap (touch screens)": {
+      "capability": "Tocar (pantallas táctiles)",
+      "note": "«Tocar un elemento»: un toque en un teléfono o una tableta, un clic en un ordenador"
+    },
+    "Focus a field": {
+      "capability": "Poner el foco en un campo",
+      "note": "«Poner el foco en un elemento»"
+    },
+    "Mouse by coordinates": {
+      "capability": "Ratón por coordenadas",
+      "note": "Se rompe en cuanto cambia la disposición de la página"
+    },
+    "Send a raw DOM event": {
+      "capability": "Enviar un evento de página en bruto",
+      "note": "Mecanismos internos"
+    },
+    "Select text, insert text": {
+      "capability": "Seleccionar texto, insertar texto",
+      "note": "Rara vez es lo que una prueba quiere decir"
+    },
+    "Hold a key down": {
+      "capability": "Mantener una tecla pulsada",
+      "note": "Los atajos ya los cubre «Pulsar una tecla»"
+    },
+    "By kind and name (button “Buy”)": {
+      "capability": "Por tipo y nombre (el botón «Comprar»)",
+      "note": ""
+    },
+    "By field label": {
+      "capability": "Por la etiqueta del campo",
+      "note": ""
+    },
+    "By visible text": {
+      "capability": "Por el texto visible",
+      "note": ""
+    },
+    "By placeholder": {
+      "capability": "Por el texto indicativo",
+      "note": ""
+    },
+    "Exact text or containing it": {
+      "capability": "Texto exacto o que lo contiene",
+      "note": ""
+    },
+    "Inside an area (the “Product B” card)": {
+      "capability": "Dentro de una zona (la tarjeta «Producto B»)",
+      "note": "«Buscar solo dentro de una zona»"
+    },
+    "The n-th of several": {
+      "capability": "El n.º de varios",
+      "note": "n.º, primero, último"
+    },
+    "By image description": {
+      "capability": "Por la descripción de la imagen",
+      "note": "«Su descripción de imagen»"
+    },
+    "By tooltip": {
+      "capability": "Por el texto de ayuda emergente",
+      "note": "«Su texto de ayuda emergente»"
+    },
+    "By test id": {
+      "capability": "Por el identificador de prueba",
+      "note": "«Su identificador de prueba», el atributo habitual `data-testid`"
+    },
+    "By CSS or XPath": {
+      "capability": "Por CSS o XPath",
+      "note": "«Su código en la página (avanzado)», el último de la lista"
+    },
+    "Among several, the one that contains…": {
+      "capability": "Entre varios, el que contiene…",
+      "note": "«Que contiene el texto»; todavía no «que contiene un elemento»"
+    },
+    "Either one, both": {
+      "capability": "Uno u otro, ambos",
+      "note": "Un aviso que puede aparecer o no"
+    },
+    "Is visible": {
+      "capability": "Se muestra",
+      "note": ""
+    },
+    "Is hidden or gone": {
+      "capability": "Está oculto o ya no está",
+      "note": ""
+    },
+    "A field's value": {
+      "capability": "El valor de un campo",
+      "note": "Admite un secreto"
+    },
+    "Page address": {
+      "capability": "Dirección de la página",
+      "note": "Contiene, o exactamente"
+    },
+    "Page title": {
+      "capability": "Título de la página",
+      "note": "Contiene, o exactamente"
+    },
+    "An element's text": {
+      "capability": "El texto de un elemento",
+      "note": "«Comprobar un elemento»: contiene un texto, o exactamente"
+    },
+    "How many there are": {
+      "capability": "Cuántos hay",
+      "note": ""
+    },
+    "Enabled, disabled": {
+      "capability": "Activado, desactivado",
+      "note": ""
+    },
+    "Checked": {
+      "capability": "Marcado",
+      "note": ""
+    },
+    "Editable": {
+      "capability": "Editable",
+      "note": ""
+    },
+    "Empty": {
+      "capability": "Vacío",
+      "note": ""
+    },
+    "Has the keyboard focus": {
+      "capability": "Tiene el foco del teclado",
+      "note": ""
+    },
+    "On screen without scrolling": {
+      "capability": "En pantalla sin desplazarse",
+      "note": ""
+    },
+    "Present in the page, even hidden": {
+      "capability": "Presente en la página, aunque esté oculto",
+      "note": ""
+    },
+    "An attribute (a link's address…)": {
+      "capability": "Un atributo (la dirección de un enlace…)",
+      "note": ""
+    },
+    "Several values of a list": {
+      "capability": "Varios valores de una lista",
+      "note": "«Comprobar un campo», varios valores"
+    },
+    "Accessible name, description, error message": {
+      "capability": "Nombre accesible, descripción, mensaje de error",
+      "note": ""
+    },
+    "Kind of element": {
+      "capability": "Tipo de elemento",
+      "note": ""
+    },
+    "Looks the same as before (page)": {
+      "capability": "Tiene la misma apariencia que antes (página)",
+      "note": "«Comprobar la página»: tiene la misma apariencia, toda la página o lo que está en pantalla, zonas que ignorar, exigencia; referencias en `allgreen/references/`"
+    },
+    "Looks the same as before (element)": {
+      "capability": "Tiene la misma apariencia que antes (elemento)",
+      "note": "«Comprobar un elemento»: tiene la misma apariencia"
+    },
+    "Structure the same as before": {
+      "capability": "La misma estructura que antes",
+      "note": ""
+    },
+    "The opposite of a check": {
+      "capability": "Lo contrario de una comprobación",
+      "note": "Todas las comprobaciones de un elemento; todavía no la página ni un campo"
+    },
+    "Keep going after a failed check": {
+      "capability": "Seguir tras una comprobación fallida",
+      "note": ""
+    },
+    "Wait until a check passes": {
+      "capability": "Esperar a que una comprobación pase",
+      "note": ""
+    },
+    "A response is OK": {
+      "capability": "Una respuesta es correcta",
+      "note": ""
+    },
+    "CSS class, CSS property": {
+      "capability": "Clase CSS, propiedad CSS",
+      "note": "Cómo está construida una página, no lo que muestra"
+    },
+    "Id": {
+      "capability": "Id",
+      "note": "Lo mismo"
+    },
+    "JavaScript property": {
+      "capability": "Propiedad de JavaScript",
+      "note": "Mecanismos internos"
+    },
+    "Values in code": {
+      "capability": "Valores en el código",
+      "note": "Código, no una página"
+    },
+    "Custom matchers": {
+      "capability": "Comprobaciones a medida",
+      "note": "Código"
+    },
+    "A link that opens a new tab or window": {
+      "capability": "Un enlace que abre una pestaña o ventana nueva",
+      "note": "«Abre una pestaña nueva» en un clic (la grabación lo indica); «Volver a la primera pestaña»"
+    },
+    "Inside a frame (embedded payment form…)": {
+      "capability": "Dentro de un marco (formulario de pago integrado…)",
+      "note": "«¿Dónde está?»: en un marco integrado, por su título o su posición"
+    },
+    "Accept or dismiss a browser dialog": {
+      "capability": "Aceptar o rechazar un cuadro de diálogo del navegador",
+      "note": "«Responder al próximo cuadro de diálogo» (aceptar, rechazar, escribir una respuesta); una comprobación de su mensaje"
+    },
+    "Download a file": {
+      "capability": "Descargar un archivo",
+      "note": "«Descarga un archivo» en un clic, con su nombre comprobado; el archivo se guarda en el informe"
+    },
+    "Close something that pops up anytime (cookie banner)": {
+      "capability": "Cerrar algo que aparece en cualquier momento (aviso de cookies)",
+      "note": "Ajustes del proyecto, «Avisos e imprevistos»: lo que aparece, y dónde hacer clic para cerrarlo"
+    },
+    "No error in the page's console": {
+      "capability": "Ningún error en la consola de la página",
+      "note": "«Fallar cuando la página tiene un error» (errores de JavaScript); todavía no los mensajes de la consola"
+    },
+    "Several pages at once (two users chatting)": {
+      "capability": "Varias páginas a la vez (dos usuarios chateando)",
+      "note": ""
+    },
+    "Save the page as PDF": {
+      "capability": "Guardar la página como PDF",
+      "note": "No es una comprobación"
+    },
+    "Chromium, Firefox, WebKit": {
+      "capability": "Chromium, Firefox, WebKit",
+      "note": "Cada plan en cada navegador elegido"
+    },
+    "Emulated devices (iPhone, Pixel…)": {
+      "capability": "Dispositivos emulados (iPhone, Pixel…)",
+      "note": "Todos los dispositivos que conoce Playwright"
+    },
+    "Sign in with HTTP authentication": {
+      "capability": "Iniciar sesión con autenticación HTTP",
+      "note": "La contraseña es un secreto"
+    },
+    "Real Chrome or Edge": {
+      "capability": "Chrome o Edge de verdad",
+      "note": "Ajustes del proyecto, «Los planes Chromium se ejecutan en»: Google Chrome o Microsoft Edge instalado en el ordenador"
+    },
+    "Any window size": {
+      "capability": "Cualquier tamaño de ventana",
+      "note": "El tamaño de la pantalla del ordenador; los teléfonos y tabletas conservan el suyo"
+    },
+    "Language": {
+      "capability": "Idioma",
+      "note": "Ajustes del proyecto, «Idioma del navegador»"
+    },
+    "Time zone": {
+      "capability": "Zona horaria",
+      "note": "Ajustes del proyecto, «Zona horaria»"
+    },
+    "Location": {
+      "capability": "Ubicación",
+      "note": ""
+    },
+    "Permissions (camera, notifications…)": {
+      "capability": "Permisos (cámara, notificaciones…)",
+      "note": ""
+    },
+    "Dark mode": {
+      "capability": "Modo oscuro",
+      "note": "Ajustes del proyecto, «Apariencia»: clara u oscura"
+    },
+    "Reduced motion, forced colors, contrast": {
+      "capability": "Movimiento reducido, colores forzados, contraste",
+      "note": "«Reducir el movimiento»; aún no los colores forzados ni más contraste"
+    },
+    "No network": {
+      "capability": "Sin red",
+      "note": ""
+    },
+    "Another user agent": {
+      "capability": "Otro agente de usuario",
+      "note": ""
+    },
+    "Extra headers on every request": {
+      "capability": "Cabeceras adicionales en cada solicitud",
+      "note": ""
+    },
+    "Client certificates": {
+      "capability": "Certificados de cliente",
+      "note": ""
+    },
+    "Through a proxy": {
+      "capability": "A través de un proxy",
+      "note": ""
+    },
+    "Sites with a self-signed certificate": {
+      "capability": "Sitios con un certificado autofirmado",
+      "note": "«Aceptar un certificado en el que el navegador no confía», para servidores de pruebas y preproducción"
+    },
+    "Time set or stopped": {
+      "capability": "Hora fijada o detenida",
+      "note": "«Es Nochebuena»"
+    },
+    "JavaScript turned off": {
+      "capability": "JavaScript desactivado",
+      "note": "Poco habitual"
+    },
+    "Ignore the page's security policy": {
+      "capability": "Ignorar la política de seguridad de la página",
+      "note": "Mecanismos internos"
+    },
+    "Service workers": {
+      "capability": "Service workers",
+      "note": "Mecanismos internos"
+    },
+    "Sign in once, every plan starts signed in": {
+      "capability": "Iniciar sesión una vez, cada plan empieza con la sesión iniciada",
+      "note": "El plan de inicio de sesión del proyecto"
+    },
+    "Several signed-in people (admin, customer)": {
+      "capability": "Varias personas con la sesión iniciada (administrador, cliente)",
+      "note": ""
+    },
+    "Set or clear cookies": {
+      "capability": "Poner o borrar cookies",
+      "note": "«El aviso de cookies ya estaba aceptado»"
+    },
+    "Block requests (ads, analytics)": {
+      "capability": "Bloquear solicitudes (anuncios, analítica)",
+      "note": ""
+    },
+    "Answer in place of the server": {
+      "capability": "Responder en lugar del servidor",
+      "note": "«¿Y si el servicio de pago no funciona?»"
+    },
+    "Wait for a request or a response": {
+      "capability": "Esperar una solicitud o una respuesta",
+      "note": ""
+    },
+    "Replay a recorded session": {
+      "capability": "Reproducir una sesión grabada",
+      "note": ""
+    },
+    "Call an API and check its answer": {
+      "capability": "Llamar a una API y comprobar su respuesta",
+      "note": ""
+    },
+    "WebSocket mocks": {
+      "capability": "Simular WebSockets",
+      "note": "Mecanismos internos"
+    },
+    "Passwords and keys kept out of plans": {
+      "capability": "Contraseñas y claves fuera de los planes",
+      "note": "Secretos, en el llavero del sistema en la aplicación"
+    },
+    "Prepare before the plans": {
+      "capability": "Preparar antes de los planes",
+      "note": "Solo el plan de inicio de sesión"
+    },
+    "Run some of the plans": {
+      "capability": "Ejecutar algunos de los planes",
+      "note": "Un plan o todos; sin etiquetas"
+    },
+    "Use a plan inside another": {
+      "capability": "Usar un plan dentro de otro",
+      "note": ""
+    },
+    "The same plan for each row of a table": {
+      "capability": "El mismo plan para cada fila de una tabla",
+      "note": ""
+    },
+    "Values made at run time (a unique email…)": {
+      "capability": "Valores creados al ejecutar (un correo único…)",
+      "note": ""
+    },
+    "Plans run side by side": {
+      "capability": "Planes que se ejecutan en paralelo",
+      "note": ""
+    },
+    "Try a failed plan again": {
+      "capability": "Volver a intentar un plan fallido",
+      "note": "Ajustes del proyecto: 0, 1 o 2 nuevos intentos"
+    },
+    "Time limits": {
+      "capability": "Límites de tiempo",
+      "note": "Ajustes del proyecto: paciencia, en segundos, para las acciones y las comprobaciones"
+    },
+    "Watch the browser while it runs": {
+      "capability": "Ver el navegador mientras se ejecuta",
+      "note": "«Ejecutar de otra forma»: verlo, en un navegador y un dispositivo, a cámara lenta"
+    },
+    "Pause on a step, go step by step": {
+      "capability": "Pausar en un paso, ir paso a paso",
+      "note": "Paso a paso, controlado desde Allgreen: continuar, reproducir todo, detener"
+    },
+    "Run a plan several times (is it flaky?)": {
+      "capability": "Ejecutar un plan varias veces (¿es inestable?)",
+      "note": "«Ejecutar de otra forma»: repetirlo de 2 a 10 veces; el informe dice cuántas veces pasó"
+    },
+    "Stop after N failures": {
+      "capability": "Detenerse tras N fallos",
+      "note": "Ajustes del proyecto"
+    },
+    "Start the site before the run": {
+      "capability": "Arrancar el sitio antes de la ejecución",
+      "note": ""
+    },
+    "Several machines": {
+      "capability": "Varias máquinas",
+      "note": "Para la IC, adonde va la exportación"
+    },
+    "Projects, global setup, tsconfig…": {
+      "capability": "Proyectos, preparación global, tsconfig…",
+      "note": "Mecanismos internos"
+    },
+    "A report of every result": {
+      "capability": "Un informe de cada resultado",
+      "note": "Por plan × navegador × dispositivo, en lenguaje claro"
+    },
+    "Screenshot of a failure": {
+      "capability": "Captura de un fallo",
+      "note": ""
+    },
+    "Video of a failure": {
+      "capability": "Vídeo de un fallo",
+      "note": ""
+    },
+    "Trace of a failure": {
+      "capability": "Traza de un fallo",
+      "note": "Se abre desde la aplicación"
+    },
+    "Screenshot on demand": {
+      "capability": "Captura cuando quieras",
+      "note": "Paso «Hacer una captura de pantalla»"
+    },
+    "Whole-page screenshot": {
+      "capability": "Captura de toda la página",
+      "note": "«Hacer una captura de pantalla»: toda la página"
+    },
+    "Screenshot of one element": {
+      "capability": "Captura de un solo elemento",
+      "note": "«Hacer una captura de pantalla»: un solo elemento"
+    },
+    "Reports for other tools (JUnit, HTML)": {
+      "capability": "Informes para otras herramientas (JUnit, HTML)",
+      "note": "Para equipos técnicos: el proyecto de Playwright exportado los tiene"
+    },
+    "Custom attachments and annotations": {
+      "capability": "Adjuntos y anotaciones a medida",
+      "note": "Código"
+    },
+    "Record actions in a browser": {
+      "capability": "Grabar acciones en un navegador",
+      "note": "Chromium en tamaño de ordenador, solo acciones"
+    },
+    "Plans as Playwright code": {
+      "capability": "Planes como código de Playwright",
+      "note": "`allgreen export`"
+    },
+    "Readable steps in the report": {
+      "capability": "Pasos legibles en el informe",
+      "note": "Cada paso es una frase"
+    },
+    "Record checks too": {
+      "capability": "Grabar también comprobaciones",
+      "note": ""
+    },
+    "Pick an element by clicking it": {
+      "capability": "Elegir un elemento haciendo clic en él",
+      "note": "«Elegir en la página» en un elemento: un clic en una ventana del navegador rellena los campos"
+    },
+    "UI mode, VS Code extension": {
+      "capability": "Modo UI, extensión de VS Code",
+      "note": "Allgreen es esa interfaz"
+    }
+  }
+}

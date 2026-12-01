@@ -1,26 +1,35 @@
 <script setup lang="ts">
 // One run: the yes / no answer first, then counts, the grid and each failure's detail. Polled while running.
+import { useToast } from '@nuxt/ui/composables'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
+import LaunchAlert from '../components/LaunchAlert.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
 import { errorText } from '../errors.js'
 import { groupCaptures } from '../lib/captures.js'
+import { useLaunch } from '../lib/launch.js'
 import { columnLabel, planCounts, toGrid, type Grid } from '../lib/grid.js'
 import { inspection } from '../project.js'
 
 type Status =
-  | { status: 'running' }
+  | {
+      status: 'running'
+      plans?: string[]
+      /** A step-by-step run's step waiting for the user. */
+      waiting?: { plan: string; index: number; total: number; phrase: string }
+    }
   | { status: 'failedToStart'; error: { error?: string; message?: string } }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
 
 const props = defineProps<{ id: string }>()
 const i18n = useI18n()
+const toast = useToast()
 const { t, locale } = i18n
 const run = ref<Status>()
 const failure = ref('')
@@ -93,6 +102,80 @@ const plans = computed(() =>
   ),
 )
 const done = computed(() => (run.value?.status === 'done' ? run.value : undefined))
+/** The plans with a failure, each once, to run again. */
+const failedPlans = computed(() => [
+  ...new Set(done.value?.cells.filter((c) => c.status === 'failed').map((c) => c.plan)),
+])
+const { launching, failure: launchFailure, launch } = useLaunch()
+const planName = (slug: string) => {
+  const p = inspection.value?.plans.find((x) => x.slug === slug)
+  return p && 'plan' in p ? p.plan.name : slug
+}
+// looks: the references this run saved, and those that changed (accepted all at once when the change was meant)
+const newReferences = computed(() =>
+  (done.value?.cells ?? []).reduce((n, c) => n + (c.newReferences?.length ?? 0), 0),
+)
+const changedLooks = computed(() =>
+  (done.value?.cells ?? []).some(
+    (c) => c.failure?.look && (c.failure.code === 'lookChanged' || c.failure.code === 'lookSize'),
+  ),
+)
+const acceptingAll = ref(false)
+async function acceptAll() {
+  acceptingAll.value = true
+  try {
+    const { accepted } = await api<{ accepted: number }>(
+      'POST',
+      `/api/runs/${encodeURIComponent(props.id)}/accept-all`,
+      {},
+    )
+    toast.add({
+      title: t('report.acceptedAll', accepted),
+      color: 'success',
+      icon: 'i-lucide-check',
+    })
+  } catch (e) {
+    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    acceptingAll.value = false
+  }
+}
+/** Lets the step shown go (`all`: every next one too); the panel waits for the next step, buttons off meanwhile. */
+const lettingGo = ref(false)
+async function letGo(all = false) {
+  const r = run.value
+  if (r?.status !== 'running' || !r.waiting) return
+  const { plan, index } = r.waiting
+  lettingGo.value = true
+  try {
+    // the step it means: a late or double click never lets the next one through
+    await api(
+      'POST',
+      `/api/runs/${encodeURIComponent(props.id)}/go`,
+      all ? { all: true } : { plan, index },
+    )
+    r.waiting = undefined
+  } catch (e) {
+    toast.add({ title: errorText(e, i18n), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    lettingGo.value = false
+  }
+}
+const stopping = ref(false)
+const stopFailure = ref('')
+/** Stops the run; answered once it has ended, and the next poll shows it interrupted. */
+async function stopRun() {
+  stopping.value = true
+  stopFailure.value = ''
+  try {
+    await api('POST', `/api/runs/${encodeURIComponent(props.id)}/stop`)
+  } catch (e) {
+    // the run itself goes on: said next to it, not as a page that could not load
+    stopFailure.value = errorText(e, i18n)
+  } finally {
+    stopping.value = false
+  }
+}
 const grid = computed(() =>
   done.value
     ? toGrid(
@@ -131,7 +214,7 @@ function openDetail(row: Grid['rows'][number], i: number) {
   const cell = row.cells[i]
   const col = grid.value?.columns[i]
   if (!cell || !col) return
-  picked.value = { cell, row, where: columnLabel(col) }
+  picked.value = { cell, row, where: columnLabel(col, t('devices.desktop')) }
   detailOpen.value = true
 }
 // the step as it ran; older results lack it, then the plan as it is now
@@ -168,6 +251,70 @@ const step = computed(() => {
         }}
       </h1>
       <p class="mt-2 text-muted">{{ t('report.runningText') }}</p>
+      <section
+        v-if="run.waiting"
+        class="mt-4 grid gap-3 rounded-lg border border-default p-4"
+        :aria-label="t('report.stepByStep')"
+        aria-live="polite"
+      >
+        <p class="font-medium">
+          {{
+            t('report.stepWaiting', {
+              n: run.waiting.index + 1,
+              total: run.waiting.total,
+              phrase: run.waiting.phrase,
+            })
+          }}
+        </p>
+        <p class="text-sm text-muted">{{ t('report.stepPlan', { plan: run.waiting.plan }) }}</p>
+        <div class="flex flex-wrap gap-2">
+          <UButton icon="i-lucide-step-forward" :disabled="lettingGo" @click="letGo()">{{
+            t('report.continue')
+          }}</UButton>
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-fast-forward"
+            :disabled="lettingGo"
+            @click="letGo(true)"
+            >{{ t('report.playAll') }}</UButton
+          >
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-circle-stop"
+            :loading="stopping"
+            @click="stopRun"
+            >{{ t('report.stop') }}</UButton
+          >
+        </div>
+      </section>
+      <p class="mt-4">
+        {{
+          run.plans
+            ? t('report.runningPlans', { plans: run.plans.map(planName).join(', ') })
+            : t('report.runningAll')
+        }}
+      </p>
+      <UButton
+        class="mt-4"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-circle-stop"
+        :loading="stopping"
+        @click="stopRun"
+        >{{ t('report.stop') }}</UButton
+      >
+      <UAlert
+        v-if="stopFailure"
+        class="mt-4"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        :title="t('report.stopFailed')"
+        :description="stopFailure"
+        role="alert"
+      />
     </template>
     <template v-else-if="run?.status === 'interrupted'">
       <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight">
@@ -201,6 +348,29 @@ const step = computed(() => {
         />{{ headline }}
       </h1>
       <p v-if="done.summary.ok" class="mt-2 text-muted">{{ t('report.greenText') }}</p>
+      <UButton
+        v-else-if="failedPlans.length"
+        class="mt-4"
+        icon="i-lucide-rotate-cw"
+        :loading="launching"
+        @click="launch(failedPlans)"
+        >{{ t('report.rerunFailed') }}</UButton
+      >
+      <LaunchAlert v-if="launchFailure" class="mt-4" :failure="launchFailure" />
+      <UButton
+        v-if="changedLooks"
+        class="mt-4 ml-2"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-check-check"
+        :loading="acceptingAll"
+        @click="acceptAll"
+        >{{ t('report.acceptAll') }}</UButton
+      >
+      <p v-if="newReferences" class="mt-2 flex gap-2 text-sm text-muted">
+        <UIcon name="i-lucide-image-plus" class="mt-0.5 size-4 shrink-0" />
+        {{ t('report.newReferences', newReferences) }}
+      </p>
       <p v-if="counts?.flaky" class="mt-2 flex gap-2">
         <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0 text-warning" />
         {{ t('report.flaky', counts.flaky) }}
@@ -224,17 +394,26 @@ const step = computed(() => {
     <RunGrid class="mt-6" :grid="grid" @open="openDetail" />
     <ul class="mt-3 grid gap-1 text-sm text-muted">
       <li v-if="done.summary.notApplicable">{{ t('report.na') }}</li>
-      <li>{{ t('report.limits') }}</li>
+      <!-- said only of what the grid shows -->
+      <li v-if="grid.columns.some((c) => c.browser === 'webkit')">
+        {{ t('report.limitsWebkit') }}
+      </li>
+      <li v-if="grid.columns.some((c) => c.device !== 'Desktop')">
+        {{ t('report.limitsPhones') }}
+      </li>
     </ul>
     <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
+    <!-- one per cell: an accepted look in one cell says nothing of another -->
     <FailureDetail
       v-if="picked"
+      :key="`${picked.cell.plan}|${picked.cell.browser}|${picked.cell.device}`"
       v-model:open="detailOpen"
       :run-id="id"
       :cell="picked.cell"
       :title="picked.row.name"
       :where="picked.where"
       :step="step"
+      @rerun="(plan) => ((detailOpen = false), launch([plan]))"
     />
   </template>
 </template>

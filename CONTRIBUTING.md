@@ -25,9 +25,14 @@ pnpm test:browsers
 pnpm test:e2e
 ```
 
+## CI
+
+Ubuntu runs on every push and pull request. Windows and macOS (billed at 2x and 10x) run only from the "Run workflow" button (Actions tab, once the workflow is on `main`), on pull requests to `main`, or on a pull request labelled `full-ci`; the Desktop workflow follows the same rule. Add the label once a branch is ready rather than for every push.
+
 ## Commits and pull requests
 
-- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, with an optional scope (`fix(mcp): ...`).
+- [Gitmoji](https://gitmoji.dev/) then a conventional type: the emoji says the intention, the type keeps the history easy to filter.
+  `✨ feat: …`, `🐛 fix: …`, `📝 docs: …`, `♻️ refactor: …`, `✅ test: …`, `🎨 style: …`, `💄 feat(ui): …` (look), `🌐 feat(i18n): …` (translations), `🔒️ fix: …` (security), `⚡️ perf: …`, `📦️ build: …`, `👷 ci: …`, `⬆️ build: …` (dependency upgrade), `🔧 chore: …` (configuration). An optional scope goes after the type (`🐛 fix(mcp): …`).
 - One pull request, one change. It is mergeable when CI is green. Update `CHANGELOG.md` under `## [Unreleased]`.
 - `@playwright/test` is pinned to an exact version on purpose (it also fixes the browsers): do not bump it with other changes.
 

@@ -3,9 +3,10 @@ import { existsSync } from 'node:fs'
 import { request } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import type { BrowserTools } from '../src/core/browsers.js'
 import { projectKey, type Keyring } from '../src/core/store.js'
 import { startServer } from '../src/server/server.js'
 import { serveDemo } from './helpers/serve-demo.js'
@@ -62,7 +63,10 @@ async function demoCopy(opts: { secrets?: boolean; plans?: Record<string, unknow
 type Res = { status: number; headers: Record<string, string | string[] | undefined>; body: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- test responses are checked field by field
 
 /** Starts a server on a free port; `call` sends a raw request (no client-side URL normalisation, any Host). */
-async function serve(dir: string | { app: { dataDir: string; keyring: Keyring } }, port = 0) {
+async function serve(
+  dir: string | { app: { dataDir: string; keyring: Keyring; browsers?: BrowserTools } },
+  port = 0,
+) {
   const s = await startServer({
     ...(typeof dir === 'string' ? { dir } : dir),
     port,
@@ -296,6 +300,24 @@ test('init creates a project in an empty folder', async () => {
   expect((await call('POST', '/api/project/init', { body })).body.error).toBe('exists')
 })
 
+test('init writes a secrets file outside the app, none in app mode', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(dir)
+  const body = { name: 'Shop', baseUrl: 'http://localhost:9' }
+  await (await serve(dir)).call('POST', '/api/project/init', { body })
+  expect(existsSync(join(dir, 'allgreen', 'secrets.local.json'))).toBe(true)
+
+  const { call } = await serveApp()
+  const created = await mkdtemp(join(tmpdir(), 'allgreen-server-'))
+  dirs.push(created)
+  await call('POST', '/api/app/projects', { body: { dir: created, create: body } })
+  await rm(join(created, 'allgreen'), { recursive: true }) // project.json lost: the page offers to create it again
+  expect((await call('POST', '/api/project/init', { body })).status).toBe(204)
+  expect(existsSync(join(created, 'allgreen', 'project.json'))).toBe(true)
+  expect(existsSync(join(created, 'allgreen', 'secrets.local.json'))).toBe(false)
+  expect(existsSync(join(created, 'allgreen', '.gitignore'))).toBe(false)
+})
+
 test('run errors are typed', async () => {
   const missing = await serve(await demoCopy({ secrets: false }))
   const r = await missing.call('POST', '/api/runs', { body: { locale: 'en' } })
@@ -344,7 +366,11 @@ test('a full run goes from running to done, and serves failure screenshots', asy
   const good = await call('POST', '/api/runs', {
     body: { locale: 'en', plans: ['add-to-cart', 'checkout'] },
   })
-  expect((await call('GET', `/api/runs/${good.body.id}`)).body).toEqual({ status: 'running' })
+  // the plans running are named, the sign-in plan first when the project has one
+  expect((await call('GET', `/api/runs/${good.body.id}`)).body).toMatchObject({
+    status: 'running',
+    plans: expect.arrayContaining(['add-to-cart', 'checkout']),
+  })
   const done = (await settle(call, good.body.id)).body
   expect(done).toMatchObject({ status: 'done', id: good.body.id, summary: { ok: true } })
   expect((await call('GET', '/api/runs')).body[0]).toMatchObject({
@@ -482,7 +508,7 @@ test('deleting a plan drops its recording, so another plan can record', async ()
 })
 
 /** A server in app mode on a temp data folder, with a keyring in memory. */
-async function serveApp(keyring?: Keyring) {
+async function serveApp(keyring?: Keyring, browsers?: BrowserTools) {
   const dataDir = await mkdtemp(join(tmpdir(), 'allgreen-data-'))
   dirs.push(dataDir)
   const entries = new Map<string, string>()
@@ -491,7 +517,7 @@ async function serveApp(keyring?: Keyring) {
     set: async (a, v) => void entries.set(a, v),
     delete: async (a) => void entries.delete(a),
   }
-  const s = await serve({ app: { dataDir, keyring } })
+  const s = await serve({ app: { dataDir, keyring, browsers } })
   // a page that shows the project last opened through `call`, as the UI does
   let shown: string | undefined
   const call: typeof s.call = async (method, path, opts = {}) => {
@@ -624,6 +650,49 @@ test("a run's files are no longer served once another project is open", async ()
   expect((await call('GET', file)).status).toBe(200)
 })
 
+test('trace route refuses paths outside the run and is app-only', async () => {
+  const plans = {
+    ambiguous: {
+      steps: [
+        { action: 'goto', path: '/shop.html' },
+        { action: 'click', target: { by: 'role', role: 'button', name: 'Add to cart' } },
+      ],
+    },
+  }
+  const failedRun = async (call: Awaited<ReturnType<typeof serve>>['call']) => {
+    const run = await call('POST', '/api/runs', { body: { locale: 'en', plans: ['ambiguous'] } })
+    const done = (await settle(call, run.body.id)).body
+    const { trace, screenshot } = done.cells.find(
+      (c: { plan: string }) => c.plan === 'ambiguous',
+    ).failure
+    return { id: run.body.id as string, trace: trace as string, screenshot: screenshot as string }
+  }
+  // outside the app there is no such route, even for a file the report names
+  const cli = await serve(await demoCopy({ plans }))
+  const own = await failedRun(cli.call)
+  const refusedHere = await cli.call('POST', `/api/runs/${own.id}/trace`, {
+    body: { file: own.trace },
+  })
+  expect(refusedHere.status).toBe(404)
+
+  const { call } = await serveApp()
+  await call('POST', '/api/app/projects', { body: { dir: await demoCopy({ plans }) } })
+  await call('PUT', '/api/secrets/PASSWORD', { body: { value: PASSWORD } })
+  const run = await failedRun(call)
+  const trace = (file: unknown, id = run.id) =>
+    call('POST', `/api/runs/${id}/trace`, { body: { file } })
+  for (const file of [
+    run.screenshot, // named by the report, but not a trace
+    'result.json',
+    '../../allgreen/project.json',
+    `../${run.id}/${run.trace}`,
+    run.trace.replace(/[^/]+$/, 'other.zip'),
+  ])
+    expect((await trace(file)).status, file).toBe(404)
+  expect((await trace(run.trace, 'nope')).status).toBe(404)
+  expect((await trace(7)).status).toBe(400)
+})
+
 test('a run asked for just before a switch does not start in the closed project', async () => {
   const [a, b] = [await realpath(await demoCopy()), await realpath(await demoCopy())]
   const { call, port, token, dataDir } = await serveApp()
@@ -710,4 +779,94 @@ test('a failing keychain on relocate or remove never echoes its message', async 
   } finally {
     errors.mockRestore()
   }
+})
+
+test('app mode: browsers go missing, installing, ready, or failed with a cause', async () => {
+  let installed = false
+  let release!: (e?: Error) => void
+  const fake: BrowserTools = {
+    status: async () => [{ name: 'Chromium', dir: '/x', installed }],
+    install: async ({ onProgress }) => {
+      onProgress({ name: 'Chromium', percent: 40 })
+      await new Promise<void>((resolve, reject) => (release = (e) => (e ? reject(e) : resolve())))
+      installed = true
+    },
+  }
+  const { call } = await serveApp(undefined, fake)
+  expect((await call('GET', '/api/app/browsers')).body).toEqual({
+    state: 'missing',
+    missing: ['Chromium'],
+  })
+  expect((await call('POST', '/api/app/browsers/install')).status).toBe(202)
+  expect((await call('POST', '/api/app/browsers/install')).body).toMatchObject({
+    error: 'installInProgress',
+  })
+  expect((await call('POST', '/api/runs', { body: { locale: 'en' } })).body).toMatchObject({
+    error: 'installInProgress',
+  })
+  expect((await call('GET', '/api/app/browsers')).body).toMatchObject({
+    state: 'installing',
+    progress: { name: 'Chromium', percent: 40 },
+  })
+  const { BrowserInstallError } = await import('../src/core/browsers.js')
+  release(new BrowserInstallError('disk', ['ENOSPC']))
+  await vi.waitFor(async () =>
+    expect((await call('GET', '/api/app/browsers')).body).toEqual({
+      state: 'failed',
+      missing: [],
+      failure: { cause: 'disk', tail: ['ENOSPC'] },
+    }),
+  )
+  await call('POST', '/api/app/browsers/install')
+  release()
+  await vi.waitFor(async () =>
+    // ready also lists the browsers installed and Playwright's version
+    expect((await call('GET', '/api/app/browsers')).body).toMatchObject({
+      state: 'ready',
+      missing: [],
+    }),
+  )
+})
+
+test('app mode: closing the server stops a browsers install and its workers', async () => {
+  const { browserStatus, installBrowsers } = await import('../src/core/browsers.js')
+  const cli = fileURLToPath(new URL('fixtures/fake-install.mjs', import.meta.url))
+  const pidFile = join(await mkdtemp(join(tmpdir(), 'allgreen-install-')), 'pids')
+  dirs.push(dirname(pidFile))
+  const env = {
+    ...process.env,
+    PLAYWRIGHT_BROWSERS_PATH: dirname(pidFile),
+    FAKE_INSTALL_HANG: pidFile,
+  }
+  const s = await serveApp(undefined, {
+    status: browserStatus,
+    install: (o) => installBrowsers({ ...o, cli, env }),
+  })
+  expect((await s.call('POST', '/api/app/browsers/install')).status).toBe(202)
+  const pids = await vi.waitFor(
+    async () => {
+      const read = (await readFile(pidFile, 'utf8')).split(' ').map(Number)
+      expect(read).toHaveLength(2)
+      return read
+    },
+    { timeout: 10_000 },
+  )
+  const alive = (pid: number) => {
+    try {
+      process.kill(pid, 0)
+      return true
+    } catch {
+      return false
+    }
+  }
+  expect(pids.map(alive)).toEqual([true, true])
+  closers.splice(closers.indexOf(s.close), 1)
+  await s.close()
+  await vi.waitFor(() => expect(pids.map(alive)).toEqual([false, false]), { timeout: 10_000 })
+})
+
+test('the default browsers cache is fully installed', async () => {
+  const { browserStatus } = await import('../src/core/browsers.js')
+  const status = await browserStatus()
+  expect(status.every((p) => p.installed)).toBe(true)
 })

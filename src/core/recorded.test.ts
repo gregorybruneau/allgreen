@@ -65,18 +65,32 @@ describe('convertAction', () => {
     expect(convertAction({ ...lines[6]!, locator: lines[11]!.locator }, ctx)).toBeNull()
   })
 
-  it('skips with a reason', () => {
-    expect(at(12)).toEqual({ skip: 'doubleClick', action: 'click', hint: 'Twice' })
-    expect(at(11)).toMatchObject({ skip: 'unnamedElement', action: 'click' })
-    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, ctx)).toMatchObject({
+  it('follows a tab a click opened, and keeps what a click downloads', () => {
+    // in the tab a click opened: a step; in any other tab, skipped
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p2' }, { ...ctx, tab: 'p2' })).toMatchObject({
+      step: { action: 'click' },
+    })
+    expect(convertAction({ ...lines[3]!, pageGuid: 'p3' }, { ...ctx, tab: 'p2' })).toMatchObject({
       skip: 'otherTab',
-      hint: 'Sign in',
     })
-    expect(convertAction({ ...lines[3]!, button: 'right' }, ctx)).toMatchObject({
+    const signal = (name: string) =>
+      convertAction({ ...lines[3]!, signals: [{ name }] } as never, ctx) as { step: object }
+    expect(signal('popup').step).toMatchObject({ action: 'click', opensTab: true })
+    expect(signal('download').step).toMatchObject({ action: 'click', download: {} })
+    expect(signal('dialog').step).not.toHaveProperty('opensTab')
+    // a link that opens a tab only to download: the file is what counts
+    const both = convertAction(
+      { ...lines[3]!, signals: [{ name: 'popup' }, { name: 'download' }] } as never,
+      ctx,
+    ) as { step: object }
+    expect(both.step).toMatchObject({ download: {} })
+    expect(both.step).not.toHaveProperty('opensTab')
+  })
+
+  it('skips with a reason', () => {
+    expect(at(11)).toMatchObject({ skip: 'unnamedElement', action: 'click' })
+    expect(convertAction({ ...lines[3]!, button: 'middle' }, ctx)).toMatchObject({
       skip: 'otherButton',
-    })
-    expect(convertAction({ ...lines[7]!, options: ['M', 'L'] }, ctx)).toMatchObject({
-      skip: 'unsupported',
     })
     expect(convertAction({ ...lines[3]!, name: 'drag' }, ctx)).toMatchObject({
       skip: 'unsupported',
@@ -92,10 +106,24 @@ describe('convertAction', () => {
     expect(loc({ ...btn, next: { kind: 'first', body: '' } })).toMatchObject({
       step: { target: { nth: 1 } },
     })
+    expect(loc({ ...btn, next: { kind: 'last', body: '' } })).toMatchObject({
+      step: { target: { last: true } },
+    })
     expect(loc({ kind: 'text', body: 'Hi', options: { exact: false } })).toEqual({
       step: { action: 'click', target: { by: 'text', text: 'Hi' } },
     })
-    expect(loc({ kind: 'test-id', body: 'x' })).toMatchObject({ skip: 'unnamedElement' })
+    const target = (l: object) => (loc(l) as { step: { target: unknown } }).step.target
+    expect(target({ kind: 'test-id', body: 'x' })).toEqual({ by: 'testId', text: 'x' })
+    expect(target({ kind: 'alt', body: 'Logo', options: { exact: true } })).toEqual({
+      by: 'alt',
+      text: 'Logo',
+      exact: true,
+    })
+    expect(target({ kind: 'title', body: 'Help', options: { exact: false } })).toEqual({
+      by: 'title',
+      text: 'Help',
+    })
+    expect(loc({ kind: 'default', body: '#x' })).toMatchObject({ skip: 'unnamedElement' })
     expect(loc({ ...btn, options: { attrs: [['pressed', true]], name: 'Go' } })).toMatchObject({
       skip: 'unnamedElement',
     })
@@ -112,5 +140,24 @@ describe('convertAction', () => {
     expect(compileTarget(step.target)).toBe(
       'page.getByRole("region", { name: "Product B" }).getByRole("button", { name: "Add to cart" })',
     )
+  })
+})
+
+describe('phase 1 in the recorder', () => {
+  it('keeps double and right clicks, and several options', () => {
+    expect(at(12)).toMatchObject({ step: { action: 'click', double: true } })
+    expect(convertAction({ ...lines[3]!, button: 'right' }, ctx)).toMatchObject({
+      step: { action: 'click', button: 'right' },
+    })
+    expect(convertAction({ ...lines[7]!, options: ['M', 'L'] }, ctx)).toMatchObject({
+      step: { action: 'select', options: ['M', 'L'] },
+    })
+  })
+  it('keeps an upload of files the project has, and says how to add the others', () => {
+    const upload = { ...lines[3]!, name: 'setInputFiles', files: ['cv.pdf'] }
+    expect(convertAction(upload, { ...ctx, files: ['cv.pdf'] })).toMatchObject({
+      step: { action: 'upload', files: ['cv.pdf'] },
+    })
+    expect(convertAction(upload, { ...ctx, files: [] })).toMatchObject({ skip: 'uploadFile' })
   })
 })

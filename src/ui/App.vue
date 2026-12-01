@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
+import { de as uiDe, en as uiEn, es as uiEs, fr as uiFr, it as uiIt } from '@nuxt/ui/locale'
 import { computed, onMounted, ref } from 'vue'
+import type { Locale } from '../core/locales.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
-import { appState, loadApp } from './app-mode.js'
+import { useToast } from '@nuxt/ui/composables'
+import { followApp } from './app-events.js'
+import { APP_PAGES, appState, loadApp } from './app-mode.js'
 import LeaveRunDialog from './components/LeaveRunDialog.vue'
 import SideMenu from './components/SideMenu.vue'
 import InitPage from './pages/InitPage.vue'
@@ -12,12 +15,25 @@ import { inspection, reloadProject } from './project.js'
 
 const i18n = useI18n()
 const { t, locale } = i18n
+const UI_LOCALES = { en: uiEn, fr: uiFr, de: uiDe, es: uiEs, it: uiIt } satisfies Record<
+  Locale,
+  unknown
+>
 const failure = ref('')
 const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 onMounted(() =>
   loadApp()
-    // in the desktop app with nothing open there is no project to read
-    .then(() => (appState.value?.open === null ? undefined : reloadProject()))
+    .then(() => {
+      // in the desktop app, the window follows what the assistant does
+      if (appState.value)
+        followApp(router, i18n, (title) =>
+          toast.add({ title, color: 'error', icon: 'i-lucide-circle-alert' }),
+        )
+      // with nothing open there is no project to read
+      return appState.value?.open === null ? undefined : reloadProject()
+    })
     .catch((e: unknown) => (failure.value = errorText(e, i18n))),
 )
 const synced = computed(() => appState.value?.open?.synced)
@@ -25,18 +41,18 @@ const syncSeen = ref('')
 
 const menuOpen = ref(false)
 // a chosen page closes the drawer, even the one already shown
-useRouter().afterEach(() => (menuOpen.value = false))
+router.afterEach(() => (menuOpen.value = false))
 </script>
 
 <template>
-  <UApp :locale="locale === 'fr' ? uiFr : uiEn">
+  <UApp :locale="UI_LOCALES[locale as Locale] ?? uiEn">
     <div class="flex min-h-dvh flex-col bg-default md:flex-row">
       <aside
         class="flex shrink-0 flex-col gap-8 border-b border-default bg-muted/60 p-5 md:sticky md:top-0 md:h-dvh md:w-64 md:border-r md:border-b-0"
       >
         <div class="flex items-center gap-3">
           <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary">
-            <UIcon name="i-lucide-check" class="size-5 text-inverted" />
+            <UIcon name="i-lucide-check" class="size-5 text-white" />
           </span>
           <div>
             <p class="text-lg leading-tight font-semibold tracking-tight">Allgreen</p>
@@ -76,7 +92,7 @@ useRouter().afterEach(() => (menuOpen.value = false))
             :description="failure"
             role="alert"
           />
-          <RouterView v-else-if="route.path === '/projects'" />
+          <RouterView v-else-if="APP_PAGES.includes(route.path)" />
           <p v-else-if="!inspection" class="text-muted">{{ t('common.loading') }}</p>
           <InitPage v-else-if="!inspection.project && !inspection.projectError" />
           <template v-else>

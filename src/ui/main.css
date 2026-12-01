@@ -20,3 +20,16 @@
   --ui-warning: var(--ui-color-warning-400);
   --ui-error: var(--ui-color-error-400);
 }
+
+/* room for the scrollbar always kept: a page that grows past the window does not shift sideways. Wide screens only:
+   phones overlay their scrollbars, and there the kept room made 100vw-wide parts overflow sideways */
+@media (min-width: 64rem) {
+  html {
+    scrollbar-gutter: stable;
+  }
+  /* a list or window that opens locks the page's scrolling and pads the body by the scrollbar's width, to make up for
+     it: here its room is kept already, so that padding would push everything aside */
+  body {
+    padding-right: 0 !important;
+  }
+}

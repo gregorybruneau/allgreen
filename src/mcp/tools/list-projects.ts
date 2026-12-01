@@ -3,7 +3,12 @@ import { inspectProject } from '../../core/project-write.js'
 import { jsonResult, type Tool } from '../protocol.js'
 import type { McpContext, McpProject } from './context.js'
 
-export const listProjects = ({ projects, resolveProject, unknownProject }: McpContext): Tool => ({
+export const listProjects = ({
+  projects,
+  resolveProject,
+  unknownProject,
+  shown,
+}: McpContext): Tool => ({
   name: 'list_projects',
   description: 'The Allgreen projects this server may use: folder, project name and site address.',
   input: z.object({
@@ -18,7 +23,7 @@ export const listProjects = ({ projects, resolveProject, unknownProject }: McpCo
         (chosen as McpProject[]).map(async ({ dir }) => {
           const i = await inspectProject(dir).catch(() => undefined)
           return {
-            project: dir,
+            project: shown(dir),
             name: i?.project?.name ?? null,
             baseUrl: i?.project?.baseUrl ?? null,
           }

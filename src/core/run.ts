@@ -1,5 +1,6 @@
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
@@ -7,11 +8,12 @@ import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
 import { compileConfig } from './config.js'
 import type { Locale } from './phrases.js'
+import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate } from './files.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
-import type { Project } from './schema.js'
+import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
-import type { ProjectStore } from './store.js'
+import { ignoreRuns, type ProjectStore } from './store.js'
 
 export { BrowsersMissingError, type Cell, type CellStatus, type RunResult } from './results.js'
 
@@ -25,6 +27,23 @@ export class MissingSecretsError extends Error {
     this.name = 'MissingSecretsError'
   }
 }
+
+/** Plans upload files that the project's `allgreen/files/` does not have. */
+export class MissingFilesError extends Error {
+  constructor(public readonly names: string[]) {
+    super(`Missing files in allgreen/files: ${names.join(', ')}`)
+    this.name = 'MissingFilesError'
+  }
+}
+
+/** A run someone watches: one plan, on one browser and device of the project, in a window. */
+export type Watch = { browser: BrowserName; device: string; stepByStep?: true; headless?: true }
+
+/** This server, as a step-by-step run's steps reach it: its address, its token, the project the window shows. */
+export type GateAddress = { base: string; token: string; project: string }
+
+/** Milliseconds between two gestures of a watched run: slow enough to follow. */
+const WATCH_SLOW_MO_MS = 300
 
 /** The run was aborted through its signal: Playwright and its browsers were stopped, no result was written. */
 export class RunAbortedError extends Error {
@@ -40,34 +59,50 @@ export function playwrightPaths(): { importFrom: string; cli: string } {
   return { importFrom: pathToFileURL(entry).href, cli: join(dirname(entry), 'cli.js') }
 }
 
+/** The version of Playwright Allgreen runs plans with, from its package.json beside its entry point. */
+export function playwrightVersion(): string {
+  const entry = fileURLToPath(import.meta.resolve('@playwright/test'))
+  return (
+    JSON.parse(readFileSync(join(dirname(entry), 'package.json'), 'utf8')) as { version: string }
+  ).version
+}
+
+/**
+ * Kills `child` and the processes it started: `taskkill /T /F` on Windows, its process group on other systems (so it
+ * must have been spawned `detached` there). A child already gone is no error.
+ */
+export function killTree(child: ChildProcess): void {
+  if (child.pid === undefined) return
+  if (process.platform === 'win32')
+    spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    }).on('error', () => {}) // if it cannot run, the child ends on its own
+  else
+    try {
+      // shortcut: browsers in their own process groups rely on their pipe closing to exit; kill them by pid if one lingers
+      process.kill(-child.pid, 'SIGKILL')
+    } catch {
+      // already gone: it exited before its output closed
+    }
+}
+
 function runPlaywright(
   cli: string,
   config: string,
   env: Record<string, string>,
   abort?: AbortSignal,
+  args: string[] = [],
 ): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cli, 'test', '-c', config], {
+    const child = spawn(process.execPath, [cli, 'test', '-c', config, ...args], {
       cwd: dirname(config),
       env: { ...process.env, ...env },
+      windowsHide: true,
       // its own process group, to kill it with its workers; only when abortable: Ctrl-C must still reach it otherwise
       detached: abort !== undefined && process.platform !== 'win32',
     })
-    const kill = () => {
-      if (child.pid === undefined) return
-      if (process.platform === 'win32')
-        spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
-          stdio: 'ignore',
-          windowsHide: true,
-        }).on('error', () => {}) // if it cannot run, the run ends on its own and is still reported aborted
-      else
-        try {
-          // shortcut: browsers in their own process groups rely on their pipe closing to exit; kill them by pid if one lingers
-          process.kill(-child.pid, 'SIGKILL')
-        } catch {
-          // already gone: it exited before its output closed
-        }
-    }
+    const kill = () => killTree(child)
     abort?.addEventListener('abort', kill, { once: true })
     let output = ''
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))
@@ -109,6 +144,9 @@ export async function prepareRun(
     secrets,
   )
   if (missing.length) throw new MissingSecretsError(missing, store.secretsLabel)
+  const kept = new Set(await listProjectFiles(store.dir))
+  const absent = filesUsed(plans.map((p) => p.plan)).filter((f) => !kept.has(f))
+  if (absent.length) throw new MissingFilesError(absent)
   return { project: loaded.project, plans, secrets }
 }
 
@@ -119,14 +157,31 @@ export async function prepareRun(
  */
 export async function runProject(
   store: ProjectStore,
-  opts: { plans?: string[]; locale?: Locale; id?: string; signal?: AbortSignal } = {},
+  opts: {
+    plans?: string[]
+    locale?: Locale
+    id?: string
+    signal?: AbortSignal
+    /** Each plan this many times (2 to 10), to see whether it is flaky. */
+    repeat?: number
+    /** One plan on one browser and device, in a browser window, slowed down (`headless`: tests only). */
+    watch?: Watch
+    /** Where a step-by-step run's steps ask to go. */
+    gate?: GateAddress
+  } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
-  const { project, plans, secrets } = await prepareRun(store, opts.plans)
+  const prepared = await prepareRun(store, opts.plans)
+  const { plans, secrets } = prepared
+  // a watched run: only its browser and device, so the report has that one cell
+  const project = opts.watch
+    ? { ...prepared.project, browsers: [opts.watch.browser], devices: [opts.watch.device] }
+    : prepared.project
 
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)
   await mkdir(join(store.runsDir, id), { recursive: true })
+  await ignoreRuns(store.runsDir)
   // Playwright reports spec files by real path: a symlinked dir (macOS /var -> /private/var) would leave every cell notRun
   const runDir = await realpath(join(store.runsDir, id))
   const generated = join(runDir, 'generated')
@@ -140,18 +195,53 @@ export async function runProject(
       compilePlan({
         isLoginPlan: slug === project.loginPlan,
         plan,
+        ...(project.banners && { banners: project.banners }),
+        ...(project.pageErrors && { pageErrors: true as const }),
         locale: opts.locale ?? 'en',
         importFrom,
+        filesDir: filesDir(store.dir),
+        ...(opts.watch?.stepByStep && { stepByStep: true as const }),
       }),
     )
   const config = join(generated, 'playwright.config.ts')
   await writeFile(
     config,
-    compileConfig({ project, testDir: generated, outputDir: runDir, importFrom, reportFile }),
+    compileConfig({
+      project,
+      testDir: generated,
+      outputDir: runDir,
+      importFrom,
+      reportFile,
+      snapshotPathTemplate: referenceTemplate(referencesDir(store.dir)),
+      updateSnapshots: 'missing',
+      ...(opts.repeat && { repeatEach: opts.repeat }),
+      ...(opts.watch && { slowMo: WATCH_SLOW_MO_MS }),
+    }),
   )
 
   if (opts.signal?.aborted) throw new RunAbortedError() // after the run folder exists: it lists as interrupted
-  const { output, signal } = await runPlaywright(cli, config, secretEnv(secrets), opts.signal)
+  // a watched run: one window, one try
+  // a repeated run: no new try either, so each repetition says plainly whether it passed
+  const watchArgs = opts.watch
+    ? ['--workers=1', '--retries=0', ...(opts.watch.headless ? [] : ['--headed'])]
+    : opts.repeat
+      ? ['--retries=0']
+      : []
+  const { output, signal } = await runPlaywright(
+    cli,
+    config,
+    {
+      ...secretEnv(secrets),
+      ...(opts.watch?.stepByStep &&
+        opts.gate && {
+          ALLGREEN_STEP_URL: `${opts.gate.base}/api/runs/${id}/next`,
+          ALLGREEN_STEP_TOKEN: opts.gate.token,
+          ALLGREEN_STEP_PROJECT: opts.gate.project,
+        }),
+    },
+    opts.signal,
+    watchArgs,
+  )
   let text: string | undefined
   try {
     text = await readFile(reportFile, 'utf8')

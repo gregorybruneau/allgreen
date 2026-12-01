@@ -6,13 +6,41 @@ All notable changes to this project are documented here. The format follows [Kee
 
 First release.
 
-- Visual editor (`allgreen ui`) to write test plans as JSON files, with no code.
-- Runs on a matrix of browsers (Chromium, Firefox, WebKit) and devices, with Playwright.
-- Report per run with a screenshot for each screenshot step and a video of each failed try.
-- "Record in browser": create steps by clicking through your site.
-- `allgreen export` writes the plans as standard Playwright `.spec.ts` tests.
-- Secrets kept in a git-ignored file and referenced as `{{NAME}}`; never written to reports or terminal output.
-- MCP server (`allgreen mcp`) so an AI assistant can write plans, run them and read the report.
-- `allgreen demo`: one-command trial on a local demo shop.
-- Interface and CLI messages in English and French.
+### Write plans without code
+
+- A visual editor: each step is a sentence, picked from "Add a step" (go somewhere, act on the page, check, keep a record).
+- Actions: go to a page, back, forward, reload; click (single, double, right), tap, hover, focus; fill in (at once or key by key), clear, choose in a list (one or several options), tick or untick, press a key; upload a project file; drag and drop; scroll to an element or by screens; wait a moment or until an element appears or disappears.
+- Checks of an element (shown, hidden, in the page, text, count, enabled, disabled, ticked, editable, empty, focused, on screen, attribute, and the opposite of each), of the page (address, title, last dialog's message) and of a field (value, values).
+- Elements recognized by kind and name, label, visible text, hint text, image description, tooltip, test id or their code in the page (advanced); which one, the last one, the one that contains a text, inside an area, inside an embedded frame.
+- "Record in browser": your clicks and typing become steps; a tab a click opens is followed, a download is marked, a password becomes a secret.
+- "Choose in the page": click an element in a browser window to fill in how to recognize it.
+- Visual checks: a page or an element looks the same as its reference, with areas to ignore and a tolerance; a new look is accepted in one click.
+- Tabs, dialogs and downloads: a click that opens a tab (the next steps follow it), "Go back to the first tab", "Answer the next dialog" (accept, dismiss, type an answer), a click that downloads a file (its name checked, the file kept in the report).
+- Secrets referenced as `{{NAME}}`, never written to reports or terminal output; a sign-in plan run first, its session reused; HTTP authentication.
+
+### Run them
+
+- A matrix of browsers (Chromium, Firefox, WebKit) and devices (a computer and Playwright's emulated phones and tablets), as Playwright tests.
+- Simulated conditions in the project settings: the browser's language, time zone, light or dark look, reduced motion, the computer's screen size, the Chrome or Edge installed on the computer, a certificate the browser does not trust.
+- Surprises: a banner (cookies, newsletter) closed whenever it shows, in every tab; an error in the page's code fails its step.
+- New tries, patience and a stop after so many failures; a run watched in a visible browser, step by step, or repeated to catch an unstable result.
+
+### Read the report
+
+- One line per plan, one column per browser and device; a failure told in one plain sentence, with the step, its screenshot, its video and Playwright's trace.
+- Screenshots of the screenshot steps and downloaded files, each shown whole or in its folder.
+
+### Beyond the editor
+
+- A desktop app (Windows, macOS) with its own projects list, and the command line (`allgreen`), both serving the same editor.
+- "Export to Playwright": a zip of a standard Playwright project from the app, or `allgreen export`.
+- "Connect an AI": Claude Desktop (an extension), Claude Code or any MCP app can list projects, write and run plans, read results and show a page in the app (`allgreen mcp`).
+- Interface, step phrases, reports and CLI messages in English, French, German, Spanish and Italian.
+- `allgreen demo`: a one-command trial on a local demo shop.
 - Every run needs ffmpeg; `allgreen install-browsers` installs it with the browsers.
+
+### Security
+
+- A local server on 127.0.0.1 only, behind a session token, with host and origin checks.
+- The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
+- Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.

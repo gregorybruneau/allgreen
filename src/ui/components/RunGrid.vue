@@ -36,7 +36,7 @@ const LOOK: Record<Cell['status'] | 'missing', { icon: string; color: string }> 
             scope="col"
             class="min-w-24 p-3 text-left font-medium"
           >
-            {{ columnLabel(col) }}
+            {{ columnLabel(col, t('devices.desktop')) }}
           </th>
         </tr>
       </thead>
@@ -51,7 +51,8 @@ const LOOK: Record<Cell['status'] | 'missing', { icon: string; color: string }> 
               size="sm"
               :icon="LOOK[cell.status].icon"
               @click="emit('open', row, i)"
-              >{{ t(`report.status.${cell.status}`) }}</UButton
+              >{{ t(`report.status.${cell.status}`)
+              }}{{ cell.repeats ? ` ${cell.repeats.passed}/${cell.repeats.total}` : '' }}</UButton
             >
             <UTooltip
               v-else-if="cell?.status === 'notApplicable'"
@@ -68,7 +69,8 @@ const LOOK: Record<Cell['status'] | 'missing', { icon: string; color: string }> 
               <UIcon
                 :name="LOOK[cell?.status ?? 'missing'].icon"
                 :class="['size-4 shrink-0', LOOK[cell?.status ?? 'missing'].color]"
-              />{{ t(`report.status.${cell?.status ?? 'missing'}`) }}
+              />{{ t(`report.status.${cell?.status ?? 'missing'}`)
+              }}{{ cell?.repeats ? ` ${cell.repeats.passed}/${cell.repeats.total}` : '' }}
             </span>
           </td>
         </tr>

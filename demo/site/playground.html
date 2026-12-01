@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playground</title>
+    <style>
+      .menu a {
+        display: none;
+      }
+      .menu:hover a {
+        display: inline;
+      }
+      #spacer {
+        height: 3000px;
+      }
+      [draggable] {
+        display: inline-block;
+        padding: 8px;
+        border: 1px solid;
+      }
+      #done {
+        display: inline-block;
+        min-width: 120px;
+        min-height: 40px;
+        border: 1px dashed;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Playground</h1>
+    <section aria-label="Look">
+      <p id="look">A box that never moves.</p>
+      <p id="clock" aria-label="Clock"></p>
+    </section>
+    <p>Every gesture and state Allgreen can check, for its own tests.</p>
+
+    <nav class="menu" aria-label="Account">
+      <span>Account</span> <a href="orders.html">Orders</a>
+    </nav>
+
+    <button type="button" id="twice">Twice</button>
+    <p id="twice-out" role="status"></p>
+
+    <section aria-label="Board" id="board">Board</section>
+    <p id="board-out" role="status"></p>
+
+    <span draggable="true" id="card">Card</span>
+    <div id="done" aria-label="Done">Done</div>
+    <p id="drop-out" role="status"></p>
+
+    <label>CV <input type="file" id="cv" /></label>
+    <p id="cv-out" role="status"></p>
+
+    <label
+      >Sizes
+      <select multiple id="sizes">
+        <option>S</option>
+        <option>M</option>
+        <option>L</option>
+      </select></label
+    >
+
+    <label>Search <input type="search" id="search" /></label>
+    <p id="keys" role="status"></p>
+
+    <button type="button" disabled>Locked</button>
+    <label><input type="checkbox" checked /> Newsletter</label>
+    <label>Notes <input type="text" /></label>
+    <a href="/help.html">Help</a>
+
+    <ul aria-label="Orders">
+      <li>Order 41 — paid <button type="button">Open</button></li>
+      <li>Order 42 — pending <button type="button">Open</button></li>
+      <li>Order 43 — paid <button type="button">Open</button></li>
+    </ul>
+
+    <h2>More ways to name</h2>
+    <img
+      alt="Allgreen logo"
+      width="40"
+      height="40"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='green'/%3E%3C/svg%3E"
+    />
+    <span title="Opens the help">?</span>
+    <p data-testid="cart-total">Total: 12 €</p>
+    <button type="button" id="later">Load later</button>
+    <p id="spinner">Loading…</p>
+    <p id="later-out" hidden>Loaded</p>
+    <label>Focus me <input id="focusme" /></label>
+    <p id="focus-out"></p>
+    <button type="button" id="touch">Touch me</button>
+    <p id="touch-out"></p>
+
+    <h2>Other pages</h2>
+    <button type="button" id="ask">Delete the list</button>
+    <p id="ask-out"></p>
+    <button type="button" id="name">Say your name</button>
+    <p id="name-out"></p>
+    <a href="data:text/plain,Order%2042" download="order-42.txt">Download the order</a>
+    <a href="/thanks.html" target="_blank">Open the thanks page</a>
+    <iframe
+      title="Payment"
+      srcdoc="<label>Card <input></label><button onclick=&quot;this.textContent='Paid'&quot;>Pay</button>"
+    ></iframe>
+
+    <button type="button" id="break">Break the page</button>
+    <!-- ?banner=1: a cookie banner over the page, a moment after it loads -->
+    <div
+      id="banner"
+      role="dialog"
+      aria-label="Cookies"
+      hidden
+      style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.6); color: white; padding: 2rem"
+    >
+      <p>We use cookies</p>
+      <button type="button" id="accept">Accept</button>
+    </div>
+
+    <!-- what the browser says of itself: the project's simulated conditions show here -->
+    <p id="env"></p>
+
+    <div id="spacer"></div>
+    <button type="button">Back to top</button>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      // ?v=2: the same page, changed (look checks); the clock changes all the time (areas to ignore)
+      // a change no font or screen can hide: other text, and a coloured box
+      if (new URLSearchParams(location.search).get('v') === '2') {
+        $('look').textContent = 'A box that moved a lot, with much more text in it.'
+        $('look').style.background = '#b91c1c'
+      }
+      setInterval(() => ($('clock').textContent = String(Date.now())), 50)
+      $('twice').addEventListener('dblclick', () => ($('twice-out').textContent = 'Double-clicked'))
+      $('board').addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        $('board-out').textContent = 'Context menu opened'
+      })
+      $('card').addEventListener('dragstart', (e) => e.dataTransfer.setData('text', 'card'))
+      $('done').addEventListener('dragover', (e) => e.preventDefault())
+      $('done').addEventListener('drop', (e) => {
+        e.preventDefault()
+        $('drop-out').textContent = 'Card dropped'
+      })
+      $('cv').addEventListener(
+        'change',
+        () => ($('cv-out').textContent = 'Received ' + $('cv').files[0].name),
+      )
+      // key by key: one input event per key, so the text shows how far the typing went
+      $('search').addEventListener(
+        'input',
+        () => ($('keys').textContent = 'Typed ' + $('search').value),
+      )
+      $('later').addEventListener('click', () =>
+        setTimeout(() => {
+          $('later-out').hidden = false
+          $('spinner').remove()
+        }, 800),
+      )
+      $('focusme').addEventListener('focus', () => ($('focus-out').textContent = 'Focused'))
+      // a finger touches first: the click that follows keeps what it said
+      $('touch').addEventListener('touchstart', () => ($('touch-out').textContent = 'Touched'))
+      $('touch').addEventListener('click', () => {
+        if (!$('touch-out').textContent) $('touch-out').textContent = 'Clicked'
+      })
+      $('ask').addEventListener(
+        'click',
+        () => ($('ask-out').textContent = confirm('Delete the whole list?') ? 'Deleted' : 'Kept'),
+      )
+      $('name').addEventListener(
+        'click',
+        () => ($('name-out').textContent = 'Hello ' + prompt('Your name?')),
+      )
+      $('break').addEventListener('click', () => {
+        throw new Error('The cart is broken')
+      })
+      if (new URLSearchParams(location.search).get('banner') === '1')
+        setTimeout(() => ($('banner').hidden = false), 300)
+      $('accept').addEventListener('click', () => ($('banner').hidden = true))
+      $('env').textContent = [
+        navigator.language,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+        matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving',
+        `${innerWidth}x${innerHeight}`,
+        // the order of the brands changes on purpose between versions: the most precise wins
+        ((brands) =>
+          ['Microsoft Edge', 'Google Chrome', 'Chromium'].find((b) => brands.includes(b)) ?? '-')(
+          (navigator.userAgentData?.brands ?? []).map((b) => b.brand),
+        ),
+      ].join(' ')
+    </script>
+  </body>
+</html>

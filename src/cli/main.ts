@@ -7,10 +7,13 @@ import { fileURLToPath } from 'node:url'
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander'
 import { exportProject } from '../core/export.js'
 import { fileKeyring } from '../core/file-keyring.js'
-import type { Locale } from '../core/phrases.js'
+import { systemKeyring } from '../core/system-keyring.js'
+import { LOCALES, type Locale } from '../core/locales.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
 import { fileStore } from '../core/store.js'
+import { startAppMcp } from '../mcp/app-relay.js'
+import { removeConnection, writeConnection } from '../mcp/connection.js'
 import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
@@ -19,7 +22,7 @@ import { openBrowser } from './open-browser.js'
 
 const lang = () =>
   new Option('--lang <locale>', 'language of step phrases and failure messages')
-    .choices(['en', 'fr'])
+    .choices([...LOCALES])
     .default('en')
 
 const { version } = JSON.parse(
@@ -79,7 +82,7 @@ program
         const child = spawn(
           process.execPath,
           [playwrightPaths().cli, 'install', 'chromium', 'firefox', 'webkit'],
-          { stdio: 'inherit' },
+          { stdio: 'inherit', windowsHide: true },
         )
         child.on('error', reject)
         child.on('close', (code) => {
@@ -96,8 +99,11 @@ const port = () =>
   })
 const uiDir = fileURLToPath(new URL('../ui/', import.meta.url))
 
-/** Closes `server` and exits on Ctrl-C, kill or a closed terminal; a second signal does not interrupt the close. */
-function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>) {
+/**
+ * Closes `server` and exits on Ctrl-C, kill or a closed terminal (and, with `stdin`, when standard input ends: the
+ * desktop shell that owns it is gone); a second trigger does not interrupt the close.
+ */
+function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>, stdin = false) {
   let stopping = false
   const stop = () => {
     if (stopping) return
@@ -106,6 +112,11 @@ function stopOnSignals(server: Awaited<ReturnType<typeof startServer>>) {
   }
   // SIGHUP: the terminal closed; a run in its own process group would not get it otherwise
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, stop)
+  if (stdin) {
+    // the desktop shell must keep stdin piped open: a closed stdin stops the app at once
+    process.stdin.on('end', stop).on('close', stop)
+    process.stdin.resume()
+  }
 }
 
 program
@@ -130,29 +141,64 @@ program
   .addOption(port())
   .option('--open', 'also open the browser')
   .option('--no-open', 'do not open the browser (the default)')
+  .addOption(
+    new Option(
+      '--dev-keyring',
+      'keep secrets in a plain file instead of the system keychain',
+    ).hideHelp(),
+  )
   // stdout carries the one JSON line only: help and usage errors go to stderr
   .configureOutput({
     writeOut: (t) => process.stderr.write(t),
     writeErr: (t) => process.stderr.write(t),
   })
-  .action(async (o: { dataDir: string; port?: number; open?: boolean }) => {
+  .action(async (o: { dataDir: string; port?: number; open?: boolean; devKeyring?: boolean }) => {
     const dataDir = resolve(o.dataDir)
     await mkdir(dataDir, { recursive: true })
-    // shortcut: secrets in a plain file until the desktop app brings the system keychain (plan 7)
-    console.error('Allgreen development keyring: secrets are stored in a file')
+    let keyring
+    if (o.devKeyring === true) {
+      console.error('Allgreen development keyring: secrets are stored in a file')
+      keyring = fileKeyring(dataDir)
+    } else {
+      try {
+        keyring = await systemKeyring()
+      } catch (e) {
+        const { name, code } =
+          e instanceof Error ? (e as NodeJS.ErrnoException) : { name: typeof e, code: undefined }
+        // the message is left out: a keychain's own could quote a value
+        console.error(
+          code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND'
+            ? 'The system keychain is only available in the desktop app; use --dev-keyring for development.'
+            : `Allgreen could not load the system keychain (${name}${code ? ` ${code}` : ''})`,
+        )
+        process.exit(2)
+      }
+    }
     const server = await startServer({
-      app: { dataDir, keyring: fileKeyring(dataDir) },
+      // this very Node and script: the installed app's own, or the ones a debug build was given
+      app: {
+        dataDir,
+        keyring,
+        launch: { node: process.execPath, main: fileURLToPath(import.meta.url) },
+      },
       port: o.port,
       uiDir,
     })
+    // for `allgreen mcp --app`; written before the app learns the address, removed when the server stops
+    // the AI's own token: the file opens the AI's route, not the whole app
+    await writeConnection(dataDir, { url: new URL(server.url).origin, token: server.aiToken })
     process.stdout.write(`${JSON.stringify({ url: server.url, token: server.token })}\n`)
     if (o.open === true) openBrowser(server.url)
-    stopOnSignals(server)
+    const close = server.close
+    server.close = () => close().finally(() => removeConnection(dataDir))
+    stopOnSignals(server, true)
   })
 
 program
   .command('mcp')
   .description('serve the project to an AI assistant over MCP (stdio)')
+  .option('--app', 'serve the projects of the open desktop app instead (needs --data-dir)')
+  .option('--data-dir <dir>', "the desktop app's data folder, as its Connect an AI page shows it")
   .option(
     '--project <dir>',
     'project folder the assistant may use (repeatable; default: the current folder)',
@@ -164,7 +210,17 @@ program
     writeOut: (t) => process.stderr.write(t),
     writeErr: (t) => process.stderr.write(t),
   })
-  .action((o: { project: string[] }) => startMcp({ projects: o.project }))
+  .action((o: { project: string[]; app?: boolean; dataDir?: string }) => {
+    if (!o.app) return startMcp({ projects: o.project })
+    if (!o.dataDir || o.project.length) {
+      process.stderr.write(
+        "Allgreen: --app needs --data-dir <dir> (see the app's Connect an AI page) and no --project.\n",
+      )
+      process.exitCode = 1
+      return
+    }
+    return startAppMcp({ dataDir: resolve(o.dataDir) })
+  })
 
 program
   .command('demo')

@@ -116,3 +116,31 @@ test('the end of the input calls onClose', async () => {
   s.input.end()
   await vi.waitFor(() => expect(s.onClose).toHaveBeenCalledOnce())
 })
+
+test('a call sent just before the input ends is answered before onClose', async () => {
+  const input = new PassThrough()
+  const output = new PassThrough()
+  const written: string[] = []
+  output.on('data', (d: Buffer) => written.push(d.toString()))
+  const slow: Tool = {
+    ...echo,
+    run: async (args: { word: string }) => {
+      await new Promise((r) => setTimeout(r, 50))
+      return { content: [{ type: 'text', text: args.word }] }
+    },
+  }
+  const closed = new Promise<string>((resolve) =>
+    serveStdio({
+      input,
+      output,
+      tools: [slow],
+      name: 'test',
+      version: '1.0.0',
+      onClose: () => resolve(written.join('')),
+    }),
+  )
+  input.end(
+    `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'echo', arguments: { word: 'hi' } } })}\n`,
+  )
+  expect(await closed).toContain('"text":"hi"')
+})

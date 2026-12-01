@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Run history, most recent first: when, the yes / no answer and the counts; each opens its report.
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RunResult } from '../../core/results.js'
 import { api } from '../api.js'
+import { projectChanged } from '../app-mode.js'
 import { errorText } from '../errors.js'
 
 type Summary = {
@@ -17,12 +18,13 @@ const i18n = useI18n()
 const { t, locale } = i18n
 const runs = ref<Summary[]>()
 const failure = ref('')
-onMounted(() =>
+const load = () =>
   api<Summary[]>('GET', '/api/runs').then(
     (r) => (runs.value = r),
     (e: unknown) => (failure.value = errorText(e, i18n)),
-  ),
-)
+  )
+onMounted(load)
+watch(projectChanged, load)
 
 // the report's own result counts, those with at least one result
 const counts = (s: RunResult['summary']) =>

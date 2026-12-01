@@ -1,13 +1,20 @@
+import { join } from 'node:path'
 import type { Locale } from './phrases.js'
 import { stepPhrase } from './phrases.js'
-import type { Plan, Step, Target } from './schema.js'
+import { lookFile, type Plan, type Project, type Step, type Target } from './schema.js'
 import { secretRefName } from './refs.js'
 
 const J = JSON.stringify
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
-  const base = target.within ? compileTarget(target.within, parent) : parent
+  // a frame holds the whole chain: its areas too
+  const root = !target.frame
+    ? parent
+    : 'title' in target.frame
+      ? `${parent}.locator(${J(`iframe[title=${JSON.stringify(target.frame.title)}]`)}).contentFrame()`
+      : `${parent}.locator("iframe").nth(${target.frame.nth - 1}).contentFrame()`
+  const base = target.within ? compileTarget(target.within, root) : root
   const exact = target.exact === undefined ? '' : `exact: ${Boolean(target.exact)}`
   let call: string
   if (target.by === 'role') {
@@ -16,12 +23,21 @@ export function compileTarget(target: Target, parent = 'page'): string {
       .join(', ')
     call = `getByRole(${J(target.role)}${opts ? `, { ${opts} }` : ''})`
   } else {
-    const method = { label: 'getByLabel', text: 'getByText', placeholder: 'getByPlaceholder' }[
-      target.by
-    ]
-    call = `${method}(${J(target.text)}${exact ? `, { ${exact} }` : ''})`
+    const method = {
+      label: 'getByLabel',
+      text: 'getByText',
+      placeholder: 'getByPlaceholder',
+      alt: 'getByAltText',
+      title: 'getByTitle',
+      testId: 'getByTestId',
+      css: 'locator', // CSS or XPath, as Playwright reads it
+    }[target.by]
+    const exactOk = target.by !== 'testId' && target.by !== 'css' // neither takes `exact`
+    call = `${method}(${J(target.text)}${exact && exactOk ? `, { ${exact} }` : ''})`
   }
-  return `${base}.${call}${target.nth === undefined ? '' : `.nth(${target.nth - 1})`}`
+  const filter = target.hasText === undefined ? '' : `.filter({ hasText: ${J(target.hasText)} })`
+  const which = target.last ? '.last()' : target.nth === undefined ? '' : `.nth(${target.nth - 1})`
+  return `${base}.${call}${filter}${which}`
 }
 
 /** A typed value as an expression: `{{NAME}}` reads `ALLGREEN_NAME` from the environment, anything else is a JSON literal. */
@@ -33,16 +49,97 @@ function value(v: string): string {
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const regex = (s: string): string => `new RegExp(${J(escapeRegExp(s))})`
 
-function compileStep(step: Step, i: number): string[] {
+const not = (n: true | undefined): string => (n ? '.not' : '')
+
+/** How strict a look check is: Playwright's options for each level. */
+const TOLERANCE = {
+  strict: 'maxDiffPixels: 0, threshold: 0',
+  normal: 'maxDiffPixelRatio: 0.01',
+  loose: 'maxDiffPixelRatio: 0.05',
+} as const
+
+/** The Playwright assertion of each state check. */
+const STATE_MATCHERS = {
+  expectAttached: 'toBeAttached',
+  expectEnabled: 'toBeEnabled',
+  expectDisabled: 'toBeDisabled',
+  expectChecked: 'toBeChecked',
+  expectEditable: 'toBeEditable',
+  expectEmpty: 'toBeEmpty',
+  expectFocused: 'toBeFocused',
+  expectInViewport: 'toBeInViewport',
+} as const
+
+/**
+ * A check on a secret: a failed Playwright assertion prints expected and received values, so the condition is
+ * polled with a fixed message instead (`opposite`: it must turn false).
+ */
+const polled = (condition: string, message: string, opposite?: true): string =>
+  `await expect.poll(async () => ${condition}, { message: ${J(message)} }).toBe(${opposite ? 'false' : 'true'})`
+
+function compileStep(step: Step, i: number, file: (name: string) => string): string[] {
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
-    case 'click':
-      return [`await ${compileTarget(step.target)}.click()`]
+    case 'click': {
+      const click = `await ${compileTarget(step.target)}.${step.double ? 'dblclick()' : step.button ? `click({ button: ${J(step.button)} })` : 'click()'}`
+      if (step.opensTab)
+        return [
+          'const opening = context.waitForEvent("page")',
+          click,
+          'page = await opening',
+          '// a tab that closes at once (a sign-in window): nothing to wait for',
+          'await page.waitForLoadState().catch(() => {})',
+        ]
+      if (step.download)
+        return [
+          'const downloading = page.waitForEvent("download")',
+          click,
+          'const download = await downloading',
+          'const name = download.suggestedFilename()',
+          ...(step.download.name === undefined
+            ? []
+            : [
+                `if (!name.includes(${J(step.download.name)})) throw new Error("allgreen:downloadName " + JSON.stringify({ expected: ${J(step.download.name)}, received: name }))`,
+              ]),
+          // the name apart: as a file name, a long one would break the copy
+          `await test.info().attach(${J(`allgreen-download:${i}`)}, { path: await download.path() })`,
+          `await test.info().attach(${J(`allgreen-download-name:${i}`)}, { body: name })`,
+        ]
+      return [click]
+    }
+    case 'firstTab':
+      return ['page = firstPage', 'await page.bringToFront()']
+    case 'dialog':
+      return [
+        `dialogs.next.push({ accept: ${step.accept}${step.answer === undefined ? '' : `, answer: ${J(step.answer)}`} })`,
+      ]
+    case 'expectDialog':
+      return [
+        `await expect.poll(() => dialogs.last, { message: "dialog message" }).toContain(${J(step.text)})`,
+      ]
+    case 'hover':
+      return [`await ${compileTarget(step.target)}.hover()`]
+    case 'scrollTo':
+      return [`await ${compileTarget(step.target)}.scrollIntoViewIfNeeded()`]
+    case 'upload':
+      return [
+        `await ${compileTarget(step.target)}.setInputFiles([${step.files.map(file).join(', ')}])`,
+      ]
+    case 'drag':
+      return [`await ${compileTarget(step.target)}.dragTo(${compileTarget(step.to)})`]
     case 'fill':
-      return [`await ${compileTarget(step.target)}.fill(${value(step.value)})`]
+      // key by key replaces the text like fill does: emptied first
+      return step.sequentially
+        ? [
+            `await ${compileTarget(step.target)}.fill("")`,
+            `await ${compileTarget(step.target)}.pressSequentially(${value(step.value)})`,
+          ]
+        : [`await ${compileTarget(step.target)}.fill(${value(step.value)})`]
     case 'select':
-      return [`await ${compileTarget(step.target)}.selectOption(${value(step.option)})`]
+      return [
+        `await ${compileTarget(step.target)}.selectOption(${step.options ? `[${step.options.map(value).join(', ')}]` : value(step.option ?? '')})`,
+      ]
     case 'check':
       return [`await ${compileTarget(step.target)}.setChecked(${step.checked ? 'true' : 'false'})`]
     case 'press':
@@ -53,33 +150,153 @@ function compileStep(step: Step, i: number): string[] {
       ]
     case 'wait':
       return [`await page.waitForTimeout(${Number(step.ms)})`]
+    case 'goBack':
+      return ['await page.goBack()']
+    case 'goForward':
+      return ['await page.goForward()']
+    case 'reload':
+      return ['await page.reload()']
+    case 'focus':
+      return [`await ${compileTarget(step.target)}.focus()`]
+    case 'tap': {
+      // a device without a touch screen cannot tap: a click there
+      const loc = compileTarget(step.target)
+      return [`await (test.info().project.use.hasTouch ? ${loc}.tap() : ${loc}.click())`]
+    }
+    case 'scroll':
+      return [
+        `await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), ${step.direction === 'up' ? -step.screens : step.screens})`,
+      ]
+    case 'waitFor':
+      return [
+        // the wait fits inside the test's own time limit (0, step by step: no limit to grow)
+        `if (test.info().timeout) test.setTimeout(test.info().timeout + ${step.seconds * 1000})`,
+        `await ${compileTarget(step.target)}.waitFor({ state: ${J(step.state)}, timeout: ${step.seconds * 1000} })`,
+      ]
     case 'expectVisible':
       return [`await expect(${compileTarget(step.target)}).toBeVisible()`]
     case 'expectHidden':
       return [`await expect(${compileTarget(step.target)}).toBeHidden()`]
     case 'expectUrl':
-      return [`await expect(page).toHaveURL(${regex(step.path)})`]
+      return [
+        `await expect(page).toHaveURL(${step.exact ? `new RegExp(${J(`^https?://[^/]+${escapeRegExp(step.path)}$`)})` : regex(step.path)})`,
+      ]
     case 'expectTitle':
-      return [`await expect(page).toHaveTitle(${regex(step.text)})`]
+      return [`await expect(page).toHaveTitle(${step.exact ? J(step.text) : regex(step.text)})`]
     case 'expectValue': {
-      const name = secretRefName(step.value)
-      // A failed toHaveValue prints expected/received; poll with a fixed message keeps secrets out of reports.
+      const loc = compileTarget(step.target)
+      if (step.values) {
+        const secret = step.values.map(secretRefName).find(Boolean)
+        return secret
+          ? [
+              polled(
+                `JSON.stringify(await ${loc}.evaluate((el) => [...el.selectedOptions].map((o) => o.value))) === JSON.stringify([${step.values.map(value).join(', ')}])`,
+                `values match secret ${secret}`,
+              ),
+            ]
+          : [`await expect(${loc}).toHaveValues([${step.values.map((v) => J(v)).join(', ')}])`]
+      }
+      const v = step.value ?? ''
+      const name = secretRefName(v)
       if (name)
         return [
-          `await expect.poll(async () => (await ${compileTarget(step.target)}.inputValue()) === (${value(step.value)}), { message: ${J(`value matches secret ${name}`)} }).toBe(true)`,
+          polled(`(await ${loc}.inputValue()) === (${value(v)})`, `value matches secret ${name}`),
         ]
-      return [`await expect(${compileTarget(step.target)}).toHaveValue(${J(step.value)})`]
+      return [`await expect(${loc}).toHaveValue(${J(v)})`]
+    }
+    case 'expectText': {
+      const loc = compileTarget(step.target)
+      const name = secretRefName(step.text)
+      if (name) {
+        const has = step.exact
+          ? `(await ${loc}.innerText()).trim() === (${value(step.text)})`
+          : `(await ${loc}.innerText()).includes(${value(step.text)})`
+        return [polled(has, `text matches secret ${name}`, step.not)]
+      }
+      return [
+        `await expect(${loc})${not(step.not)}.${step.exact ? 'toHaveText' : 'toContainText'}(${J(step.text)})`,
+      ]
+    }
+    case 'expectCount':
+      return [
+        `await expect(${compileTarget(step.target)})${not(step.not)}.toHaveCount(${Number(step.count)})`,
+      ]
+    case 'expectAttribute': {
+      const loc = compileTarget(step.target)
+      const name = secretRefName(step.value)
+      if (name)
+        return [
+          polled(
+            `(await ${loc}.getAttribute(${J(step.name)})) === (${value(step.value)})`,
+            `attribute matches secret ${name}`,
+            step.not,
+          ),
+        ]
+      return [
+        `await expect(${loc})${not(step.not)}.toHaveAttribute(${J(step.name)}, ${J(step.value)})`,
+      ]
+    }
+    case 'expectAttached':
+    case 'expectEnabled':
+    case 'expectDisabled':
+    case 'expectChecked':
+    case 'expectEditable':
+    case 'expectEmpty':
+    case 'expectFocused':
+    case 'expectInViewport':
+      return [
+        `await expect(${compileTarget(step.target)})${not(step.not)}.${STATE_MATCHERS[step.action]}()`,
+      ]
+    case 'expectPageLook':
+    case 'expectLook': {
+      const opts = [
+        ...(step.action === 'expectPageLook' && step.full ? ['fullPage: true'] : []),
+        ...(step.mask?.length
+          ? [`mask: [${step.mask.map((m) => compileTarget(m)).join(', ')}]`]
+          : []),
+        TOLERANCE[step.tolerance ?? 'normal'],
+      ]
+      const subject = step.action === 'expectLook' ? compileTarget(step.target) : 'page'
+      return [
+        `await expect(${subject}).toHaveScreenshot(${J(lookFile(step.name))}, { ${opts.join(', ')} })`,
+      ]
     }
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
         `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
-        'await page.screenshot({ path })',
+        step.target
+          ? `await ${compileTarget(step.target)}.screenshot({ path })`
+          : `await page.screenshot({ path${step.full ? ', fullPage: true' : ''} })`,
         `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/png" })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]
   }
 }
+
+/**
+ * Asks Allgreen whether a step may go (a run watched step by step), again and again until it says so: Allgreen
+ * answers "ask again" every 25 s, and lets every step go when the run is stopped.
+ */
+const STEP_GATE = [
+  'const gate = async (index, total, phrase) => {',
+  '  for (;;) {',
+  '    const res = await fetch(process.env.ALLGREEN_STEP_URL ?? "", {',
+  '      method: "POST",',
+  '      headers: {',
+  '        "content-type": "application/json",',
+  '        "x-allgreen-token": process.env.ALLGREEN_STEP_TOKEN ?? "",',
+  '        "x-allgreen-project": process.env.ALLGREEN_STEP_PROJECT ?? "",',
+  '      },',
+  '      body: JSON.stringify({ plan: planName, index, total, phrase }),',
+  '    }).catch(() => undefined)',
+  '    if (res?.ok && (await res.json().catch(() => ({}))).go) return',
+  '    // refused or unreachable: not a tight loop',
+  '    if (!res?.ok) await new Promise((r) => setTimeout(r, 1000))',
+  '  }',
+  '}',
+  '',
+]
 
 /**
  * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
@@ -90,19 +307,89 @@ export function compilePlan(input: {
   plan: Plan
   locale: Locale
   importFrom: string
+  /** The project's files folder (absolute) on a run; absent: `files/` beside the exported tests' folder. */
+  filesDir?: string
+  /** Each step waits for Allgreen to let it go (a run watched step by step). */
+  stepByStep?: true
+  /** The project's banners to close whenever they show. */
+  banners?: Project['banners']
+  /** The project fails a step in which the page had an error. */
+  pageErrors?: true
 }): string {
-  const { plan, locale, importFrom } = input
+  const { plan, locale, importFrom, filesDir } = input
+  const file = (name: string) =>
+    filesDir === undefined
+      ? // beside the exported tests' folder, wherever Playwright is started from and whatever the module system
+        `join(test.info().project.testDir, "..", "files", ${J(name)})`
+      : J(join(filesDir, name))
+  const uploads = plan.steps.some((s) => s.action === 'upload')
+  const tabs = plan.steps.some(
+    (s) => s.action === 'firstTab' || (s.action === 'click' && s.opensTab),
+  )
+  const dialogs = plan.steps.some((s) => s.action === 'dialog' || s.action === 'expectDialog')
+  const fixtures = [tabs ? 'page: firstPage' : 'page', ...(tabs || dialogs ? ['context'] : [])]
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
+    ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
     ...(plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
-    `test(${J(plan.name)}, async ({ page }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
+    ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
+    `test(${J(plan.name)}, async ({ ${fixtures.join(', ')} }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
+    ...(tabs
+      ? [
+          '  let page = firstPage',
+          '  // a tab closed: back to the first one',
+          '  context.on("page", (p) => p.on("close", () => { if (page === p) page = firstPage }))',
+        ]
+      : []),
+    ...(dialogs
+      ? [
+          '  // each "At the next dialog" step answers one; the others are dismissed',
+          '  const dialogs: { next: { accept: boolean; answer?: string }[]; last: string } = { next: [], last: "" }',
+          '  context.on("dialog", async (d) => {',
+          '    // "leave this page?": accepted, as Playwright does without a handler',
+          '    if (d.type() === "beforeunload") return d.accept()',
+          '    dialogs.last = d.message()',
+          '    const how = dialogs.next.shift()',
+          '    await (how?.accept ? d.accept(how.answer) : d.dismiss())',
+          '  })',
+        ]
+      : []),
+    // a step may wait for the user as long as they like
+    ...(input.stepByStep ? ['  test.setTimeout(0)'] : []),
+    ...(input.banners?.length
+      ? [
+          '  // closed whenever they show, in every tab',
+          `  const closeBanners = async (p: typeof ${tabs ? 'firstPage' : 'page'}) => {`,
+          ...input.banners.map(
+            (b) =>
+              `    await p.addLocatorHandler(${compileTarget(b.shows, 'p')}, async () => { await ${compileTarget(b.close, 'p')}.click() })`,
+          ),
+          '  }',
+          '  await closeBanners(page)',
+          ...(tabs ? ['  context.on("page", (p) => void closeBanners(p))'] : []),
+        ]
+      : []),
+    ...(input.pageErrors
+      ? [
+          '  const pageErrors: string[] = []',
+          '  page.context().on("weberror", (e) => pageErrors.push(e.error().message))',
+        ]
+      : []),
   ]
   plan.steps.forEach((step, i) => {
+    if (input.stepByStep)
+      lines.push(`  await gate(${i}, ${plan.steps.length}, ${J(stepPhrase(step, locale))})`)
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
-    for (const l of compileStep(step, i)) lines.push(`    ${l}`)
+    for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
+    if (input.pageErrors)
+      lines.push(
+        // a round trip to the page first: an error its last action raised has arrived by then
+        '    await page.evaluate(() => 0).catch(() => {})',
+        '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
+      )
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)

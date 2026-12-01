@@ -1,3 +1,13 @@
+import type { Locale } from './locales.js'
+
+/** The first plan of a new project, in its language. */
+const HOME_PLAN: Record<Locale, string> = {
+  en: 'Home page loads',
+  fr: 'La page d’accueil s’affiche',
+  de: 'Die Startseite wird geladen',
+  es: 'La página de inicio se carga',
+  it: 'La pagina iniziale si carica',
+}
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
@@ -160,10 +170,10 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
   return { dir, project, plans }
 }
 
-/** Validates the project, then creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore`; rejects if it already exists. */
+/** Validates the project, then creates `<dir>/allgreen/` with a project file, an example plan, empty secrets and a `.gitignore` (both left out with `secretsFile: false`); rejects if it already exists. */
 export async function initProject(
   dir: string,
-  opts: { name: string; baseUrl: string },
+  opts: { name: string; baseUrl: string; secretsFile?: boolean; locale?: Locale },
 ): Promise<void> {
   const parsed = ProjectSchema.safeParse({
     version: 1,
@@ -181,7 +191,7 @@ export async function initProject(
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.
   const plan: Plan = {
     version: 1,
-    name: 'Home page loads',
+    name: HOME_PLAN[opts.locale ?? 'en'],
     steps: [
       { action: 'goto', path: '/' },
       { action: 'expectVisible', target: { by: 'role', role: 'heading', nth: 1 } },
@@ -194,6 +204,7 @@ export async function initProject(
   const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
   await writeFile(join(root, 'project.json'), json(project))
   await writeFile(join(root, 'plans', 'example.json'), json(plan))
+  if (opts.secretsFile === false) return // the app keeps secrets in the system keychain
   await writeFile(join(root, 'secrets.local.json'), '{}', { mode: 0o600 })
   await writeFile(join(root, '.gitignore'), 'secrets.local.json\n')
 }

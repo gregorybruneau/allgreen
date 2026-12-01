@@ -1,0 +1,5 @@
+# Its own workspace: the site's dependencies stay out of the app's install.
+packages: []
+# sharp ships prebuilt for each system: its install script is not needed
+allowBuilds:
+  sharp: false

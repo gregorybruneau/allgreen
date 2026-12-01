@@ -1,0 +1,70 @@
+// The Allgreen documentation: English at the root, then French, German, Spanish and Italian.
+import starlight from '@astrojs/starlight'
+import starlightLinksValidator from 'starlight-links-validator'
+import { defineConfig } from 'astro/config'
+
+/** A sidebar group, its label in every language. */
+const group = (labels, directory) => ({
+  label: labels.en,
+  translations: { fr: labels.fr, de: labels.de, es: labels.es, it: labels.it },
+  items: [{ autogenerate: { directory } }],
+})
+
+export default defineConfig({
+  site: 'https://gregorybruneau.github.io',
+  base: '/allgreen',
+  integrations: [
+    starlight({
+      // a broken link between pages, or to a missing heading, fails the build
+      plugins: [starlightLinksValidator()],
+      title: 'Allgreen',
+      description: 'Plain-language Playwright tests for your site, without writing code.',
+      logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg' },
+      favicon: '/favicon.svg',
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'English', lang: 'en' },
+        fr: { label: 'Français', lang: 'fr' },
+        de: { label: 'Deutsch', lang: 'de' },
+        es: { label: 'Español', lang: 'es' },
+        it: { label: 'Italiano', lang: 'it' },
+      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/gregorybruneau/allgreen' },
+      ],
+      editLink: { baseUrl: 'https://github.com/gregorybruneau/allgreen/edit/main/site/' },
+      customCss: ['./src/styles/theme.css'],
+      sidebar: [
+        group(
+          { en: 'Start here', fr: 'Pour commencer', de: 'Erste Schritte', es: 'Primeros pasos', it: 'Per iniziare' },
+          'start',
+        ),
+        group(
+          { en: 'Write plans', fr: 'Écrire des plans', de: 'Pläne schreiben', es: 'Escribir planes', it: 'Scrivere piani' },
+          'write',
+        ),
+        group(
+          { en: 'Run and read', fr: 'Lancer et lire', de: 'Ausführen und lesen', es: 'Ejecutar y leer', it: 'Eseguire e leggere' },
+          'run',
+        ),
+        group(
+          { en: 'AI assistant', fr: 'Assistant IA', de: 'KI-Assistent', es: 'Asistente de IA', it: 'Assistente IA' },
+          'ai',
+        ),
+        group(
+          { en: 'Security and privacy', fr: 'Sécurité et confidentialité', de: 'Sicherheit und Datenschutz', es: 'Seguridad y privacidad', it: 'Sicurezza e privacy' },
+          'security',
+        ),
+        group(
+          { en: 'Teams and CI', fr: 'Équipes et CI', de: 'Teams und CI', es: 'Equipos e IC', it: 'Team e CI' },
+          'teams',
+        ),
+        group(
+          { en: 'Reference', fr: 'Référence', de: 'Referenz', es: 'Referencia', it: 'Riferimento' },
+          'reference',
+        ),
+        group({ en: 'Help', fr: 'Aide', de: 'Hilfe', es: 'Ayuda', it: 'Aiuto' }, 'help'),
+      ],
+    }),
+  ],
+})

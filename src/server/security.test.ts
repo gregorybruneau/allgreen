@@ -62,3 +62,15 @@ test('tokens are 32 random bytes in hex', () => {
   expect(newToken()).toMatch(/^[0-9a-f]{64}$/)
   expect(newToken()).not.toBe(newToken())
 })
+
+test("the AI's own token opens the AI's route only, never the rest of the app", () => {
+  const AI = 'c'.repeat(64)
+  const as = (url: string, method = 'POST') =>
+    isAllowed(req(url, { 'x-allgreen-token': AI }, method), PORT, TOKEN, AI)
+  expect(as('/api/app/mcp')).toBe(true)
+  for (const url of ['/api/app', '/api/project', '/api/runs', '/api/secrets', '/api/app/mcp/x'])
+    expect(as(url, 'GET'), url).toBe(false)
+  expect(as('/api/runs/r1/files/trace.zip?token=' + AI, 'GET')).toBe(false)
+  // the window's own token still opens everything
+  expect(isAllowed(req('/api/project', { 'x-allgreen-token': TOKEN }), PORT, TOKEN, AI)).toBe(true)
+})

@@ -13,6 +13,7 @@ export function openBrowser(url: string): void {
     const child = spawn(cmd, args, {
       detached: true,
       stdio: 'ignore',
+      windowsHide: true,
       windowsVerbatimArguments: true,
     })
     child.on('error', () => {})

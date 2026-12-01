@@ -61,6 +61,17 @@ describe('changeAction', () => {
 })
 
 describe('changeBy', () => {
+  it('drops "exact" for a test id or code, which have none', () => {
+    expect(changeBy({ by: 'text', text: 'x', exact: true }, 'css')).toEqual({
+      by: 'css',
+      text: 'x',
+    })
+    expect(changeBy({ by: 'text', text: 'x', exact: true }, 'testId')).toEqual({
+      by: 'testId',
+      text: 'x',
+    })
+  })
+
   it('turns a name into the text to look for and keeps which one and the area', () => {
     const within = { by: 'role' as const, role: 'region' as const, name: 'B' }
     expect(changeBy({ by: 'role', role: 'button', name: 'Buy', nth: 2, within }, 'text')).toEqual({
@@ -149,5 +160,30 @@ describe('appendRecorded', () => {
     const shop: Step = { action: 'goto', path: '/shop.html' }
     expect(appendRecorded([home], [shop, button])).toEqual([home, shop, button])
     expect(appendRecorded([button], [home])).toEqual([button, home])
+  })
+})
+
+describe('phase 1 gestures', () => {
+  it('start with an element, and drag with a place to drop it', () => {
+    expect(emptyStep('hover')).toEqual({ action: 'hover', target: { by: 'role', role: 'button' } })
+    expect(emptyStep('scrollTo')).toEqual({ action: 'scrollTo', target: { by: 'text', text: '' } })
+    expect(emptyStep('drag')).toEqual({
+      action: 'drag',
+      target: { by: 'text', text: '' },
+      to: { by: 'text', text: '' },
+    })
+  })
+  it('keep the element from one gesture to another', () => {
+    const target = { by: 'role', role: 'link', name: 'Menu' } as const
+    for (const a of ['hover', 'scrollTo', 'drag', 'click'] as const)
+      expect(changeAction({ action: 'hover', target }, a)).toMatchObject({ action: a, target })
+  })
+})
+
+describe('changeBy keeps which one', () => {
+  it('keeps the last one and the text it contains', () => {
+    expect(
+      changeBy({ by: 'role', role: 'row', name: 'X', last: true, hasText: 'Order' }, 'text'),
+    ).toEqual({ by: 'text', text: 'X', last: true, hasText: 'Order' })
   })
 })

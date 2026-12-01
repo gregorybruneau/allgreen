@@ -1,10 +1,14 @@
+import { spawn, type ChildProcess } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { realpath } from 'node:fs/promises'
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
 import { z } from 'zod'
+import { BrowserInstallError, type BrowserTools } from '../core/browsers.js'
 import { addProject, listProjects, relocateProject, removeProject } from '../core/app-projects.js'
 import { describeFileError, describeWithSecrets } from '../core/describe.js'
+import { mcpbBundle } from '../core/mcpb.js'
 import {
   createPlan,
   deletePlan,
@@ -15,14 +19,28 @@ import {
   secretStatus,
   setSecret,
 } from '../core/project-write.js'
-import { initProject } from '../core/project-files.js'
+import { addProjectFile, listProjectFiles } from '../core/files.js'
+import { acceptAllLooks, acceptLook } from '../core/looks.js'
+import { initProject, loadProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
-import { RUN_ID } from '../core/run.js'
+import { playwrightPaths, playwrightVersion, RUN_ID, type Watch } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { readRun, runFiles } from '../core/runs-history.js'
-import type { SecretName } from '../core/schema.js'
+import {
+  BrowserNameSchema,
+  FileNameSchema,
+  type BrowserName,
+  type SecretName,
+} from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
+import { exportZip } from '../core/export.js'
+import { isLocale, LOCALES, type Locale } from '../core/locales.js'
+import type { appEvents } from './app-events.js'
+import { appTools } from './app-mcp.js'
+import { callTool, jsonResult } from '../mcp/protocol.js'
+import { APP_HINTS } from '../mcp/tools/app-tools.js'
+import { supportsBrowser, type DeviceName } from '../core/devices.js'
 import { decodePath, sendFile } from './static.js'
 import { FILES } from './security.js'
 
@@ -64,6 +82,9 @@ export async function describeHttp(
 }
 
 const tooLarge = () => new HttpError(413, 'tooLarge', 'The request body is over 1 MB')
+/** The largest file a plan may upload. */
+const MAX_FILE = 50 * 1024 * 1024
+const fileTooLarge = () => new HttpError(413, 'fileTooLarge', 'The file is over 50 MB')
 
 async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? ''))
@@ -111,13 +132,19 @@ export type Recording = {
 
 /** An open project: its folder, store, runs and recording (`name` from the app's list, in app mode). */
 export type Ctx = {
-  /** Set once another project replaced this one: a request that arrived before must not act on it. */
-  closed?: boolean
+  /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
+  app?: true
+  /** Opens the file manager on a file (the desktop app only). */
+  reveal?: (file: string) => void
+  /** The trace viewers opened from this server (shared by its projects): closed with it. */
+  viewers: Set<ChildProcess>
   dir: string
   name?: string
   store: ProjectStore
   runs: ReturnType<typeof runRegistry>
   recording: Recording
+  /** The zip the plans were last exported to: the one file "Show in its folder" may show after an export. */
+  exportedTo?: string
 }
 
 /**
@@ -129,10 +156,30 @@ export type State = {
   app?: {
     dataDir: string
     keyring: Keyring
+    browsers: BrowserTools
+    /** The browsers install: running now, its last progress, or how the last one failed. */
+    install: {
+      running: boolean
+      /** Stops the install running now (the server closes). */
+      stop?: AbortController
+      progress?: { name: string; percent: number }
+      failure?: { cause: string; tail: string[] }
+    }
     /** The machine `synced` is judged against (default: this one's); tests stand in another. */
     syncEnv?: SyncEnv
-    context(dir: string, name?: string): Ctx
+    /** The live projects, one per folder (real path), shared by the window and the assistant. */
+    contexts: Map<string, Ctx>
+    /** `dir`'s live project, made on first use (its name refreshed when given). */
+    live(dir: string, name?: string): Ctx
     queue: Promise<unknown>
+    /** What the window is told (it asks with `GET /api/app/events`). */
+    events: ReturnType<typeof appEvents>
+    /** The window's language, as it last said: the assistant's runs use it. */
+    locale: Locale
+    /** How long the assistant waits for the window to show a page (tests shorten it). */
+    showWaitMs?: number
+    /** How to run this Allgreen again, for `allgreen mcp --app` (unknown in tests). */
+    launch?: { node: string; main: string }
   }
 }
 type App = NonNullable<State['app']>
@@ -174,9 +221,14 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/project\/init$/,
-    async ({ dir }, _, body) => {
+    async ({ dir, app }, _, body) => {
       const b = await body()
-      await initProject(dir, { name: str(b, 'name'), baseUrl: str(b, 'baseUrl') })
+      await initProject(dir, {
+        name: str(b, 'name'),
+        baseUrl: str(b, 'baseUrl'),
+        ...(isLocale(b.locale) && { locale: b.locale }),
+        ...(app && { secretsFile: false }),
+      })
       return { status: 204 }
     },
   ],
@@ -222,6 +274,27 @@ const routes: Route<Ctx>[] = [
       return { status: 204 }
     },
   ],
+  ['GET', /^\/api\/files$/, async ({ dir }) => ({ body: await listProjectFiles(dir) })],
+  [
+    'POST',
+    /^\/api\/files$/,
+    async ({ dir }, _, __, res) => {
+      // a file of any kind: its bytes as the body, its name in the address
+      const req = res.req
+      const name = new URL(req.url ?? '/', 'http://x').searchParams.get('name') ?? ''
+      if (!FileNameSchema.safeParse(name).success)
+        throw new HttpError(400, 'badRequest', 'Send a file name, not a path')
+      if (Number(req.headers['content-length']) > MAX_FILE) throw fileTooLarge()
+      const chunks: Buffer[] = []
+      let size = 0
+      for await (const chunk of req as AsyncIterable<Buffer>) {
+        size += chunk.length
+        if (size > MAX_FILE) throw fileTooLarge()
+        chunks.push(chunk)
+      }
+      return { body: { name: await addProjectFile(dir, name, Buffer.concat(chunks)) } }
+    },
+  ],
   ['GET', /^\/api\/secrets$/, async ({ store }) => ({ body: await secretStatus(store) })],
   [
     'PUT',
@@ -235,16 +308,39 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/runs$/,
-    async ({ runs }, _, body) => {
-      const { plans, locale } = await body()
-      if (locale !== 'en' && locale !== 'fr')
-        throw new HttpError(400, 'badRequest', '"locale" must be "en" or "fr"')
+    async ({ runs, dir }, _, body, res) => {
+      const { plans, locale, repeat, watch } = await body()
+      if (!isLocale(locale))
+        throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
+      if (
+        repeat !== undefined &&
+        !(typeof repeat === 'number' && Number.isInteger(repeat) && repeat >= 2 && repeat <= 10)
+      )
+        throw new HttpError(400, 'badRequest', '"repeat" must be a whole number from 2 to 10')
+      if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
         !(Array.isArray(plans) && plans.every((p) => typeof p === 'string'))
       )
         throw new HttpError(400, 'badRequest', '"plans" must be a list of plan names')
-      return { body: { id: await runs.start({ plans, locale }) } }
+      return {
+        body: {
+          id: await runs.start({
+            plans,
+            locale,
+            ...(repeat !== undefined && { repeat }),
+            ...(watch !== undefined && { watch: watch as Watch }),
+            // a step-by-step run's steps ask this server, as this page does
+            ...((watch as Watch | undefined)?.stepByStep && {
+              gate: {
+                base: `http://${res.req.headers.host ?? ''}`,
+                token: String(res.req.headers['x-allgreen-token'] ?? ''),
+                project: encodeURIComponent(dir),
+              },
+            }),
+          }),
+        },
+      }
     },
   ],
   [
@@ -266,6 +362,49 @@ const routes: Route<Ctx>[] = [
         Object.assign(recording, before)
         throw e
       }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/export$/,
+    async (ctx, _, body) => {
+      const b = await body()
+      const to = str(b, 'to')
+      if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
+      const done = await exportZip(ctx.dir, to, {
+        ...(isLocale(b.locale) && { locale: b.locale }),
+      })
+      ctx.exportedTo = done.file
+      return { body: done }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/export\/reveal$/,
+    async ({ reveal, exportedTo }) => {
+      // the desktop app has a file manager to open, and only on the folder just exported
+      if (!reveal || !exportedTo) throw new HttpError(404, 'notFound', 'Nothing exported')
+      reveal(exportedTo)
+      return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/pick$/,
+    async ({ store, recording }, _, body) => {
+      const path = str(await body(), 'path')
+      // a page of the project's site only: `//host` or `\\host` would leave it
+      if (!/^\/(?![/\\])/.test(path))
+        throw new HttpError(400, 'badRequest', '"path" must start with a single /')
+      return { body: await recording.recorder.pick(store, { path }) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/pick\/cancel$/,
+    async ({ recording }) => {
+      await recording.recorder.cancelPick()
+      return { status: 204 }
     },
   ],
   [
@@ -316,6 +455,98 @@ const routes: Route<Ctx>[] = [
     },
   ],
   [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/trace$/,
+    async ({ app, store, viewers }, [id], body) => {
+      // the desktop app has no terminal to run `show-trace` in
+      if (!app || !RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const file = str(await body(), 'file')
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      if (!named.includes(file) || !file.endsWith('.zip'))
+        throw new HttpError(404, 'notFound', 'No such file')
+      const child = spawn(
+        process.execPath,
+        [playwrightPaths().cli, 'show-trace', join(store.runsDir, id ?? '', file)],
+        // its own group on Unix, for killTree
+        { stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' },
+      )
+      viewers.add(child)
+      child.on('error', () => {}) // no viewer is no reason to fail the server
+      child.on('close', () => viewers.delete(child))
+      return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/reveal$/,
+    async ({ store, reveal }, [id], body) => {
+      // the desktop app has a file manager to open
+      if (!reveal || !RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const file = str(await body(), 'file')
+      // only a file the report names, by exact path: the run folder also holds signed-in sessions
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
+      reveal(join(store.runsDir, id ?? '', file))
+      return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/next$/,
+    async ({ runs }, [id], body) => {
+      // a step of a step-by-step run asks to go: held until the user lets it (or "ask again" after a while)
+      const b = await body()
+      const step = {
+        plan: str(b, 'plan').slice(0, 200),
+        index: Number(b.index),
+        total: Number(b.total),
+        phrase: str(b, 'phrase').slice(0, 500),
+      }
+      if (!Number.isInteger(step.index) || !Number.isInteger(step.total) || step.index < 0)
+        throw new HttpError(400, 'badRequest', '"index" and "total" must be whole numbers')
+      return { body: await runs.next(id ?? '', step) }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/go$/,
+    async ({ runs }, [id], body) => {
+      const b = await body()
+      runs.go(id ?? '', {
+        all: b.all === true,
+        ...(typeof b.plan === 'string' &&
+          Number.isInteger(b.index) && { step: { plan: b.plan, index: b.index as number } }),
+      })
+      return { status: 204 }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/accept$/,
+    async ({ store }, [id], body) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const b = await body()
+      const browser = str(b, 'browser')
+      if (!BrowserNameSchema.safeParse(browser).success)
+        throw new HttpError(400, 'badRequest', '"browser" must be a browser')
+      await acceptLook(
+        store,
+        id ?? '',
+        { plan: str(b, 'plan'), browser: browser as BrowserName, device: str(b, 'device') },
+        str(b, 'name'),
+      )
+      return { status: 204 }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/accept-all$/,
+    async ({ store }, [id]) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      return { body: { accepted: await acceptAllLooks(store, id ?? '') } }
+    },
+  ],
+  [
     'GET',
     /^\/api\/runs\/([^/]+)\/files\/(.+)$/,
     async ({ store }, [id, rel], _, res) => {
@@ -332,14 +563,35 @@ const routes: Route<Ctx>[] = [
   ],
 ]
 
+/** A watched run: one plan, on one browser and one device of the project, not repeated. */
+async function checkWatch(dir: string, plans: unknown, watch: unknown, repeat: unknown) {
+  const refuse = (why: string) => new HttpError(400, 'badRequest', why)
+  if (!Array.isArray(plans) || plans.length !== 1) throw refuse('Watch one plan')
+  if (repeat !== undefined) throw refuse('A watched run is not repeated')
+  const w = (typeof watch === 'object' && watch) as Record<string, unknown>
+  const { project } = await loadProject(dir)
+  if (!w || !project.browsers.includes(w.browser as BrowserName))
+    throw refuse('Watch one of the project’s browsers')
+  if (!project.devices.includes(w.device as string))
+    throw refuse('Watch one of the project’s devices')
+  if (!supportsBrowser(w.device as DeviceName, w.browser as BrowserName))
+    throw refuse('This browser cannot run on this device')
+  if (w.stepByStep !== undefined && w.stepByStep !== true) throw refuse('"stepByStep" must be true')
+  if (Object.keys(w).some((k) => !['browser', 'device', 'stepByStep'].includes(k)))
+    throw refuse('Unknown watch option')
+}
+
 const absolute = z.string().refine(isAbsolute, 'Must be an absolute path')
 const AddBody = z.object({
   dir: absolute,
   // checked by the project's own schema, whose issues name the form's fields
-  create: z.object({ name: z.string(), baseUrl: z.string() }).optional(),
+  create: z
+    .object({ name: z.string(), baseUrl: z.string(), locale: z.enum(LOCALES).optional() })
+    .optional(),
 })
 const RelocateBody = z.object({ from: absolute, to: absolute })
 const RemoveBody = z.object({ dir: absolute, deleteData: z.boolean() })
+const ShownBody = z.object({ id: z.number().int(), shown: z.boolean() })
 
 /** Refuses while the open project has a run going. */
 const idle = (project: Ctx | undefined) => {
@@ -350,7 +602,6 @@ const idle = (project: Ctx | undefined) => {
 /** Makes `next` the open project, then stops the previous one's recording. Synchronous up to that stop: call right after {@link idle}. */
 async function replace(state: State, next: Ctx | undefined) {
   const old = state.project
-  if (old) old.closed = true
   state.project = next
   await old?.recording.recorder.close()
 }
@@ -372,11 +623,138 @@ async function open(state: State, app: App, b: z.infer<typeof AddBody>) {
   const entry = await addProject(app.dataDir, b.dir, { create: b.create })
   if (entry.dir === state.project?.dir) return void (state.project.name = entry.name)
   idle(state.project)
-  await replace(state, app.context(entry.dir, entry.name))
+  await replace(state, app.live(entry.dir, entry.name))
 }
 
+const INSTALLING = 'The browsers are being installed'
+
+/**
+ * The assistant's tools that write to a project: queued with the window's changes of the list. Not show_in_app: it
+ * waits for the window, whose switch of project goes through that queue.
+ */
+const QUEUED_TOOLS = new Set(['save_plan', 'run_plans', 'stop_run'])
+
 const appRoutes: Route<State & { app: App }>[] = [
+  [
+    'GET',
+    /^\/api\/app\/browsers$/,
+    async ({ app }) => {
+      const { running, progress, failure } = app.install
+      if (running) return { body: { state: 'installing', missing: [], progress } }
+      if (failure) return { body: { state: 'failed', missing: [], failure } }
+      const packages = await app.browsers.status()
+      const missing = packages.filter((p) => !p.installed).map((p) => p.name)
+      if (missing.length) return { body: { state: 'missing', missing } }
+      // the browsers only, not the tools installed with them; Playwright names each with its version
+      const installed = packages.filter((p) => p.browser).map((p) => p.name)
+      return { body: { state: 'ready', missing, installed, playwright: playwrightVersion() } }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/browsers\/install$/,
+    async ({ app }) => {
+      const { install } = app
+      if (install.running) throw new HttpError(409, 'installInProgress', INSTALLING)
+      const stop = new AbortController()
+      Object.assign(install, { running: true, stop, progress: undefined, failure: undefined })
+      app.browsers
+        .install({ signal: stop.signal, onProgress: (p) => (install.progress = p) })
+        .catch((e) => {
+          // a failure with no cause (the tool itself broke) still says so, without its message
+          install.failure =
+            e instanceof BrowserInstallError
+              ? { cause: e.cause, tail: e.tail }
+              : { cause: 'unknown', tail: [] }
+        })
+        .finally(() => (install.running = false))
+      return { status: 202 }
+    },
+  ],
   ['GET', /^\/api\/app$/, async (state) => ({ body: opened(state) })],
+  [
+    'POST',
+    /^\/api\/app\/events\/shown$/,
+    async ({ app }, _, body) => {
+      const { id, shown } = ShownBody.parse(await body())
+      app.events.answer(id, shown)
+      return { status: 204 }
+    },
+  ],
+  [
+    'GET',
+    /^\/api\/app\/assistant$/,
+    async ({ app }) => {
+      if (!app.launch) throw new HttpError(404, 'notFound', 'Unknown here')
+      return {
+        body: {
+          command: app.launch.node,
+          args: [app.launch.main, 'mcp', '--app', '--data-dir', app.dataDir],
+        },
+      }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/assistant\/mcpb$/,
+    async ({ app }) => {
+      if (!app.launch) throw new HttpError(404, 'notFound', 'Unknown here')
+      const { version } = JSON.parse(
+        await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
+      ) as { version: string }
+      const bundle = mcpbBundle(
+        {
+          command: app.launch.node,
+          args: [app.launch.main, 'mcp', '--app', '--data-dir', app.dataDir],
+        },
+        { version, platform: app.syncEnv?.platform ?? process.platform },
+      )
+      // where the user looks for what they just got; double-clicked from there
+      const dir = join(app.syncEnv?.home ?? homedir(), 'Downloads')
+      await mkdir(dir, { recursive: true })
+      const path = join(dir, 'Allgreen.mcpb')
+      await writeFile(path, bundle)
+      return { body: { path } }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/app\/mcp$/,
+    async (state, _, body) => {
+      const b = await body()
+      const name = str(b, 'name')
+      const tools = appTools(state, (change) => serial(state.app, change))
+      if (!tools.some((t) => t.name === name)) throw new HttpError(404, 'notFound', 'No such tool')
+      if (state.app.install.running && name === 'run_plans')
+        return {
+          body: jsonResult(
+            { error: 'installInProgress', message: INSTALLING, hint: APP_HINTS.installInProgress },
+            true,
+          ),
+        }
+      if (!QUEUED_TOOLS.has(name)) return { body: await callTool(tools, name, b.arguments) }
+      // after the window's list changes (remove, relocate): never a run or a write on a project just taken out
+      let result: Awaited<ReturnType<typeof callTool>> | undefined
+      await serial(state.app, async () => void (result = await callTool(tools, name, b.arguments)))
+      return { body: result }
+    },
+  ],
+  [
+    'GET',
+    /^\/api\/app\/events$/,
+    async ({ app }, _, __, res) => {
+      const q = new URL(res.req.url ?? '/', 'http://x').searchParams
+      const locale = q.get('locale')
+      if (isLocale(locale)) app.locale = locale
+      const since = Number(q.get('since'))
+      // first call: no history, just where to start from
+      if (!q.has('since') || !Number.isInteger(since))
+        return { body: { seq: app.events.seq(), events: [] } }
+      const gone = new AbortController()
+      res.once('close', () => gone.abort())
+      return { body: await app.events.after(since, gone.signal) }
+    },
+  ],
   [
     'GET',
     /^\/api\/app\/projects$/,
@@ -407,18 +785,18 @@ const appRoutes: Route<State & { app: App }>[] = [
       const { from, to } = RelocateBody.parse(await body())
       const { app } = state
       await serial(app, async () => {
-        // the open project is closed while its data moves: no run may start in the old place meanwhile
-        const was = state.project?.dir === from ? state.project : undefined
-        if (was) {
-          idle(was)
-          await replace(state, undefined)
-        }
+        // the project is closed while its data moves: no run may start in the old place meanwhile
+        const live = app.contexts.get(from)
+        idle(live)
+        const was = state.project === live ? live : undefined
+        if (was) await replace(state, undefined)
+        app.contexts.delete(from)
         let dir = from
         try {
           await relocateProject(app.dataDir, from, to, app.keyring)
           dir = await realpath(to)
         } finally {
-          if (was) state.project = app.context(dir, was.name)
+          if (was) state.project = app.live(dir, was.name)
         }
       })
       return { body: opened(state) }
@@ -431,10 +809,9 @@ const appRoutes: Route<State & { app: App }>[] = [
       const { dir, deleteData } = RemoveBody.parse(await body())
       const { app } = state
       await serial(app, async () => {
-        if (state.project?.dir === dir) {
-          idle(state.project)
-          await replace(state, undefined)
-        }
+        idle(app.contexts.get(dir))
+        if (state.project?.dir === dir) await replace(state, undefined)
+        app.contexts.delete(dir)
         await removeProject(app.dataDir, dir, { deleteData }, app.keyring)
       })
       return { body: opened(state) }
@@ -474,6 +851,8 @@ export async function handleApi(
   try {
     const body = () => readBody(req)
     const appRoute = app && find(appRoutes, req, pathname)
+    if (app?.install.running && req.method === 'POST' && pathname === '/api/runs')
+      throw new HttpError(409, 'installInProgress', INSTALLING)
     let reply: Reply
     if (app && appRoute) {
       store = undefined
@@ -492,7 +871,7 @@ export async function handleApi(
       // slot before any await), so a project switched meanwhile gets no run, recording or write it would not track
       const current = async () => {
         const b = await body()
-        if (project.closed)
+        if (state.project !== project)
           throw new HttpError(409, 'projectChanged', 'Another project was opened meanwhile')
         return b
       }

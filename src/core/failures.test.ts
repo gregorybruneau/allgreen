@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { classifyFailure, failureText, type Failure } from './failures.js'
+import { checkParams } from './results.js'
 
 // Real Playwright 1.65.1 error messages (JSON reporter, ANSI codes kept), captured on the demo site.
 const STRICT_MODE =
@@ -46,6 +47,18 @@ describe('classifyFailure', () => {
     expect(classifyFailure(SECRET_VALUE_MISMATCH).code).toBe('expectationFailed')
   })
 
+  test('a code in the page Playwright cannot read is badCode', () => {
+    const raw =
+      'Error: locator.click: Unexpected token "[" while parsing css selector "a[". Did you mean to CSS.escape it?'
+    expect(classifyFailure(raw)).toEqual({ code: 'badCode', params: {} })
+  })
+
+  test('a wait until it disappears that ran out is stillShown', () => {
+    const raw =
+      'TimeoutError: locator.waitFor: Timeout 1000ms exceeded.\nCall log:\n  - waiting for getByText(\'Loading…\') to be hidden\n    11 × locator resolved to visible <p id="spinner">Loading…</p>\n\n'
+    expect(classifyFailure(raw)).toEqual({ code: 'stillShown', params: {} })
+  })
+
   test('action timeout while no element resolved is notFound', () => {
     expect(classifyFailure(CLICK_NOT_FOUND)).toEqual({ code: 'notFound', params: {} })
   })
@@ -65,10 +78,10 @@ describe('failureText', () => {
 
   test('ambiguous', () => {
     expect(failureText(failure('ambiguous', { count: 3 }), 'en')).toBe(
-      '3 elements match this target: say which one (its position or the region it is in).',
+      '3 elements match: say which one (its position, or the area it is in).',
     )
     expect(failureText(failure('ambiguous', { count: 3 }), 'fr')).toBe(
-      '3 éléments correspondent à cette cible : précisez lequel (sa position ou la région où il se trouve).',
+      '3 éléments correspondent\u00a0: précisez lequel (sa position, ou la zone où il se trouve).',
     )
   })
 
@@ -100,5 +113,182 @@ describe('classifyFailure ANSI handling', () => {
     const raw =
       '\u001b[31mError:\u001b[39m locator.click: Timeout 5000ms exceeded.\n  - waiting for \u001b[2mgetByRole\u001b[22m'
     expect(classifyFailure(raw).code).toBe('notFound')
+  })
+})
+
+// Real shape of Playwright's message for a failed toHaveURL (1.65.1).
+const URL_MISMATCH =
+  'Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/shop\\.html/\nReceived string:  "http://127.0.0.1:4173/login.html"\nTimeout: 5000ms\n'
+
+describe('a failed check says what was expected and what was there', () => {
+  const failed = (params: Failure['params']): Failure => ({
+    stepIndex: 1,
+    code: 'expectationFailed',
+    params,
+    raw: '',
+  })
+  test('the element looked for, by its text', () => {
+    const params = checkParams(
+      { action: 'expectVisible', target: { by: 'text', text: 'Free delivery' } },
+      NOT_VISIBLE,
+      {},
+    )
+    expect(failureText(failed(params), 'en')).toBe('“Free delivery” is not shown on the page.')
+    expect(failureText(failed(params), 'fr')).toBe(
+      '«\u00a0Free delivery\u00a0» n’est pas affiché sur la page.',
+    )
+  })
+  test('the address received against the one expected', () => {
+    const params = checkParams({ action: 'expectUrl', path: '/shop.html' }, URL_MISMATCH, {})
+    expect(params).toMatchObject({ received: 'http://127.0.0.1:4173/login.html' })
+    expect(failureText(failed(params), 'fr')).toBe(
+      'L’adresse de la page était http://127.0.0.1:4173/login.html\u00a0: elle ne contient pas /shop.html.',
+    )
+  })
+  test('a secret is never written out, expected or received', () => {
+    const params = checkParams(
+      { action: 'expectValue', target: { by: 'label', text: 'Code' }, value: '{{CODE}}' },
+      'Error: expect(locator).toHaveValue(expected) failed\n\nExpected string: "s3cret"\nReceived string: "s3cret-old"\n',
+      { CODE: 's3cret' },
+    )
+    expect(JSON.stringify(params)).not.toContain('s3cret')
+  })
+  test('a step that is not a check, or no step, keeps the general sentence', () => {
+    expect(
+      checkParams({ action: 'click', target: { by: 'text', text: 'x' } }, NOT_VISIBLE, {}),
+    ).toEqual({})
+    expect(failureText(failed({}), 'en')).toBe(
+      'The check did not pass: the page is not in the expected state.',
+    )
+  })
+})
+
+describe('phase 1 checks say what was expected and what was there', () => {
+  const failed = (params: Failure['params']): Failure => ({
+    stepIndex: 1,
+    code: 'expectationFailed',
+    params,
+    raw: '',
+  })
+  const t = { by: 'text', text: 'Total' } as const
+  const say = (step: Parameters<typeof checkParams>[0], raw: string, secrets = {}) => {
+    const p = checkParams(step, raw, secrets)
+    return [failureText(failed(p), 'en'), failureText(failed(p), 'fr')]
+  }
+  test('a text', () => {
+    expect(
+      say(
+        { action: 'expectText', target: t, text: '3 items' },
+        'Error: expect(locator).toContainText(expected) failed\n\nExpected substring: "3 items"\nReceived string: "2 items"\n',
+      ),
+    ).toEqual([
+      '“Total” shows “2 items”: it does not contain “3 items”.',
+      '« Total » affiche « 2 items » : il ne contient pas « 3 items ».',
+    ])
+    expect(
+      say(
+        { action: 'expectText', target: t, text: '3 items', not: true },
+        'Error: expect(locator).not.toContainText(expected) failed\n',
+      ),
+    ).toEqual(['“Total” still contains “3 items”.', '« Total » contient toujours « 3 items ».'])
+  })
+  test('a count', () => {
+    expect(
+      say(
+        { action: 'expectCount', target: t, count: 3 },
+        'Error: expect(locator).toHaveCount(expected) failed\n\nExpected: 3\nReceived: 2\n',
+      ),
+    ).toEqual([
+      '2 elements match “Total” instead of 3.',
+      '2 éléments correspondent à « Total » au lieu de 3.',
+    ])
+  })
+  test('a state, and its opposite', () => {
+    expect(
+      say({ action: 'expectEnabled', target: t }, 'Error: expect(locator).toBeEnabled() failed\n'),
+    ).toEqual(['“Total” is not enabled.', '« Total » n’est pas activé.'])
+    expect(
+      say(
+        { action: 'expectChecked', target: t, not: true },
+        'Error: expect(locator).not.toBeChecked() failed\n',
+      ),
+    ).toEqual(['“Total” is still checked.', '« Total » est toujours coché.'])
+  })
+  test('an attribute', () => {
+    expect(
+      say(
+        { action: 'expectAttribute', target: t, name: 'href', value: '/a' },
+        'Error: expect(locator).toHaveAttribute(expected) failed\n\nExpected string: "/a"\nReceived string: "/b"\n',
+      ),
+    ).toEqual([
+      '“Total” has its “href” attribute set to “/b” instead of “/a”.',
+      '« Total » a l’attribut « href » à « /b » au lieu de « /a ».',
+    ])
+  })
+  test('a secret text is never written out', () => {
+    const p = checkParams(
+      { action: 'expectText', target: t, text: '{{CODE}}' },
+      'Error: expect.poll(…) failed\nExpected: true\nReceived: false\n\ns3cret\n',
+      { CODE: 's3cret' },
+    )
+    expect(JSON.stringify(p)).not.toContain('s3cret')
+  })
+})
+
+describe('the opposite of a check', () => {
+  test('fails as a check, not as an unexpected error', () => {
+    expect(
+      classifyFailure(
+        "Error: expect(locator).not.toBeChecked() failed\n\nLocator: getByLabel('N')\n",
+      ),
+    ).toEqual({ code: 'expectationFailed', params: {} })
+  })
+})
+
+describe('phase 2b', () => {
+  test('no download, no tab, a wrong file name', () => {
+    expect(
+      classifyFailure(
+        'TimeoutError: page.waitForEvent: Timeout 10000ms exceeded while waiting for event "download"',
+      ).code,
+    ).toBe('noDownload')
+    expect(
+      classifyFailure(
+        'TimeoutError: browserContext.waitForEvent: Timeout 10000ms exceeded while waiting for event "page"',
+      ).code,
+    ).toBe('noTab')
+    const wrong = classifyFailure(
+      'Error: allgreen:downloadName {"expected":"pdf","received":"a.txt"}',
+    )
+    expect(wrong).toEqual({ code: 'downloadName', params: { expected: 'pdf', received: 'a.txt' } })
+    expect(failureText({ stepIndex: 0, raw: '', ...wrong }, 'fr')).toBe(
+      'Le fichier téléchargé s’appelle « a.txt », sans « pdf » dans son nom.',
+    )
+  })
+})
+
+describe('phase 2c', () => {
+  test('an error in the page', () => {
+    const f = classifyFailure('Error: allgreen:pageError "x is not defined"')
+    expect(f).toEqual({ code: 'pageError', params: { message: 'x is not defined' } })
+    // whatever the message says
+    expect(
+      classifyFailure('Error: allgreen:pageError "net::ERR_FAILED in strict mode violation"').code,
+    ).toBe('pageError')
+    expect(failureText({ stepIndex: 0, raw: '', ...f }, 'fr')).toBe(
+      'La page a eu une erreur : « x is not defined ».',
+    )
+  })
+})
+
+describe('simulated conditions', () => {
+  test('Chrome or Edge missing on the computer', () => {
+    const f = classifyFailure(
+      'Error: browserType.launch: Chromium distribution \'msedge\' is not found at /opt/microsoft/msedge/msedge\nRun "npx playwright install msedge"',
+    )
+    expect(f).toEqual({ code: 'browserNotInstalled', params: { browser: 'Microsoft Edge' } })
+    expect(failureText({ stepIndex: null, raw: '', ...f }, 'fr')).toBe(
+      'Microsoft Edge n’est pas installé sur cet ordinateur : installez-le, ou choisissez Chromium dans les réglages du projet.',
+    )
   })
 })

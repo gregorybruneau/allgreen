@@ -32,6 +32,13 @@ beforeEach(async () => {
   dataDir = join(base, 'data')
 })
 
+it('a project created by the app has no secrets file', async () => {
+  const dir = await project('shop')
+  expect(await exists(join(dir, 'allgreen', 'project.json'))).toBe(true)
+  expect(await exists(join(dir, 'allgreen', 'secrets.local.json'))).toBe(false)
+  expect(await exists(join(dir, 'allgreen', '.gitignore'))).toBe(false)
+})
+
 /** Gives `dir` a run folder and a secret, as a project used in the app has. */
 async function use(dir: string, entries: Map<string, string>) {
   const run = join(dataDir, 'projects', projectKey(dir), 'runs', '2026-11-28T10-00-00')
@@ -41,6 +48,17 @@ async function use(dir: string, entries: Map<string, string>) {
 }
 
 describe('app projects', () => {
+  it('a project renamed in its settings is listed and opened under its new name', async () => {
+    const dir = await project('shop')
+    const settings = join(dir, 'allgreen', 'project.json')
+    const json = JSON.parse(await readFile(settings, 'utf8')) as { name: string }
+    await writeFile(settings, JSON.stringify({ ...json, name: 'Main shop' }))
+    expect((await listProjects(dataDir)).map((p) => p.name)).toEqual(['Main shop'])
+    expect((await addProject(dataDir, dir)).name).toBe('Main shop')
+    // its folder gone, the last name known still tells it
+    await rm(dir, { recursive: true })
+    expect((await listProjects(dataDir)).map((p) => p.name)).toEqual(['Main shop'])
+  })
   it('addProject without project.json is a readable error', async () => {
     await expect(addProject(dataDir, base)).rejects.toThrow(/no allgreen\/project\.json/)
   })

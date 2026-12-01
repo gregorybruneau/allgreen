@@ -1,0 +1,118 @@
+---
+// Playwright coverage, read at build time from docs/playwright-coverage.md (the one list the app's own test checks),
+// every Playwright API linked to its documentation. Other languages take each row from data/coverage/<locale>.json:
+// a row or an area missing there fails the build, so a translation never lags behind the list.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import links from '../data/playwright-links.json'
+
+interface Props {
+  locale?: 'en' | 'fr' | 'de' | 'es' | 'it'
+}
+const { locale = 'en' } = Astro.props
+
+type Row = { capability: string; apis: string[]; status: string; note: string }
+const md = readFileSync(resolve(process.cwd(), '..', 'docs', 'playwright-coverage.md'), 'utf8')
+const areas = md
+  .split('<!-- coverage-summary:end -->')[1]!
+  .split(/\n## /)
+  .slice(1)
+  .map((section) => {
+    const [title, ...lines] = section.split('\n')
+    const rows: Row[] = lines
+      .filter((l) => l.startsWith('| ') && !l.startsWith('| Capability') && !l.startsWith('| ---'))
+      .map((l) => {
+        const [capability = '', apis = '', status = '', note = ''] = l
+          .replace(/^\||\|$/g, '')
+          .split('|')
+          .map((c) => c.trim())
+        return { capability, apis: [...apis.matchAll(/`([^`]+)`/g)].map((m) => m[1]!), status, note }
+      })
+    return { title: title!.trim(), rows }
+  })
+
+type Words = { areas: Record<string, string>; rows: Record<string, { capability: string; note: string }> }
+const all = import.meta.glob<{ default: Words }>('../data/coverage/*.json', { eager: true })
+const words = locale === 'en' ? undefined : all[`../data/coverage/${locale}.json`]?.default
+if (locale !== 'en') {
+  const missing = [
+    ...areas.filter((a) => !words?.areas[a.title]).map((a) => `area "${a.title}"`),
+    ...areas.flatMap((a) => a.rows).filter((r) => !words?.rows[r.capability]).map((r) => `row "${r.capability}"`),
+  ]
+  if (missing.length) throw new Error(`Coverage table, ${locale}: no translation for ${missing.join(', ')}`)
+}
+const area = (t: string) => words?.areas[t] ?? t
+const text = (r: Row) => words?.rows[r.capability] ?? { capability: r.capability, note: r.note }
+
+const UI = {
+  en: { capability: 'What a test can do', api: 'In Playwright', status: 'In Allgreen', notes: 'How', score: 'Coverage', area: 'Area', '✅': 'Covered', '🟡': 'Partly', '❌': 'Not yet', '➖': 'Left out' },
+  fr: { capability: 'Ce qu’un test peut faire', api: 'Dans Playwright', status: 'Dans Allgreen', notes: 'Comment', score: 'Couverture', area: 'Domaine', '✅': 'Couvert', '🟡': 'En partie', '❌': 'Pas encore', '➖': 'Écarté' },
+  de: { capability: 'Was ein Test kann', api: 'In Playwright', status: 'In Allgreen', notes: 'Wie', score: 'Abdeckung', area: 'Bereich', '✅': 'Abgedeckt', '🟡': 'Teilweise', '❌': 'Noch nicht', '➖': 'Bewusst nicht' },
+  es: { capability: 'Lo que puede hacer una prueba', api: 'En Playwright', status: 'En Allgreen', notes: 'Cómo', score: 'Cobertura', area: 'Ámbito', '✅': 'Cubierto', '🟡': 'En parte', '❌': 'Aún no', '➖': 'Descartado' },
+  it: { capability: 'Cosa può fare un test', api: 'In Playwright', status: 'In Allgreen', notes: 'Come', score: 'Copertura', area: 'Ambito', '✅': 'Coperto', '🟡': 'In parte', '❌': 'Non ancora', '➖': 'Escluso' },
+}[locale]
+const link = (api: string) => (links as Record<string, string | null>)[api] ?? undefined
+const score = (rows: Row[]) => {
+  const n = (s: string) => rows.filter((r) => r.status === s).length
+  const counted = n('✅') + n('🟡') + n('❌')
+  return counted ? Math.round(((n('✅') + n('🟡') / 2) / counted) * 100) : 0
+}
+const percent = (n: number) => (locale === 'en' ? `${n}%` : locale === 'it' ? `${n}%` : `${n} %`)
+---
+
+<table>
+  <thead>
+    <tr><th>{UI.area}</th><th>✅</th><th>🟡</th><th>❌</th><th>➖</th><th>{UI.score}</th></tr>
+  </thead>
+  <tbody>
+    {
+      areas.map((a) => (
+        <tr>
+          <td><a href={`#${a.title.toLowerCase().replace(/[^a-z]+/g, '-')}`}>{area(a.title)}</a></td>
+          {['✅', '🟡', '❌', '➖'].map((s) => <td>{a.rows.filter((r) => r.status === s).length}</td>)}
+          <td><strong>{percent(score(a.rows))}</strong></td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<p>
+  ✅ {UI['✅']} · 🟡 {UI['🟡']} · ❌ {UI['❌']} · ➖ {UI['➖']}
+</p>
+
+{
+  areas.map((a) => (
+    <>
+      <h3 id={a.title.toLowerCase().replace(/[^a-z]+/g, '-')}>{area(a.title)}</h3>
+      <table class="coverage">
+        <thead>
+          <tr><th>{UI.capability}</th><th>{UI.api}</th><th>{UI.status}</th><th>{UI.notes}</th></tr>
+        </thead>
+        <tbody>
+          {a.rows.map((r) => (
+            <tr>
+              <td>{text(r).capability}</td>
+              <td>
+                {r.apis.map((api, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {link(api) ? <a href={link(api)}><code>{api}</code></a> : <code>{api}</code>}
+                  </>
+                ))}
+              </td>
+              <td title={UI[r.status as '✅']}>{r.status} {UI[r.status as '✅']}</td>
+              <td>{text(r).note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ))
+}
+
+<style>
+  .coverage td:nth-child(3) {
+    white-space: nowrap;
+  }
+</style>

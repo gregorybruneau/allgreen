@@ -30,11 +30,11 @@ test.describe('with the demo secrets', () => {
     await expect(heading(page)).toHaveText('All green', { timeout: RUN })
     const headers = await page.getByRole('columnheader').allInnerTexts()
     expect(headers.slice(1)).toEqual([
-      'Chromium · Desktop',
+      'Chromium · Computer',
       'Chromium · iPhone 15',
-      'Firefox · Desktop',
+      'Firefox · Computer',
       'Firefox · iPhone 15',
-      'WebKit · Desktop',
+      'WebKit · Computer',
       'WebKit · iPhone 15',
     ])
     for (const plan of ['Sign in', 'Add a product to the cart', 'Place an order']) {
@@ -46,13 +46,15 @@ test.describe('with the demo secrets', () => {
       '15 results passed',
     )
     await expect(page.getByText('Firefox does not emulate mobiles').first()).toBeAttached()
-    await expect(page.getByText('iPhone = emulation')).toBeVisible()
+    // WebKit and a phone in this grid: both limits said
+    await expect(page.getByText('Safari = WebKit driven by Playwright')).toBeVisible()
+    await expect(page.getByText('Phones and tablets = emulation')).toBeVisible()
     // one image per column where the plan ran (Firefox · iPhone 15 is N/A)
     const captures = page.getByRole('region', { name: 'Screenshots' })
     await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
     const shots = captures.getByRole('img')
     await expect(shots).toHaveCount(5)
-    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Desktop')
+    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Computer')
     // large enough to judge a rendering, several per row on a desktop
     const [first, second] = await Promise.all([
       shots.nth(0).boundingBox(),
@@ -60,12 +62,23 @@ test.describe('with the demo secrets', () => {
     ])
     expect(first?.width).toBeGreaterThanOrEqual(320)
     expect(second?.y).toBe(first?.y)
-    await expect(captures.getByRole('link').first()).toHaveAttribute('target', '_blank')
     for (const shot of await shots.all())
       await expect
         .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
         .toBeGreaterThan(0)
     await checkA11y(page)
+    // a screenshot opens whole, here in the page; a browser tab is one link away
+    await captures.getByRole('button', { name: 'View Full cart — Chromium · Computer' }).click()
+    const viewer = page.getByRole('dialog', { name: 'Full cart — Chromium · Computer' })
+    await expect(viewer.getByRole('img')).toBeVisible()
+    await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
+    await expect(viewer.getByRole('button', { name: 'Show in its folder' })).toHaveCount(0)
+    await checkA11y(page)
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
   })
 
   test('a failing plan opens its detail in French, and the history lists both runs', async ({
@@ -88,7 +101,7 @@ test.describe('with the demo secrets', () => {
     await page.getByRole('combobox', { name: 'Language' }).click()
     await page.getByRole('option', { name: 'Français' }).click()
     await page.getByRole('link', { name: 'Plans', exact: true }).click()
-    await page.getByRole('link', { name: 'Add a product to the cart' }).click()
+    await page.getByRole('link', { name: 'Add a product to the cart', exact: true }).click()
     const posts: string[] = []
     page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()))
     await page.getByLabel('Nom du plan').fill('')
@@ -104,11 +117,18 @@ test.describe('with the demo secrets', () => {
     const detail = page.getByRole('dialog')
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
-    await expect(detail).toContainText('3 éléments correspondent à cette cible')
+    await expect(detail).toContainText('3 éléments correspondent')
     const shot = detail.getByRole('img', { name: phrase })
     await expect
       .poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
       .toBeGreaterThan(0)
+    // the screenshot opens whole over the detail, which stays
+    await detail.getByRole('button', { name: /^Voir Cliquer sur le bouton/ }).click()
+    const viewer = page.getByRole('dialog', { name: /^Cliquer sur le bouton/ })
+    await expect(viewer.getByRole('img')).toBeVisible()
+    await viewer.getByRole('button', { name: 'Fermer', exact: true }).click()
+    await expect(viewer).toBeHidden()
+    await expect(detail).toContainText('3 éléments correspondent')
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
     await expect(detail).toContainText('npx playwright show-trace')
     await expect(detail).toContainText('mots de passe compris')
@@ -125,11 +145,29 @@ test.describe('with the demo secrets', () => {
       /.webm$/,
     )
     await checkA11y(page)
+    // from the failure to the fix: the step to edit, or the plan to run again
+    await expect(detail.getByRole('link', { name: 'Modifier l’étape 4' })).toHaveAttribute(
+      'href',
+      `/plans/add-to-cart?step=4&phrase=${encodeURIComponent('Cliquer sur le bouton «\u00a0Add to cart\u00a0»')}`,
+    )
+    await expect(page.getByRole('button', { name: 'Relancer les plans en échec' })).toBeVisible()
+    const report = page.url()
+    const sent: unknown[] = []
+    await page.route('**/api/runs', async (route) => {
+      sent.push(route.request().postDataJSON())
+      await route.fulfill({ json: { id: report.split('/').pop() } })
+    })
+    await detail.getByRole('button', { name: 'Relancer ce plan' }).click()
+    await expect.poll(() => sent).toEqual([{ plans: ['add-to-cart'], locale: 'fr' }])
+    await page.unroute('**/api/runs')
+    await failed.click()
     await page.keyboard.press('Escape')
     await expect(detail).toBeHidden()
     await expect(failed).toBeFocused()
     const captures = page.getByRole('region', { name: 'Captures' })
-    await expect(captures.getByRole('img', { name: 'Boutique — Chromium · Desktop' })).toBeVisible()
+    await expect(
+      captures.getByRole('img', { name: 'Boutique — Chromium · Ordinateur' }),
+    ).toBeVisible()
 
     await page.setViewportSize({ width: 390, height: 844 })
     const overflow = await page.evaluate(
@@ -216,4 +254,248 @@ test('a run that could not start reads as an error with the fix', async ({ page,
   const alert = page.getByRole('alert')
   await expect(alert).toContainText('webkit')
   await expect(alert).toContainText('npx allgreen install-browsers')
+})
+
+test('a run in progress lists its plans and can be stopped from its report', async ({
+  page,
+  app,
+}) => {
+  let stopped = false
+  await page.route(/\/api\/runs\/[^/]+$/, (route) =>
+    route.fulfill({
+      json: stopped ? { status: 'interrupted' } : { status: 'running', plans: ['checkout'] },
+    }),
+  )
+  await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) => {
+    stopped = true
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
+  await expect(heading(page)).toHaveText('Running…')
+  await expect(page.getByRole('main')).toContainText('Place an order')
+  await checkA11y(page)
+  await page.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(heading(page)).toHaveText('Interrupted')
+})
+
+test('a stop that fails says so next to the run, which keeps going', async ({ page, app }) => {
+  await page.route(/\/api\/runs\/[^/]+$/, (route) =>
+    route.fulfill({ json: { status: 'running', plans: ['checkout'] } }),
+  )
+  await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) =>
+    route.fulfill({ status: 500, json: { error: 'internal', message: 'x' } }),
+  )
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
+  await page.getByRole('button', { name: 'Stop the run' }).click()
+  await expect(page.getByRole('alert')).toContainText('Could not stop the run')
+  await expect(page.getByText('This page could not be loaded')).toHaveCount(0)
+  await expect(heading(page)).toHaveText('Running…')
+})
+
+test.describe('looks in a report', () => {
+  const RUNID = '2026-11-30T10-00-00-000Z'
+  const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  const cell = (browser: string, extra: object) => ({
+    plan: 'add-to-cart',
+    browser,
+    device: 'Desktop',
+    durationMs: 1,
+    ...extra,
+  })
+  const done = {
+    status: 'done',
+    version: 1,
+    id: RUNID,
+    startedAt: '2026-11-30T10:00:00.000Z',
+    finishedAt: '2026-11-30T10:00:05.000Z',
+    projectName: 'Demo shop',
+    cells: [
+      cell('chromium', {
+        status: 'failed',
+        failure: {
+          stepIndex: 1,
+          code: 'lookChanged',
+          params: { changed: 0.032 },
+          raw: '',
+          look: {
+            name: 'Box',
+            expected: 'a/Box-expected.png',
+            actual: 'a/Box-actual.png',
+            diff: 'a/Box-diff.png',
+          },
+        },
+      }),
+      cell('firefox', { status: 'passed', newReferences: ['Box'] }),
+      cell('webkit', {
+        status: 'failed',
+        failure: {
+          stepIndex: 1,
+          code: 'lookChanged',
+          params: { changed: 0.5 },
+          raw: '',
+          look: { name: 'Box', expected: 'b/Box-expected.png', actual: 'b/Box-actual.png' },
+        },
+      }),
+    ],
+    summary: { passed: 1, failed: 2, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+  }
+
+  test('show what changed, and accept one or all', async ({ page, app }) => {
+    const sent: { url: string; body: unknown }[] = []
+    await page.route(`**/api/runs/${RUNID}`, (route) => route.fulfill({ json: done }))
+    await page.route('**/files/**', (route) =>
+      route.fulfill({ contentType: 'image/png', body: PNG }),
+    )
+    await page.route(/\/accept(-all)?$/, (route) => {
+      sent.push({ url: route.request().url(), body: route.request().postDataJSON() })
+      return route.request().url().endsWith('accept-all')
+        ? route.fulfill({ json: { accepted: 1 } })
+        : route.fulfill({ status: 204 })
+    })
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    await expect(page.getByText('This run saved 1 new reference')).toBeVisible()
+    await row(page, 'Add a product to the cart')
+      .getByRole('button', { name: /Failed/ })
+      .first()
+      .click()
+    const detail = page.getByRole('dialog')
+    await expect(detail).toContainText('The look changed: 3.2% of the area differs.')
+    for (const name of ['Reference', 'Obtained', 'Differences'])
+      await expect(detail.getByRole('button', { name: `View ${name}` })).toBeVisible()
+    await checkA11y(page)
+    await detail.getByRole('button', { name: 'Accept the new look' }).click()
+    await expect(detail.getByRole('status')).toContainText('Accepted')
+    expect(sent[0]?.body).toEqual({
+      plan: 'add-to-cart',
+      browser: 'chromium',
+      device: 'Desktop',
+      name: 'Box',
+    })
+    // another cell's detail starts afresh
+    await page.keyboard.press('Escape')
+    await row(page, 'Add a product to the cart')
+      .getByRole('button', { name: /Failed/ })
+      .nth(1)
+      .click()
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: 'Accept the new look' }),
+    ).toBeEnabled()
+    await expect(page.getByRole('dialog').getByRole('status')).not.toContainText('Accepted')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Accept every new look' }).click()
+    await expect(page.getByText('1 new look accepted', { exact: true }).first()).toBeVisible()
+    expect(sent[1]?.url).toMatch(/accept-all$/)
+  })
+})
+
+test.describe('running differently', () => {
+  const RUNID = '2026-12-01T10-00-00-000Z'
+
+  test('repeat a plan, or watch it step by step on one browser and device', async ({
+    page,
+    app,
+  }) => {
+    const sent: unknown[] = []
+    await page.route('**/api/runs', (route) => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      sent.push(route.request().postDataJSON())
+      return route.fulfill({ json: { id: RUNID } })
+    })
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({ json: { status: 'running' } }),
+    )
+    await page.goto(app.url)
+    await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+    await page.getByRole('button', { name: 'Run differently…' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Run differently' })
+    await checkA11y(page)
+    await dialog.getByRole('radio', { name: 'Repeat it' }).check()
+    await dialog.getByRole('spinbutton', { name: 'How many times' }).fill('3')
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUNID}$`))
+    expect(sent[0]).toMatchObject({ plans: ['checkout'], repeat: 3 })
+
+    await page.goBack()
+    await page.getByRole('button', { name: 'Run differently…' }).click()
+    await dialog.getByRole('radio', { name: 'Watch it in a browser window' }).check()
+    await dialog.getByRole('checkbox', { name: 'Step by step' }).check()
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUNID}$`))
+    expect(sent[1]).toMatchObject({
+      plans: ['checkout'],
+      watch: { browser: 'chromium', device: 'Desktop', stepByStep: true },
+    })
+  })
+
+  test('a step waiting is shown with what lets it go', async ({ page, app }) => {
+    const went: unknown[] = []
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({
+        json: {
+          status: 'running',
+          plans: ['checkout'],
+          waiting: {
+            plan: 'Place an order',
+            index: 1,
+            total: 4,
+            phrase: 'Click the "Order" button',
+          },
+        },
+      }),
+    )
+    await page.route(`**/api/runs/${RUNID}/go`, (route) => {
+      went.push(route.request().postDataJSON())
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    const panel = page.getByRole('region', { name: 'Step by step' })
+    await expect(panel).toContainText('Step 2 of 4: Click the "Order" button')
+    await checkA11y(page)
+    await panel.getByRole('button', { name: 'Continue' }).click()
+    // the panel comes back with the next poll (this one still waits on step 2)
+    await panel.getByRole('button', { name: 'Play all' }).click()
+    await expect.poll(() => went).toEqual([{ plan: 'Place an order', index: 1 }, { all: true }])
+    await expect(panel.getByRole('button', { name: 'Stop the run' })).toBeVisible()
+  })
+
+  test('a repeated cell says how many times it passed', async ({ page, app }) => {
+    await page.route(`**/api/runs/${RUNID}`, (route) =>
+      route.fulfill({
+        json: {
+          status: 'done',
+          version: 1,
+          id: RUNID,
+          startedAt: '2026-12-01T10:00:00.000Z',
+          finishedAt: '2026-12-01T10:00:05.000Z',
+          projectName: 'Demo shop',
+          cells: [
+            {
+              plan: 'checkout',
+              browser: 'chromium',
+              device: 'Desktop',
+              status: 'flaky',
+              durationMs: 1,
+              repeats: { passed: 4, total: 5 },
+            },
+          ],
+          summary: { passed: 0, failed: 0, flaky: 1, notRun: 0, notApplicable: 0, ok: true },
+        },
+      }),
+    )
+    await page.goto(app.url)
+    await expect(heading(page)).toHaveText('Plans')
+    await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
+    await expect(row(page, 'Place an order')).toContainText('4/5')
+  })
 })

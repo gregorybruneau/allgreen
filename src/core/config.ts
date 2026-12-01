@@ -40,6 +40,18 @@ export function matrix(
   )
 }
 
+/** The `use` options of a project's simulated conditions (none: nothing, as before). */
+function conditionLines(c: Project['conditions']): string[] {
+  if (!c) return []
+  return [
+    ...(c.locale ? [`    locale: ${J(c.locale)},`] : []),
+    ...(c.timezone ? [`    timezoneId: ${J(c.timezone)},`] : []),
+    ...(c.colorScheme ? [`    colorScheme: ${J(c.colorScheme)},`] : []),
+    ...(c.reducedMotion ? ['    reducedMotion: "reduce",'] : []),
+    ...(c.badCertificates ? ['    ignoreHTTPSErrors: true,'] : []),
+  ]
+}
+
 /** Compiles the project to the source of a `playwright.config.ts` (one Playwright project per supported pair). */
 export function compileConfig(input: {
   project: Project
@@ -48,8 +60,18 @@ export function compileConfig(input: {
   importFrom: string
   /** JSON report path; omitted, Playwright's default reporter is kept (exported projects). */
   reportFile?: string
+  /** Where look checks keep their references (Playwright's `snapshotPathTemplate`). */
+  snapshotPathTemplate?: string
+  /** `missing`: a look with no reference yet writes it and passes (Allgreen's runs, not an export). */
+  updateSnapshots?: 'missing'
+  /** Each plan this many times (to see if it is flaky). */
+  repeatEach?: number
+  /** Milliseconds between two gestures: a run someone watches. */
+  slowMo?: number
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
+  // one setting for both waits once the user changed it
+  const patience = project.run?.patience === undefined ? undefined : project.run.patience * 1000
   const login = project.loginPlan === undefined ? undefined : `**/${project.loginPlan}.spec.ts`
   const pairs = matrix(project).filter((m) => m.supported)
   const projects: string[] = []
@@ -62,14 +84,18 @@ export function compileConfig(input: {
   ): void => {
     const spread =
       device === 'Desktop'
-        ? `viewport: ${J(resolveDevice('Desktop').viewport)}`
+        ? `viewport: ${J(project.conditions?.desktopSize ?? resolveDevice('Desktop').viewport)}`
         : `...devices[${J(device)}]`
+    const channel =
+      browser === 'chromium' && project.conditions?.chromium
+        ? `, channel: ${J(project.conditions.chromium)}`
+        : ''
     projects.push(
       [
         '    {',
         `      name: ${J(name)},`,
         ...extra.map((l) => `      ${l}`),
-        `      use: { ${spread}, browserName: ${J(browser)}${useExtra} },`,
+        `      use: { ${spread}, browserName: ${J(browser)}${channel}${useExtra} },`,
         '    },',
       ].join('\n'),
     )
@@ -104,20 +130,28 @@ export function compileConfig(input: {
     'export default defineConfig({',
     `  testDir: ${J(testDir)},`,
     `  outputDir: ${J(`${outputDir}/artifacts`)},`,
-    '  retries: 1,',
+    `  retries: ${project.run?.retries ?? 1},`,
+    ...(project.run?.maxFailures ? [`  maxFailures: ${project.run.maxFailures},`] : []),
+    ...(input.snapshotPathTemplate === undefined
+      ? []
+      : [`  snapshotPathTemplate: ${J(input.snapshotPathTemplate)},`]),
+    ...(input.updateSnapshots ? [`  updateSnapshots: ${J(input.updateSnapshots)},`] : []),
+    ...(input.repeatEach ? [`  repeatEach: ${Number(input.repeatEach)},`] : []),
     `  timeout: ${TEST_TIMEOUT_MS},`,
-    `  expect: { timeout: ${EXPECT_TIMEOUT_MS} },`,
+    `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS} },`,
     ...(reportFile === undefined
       ? []
       : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,
-    `    actionTimeout: ${ACTION_TIMEOUT_MS},`,
+    ...conditionLines(project.conditions),
+    `    actionTimeout: ${patience ?? ACTION_TIMEOUT_MS},`,
     `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
     '    screenshot: "only-on-failure",',
     '    trace: "retain-on-failure",',
     '    video: "retain-on-failure",',
+    ...(input.slowMo ? [`    launchOptions: { slowMo: ${Number(input.slowMo)} },`] : []),
     '  },',
     '  projects: [',
     projects.join('\n'),

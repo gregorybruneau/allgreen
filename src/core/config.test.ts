@@ -92,3 +92,108 @@ describe('config', () => {
     expect(src).not.toContain('setup__firefox__iphone-15')
   })
 })
+
+describe('look references', () => {
+  it('a run reads and writes them in the project, writing the missing ones', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/r/generated',
+      outputDir: '/r',
+      importFrom: '@playwright/test',
+      snapshotPathTemplate:
+        '/p/allgreen/references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}',
+      updateSnapshots: 'missing',
+    })
+    expect(src).toContain(
+      '  snapshotPathTemplate: "/p/allgreen/references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}",',
+    )
+    expect(src).toContain('  updateSnapshots: "missing",')
+  })
+  it('an export keeps Playwright’s own rule for missing ones', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: './tests',
+      outputDir: './test-results',
+      importFrom: '@playwright/test',
+      snapshotPathTemplate: './references/{testFileBaseName}/{arg}-{projectName}-{platform}{ext}',
+    })
+    expect(src).not.toContain('updateSnapshots')
+  })
+})
+
+describe('run settings', () => {
+  it('keep today’s values when unset', () => {
+    const src = cfg(base)
+    expect(src).toContain('  retries: 1,')
+    expect(src).toContain('  expect: { timeout: 5000 },')
+    expect(src).toContain('    actionTimeout: 10000,')
+    expect(src).not.toContain('maxFailures')
+  })
+  it('follow the project’s settings, patience for actions and checks alike', () => {
+    const src = cfg({ ...base, run: { retries: 2, patience: 20, maxFailures: 3 } })
+    expect(src).toContain('  retries: 2,')
+    expect(src).toContain('  expect: { timeout: 20000 },')
+    expect(src).toContain('    actionTimeout: 20000,')
+    expect(src).toContain('  maxFailures: 3,')
+  })
+})
+
+describe('a repeated run', () => {
+  it('repeats each plan', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/t',
+      outputDir: '/o',
+      importFrom: '@playwright/test',
+      repeatEach: 5,
+    })
+    expect(src).toContain('  repeatEach: 5,')
+  })
+})
+
+describe('a watched run', () => {
+  it('slows the browser down', () => {
+    const src = compileConfig({
+      project: base,
+      testDir: '/t',
+      outputDir: '/o',
+      importFrom: '@playwright/test',
+      slowMo: 300,
+    })
+    expect(src).toContain('launchOptions: { slowMo: 300 }')
+  })
+})
+
+describe('simulated conditions', () => {
+  it('sets the language, time zone, look, motion, certificate and screen size for every plan', () => {
+    const src = cfg({
+      ...base,
+      conditions: {
+        locale: 'fr-FR',
+        timezone: 'Europe/Paris',
+        colorScheme: 'dark',
+        reducedMotion: true,
+        badCertificates: true,
+        desktopSize: { width: 1920, height: 1080 },
+      },
+    })
+    expect(src).toContain('    locale: "fr-FR",')
+    expect(src).toContain('    timezoneId: "Europe/Paris",')
+    expect(src).toContain('    colorScheme: "dark",')
+    expect(src).toContain('    reducedMotion: "reduce",')
+    expect(src).toContain('    ignoreHTTPSErrors: true,')
+    expect(src).toContain('viewport: {"width":1920,"height":1080}')
+    // a phone keeps its own screen
+    expect(src).toContain('...devices["iPhone 15"]')
+  })
+  it('runs Chromium in the Chrome or Edge installed on the computer', () => {
+    const src = cfg({ ...base, conditions: { chromium: 'msedge' } })
+    expect(src).toMatch(/browserName: "chromium", channel: "msedge"/)
+    expect(src).not.toMatch(/browserName: "firefox", channel/)
+  })
+  it('keeps a project without conditions as it was', () => {
+    const src = cfg(base)
+    for (const word of ['locale', 'timezoneId', 'colorScheme', 'channel', 'ignoreHTTPSErrors'])
+      expect(src).not.toContain(word)
+  })
+})

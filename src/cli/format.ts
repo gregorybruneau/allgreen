@@ -45,7 +45,40 @@ const LABELS = {
       notApplicable: 'n/a',
     },
   },
-}
+  de: {
+    step: 'Schritt',
+    screenshot: 'Bildschirmfoto',
+    summary: {
+      passed: 'bestanden',
+      failed: 'fehlgeschlagen',
+      flaky: 'instabil',
+      notRun: 'nicht ausgeführt',
+      notApplicable: 'n. z.',
+    },
+  },
+  es: {
+    step: 'Paso',
+    screenshot: 'Captura',
+    summary: {
+      passed: 'superados',
+      failed: 'fallidos',
+      flaky: 'inestables',
+      notRun: 'no ejecutados',
+      notApplicable: 'n/a',
+    },
+  },
+  it: {
+    step: 'Passo',
+    screenshot: 'Schermata',
+    summary: {
+      passed: 'superati',
+      failed: 'falliti',
+      flaky: 'instabili',
+      notRun: 'non eseguiti',
+      notApplicable: 'n/d',
+    },
+  },
+} satisfies Record<Locale, unknown>
 
 /**
  * Terminal report of a run: a plan x (browser, device) grid, the summary counts, then one block per failed cell

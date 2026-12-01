@@ -1,7 +1,9 @@
 import { PassThrough } from 'node:stream'
 import { expect, test } from 'vitest'
 import { serveStdio } from '../protocol.js'
+import { appMcpTools } from './app-tools.js'
 import { mcpProject, mcpTools } from './index.js'
+import type { Tool } from '../protocol.js'
 
 type Listed = {
   name: string
@@ -11,14 +13,14 @@ type Listed = {
 }
 
 /** What a client receives for `tools/list`, through the real stdio server. */
-async function listedTools(): Promise<Listed[]> {
+async function listedTools(tools: Tool[] = mcpTools([mcpProject('/unused')])): Promise<Listed[]> {
   const input = new PassThrough()
   const output = new PassThrough()
   // the project is never touched by listing: its path does not appear in the output
   serveStdio({
     input,
     output,
-    tools: mcpTools([mcpProject('/unused')]),
+    tools,
     name: 'allgreen',
     version: '0.0.0',
     onClose() {},
@@ -39,8 +41,33 @@ test('tools/list is what the assistant is meant to see', async () => {
   )
 })
 
-test('every tool follows the conventions', async () => {
-  const tools = await listedTools()
+/** The app's tools as the relay lists them: built with deps that are never called. */
+const unused = () => {
+  throw new Error('not called by listing')
+}
+const appTools = () =>
+  listedTools(
+    appMcpTools({
+      list: unused,
+      resolve: unused,
+      add: unused,
+      show: unused,
+      changed: unused,
+      locale: unused,
+    }),
+  )
+
+test("the app's tools/list is what the assistant is meant to see", async () => {
+  await expect(`${JSON.stringify(await appTools(), null, 2)}\n`).toMatchFileSnapshot(
+    './__snapshots__/app-tools-list.json',
+  )
+})
+
+test.each([
+  ['folder', () => listedTools()],
+  ['app', appTools],
+])('every %s tool follows the conventions', async (_, list) => {
+  const tools = await list()
   expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length)
   for (const t of tools) {
     expect(t.name, t.name).toMatch(/^[a-z]+(_[a-z]+)*$/)

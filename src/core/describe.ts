@@ -9,7 +9,9 @@ import {
   RecorderLaunchError,
   RecordingInProgressError,
 } from './recorder.js'
-import { BrowsersMissingError, MissingSecretsError } from './run.js'
+import { LookError } from './looks.js'
+import { CannotNameError } from './recorder.js'
+import { BrowsersMissingError, MissingFilesError, MissingSecretsError } from './run.js'
 import { RunInProgressError } from './run-registry.js'
 import { redactSecrets, SecretsFileError } from './secrets.js'
 import { SecretsUnavailableError, type ProjectStore } from './store.js'
@@ -96,6 +98,9 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
       issues: e.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     })
   if (e instanceof MissingSecretsError) return r(422, 'missingSecrets', { names: e.names })
+  if (e instanceof CannotNameError) return r(422, 'cannotName', { described: e.described })
+  if (e instanceof LookError) return r(e.code === 'notFound' ? 404 : 409, e.code, {})
+  if (e instanceof MissingFilesError) return r(422, 'missingFiles', { names: e.names })
   if (e instanceof BrowsersMissingError) return r(422, 'browsersMissing', { browsers: e.browsers })
   if (e instanceof SecretsFileError)
     return {
@@ -104,7 +109,8 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
       message: 'The secrets file cannot be read',
       details: {},
     }
-  if (e instanceof SecretsUnavailableError) return r(422, 'keychainUnavailable')
+  if (e instanceof SecretsUnavailableError)
+    return r(422, e.unreadable ? 'keychainEntryUnreadable' : 'keychainUnavailable')
   if (e instanceof PlanNotFoundError || errno(e) === 'ENOENT') return r(404, 'notFound')
   if (errno(e) === 'EEXIST') return r(409, 'exists')
   return r(500, 'internal') // cut to one line once redacted
