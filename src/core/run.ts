@@ -13,7 +13,7 @@ import { loadProject, selectPlans, type LoadedProject } from './project-files.js
 import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
 import { missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
-import type { ProjectStore } from './store.js'
+import { ignoreRuns, type ProjectStore } from './store.js'
 
 export { BrowsersMissingError, type Cell, type CellStatus, type RunResult } from './results.js'
 
@@ -181,6 +181,7 @@ export async function runProject(
   const id = opts.id ?? newRunId()
   const startedAt = runStartedAt(id)
   await mkdir(join(store.runsDir, id), { recursive: true })
+  await ignoreRuns(store.runsDir)
   // Playwright reports spec files by real path: a symlinked dir (macOS /var -> /private/var) would leave every cell notRun
   const runDir = await realpath(join(store.runsDir, id))
   const generated = join(runDir, 'generated')

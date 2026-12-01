@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -7,6 +7,7 @@ import { SecretsFileError } from './secrets.js'
 import {
   appStore,
   fileStore,
+  ignoreRuns,
   projectKey,
   SecretsUnavailableError,
   UnreadableEntryError,
@@ -177,5 +178,19 @@ describe('appStore', () => {
     })
     await expect(locked.secrets.set('B', '2')).rejects.toBeInstanceOf(SecretsUnavailableError)
     expect(entries.size).toBe(0)
+  })
+})
+
+describe('ignoreRuns', () => {
+  it('keeps the runs folder out of git, without touching a .gitignore already there', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-ignore-'))
+    const runsDir = join(dir, '.allgreen', 'runs')
+    await mkdir(runsDir, { recursive: true })
+    await ignoreRuns(runsDir)
+    expect(await readFile(join(dir, '.allgreen', '.gitignore'), 'utf8')).toContain('*')
+    await writeFile(join(dir, '.allgreen', '.gitignore'), 'mine\n')
+    await ignoreRuns(runsDir)
+    expect(await readFile(join(dir, '.allgreen', '.gitignore'), 'utf8')).toBe('mine\n')
+    await rm(dir, { recursive: true, force: true })
   })
 })

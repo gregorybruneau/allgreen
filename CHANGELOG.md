@@ -14,5 +14,5 @@ First release.
 - Secrets kept in a git-ignored file and referenced as `{{NAME}}`; never written to reports or terminal output.
 - MCP server (`allgreen mcp`) so an AI assistant can write plans, run them and read the report.
 - `allgreen demo`: one-command trial on a local demo shop.
-- Interface and CLI messages in English and French.
+- Interface and CLI messages in English, French, German, Spanish and Italian.
 - Every run needs ffmpeg; `allgreen install-browsers` installs it with the browsers.

@@ -197,10 +197,7 @@ program
   .command('mcp')
   .description('serve the project to an AI assistant over MCP (stdio)')
   .option('--app', 'serve the projects of the open desktop app instead (needs --data-dir)')
-  .option(
-    '--data-dir <dir>',
-    "the desktop app's data folder, as its Connect to Claude page shows it",
-  )
+  .option('--data-dir <dir>', "the desktop app's data folder, as its Connect an AI page shows it")
   .option(
     '--project <dir>',
     'project folder the assistant may use (repeatable; default: the current folder)',
@@ -216,7 +213,7 @@ program
     if (!o.app) return startMcp({ projects: o.project })
     if (!o.dataDir || o.project.length) {
       process.stderr.write(
-        "Allgreen: --app needs --data-dir <dir> (see the app's Connect to Claude page) and no --project.\n",
+        "Allgreen: --app needs --data-dir <dir> (see the app's Connect an AI page) and no --project.\n",
       )
       process.exitCode = 1
       return

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
+import { dirname, isAbsolute, join } from 'node:path'
 import { writeFileAtomic } from './atomic.js'
 import { ProjectFileError } from './project-files.js'
 import { SecretNameSchema, type SecretName } from './schema.js'
@@ -97,6 +97,20 @@ function withSecret(values: Record<string, string>, name: SecretName, value: str
 }
 
 const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`
+
+/**
+ * Keeps a runs folder out of git (its screenshots, videos and traces may show a secret): a `.gitignore` beside it that
+ * ignores everything, unless one is already there.
+ */
+export async function ignoreRuns(runsDir: string): Promise<void> {
+  await writeFile(
+    join(dirname(runsDir), '.gitignore'),
+    '# Allgreen runs: their screenshots, videos and traces may show secrets\n*\n',
+    { flag: 'wx' },
+  ).catch((e: NodeJS.ErrnoException) => {
+    if (e.code !== 'EEXIST') throw e
+  })
+}
 
 /**
  * The CLI's store: runs in `<dir>/.allgreen/runs`, secrets in `<dir>/allgreen/secrets.local.json` (a missing file
