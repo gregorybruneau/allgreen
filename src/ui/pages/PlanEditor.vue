@@ -3,6 +3,7 @@ import { useToast } from '@nuxt/ui/composables'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { LOCALES } from '../../core/locales.js'
 import { stepPhrase } from '../../core/phrases.js'
 import { secretRefName, stepValue } from '../../core/refs.js'
 import { PlanSchema, zodIssues, type Plan, type Step } from '../../core/schema.js'
@@ -111,8 +112,7 @@ function askedStep() {
   const at = rows.value[Number(route.query.step) - 1]
   const phrase = route.query.phrase
   if (typeof phrase !== 'string') return at
-  const ranAs = (r: { step: Step }) =>
-    (['en', 'fr'] as const).some((l) => stepPhrase(r.step, l) === phrase)
+  const ranAs = (r: { step: Step }) => LOCALES.some((l) => stepPhrase(r.step, l) === phrase)
   const found = at && ranAs(at) ? at : rows.value.find(ranAs)
   if (!found) stepGone.value = phrase
   return found

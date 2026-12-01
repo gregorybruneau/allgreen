@@ -34,7 +34,7 @@ import {
 } from '../core/schema.js'
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
-import type { Locale } from '../core/phrases.js'
+import { isLocale, LOCALES, type Locale } from '../core/locales.js'
 import type { appEvents } from './app-events.js'
 import { appTools } from './app-mcp.js'
 import { callTool, jsonResult } from '../mcp/protocol.js'
@@ -223,7 +223,7 @@ const routes: Route<Ctx>[] = [
       await initProject(dir, {
         name: str(b, 'name'),
         baseUrl: str(b, 'baseUrl'),
-        ...(b.locale === 'fr' && { locale: 'fr' as const }),
+        ...(isLocale(b.locale) && { locale: b.locale }),
         ...(app && { secretsFile: false }),
       })
       return { status: 204 }
@@ -307,8 +307,8 @@ const routes: Route<Ctx>[] = [
     /^\/api\/runs$/,
     async ({ runs, dir }, _, body, res) => {
       const { plans, locale, repeat, watch } = await body()
-      if (locale !== 'en' && locale !== 'fr')
-        throw new HttpError(400, 'badRequest', '"locale" must be "en" or "fr"')
+      if (!isLocale(locale))
+        throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
       if (
         repeat !== undefined &&
         !(typeof repeat === 'number' && Number.isInteger(repeat) && repeat >= 2 && repeat <= 10)
@@ -559,7 +559,7 @@ const AddBody = z.object({
   dir: absolute,
   // checked by the project's own schema, whose issues name the form's fields
   create: z
-    .object({ name: z.string(), baseUrl: z.string(), locale: z.enum(['en', 'fr']).optional() })
+    .object({ name: z.string(), baseUrl: z.string(), locale: z.enum(LOCALES).optional() })
     .optional(),
 })
 const RelocateBody = z.object({ from: absolute, to: absolute })
@@ -718,7 +718,7 @@ const appRoutes: Route<State & { app: App }>[] = [
     async ({ app }, _, __, res) => {
       const q = new URL(res.req.url ?? '/', 'http://x').searchParams
       const locale = q.get('locale')
-      if (locale === 'en' || locale === 'fr') app.locale = locale
+      if (isLocale(locale)) app.locale = locale
       const since = Number(q.get('since'))
       // first call: no history, just where to start from
       if (!q.has('since') || !Number.isInteger(since))

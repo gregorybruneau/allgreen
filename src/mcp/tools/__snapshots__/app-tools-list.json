@@ -36,7 +36,10 @@
           "type": "string",
           "enum": [
             "en",
-            "fr"
+            "fr",
+            "de",
+            "es",
+            "it"
           ]
         }
       },

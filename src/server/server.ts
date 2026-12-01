@@ -3,6 +3,7 @@ import { realpath } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
+import type { Locale } from '../core/locales.js'
 import { createRecorder } from '../core/recorder.js'
 import { killTree } from '../core/run.js'
 import { runRegistry } from '../core/run-registry.js'
@@ -64,7 +65,7 @@ export async function startServer(
   /** Tells the app's window (app mode; nothing otherwise). */
   emit(e: AppEvent): void
   /** The window's language as it last said (app mode; `en` otherwise). */
-  locale(): 'en' | 'fr'
+  locale(): Locale
   close(): Promise<void>
 }> {
   const viewers = new Set<ChildProcess>()

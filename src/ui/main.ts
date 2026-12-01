@@ -9,6 +9,10 @@ import { APP_PAGES, appState, browsersReady, loadApp, notice, opened } from './a
 import App from './App.vue'
 import en from './i18n/en.js'
 import fr from './i18n/fr.js'
+import de from './i18n/de.js'
+import es from './i18n/es.js'
+import it from './i18n/it.js'
+import { isLocale, localeOf } from '../core/locales.js'
 import AssistantPage from './pages/AssistantPage.vue'
 import BrowsersPage from './pages/BrowsersPage.vue'
 import PlanEditor from './pages/PlanEditor.vue'
@@ -27,9 +31,13 @@ const saved = (() => {
     return null // storage blocked: fall back to the browser language
   }
 })()
-const locale =
-  saved === 'en' || saved === 'fr' ? saved : navigator.language.startsWith('fr') ? 'fr' : 'en'
-const i18n = createI18n({ legacy: false, locale, fallbackLocale: 'en', messages: { en, fr } })
+const locale = isLocale(saved) ? saved : localeOf(navigator.language)
+const i18n = createI18n({
+  legacy: false,
+  locale,
+  fallbackLocale: 'en',
+  messages: { en, fr, de, es, it },
+})
 watchEffect(() => {
   const l = i18n.global.locale.value
   document.documentElement.lang = l

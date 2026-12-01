@@ -1,4 +1,13 @@
-import type { Locale } from './phrases.js'
+import type { Locale } from './locales.js'
+
+/** The first plan of a new project, in its language. */
+const HOME_PLAN: Record<Locale, string> = {
+  en: 'Home page loads',
+  fr: 'La page d’accueil s’affiche',
+  de: 'Die Startseite wird geladen',
+  es: 'La página de inicio se carga',
+  it: 'La pagina iniziale si carica',
+}
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ZodType } from 'zod'
@@ -182,7 +191,7 @@ export async function initProject(
   // "The page shows a heading": fails on a blank or broken page, passes on most sites.
   const plan: Plan = {
     version: 1,
-    name: opts.locale === 'fr' ? 'La page d’accueil s’affiche' : 'Home page loads',
+    name: HOME_PLAN[opts.locale ?? 'en'],
     steps: [
       { action: 'goto', path: '/' },
       { action: 'expectVisible', target: { by: 'role', role: 'heading', nth: 1 } },

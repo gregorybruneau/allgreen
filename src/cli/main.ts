@@ -8,7 +8,7 @@ import { Command, CommanderError, InvalidArgumentError, Option } from 'commander
 import { exportProject } from '../core/export.js'
 import { fileKeyring } from '../core/file-keyring.js'
 import { systemKeyring } from '../core/system-keyring.js'
-import type { Locale } from '../core/phrases.js'
+import { LOCALES, type Locale } from '../core/locales.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { playwrightPaths, runProject } from '../core/run.js'
 import { fileStore } from '../core/store.js'
@@ -22,7 +22,7 @@ import { openBrowser } from './open-browser.js'
 
 const lang = () =>
   new Option('--lang <locale>', 'language of step phrases and failure messages')
-    .choices(['en', 'fr'])
+    .choices([...LOCALES])
     .default('en')
 
 const { version } = JSON.parse(

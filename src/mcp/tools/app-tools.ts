@@ -4,7 +4,7 @@
 import { isAbsolute } from 'node:path'
 import { z } from 'zod'
 import { describeWithSecrets } from '../../core/describe.js'
-import type { Locale } from '../../core/phrases.js'
+import { LOCALES, type Locale } from '../../core/locales.js'
 import { RUN_ID } from '../../core/run.js'
 import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
 import { runIdArg, toolContext, type McpProject } from './context.js'
@@ -101,7 +101,7 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
       project: absolute,
       name: z.string().describe('Project name'),
       baseUrl: z.string().describe('Address of the site to test, e.g. https://example.com'),
-      locale: z.enum(['en', 'fr']).optional().describe('Language of the example plan'),
+      locale: z.enum(LOCALES).optional().describe('Language of the example plan'),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
     async run({ project, ...create }: { project: string; name: string; baseUrl: string }) {

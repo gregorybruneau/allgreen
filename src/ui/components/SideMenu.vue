@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The navigation and settings, in the sidebar on a wide screen and in the drawer on a phone.
 import { computed, ref, watch } from 'vue'
+import { LOCALE_NAMES, LOCALES } from '../../core/locales.js'
 import { useToast } from '@nuxt/ui/composables'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -88,10 +89,7 @@ const appLinks = computed(() => [
   { label: t('nav.assistant'), icon: 'i-lucide-bot', to: '/assistant' },
 ])
 
-const languages = [
-  { label: 'English', value: 'en' },
-  { label: 'Français', value: 'fr' },
-]
+const languages = LOCALES.map((value) => ({ label: LOCALE_NAMES[value], value: value as string }))
 </script>
 
 <template>

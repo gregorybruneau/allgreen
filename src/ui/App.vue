@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { en as uiEn, fr as uiFr } from '@nuxt/ui/locale'
+import { de as uiDe, en as uiEn, es as uiEs, fr as uiFr, it as uiIt } from '@nuxt/ui/locale'
 import { computed, onMounted, ref } from 'vue'
+import type { Locale } from '../core/locales.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { errorText } from './errors.js'
@@ -14,6 +15,10 @@ import { inspection, reloadProject } from './project.js'
 
 const i18n = useI18n()
 const { t, locale } = i18n
+const UI_LOCALES = { en: uiEn, fr: uiFr, de: uiDe, es: uiEs, it: uiIt } satisfies Record<
+  Locale,
+  unknown
+>
 const failure = ref('')
 const route = useRoute()
 const router = useRouter()
@@ -40,7 +45,7 @@ router.afterEach(() => (menuOpen.value = false))
 </script>
 
 <template>
-  <UApp :locale="locale === 'fr' ? uiFr : uiEn">
+  <UApp :locale="UI_LOCALES[locale as Locale] ?? uiEn">
     <div class="flex min-h-dvh flex-col bg-default md:flex-row">
       <aside
         class="flex shrink-0 flex-col gap-8 border-b border-default bg-muted/60 p-5 md:sticky md:top-0 md:h-dvh md:w-64 md:border-r md:border-b-0"
