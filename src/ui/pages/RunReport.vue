@@ -394,7 +394,13 @@ const step = computed(() => {
     <RunGrid class="mt-6" :grid="grid" @open="openDetail" />
     <ul class="mt-3 grid gap-1 text-sm text-muted">
       <li v-if="done.summary.notApplicable">{{ t('report.na') }}</li>
-      <li>{{ t('report.limits') }}</li>
+      <!-- said only of what the grid shows -->
+      <li v-if="grid.columns.some((c) => c.browser === 'webkit')">
+        {{ t('report.limitsWebkit') }}
+      </li>
+      <li v-if="grid.columns.some((c) => c.device !== 'Desktop')">
+        {{ t('report.limitsPhones') }}
+      </li>
     </ul>
     <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
     <!-- one per cell: an accepted look in one cell says nothing of another -->

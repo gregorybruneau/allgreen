@@ -46,7 +46,9 @@ test.describe('with the demo secrets', () => {
       '15 results passed',
     )
     await expect(page.getByText('Firefox does not emulate mobiles').first()).toBeAttached()
-    await expect(page.getByText('iPhone = emulation')).toBeVisible()
+    // WebKit and a phone in this grid: both limits said
+    await expect(page.getByText('Safari = WebKit driven by Playwright')).toBeVisible()
+    await expect(page.getByText('Phones and tablets = emulation')).toBeVisible()
     // one image per column where the plan ran (Firefox · iPhone 15 is N/A)
     const captures = page.getByRole('region', { name: 'Screenshots' })
     await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()

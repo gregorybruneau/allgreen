@@ -162,8 +162,9 @@ export default {
     plan: 'Plan',
     naHelp: 'Firefox no emula móviles',
     na: 'N/A: Firefox no emula móviles.',
-    limits:
-      'Safari = WebKit controlado por Playwright; iPhone = emulación (tamaño, tacto, agente de usuario), no un teléfono real.',
+    limitsWebkit: 'Safari = WebKit controlado por Playwright, no el Safari real.',
+    limitsPhones:
+      'Teléfonos y tabletas = emulación (tamaño de pantalla, tacto, agente de usuario), no un dispositivo real.',
     status: {
       passed: 'Correcto',
       failed: 'Fallido',

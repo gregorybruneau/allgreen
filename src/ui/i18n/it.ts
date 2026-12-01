@@ -161,8 +161,9 @@ export default {
     plan: 'Piano',
     naHelp: 'Firefox non emula i dispositivi mobili',
     na: 'N/D: Firefox non emula i dispositivi mobili.',
-    limits:
-      'Safari = WebKit pilotato da Playwright; iPhone = emulazione (dimensioni, tocco, user agent), non un telefono vero.',
+    limitsWebkit: 'Safari = WebKit pilotato da Playwright, non il vero Safari.',
+    limitsPhones:
+      'Telefoni e tablet = emulazione (dimensioni dello schermo, tocco, user agent), non un dispositivo vero.',
     status: {
       passed: 'Riuscito',
       failed: 'Non riuscito',

@@ -168,8 +168,9 @@ export default {
     plan: 'Plan',
     naHelp: 'Firefox emuliert keine Mobilgeräte',
     na: 'Entfällt: Firefox emuliert keine Mobilgeräte.',
-    limits:
-      'Safari = WebKit, gesteuert von Playwright; iPhone = Emulation (Größe, Touch, User-Agent), kein echtes Telefon.',
+    limitsWebkit: 'Safari = WebKit, gesteuert von Playwright, nicht das echte Safari.',
+    limitsPhones:
+      'Telefone und Tablets = Emulation (Bildschirmgröße, Touch, User-Agent), kein echtes Gerät.',
     status: {
       passed: 'Erfolgreich',
       failed: 'Fehlgeschlagen',
