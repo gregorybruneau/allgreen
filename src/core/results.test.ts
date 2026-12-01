@@ -43,7 +43,7 @@ const report = {
 } as unknown as JSONReport
 
 it('maps a failed test to a cell with POSIX attachment paths relative to the run directory', () => {
-  const [cell] = toCells({ report, project, slugs: ['plan'], runDir, secrets: {} })
+  const [cell] = toCells({ report, project, slugs: ['plan'], steps: {}, runDir, secrets: {} })
   expect(cell).toMatchObject({
     plan: 'plan',
     browser: 'chromium',
@@ -51,4 +51,166 @@ it('maps a failed test to a cell with POSIX attachment paths relative to the run
     status: 'failed',
   })
   expect(cell?.failure?.screenshot).toBe('artifacts/plan-chromium/test-failed-1.png')
+})
+
+it('keeps the failed step as it ran: its number and phrase from the step title, secrets redacted', () => {
+  const withStep = structuredClone(report) as unknown as {
+    suites: { specs: { tests: { results: { steps: unknown[] }[] }[] }[] }[]
+  }
+  withStep.suites[0]!.specs[0]!.tests[0]!.results[0]!.steps = [
+    { title: '[0] Go to /', duration: 1 },
+    { title: '[2] Fill the "Code" field with "s3cret"', duration: 1, error: { message: 'x' } },
+  ]
+  const [cell] = toCells({
+    report: withStep as unknown as JSONReport,
+    project,
+    slugs: ['plan'],
+    steps: {},
+    runDir,
+    secrets: { CODE: 's3cret' },
+  })
+  expect(cell?.failure?.stepIndex).toBe(2)
+  expect(cell?.failure?.stepPhrase).toBe('Fill the "Code" field with "••••"')
+})
+
+const capture = (stepIndex: number, attempt: number) => ({
+  name: `allgreen-capture:${stepIndex}`,
+  path: join(
+    runDir,
+    'artifacts',
+    `plan-chromium${attempt ? `-retry${attempt}` : ''}`,
+    `capture-${stepIndex}.png`,
+  ),
+  contentType: 'image/png',
+})
+const screenshot = (name: string) => ({ action: 'screenshot' as const, name })
+const goto = { action: 'goto' as const, path: '/' }
+const withResults = (status: string, results: unknown[]) =>
+  ({
+    suites: [
+      {
+        specs: [
+          {
+            file: 'plan.spec.ts',
+            tests: [{ projectName: 'chromium__iphone-15', status, results }],
+          },
+        ],
+        suites: [],
+      },
+    ],
+  }) as unknown as JSONReport
+
+it("flaky cell keeps the last attempt's captures", () => {
+  const report = withResults('flaky', [
+    {
+      duration: 5,
+      errors: [{ message: 'Error: boom' }],
+      steps: [],
+      attachments: [capture(1, 0)],
+    },
+    {
+      duration: 5,
+      errors: [],
+      steps: [],
+      attachments: [capture(3, 1), capture(1, 1), capture(0, 1)],
+    },
+  ])
+  const [cell] = toCells({
+    report,
+    project,
+    slugs: ['plan'],
+    // step 0 is no screenshot: an attachment named like a capture is not one
+    steps: { plan: [goto, screenshot('First s3cret'), goto, screenshot('Done: "ok" / ../x')] },
+    runDir,
+    secrets: { X: 's3cret' },
+  })
+  expect(cell?.status).toBe('flaky')
+  expect(cell?.failure).toBeUndefined()
+  expect(cell?.captures).toEqual([
+    { stepIndex: 1, name: 'First ••••', path: 'artifacts/plan-chromium-retry1/capture-1.png' },
+    {
+      stepIndex: 3,
+      name: 'Done: "ok" / ../x',
+      path: 'artifacts/plan-chromium-retry1/capture-3.png',
+    },
+  ])
+})
+
+it('a failed cell carries its video and captures; a cell without captures has none', () => {
+  const video = join(runDir, 'artifacts', 'plan-chromium', 'video.webm')
+  const [failed] = toCells({
+    report: withResults('unexpected', [
+      {
+        duration: 5,
+        errors: [{ message: 'Error: boom' }],
+        steps: [],
+        attachments: [capture(0, 0), { name: 'video', path: video, contentType: 'video/webm' }],
+      },
+    ]),
+    project,
+    slugs: ['plan'],
+    steps: { plan: [screenshot('Home')] },
+    runDir,
+    secrets: {},
+  })
+  expect(failed?.failure?.video).toBe('artifacts/plan-chromium/video.webm')
+  expect(failed?.captures).toEqual([
+    { stepIndex: 0, name: 'Home', path: 'artifacts/plan-chromium/capture-0.png' },
+  ])
+  const [plain] = toCells({ report, project, slugs: ['plan'], steps: {}, runDir, secrets: {} })
+  expect(plain).not.toHaveProperty('captures')
+})
+
+it('a repeated run gives one cell per plan, browser and device, with how many passed', () => {
+  const test = (status: string, message?: string) => ({
+    projectName: 'chromium__iphone-15',
+    status,
+    results: [
+      {
+        duration: 1,
+        errors: message ? [{ message }] : [],
+        steps: [],
+        attachments: [],
+      },
+    ],
+  })
+  const repeated = (statuses: string[]) =>
+    ({
+      suites: [
+        {
+          specs: [
+            {
+              file: 'plan.spec.ts',
+              tests: statuses.map((s) => test(s, s === 'unexpected' ? 'Error: boom' : undefined)),
+            },
+          ],
+          suites: [],
+        },
+      ],
+    }) as unknown as JSONReport
+  const cells = (statuses: string[]) =>
+    toCells({
+      report: repeated(statuses),
+      project,
+      slugs: ['plan'],
+      steps: {},
+      runDir,
+      secrets: {},
+    })
+  expect(cells(['expected', 'unexpected', 'expected'])).toEqual([
+    expect.objectContaining({
+      status: 'flaky',
+      repeats: { passed: 2, total: 3 },
+      failure: expect.anything(),
+    }),
+  ])
+  expect(cells(['expected', 'expected'])[0]).toMatchObject({
+    status: 'passed',
+    repeats: { passed: 2, total: 2 },
+  })
+  expect(cells(['unexpected', 'unexpected'])[0]).toMatchObject({
+    status: 'failed',
+    repeats: { passed: 0, total: 2 },
+  })
+  expect(cells(['expected'])[0]).not.toHaveProperty('repeats')
 })

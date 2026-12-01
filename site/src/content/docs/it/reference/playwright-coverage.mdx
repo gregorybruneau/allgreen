@@ -1,0 +1,36 @@
+---
+title: Copertura di Playwright
+description: Quanta parte di Playwright Allgreen ti fa usare senza codice, e come si misura.
+sidebar:
+  order: 5
+---
+
+import CoverageTable from '../../../../components/CoverageTable.astro'
+
+
+L’obiettivo di Allgreen è far usare **tutto Playwright**, lo strumento di test su cui si basa, a chi non scrive codice. Per sapere a che punto è, tiene un elenco di ogni possibilità che Playwright offre a chi scrive test, e segna ognuna.
+
+## Come si misura
+
+Ogni possibilità di Playwright 1.65 (le sue pagine, gli elementi, le verifiche e le opzioni dei test) riceve uno di quattro segni:
+
+- **Coperto**: puoi farlo in Allgreen.
+- **In parte**: puoi farne una parte.
+- **Non ancora**: previsto, ma non c’è ancora.
+- **Escluso**: meccanismi interni per sviluppatori, o contrario alla promessa del «senza codice». Questi non vengono contati.
+
+Il punteggio è (coperti + metà degli «in parte») ÷ (coperti + in parte + non ancora). Un test automatico verifica che il riepilogo corrisponda all’elenco.
+
+## A che punto è
+
+**73%** di Playwright oggi: 83 possibilità coperte, 8 in parte, 29 non ancora, 20 escluse. Ogni riga qui sotto rimanda alla documentazione di Playwright di ciò che copre.
+
+<CoverageTable locale="it" />
+
+## Cosa significa per te
+
+- **Ben coperto:** tutto ciò che fai su una pagina (clic, digitare, scegliere, trascinare, caricare…), trovare gli elementi, la maggior parte delle verifiche, le schede, le finestre di dialogo, i download, i riquadri, l’esecuzione e i report.
+- **In arrivo:** le impostazioni del browser come lingua, fuso orario, modalità scura o dimensione della finestra; più persone collegate; cambiare ciò che risponde la rete; eseguire un piano per ogni riga di una tabella.
+- **Escluso:** ciò che ha senso solo nel codice, come i movimenti del mouse per coordinate o i formati di report personalizzati. Per questi, [esporta i tuoi piani](/allgreen/it/teams/export-ci/) e passali a uno sviluppatore.
+
+L’elenco completo, possibilità per possibilità, con ciò che Allgreen offre per ognuna: [docs/playwright-coverage.md su GitHub](https://github.com/gregorybruneau/allgreen/blob/main/docs/playwright-coverage.md).

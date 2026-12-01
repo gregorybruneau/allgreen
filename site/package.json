@@ -1,0 +1,17 @@
+{
+  "name": "allgreen-site",
+  "private": true,
+  "type": "module",
+  "description": "The Allgreen documentation site (Starlight), published on GitHub Pages",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.13",
+    "sharp": "^0.34.0",
+    "starlight-links-validator": "0.27.1"
+  }
+}

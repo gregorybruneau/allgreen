@@ -1,0 +1,118 @@
+---
+title: "Allgreen — A Playwright GUI"
+description: "A Playwright GUI: write browser tests for your site in plain words, run them on real browsers and phones, and read plain-language reports. No code."
+template: splash
+hero:
+  title: "A Playwright GUI, for everyone"
+  tagline: "Write what a visitor does on your site in plain words. Allgreen runs it with Playwright on real browsers and phones, and tells you in plain words what works and what broke. No code to write, nothing sent to a cloud."
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: "Get started"
+      link: /allgreen/start/install/
+      icon: right-arrow
+    - text: "Write your first plan"
+      link: /allgreen/start/first-plan/
+      variant: secondary
+    - text: "View on GitHub"
+      link: https://github.com/gregorybruneau/allgreen
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components'
+import { Image } from 'astro:assets'
+import editor from '../../assets/screens/en/editor.png'
+import reportpass from '../../assets/screens/en/report-pass.png'
+import reportfail from '../../assets/screens/en/report-fail.png'
+
+## Playwright, without the code
+
+[Playwright](https://playwright.dev) is the open-source browser testing tool made by Microsoft, used by thousands of teams to check their sites in Chromium, Firefox and WebKit (Safari). It is powerful, but it is code. Allgreen gives it a window: you pick steps from a list, name buttons and fields the way you see them, and read the results as sentences.
+
+Underneath, it is real Playwright: the same browsers, the same automatic waiting, the same traces and videos. And your plans export to standard Playwright tests whenever a developer wants them.
+
+## How it works
+
+<Steps>
+
+1. **Point it at your site.** Give its address, then choose the browsers and the devices: computer, phones, tablets.
+2. **Write a plan.** Add steps such as “Go to a page”, “Click”, “Fill in a field” or “Check an element”. Or “Record in browser” while you use the site, or “Choose in the page” to point at a button.
+3. **Run it.** One click runs every plan on every browser and device.
+4. **Read the report.** Green or red for each, and for each failure one sentence saying what was expected and what the page showed, with its screenshot and video.
+
+</Steps>
+
+## What you get
+
+<CardGrid>
+  <Card title="Plain words, no code" icon="pencil">
+    Steps read like sentences: “Click the “Add to cart” button in the “Product B” region”. Pick them from a list, with a line saying what each does.
+  </Card>
+  <Card title="Record, or point and click" icon="rocket">
+    Use your site in a browser window and every click and entry becomes a step. Or click an element in the page to fill in how to recognize it.
+  </Card>
+  <Card title="Real browsers and phones" icon="laptop">
+    Chromium, Firefox and WebKit (Safari), on a computer and on phone and tablet screens, all in one grid.
+  </Card>
+  <Card title="Reports anyone can read" icon="document">
+    No stack traces: ““Blue Top” is not shown on the page.”, with the screenshot, the video and Playwright’s trace for the developers.
+  </Card>
+  <Card title="Looks the same as before" icon="seti:image">
+    Compare a page or an element with how it looked last time, ignore the parts that always change, accept a new look in one click.
+  </Card>
+  <Card title="The unexpected, handled" icon="puzzle">
+    Cookie banners closed whenever they show, “Are you sure?” windows answered, new tabs followed, downloaded files checked, embedded payment forms reached.
+  </Card>
+  <Card title="Watch it, step by step" icon="setting">
+    Run a plan in a visible browser, one step at a time, or repeat it to catch an unstable result. New tries and patience are yours to set.
+  </Card>
+  <Card title="Ask an AI" icon="comment-alt">
+    Connect Claude or any app that speaks MCP: it can write plans, run them and read the results for you, in your Allgreen.
+  </Card>
+  <Card title="Five languages" icon="translate">
+    The app, the step sentences and the reports in English, French, German, Spanish and Italian.
+  </Card>
+  <Card title="Yours, on your computer" icon="approve-check">
+    Plans are plain files in your project folder. Runs and passwords stay on your machine. Export standard Playwright tests at any time.
+  </Card>
+</CardGrid>
+
+## See it
+
+<figure>
+  <Image src={editor} alt="A plan, as you write it" />
+  <figcaption>A plan, as you write it</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportpass} alt="The report, with what each browser and phone saw" />
+  <figcaption>The report, with what each browser and phone saw</figcaption>
+</figure>
+
+<figure>
+  <Image src={reportfail} alt="A failure, explained in one sentence" />
+  <figcaption>A failure, explained in one sentence</figcaption>
+</figure>
+
+## Who it is for
+
+- **Testers and QA** who want wide coverage without code to maintain.
+- **Product people and designers** who want to check their journeys themselves, after every release.
+- **Agencies and small teams** with no one to write test code.
+- **Developers** who want colleagues to write tests they can export and run in continuous integration.
+
+## How much of Playwright
+
+Allgreen covers **73 %** of what Playwright lets a test do, measured feature by feature, and the share grows with each release.
+
+<LinkCard title="Playwright coverage" description="What Allgreen covers, and what is next." href="/allgreen/reference/playwright-coverage/" />
+
+## Get started
+
+<CardGrid>
+  <LinkCard title="Install Allgreen" description="The desktop app, or the command line." href="/allgreen/start/install/" />
+  <LinkCard title="Your first plan" description="From an empty plan to a green run." href="/allgreen/start/first-plan/" />
+  <LinkCard title="Connect an AI" description="What it can do for you, and how to connect it." href="/allgreen/ai/overview/" />
+  <LinkCard title="Security and privacy" description="What stays on your computer, and how secrets are kept." href="/allgreen/security/overview/" />
+</CardGrid>

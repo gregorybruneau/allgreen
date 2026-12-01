@@ -101,6 +101,30 @@ describe('compilePlan', () => {
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
+  it('names capture files and attachments by step index only', () => {
+    const name = 'He said "hi" / à l\'œil'
+    const source = compile(
+      plan([
+        { action: 'goto', path: '/' },
+        { action: 'screenshot', name },
+        { action: 'screenshot', name },
+      ]),
+    )
+    expect(source).toContain('outputPath("capture-1.png")')
+    expect(source).toContain('outputPath("capture-2.png")')
+    expect(source).toContain('attach("allgreen-capture:1", { path')
+    expect(source).toContain('attach("allgreen-capture:2", { path')
+    expect(source).toContain('import { rm } from "node:fs/promises"')
+    expect(source.split(name)).toHaveLength(1) // never raw: only the step title carries it, escaped
+    expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('node:fs')
+    expect(callNames(source)).toContain('page.screenshot')
+    const out = ts.transpileModule(source, {
+      reportDiagnostics: true,
+      compilerOptions: { module: ts.ModuleKind.ESNext },
+    })
+    expect(out.diagnostics).toEqual([])
+  })
+
   it('saves the session only in the login plan spec', () => {
     const p = plan([{ action: 'goto', path: '/' }])
     const plain = compile(p)
@@ -144,5 +168,355 @@ describe('compilePlan', () => {
     expect(source).toContain('page.waitForTimeout(500)')
     expect(source).toContain('new RegExp("\\\\/a\\\\.b")')
     expect(source).toContain('new RegExp("T \\\\(1\\\\)")')
+  })
+})
+
+describe('existing plans', () => {
+  it('compile the same as before (the demo plans, every step kind)', async () => {
+    const { readdir, readFile } = await import('node:fs/promises')
+    const dir = new URL('../../demo/allgreen/plans/', import.meta.url)
+    const files = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort()
+    const all: Plan['steps'] = [
+      { action: 'goto', path: '/a?b#c' },
+      { action: 'click', target: { by: 'role', role: 'button', name: 'Go', nth: 2, exact: true } },
+      { action: 'fill', target: { by: 'label', text: 'Email' }, value: '{{EMAIL}}' },
+      { action: 'select', target: { by: 'label', text: 'Size' }, option: 'M' },
+      { action: 'check', target: { by: 'label', text: 'Terms' }, checked: false },
+      { action: 'press', key: 'Enter' },
+      { action: 'press', key: 'Tab', target: { by: 'placeholder', text: 'Search' } },
+      { action: 'wait', ms: 500 },
+      {
+        action: 'expectVisible',
+        target: { by: 'text', text: 'Hi', within: { by: 'role', role: 'dialog' } },
+      },
+      { action: 'expectHidden', target: { by: 'text', text: 'Bye' } },
+      { action: 'expectUrl', path: '/thanks' },
+      { action: 'expectTitle', text: 'Shop' },
+      { action: 'expectValue', target: { by: 'label', text: 'Zip' }, value: '75001' },
+      { action: 'expectValue', target: { by: 'label', text: 'Pwd' }, value: '{{PASSWORD}}' },
+      { action: 'screenshot', name: 'End' },
+    ]
+    const compiled = [
+      ...(await Promise.all(
+        files.map(async (f) =>
+          compile(JSON.parse(await readFile(new URL(f, dir), 'utf8')) as Plan),
+        ),
+      )),
+      compile(plan(all)),
+    ].join('\n// ----\n')
+    await expect(compiled).toMatchFileSnapshot('./__snapshots__/existing-plans.spec.txt')
+  })
+})
+
+describe('phase 1 gestures', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const body = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.includes('await ') && l.includes('getByText("X")'))
+      .map((l) => l.trim())
+  it('compiles each gesture to its Playwright call', () => {
+    expect(body({ action: 'click', target: t, double: true })).toEqual([
+      'await page.getByText("X").dblclick()',
+    ])
+    expect(body({ action: 'click', target: t, button: 'right' })).toEqual([
+      'await page.getByText("X").click({ button: "right" })',
+    ])
+    expect(body({ action: 'hover', target: t })).toEqual(['await page.getByText("X").hover()'])
+    expect(body({ action: 'scrollTo', target: t })).toEqual([
+      'await page.getByText("X").scrollIntoViewIfNeeded()',
+    ])
+    expect(body({ action: 'drag', target: t, to: { by: 'text', text: 'Bin' } })).toEqual([
+      'await page.getByText("X").dragTo(page.getByText("Bin"))',
+    ])
+    expect(body({ action: 'fill', target: t, value: 'ab', sequentially: true })).toEqual([
+      'await page.getByText("X").fill("")',
+      'await page.getByText("X").pressSequentially("ab")',
+    ])
+    expect(body({ action: 'select', target: t, options: ['a', '{{S}}'] })).toEqual([
+      'await page.getByText("X").selectOption(["a", process.env.ALLGREEN_S ?? ""])',
+    ])
+  })
+})
+
+describe('the last one, the one that contains', () => {
+  it('filters by text first, then takes the last one', () => {
+    expect(compileTarget({ by: 'role', role: 'row', hasText: 'Order 42', last: true })).toBe(
+      'page.getByRole("row").filter({ hasText: "Order 42" }).last()',
+    )
+    expect(compileTarget({ by: 'role', role: 'row', hasText: 'A', nth: 2 })).toBe(
+      'page.getByRole("row").filter({ hasText: "A" }).nth(1)',
+    )
+  })
+})
+
+describe('phase 1 checks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.includes('await expect'))
+      .map((l) => l.trim())
+  it.each([
+    [{ action: 'expectAttached', target: t }, 'await expect(page.getByText("X")).toBeAttached()'],
+    [
+      { action: 'expectEnabled', target: t, not: true },
+      'await expect(page.getByText("X")).not.toBeEnabled()',
+    ],
+    [{ action: 'expectDisabled', target: t }, 'await expect(page.getByText("X")).toBeDisabled()'],
+    [{ action: 'expectChecked', target: t }, 'await expect(page.getByText("X")).toBeChecked()'],
+    [{ action: 'expectEditable', target: t }, 'await expect(page.getByText("X")).toBeEditable()'],
+    [{ action: 'expectEmpty', target: t }, 'await expect(page.getByText("X")).toBeEmpty()'],
+    [{ action: 'expectFocused', target: t }, 'await expect(page.getByText("X")).toBeFocused()'],
+    [
+      { action: 'expectInViewport', target: t },
+      'await expect(page.getByText("X")).toBeInViewport()',
+    ],
+    [
+      { action: 'expectText', target: t, text: 'Hi' },
+      'await expect(page.getByText("X")).toContainText("Hi")',
+    ],
+    [
+      { action: 'expectText', target: t, text: 'Hi', exact: true, not: true },
+      'await expect(page.getByText("X")).not.toHaveText("Hi")',
+    ],
+    [
+      { action: 'expectCount', target: t, count: 3 },
+      'await expect(page.getByText("X")).toHaveCount(3)',
+    ],
+    [
+      { action: 'expectAttribute', target: t, name: 'href', value: '/a' },
+      'await expect(page.getByText("X")).toHaveAttribute("href", "/a")',
+    ],
+    [
+      { action: 'expectUrl', path: '/a.b?c', exact: true },
+      'await expect(page).toHaveURL(new RegExp("^https?://[^/]+\\\\/a\\\\.b\\\\?c$"))',
+    ],
+    [
+      { action: 'expectTitle', text: 'Shop', exact: true },
+      'await expect(page).toHaveTitle("Shop")',
+    ],
+    [
+      { action: 'expectValue', target: t, values: ['a', 'b'] },
+      'await expect(page.getByText("X")).toHaveValues(["a", "b"])',
+    ],
+  ] as [Plan['steps'][number], string][])('%o', (step, line) => {
+    expect(lines(step)).toEqual([line])
+  })
+  it('never puts a secret where a failed check would print it', () => {
+    for (const step of [
+      { action: 'expectText', target: t, text: '{{CODE}}' },
+      { action: 'expectAttribute', target: t, name: 'value', value: '{{CODE}}' },
+      { action: 'expectValue', target: t, values: ['a', '{{CODE}}'] },
+    ] as Plan['steps']) {
+      const [line] = lines(step)
+      expect(line).toContain('expect.poll(')
+      expect(line).toContain('process.env.ALLGREEN_CODE')
+      expect(line).toContain('message: "')
+    }
+  })
+})
+
+describe('looks', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => /await (expect|page|.*screenshot)/.test(l) && !l.includes('test.step'))
+      .map((l) => l.trim())
+  it('compiles a page look with its options', () => {
+    expect(
+      lines({
+        action: 'expectPageLook',
+        name: 'Home v1.2',
+        full: true,
+        mask: [t],
+        tolerance: 'strict',
+      }),
+    ).toEqual([
+      'await expect(page).toHaveScreenshot("Home-v1-2.png", { fullPage: true, mask: [page.getByText("X")], maxDiffPixels: 0, threshold: 0 })',
+    ])
+    expect(lines({ action: 'expectPageLook', name: 'Home' })).toEqual([
+      'await expect(page).toHaveScreenshot("Home.png", { maxDiffPixelRatio: 0.01 })',
+    ])
+  })
+  it('compiles an element look', () => {
+    expect(lines({ action: 'expectLook', target: t, name: 'Cart', tolerance: 'loose' })).toEqual([
+      'await expect(page.getByText("X")).toHaveScreenshot("Cart.png", { maxDiffPixelRatio: 0.05 })',
+    ])
+  })
+  it('takes a screenshot of the whole page or of an element', () => {
+    expect(compile(plan([{ action: 'screenshot', name: 'A', full: true }]))).toContain(
+      'await page.screenshot({ path, fullPage: true })',
+    )
+    expect(compile(plan([{ action: 'screenshot', name: 'A', target: t }]))).toContain(
+      'await page.getByText("X").screenshot({ path })',
+    )
+  })
+})
+
+describe('step by step', () => {
+  it('asks before each step, with no time limit on the plan', () => {
+    const src = compilePlan({
+      isLoginPlan: false,
+      plan: plan([
+        { action: 'goto', path: '/' },
+        { action: 'fill', target: { by: 'label', text: 'Pwd' }, value: '{{PWD}}' },
+      ]),
+      locale: 'en',
+      importFrom: FROM,
+      stepByStep: true,
+    })
+    expect(src).toContain('test.setTimeout(0)')
+    expect(src).toContain('await gate(0, 2, "Go to /")')
+    expect(src).toContain('await gate(1, 2, "Fill \\"Pwd\\" with ••••")')
+    expect(src).toContain('process.env.ALLGREEN_STEP_URL')
+    expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('gate(')
+  })
+})
+
+describe('phase 2a', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const lines = (step: Plan['steps'][number]) =>
+    compile(plan([step]))
+      .split('\n')
+      .filter((l) => l.trim().startsWith('await ') && !l.includes('test.step'))
+      .map((l) => l.trim())
+  it.each([
+    [{ action: 'goBack' }, 'await page.goBack()'],
+    [{ action: 'goForward' }, 'await page.goForward()'],
+    [{ action: 'reload' }, 'await page.reload()'],
+    [{ action: 'focus', target: t }, 'await page.getByText("X").focus()'],
+    [
+      { action: 'tap', target: t },
+      'await (test.info().project.use.hasTouch ? page.getByText("X").tap() : page.getByText("X").click())',
+    ],
+    [
+      { action: 'scroll', direction: 'down', screens: 2 },
+      'await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), 2)',
+    ],
+    [
+      { action: 'scroll', direction: 'up', screens: 1 },
+      'await page.evaluate((n) => window.scrollBy(0, n * window.innerHeight), -1)',
+    ],
+    [
+      { action: 'waitFor', target: t, state: 'hidden', seconds: 30 },
+      'await page.getByText("X").waitFor({ state: "hidden", timeout: 30000 })',
+    ],
+  ] as [Plan['steps'][number], string][])('%o', (step, line) => {
+    expect(lines(step)).toEqual([line])
+  })
+  it("grows the test's time limit by a wait until, and keeps none (step by step) as none", () => {
+    expect(
+      compile(plan([{ action: 'waitFor', target: t, state: 'visible', seconds: 90 }])),
+    ).toContain('if (test.info().timeout) test.setTimeout(test.info().timeout + 90000)')
+  })
+  it.each([
+    [{ by: 'alt', text: 'Logo' }, 'page.getByAltText("Logo")'],
+    [{ by: 'title', text: 'Help', exact: true }, 'page.getByTitle("Help", { exact: true })'],
+    [{ by: 'testId', text: 'cart' }, 'page.getByTestId("cart")'],
+    [{ by: 'css', text: 'div.card >> nth=0' }, 'page.locator("div.card >> nth=0")'],
+  ] as [Parameters<typeof compileTarget>[0], string][])('names %o', (target, code) => {
+    expect(compileTarget(target)).toBe(code)
+  })
+})
+
+describe('phase 2b', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const src = (steps: Plan['steps']) => compile(plan(steps))
+  it('follows a tab the click opens, and goes back to the first', () => {
+    const s = src([{ action: 'click', target: t, opensTab: true }, { action: 'firstTab' }])
+    expect(s).toContain('async ({ page: firstPage, context }) => {')
+    expect(s).toContain('let page = firstPage')
+    expect(s).toContain('const opening = context.waitForEvent("page")')
+    expect(s).toContain('page = await opening')
+    expect(s).toContain('page = firstPage')
+  })
+  it('passes testInfo to a login plan as the second argument, never as a fixture', () => {
+    const s = compilePlan({
+      isLoginPlan: true,
+      plan: plan([{ action: 'click', target: t, opensTab: true }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+    })
+    expect(s).toContain('async ({ page: firstPage, context }, testInfo) => {')
+  })
+  it('keeps a plain plan as it was', () => {
+    expect(src([{ action: 'click', target: t }])).toContain('async ({ page }) => {')
+  })
+  it('keeps the file a click downloads, its name checked', () => {
+    const s = src([{ action: 'click', target: t, download: { name: 'report' } }])
+    expect(s).toContain('const downloading = page.waitForEvent("download")')
+    expect(s).toContain('if (!name.includes("report"))')
+    expect(s).toContain(
+      'await test.info().attach("allgreen-download:0", { path: await download.path() })',
+    )
+    // the name apart: a long one never makes a file path
+    expect(s).toContain('await test.info().attach("allgreen-download-name:0", { body: name })')
+  })
+  it('answers the next dialog and checks the last one', () => {
+    const s = src([
+      { action: 'dialog', accept: true, answer: 'Bob' },
+      { action: 'expectDialog', text: 'Sure?' },
+    ])
+    expect(s).toContain('context.on("dialog"')
+    // a "leave this page?" prompt is accepted, as Playwright does without a handler
+    expect(s).toContain('if (d.type() === "beforeunload") return d.accept()')
+    expect(s).toContain('dialogs.next.push({ accept: true, answer: "Bob" })')
+    expect(s).toContain(
+      'await expect.poll(() => dialogs.last, { message: "dialog message" }).toContain("Sure?")',
+    )
+  })
+  it.each([
+    [
+      { ...t, frame: { title: 'Pay "now"' } },
+      'page.locator("iframe[title=\\"Pay \\\\\\"now\\\\\\"\\"]").contentFrame().getByText("X")',
+    ],
+    [{ ...t, frame: { nth: 2 } }, 'page.locator("iframe").nth(1).contentFrame().getByText("X")'],
+  ] as [Parameters<typeof compileTarget>[0], string][])('finds %o in its frame', (target, code) => {
+    expect(compileTarget(target)).toBe(code)
+  })
+})
+
+describe('phase 2c', () => {
+  const t = { by: 'text', text: 'X' } as const
+  const banner = {
+    shows: { by: 'text', text: 'We use cookies' },
+    close: { by: 'role', role: 'button', name: 'Accept' },
+  } as const
+  const src = (extra: object) =>
+    compilePlan({
+      isLoginPlan: false,
+      plan: plan([{ action: 'click', target: t }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+      ...extra,
+    })
+  it('closes a banner whenever it shows', () => {
+    const s = src({ banners: [banner] })
+    expect(s).toContain(
+      'await p.addLocatorHandler(p.getByText("We use cookies"), async () => { await p.getByRole("button", { name: "Accept" }).click() })',
+    )
+    expect(s).toContain('await closeBanners(page)')
+  })
+  it('closes a banner in a tab a click opens too', () => {
+    const s = compilePlan({
+      isLoginPlan: false,
+      plan: plan([{ action: 'click', target: t, opensTab: true }]),
+      locale: 'en',
+      importFrom: '@playwright/test',
+      banners: [banner],
+    })
+    expect(s).toContain('const closeBanners = async (p: typeof firstPage) => {')
+    expect(s).toContain('context.on("page", (p) => void closeBanners(p))')
+  })
+  it('fails the step in which the page had an error', () => {
+    const s = src({ pageErrors: true })
+    expect(s).toContain('page.context().on("weberror", (e) => pageErrors.push(e.error().message))')
+    expect(s).toContain(
+      'if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
+    )
+    expect(s).toContain('await page.evaluate(() => 0).catch(() => {})')
+    expect(src({})).not.toContain('pageErrors')
   })
 })

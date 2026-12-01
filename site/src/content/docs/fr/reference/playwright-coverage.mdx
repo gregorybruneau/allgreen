@@ -1,0 +1,36 @@
+---
+title: Couverture de Playwright
+description: Quelle part de Playwright Allgreen vous permet d’utiliser sans code, et comment elle est mesurée.
+sidebar:
+  order: 5
+---
+
+import CoverageTable from '../../../../components/CoverageTable.astro'
+
+
+Le but d’Allgreen est de permettre aux personnes qui n’écrivent pas de code d’utiliser **tout Playwright**, l’outil de test sur lequel il repose. Pour savoir où il en est, il tient une liste de chaque possibilité que Playwright offre à qui écrit des tests, et note chacune.
+
+## Comment elle est mesurée
+
+Chaque possibilité de Playwright 1.65 (ses pages, ses éléments, ses vérifications et ses options de test) reçoit l’une de quatre notes :
+
+- **Couvert** : vous pouvez le faire dans Allgreen.
+- **En partie** : vous pouvez en faire une partie.
+- **Pas encore** : prévu, pas encore là.
+- **Écarté** : de la tuyauterie pour développeurs, ou contraire à la promesse du sans-code. Ces possibilités ne sont pas comptées.
+
+Le score est (couvert + la moitié de en partie) ÷ (couvert + en partie + pas encore). Un test automatique vérifie que le résumé correspond à la liste.
+
+## Où il en est
+
+**73 %** de Playwright aujourd’hui : 83 possibilités couvertes, 8 en partie, 29 pas encore, 20 écartées. Chaque ligne ci-dessous renvoie à la documentation de Playwright sur ce qu’elle couvre.
+
+<CoverageTable locale="fr" />
+
+## Ce que cela veut dire pour vous
+
+- **Bien couvert :** tout ce que vous faites sur une page (cliquer, taper, choisir, glisser, envoyer un fichier…), trouver des éléments, la plupart des vérifications, les onglets, les boîtes de dialogue, les téléchargements, les cadres, l’exécution et les rapports.
+- **Prochainement :** les réglages du navigateur comme la langue, le fuseau horaire, le mode sombre ou la taille de la fenêtre ; plusieurs personnes connectées ; changer ce que répond le réseau ; lancer un plan pour chaque ligne d’un tableau.
+- **Écarté :** ce qui n’a de sens que dans du code, comme les mouvements de souris par coordonnées ou les formats de rapport sur mesure. Pour cela, [exportez vos plans](/allgreen/fr/teams/export-ci/) et confiez-les à un développeur.
+
+La liste complète, possibilité par possibilité, avec ce qu’Allgreen offre pour chacune (en anglais) : [docs/playwright-coverage.md sur GitHub](https://github.com/gregorybruneau/allgreen/blob/main/docs/playwright-coverage.md).

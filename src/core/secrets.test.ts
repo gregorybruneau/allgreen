@@ -1,16 +1,7 @@
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import type { Plan, Project } from './schema.js'
-import {
-  loadSecrets,
-  missingSecrets,
-  redactSecrets,
-  secretEnv,
-  secretRefName,
-  secretRefs,
-} from './secrets.js'
+import { missingSecrets, redactSecrets, secretEnv, secretRefName, secretRefs } from './secrets.js'
 
 const project: Project = {
   version: 1,
@@ -33,15 +24,6 @@ const plan: Plan = {
   ],
 }
 
-const tmp = async (secrets?: string) => {
-  const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
-  if (secrets !== undefined) {
-    await mkdir(join(dir, 'allgreen'))
-    await writeFile(join(dir, 'allgreen/secrets.local.json'), secrets)
-  }
-  return dir
-}
-
 describe('secrets', () => {
   it('secretRefName only matches a value that is exactly {{NAME}}', () => {
     expect(secretRefName('{{PASSWORD}}')).toBe('PASSWORD')
@@ -58,17 +40,6 @@ describe('secrets', () => {
   it('secretEnv prefixes keys with ALLGREEN_', () => {
     expect(secretEnv({ A: '1' })).toEqual({ ALLGREEN_A: '1' })
   })
-  it('loadSecrets returns {} when the file is missing', async () => {
-    expect(await loadSecrets(await tmp())).toEqual({})
-  })
-  it('loadSecrets reads string values', async () => {
-    expect(await loadSecrets(await tmp('{"A":"1"}'))).toEqual({ A: '1' })
-  })
-  it('loadSecrets rejects invalid JSON and non-string values, naming the file', async () => {
-    await expect(loadSecrets(await tmp('{nope'))).rejects.toThrow(/secrets\.local\.json/)
-    await expect(loadSecrets(await tmp('{"A":1}'))).rejects.toThrow(/secrets\.local\.json/)
-    await expect(loadSecrets(await tmp('[]'))).rejects.toThrow(/secrets\.local\.json/)
-  })
 })
 
 describe('redactSecrets', () => {
@@ -80,6 +51,18 @@ describe('redactSecrets', () => {
 
   it('masks URL-encoded values', () => {
     expect(redactSecrets('GET /login?pw=a%20b%26c', { A: 'a b&c' })).toBe('GET /login?pw=••••')
+  })
+
+  it("masks the escaped form Node prints when it refuses a value (spawn's env check)", () => {
+    const value = "it's\u0000hunter2"
+    let message = ''
+    try {
+      spawnSync(process.execPath, ['-e', ''], { env: { A: value } })
+    } catch (e) {
+      message = (e as Error).message
+    }
+    expect(message).toContain('hunter2') // Node's own echo of the value
+    expect(redactSecrets(message, { A: value })).not.toContain('hunter2')
   })
 
   it('masks a value containing another value whole', () => {

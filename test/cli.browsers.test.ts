@@ -1,10 +1,11 @@
-import { execFile } from 'node:child_process'
-import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
+import { execFile, spawn } from 'node:child_process'
+import { cp, mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { alive, descendants } from './helpers/processes.js'
 import { serveDemo } from './helpers/serve-demo.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -20,7 +21,10 @@ beforeAll(async () => {
 })
 afterAll(async () => {
   await server.close()
-  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })))
+  // retries: Windows keeps a folder locked for a moment after a process that used it exits
+  await Promise.all(
+    dirs.map((d) => rm(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })),
+  )
 })
 
 const tmp = async () => {
@@ -48,6 +52,10 @@ async function demoCopy(opts: { baseUrl?: string; secrets?: boolean } = {}) {
     await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{"PASSWORD":"allgreen-demo"}')
   return dir
 }
+
+// shortcut: Node cannot deliver a catchable SIGINT to a child on Windows (kill() terminates it), so the Ctrl-C
+// tests run on POSIX only; a real console Ctrl-C does reach process.on('SIGINT'). Upgrade if a Windows way appears.
+const posixOnly = test.skipIf(process.platform === 'win32')
 
 /** Async on purpose: the demo server lives in this process, so a blocking spawn would starve it. */
 const allgreen = (cwd: string, args: string[], env: Record<string, string> = {}) =>
@@ -147,3 +155,226 @@ test('a failed browser download exits 2', async () => {
   })
   expect(r.status).toBe(2)
 }, 120_000)
+
+posixOnly('allgreen with no command serves the UI until Ctrl-C', async () => {
+  const child = spawn(process.execPath, [CLI, '--no-open', '--port', '0'], {
+    cwd: await demoCopy(),
+  })
+  try {
+    const url = await new Promise<string>((resolve, reject) => {
+      let out = ''
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString()
+        const m = /Allgreen is running at (\S+)/.exec(out)
+        if (m?.[1]) resolve(m[1])
+      })
+      child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+    })
+    const token = new URL(url).searchParams.get('token') ?? ''
+    const api = await fetch(new URL('/api/project', url), {
+      headers: { 'x-allgreen-token': token },
+    })
+    expect(api.status).toBe(200)
+    expect((await fetch(url)).status).toBe(200)
+  } finally {
+    child.kill('SIGINT')
+  }
+  const code = await new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  expect(code).toBe(0)
+})
+
+test('allgreen app --data-dir prints one JSON line on stdout and nothing else', async () => {
+  const dataDir = join(await tmp(), 'data')
+  const child = spawn(
+    process.execPath,
+    [CLI, 'app', '--dev-keyring', '--data-dir', dataDir, '--port', '0'],
+    {
+      cwd: await tmp(),
+    },
+  )
+  let out = ''
+  let err = ''
+  child.stderr.on('data', (d: Buffer) => (err += d.toString()))
+  const exited = new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  try {
+    const line = await new Promise<string>((resolve, reject) => {
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString()
+        if (out.includes('\n')) resolve(out.split('\n')[0] ?? '')
+      })
+      child.on('exit', () => reject(new Error(`exited early: ${out}${err}`)))
+    })
+    const { url, token } = JSON.parse(line) as { url: string; token: string }
+    expect(Object.keys(JSON.parse(line))).toEqual(['url', 'token'])
+    const res = await fetch(new URL('/api/app', url), { headers: { 'x-allgreen-token': token } })
+    expect(await res.json()).toEqual({ open: null })
+    expect(err).toContain('development keyring: secrets are stored in a file')
+  } finally {
+    child.kill('SIGINT')
+  }
+  const code = await exited
+  if (process.platform !== 'win32') expect(code).toBe(0) // Windows has no SIGINT: kill() ends it outright
+  expect(out.split('\n')).toHaveLength(2) // one line, then nothing
+  expect(out.endsWith('\n')).toBe(true)
+  const help = await allgreen(await tmp(), ['--help'])
+  expect(help.stdout).not.toMatch(/^\s+app\b/m)
+})
+
+/** Starts `allgreen app` on `dataDir` with stdin piped; `post` calls its API with the token. */
+async function startApp(dataDir: string) {
+  const child = spawn(
+    process.execPath,
+    [CLI, 'app', '--dev-keyring', '--data-dir', dataDir, '--port', '0'],
+    { cwd: await tmp() },
+  )
+  const exited = new Promise<number | null>((resolve) => child.on('exit', (c) => resolve(c)))
+  const line = await new Promise<string>((resolve, reject) => {
+    let out = ''
+    child.stdout.on('data', (d: Buffer) => {
+      out += d.toString()
+      if (out.includes('\n')) resolve(out.split('\n')[0] ?? '')
+    })
+    child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+  })
+  const { url, token } = JSON.parse(line) as { url: string; token: string }
+  const call = async (method: string, path: string, body?: unknown, project?: string) => {
+    const res = await fetch(new URL(path, url), {
+      method,
+      headers: {
+        'x-allgreen-token': token,
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+        ...(project !== undefined && { 'x-allgreen-project': encodeURIComponent(project) }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    expect(res.ok, `${method} ${path}: ${res.status}`).toBe(true)
+    return res.status === 204 ? undefined : ((await res.json()) as unknown)
+  }
+  return { child, exited, url, call }
+}
+
+test('app exits when stdin closes, stopping the run', async () => {
+  const app = await startApp(join(await tmp(), 'data'))
+  try {
+    // the server's own (real) path: the temp dir is a symlink on macOS, and the header must match the open project
+    const { open } = (await app.call('POST', '/api/app/open', { dir: await demoCopy() })) as {
+      open: { dir: string }
+    }
+    const dir = open.dir
+    await app.call('PUT', '/api/secrets/PASSWORD', { value: 'allgreen-demo' }, dir)
+    const { id } = (await app.call('POST', '/api/runs', { locale: 'en' }, dir)) as { id: string }
+    expect(id).toBeTruthy()
+    // a browser is up (Windows and macOS: where leftovers are checked), else just give the run a moment
+    let tree: { pid: number; cmd: string }[] = []
+    const check = process.platform !== 'linux'
+    for (
+      let i = 0;
+      i < 100 && check && !tree.some((p) => /chrom|headless_shell/i.test(p.cmd));
+      i++
+    ) {
+      await new Promise((r) => setTimeout(r, 100))
+      tree = await descendants(app.child.pid)
+    }
+    app.child.stdin.end()
+    const started = Date.now()
+    expect(await app.exited).toBe(0)
+    expect(Date.now() - started).toBeLessThan(15_000)
+    await expect(fetch(app.url)).rejects.toThrow()
+    if (check) {
+      const deadline = Date.now() + 5000
+      while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)
+        await new Promise((r) => setTimeout(r, 100))
+      expect(tree.filter((p) => alive(p.pid))).toEqual([])
+    }
+  } finally {
+    app.child.kill('SIGKILL')
+  }
+})
+
+test('app runs from a data dir with spaces and accents', async () => {
+  const root = await tmp()
+  const app = await startApp(join(root, 'Zoé Martin', 'données'))
+  try {
+    const dir = join(root, 'Mes sites', 'boutique é')
+    await app.call('POST', '/api/app/projects', {
+      dir,
+      create: { name: 'Boutique', baseUrl: 'http://localhost:3000' },
+    })
+    const list = (await app.call('GET', '/api/app/projects')) as { name?: string; dir: string }[]
+    expect(list.map((p) => p.name)).toEqual(['Boutique'])
+    expect(list[0]?.dir).toMatch(/boutique é$/)
+  } finally {
+    app.child.stdin.end()
+    await app.exited
+  }
+})
+
+test('ui rejects a bad port as a usage error', async () => {
+  expect((await allgreen(await tmp(), ['ui', '--port', 'abc', '--no-open'])).status).toBe(2)
+})
+
+posixOnly(
+  'demo serves a temporary demo project against its own site, and removes it on Ctrl-C',
+  async () => {
+    const child = spawn(process.execPath, [CLI, 'demo', '--no-open'], { cwd: await tmp() })
+    let out = ''
+    const url = await new Promise<string>((resolve, reject) => {
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString()
+        const m = /(http:\/\/127\.0\.0\.1:\d+\/\?token=\S+)/.exec(out)
+        if (m?.[1] && /demo site/i.test(out)) resolve(m[1])
+      })
+      child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+    })
+    const token = new URL(url).searchParams.get('token') ?? ''
+    const res = await fetch(new URL('/api/project', url), {
+      headers: { 'x-allgreen-token': token },
+    })
+    expect(res.status).toBe(200)
+    const { project } = (await res.json()) as { project: { name: string; baseUrl: string } }
+    expect(project.name).toBe('Demo shop')
+    expect((await fetch(project.baseUrl)).status).toBe(200)
+    expect((await fetch(`${project.baseUrl}/..%2f..%2fpackage.json`)).status).toBe(404)
+    const copy = /in (\/[^;\s]*allgreen-demo-[^;\s]+);/.exec(out)?.[1]
+    expect(copy && existsSync(copy)).toBe(true)
+    child.kill('SIGINT')
+    expect(await new Promise((resolve) => child.on('exit', (c) => resolve(c)))).toBe(0)
+    expect(existsSync(copy ?? '')).toBe(false)
+  },
+)
+
+test('demo removes its temp folder and exits 2 when startup fails', async () => {
+  const tmpRoot = await tmp()
+  const preload = join(tmpRoot, 'fail-listen.mjs')
+  // A real failure: the first listen() (the demo site) throws, after the temp folder exists.
+  await writeFile(
+    preload,
+    "import net from 'node:net'; net.Server.prototype.listen = () => { throw new Error('boom') }",
+  )
+  const r = await allgreen(await tmp(), ['demo', '--no-open'], {
+    ...{ TMPDIR: tmpRoot, TEMP: tmpRoot, TMP: tmpRoot }, // os.tmpdir() reads TEMP / TMP on Windows
+    NODE_OPTIONS: `--import ${pathToFileURL(preload).href}`, // --import wants a URL for a Windows path
+  })
+  expect(r.status).toBe(2)
+  expect(
+    existsSync(tmpRoot) && (await readdir(tmpRoot)).filter((n) => n.startsWith('allgreen-demo-')),
+  ).toEqual([])
+})
+
+posixOnly('demo ignores a second Ctrl-C while it cleans up', async () => {
+  const child = spawn(process.execPath, [CLI, 'demo', '--no-open'], { cwd: await tmp() })
+  let out = ''
+  await new Promise<void>((resolve, reject) => {
+    child.stdout.on('data', (d: Buffer) => {
+      out += d.toString()
+      if (/deleted when you stop/.test(out)) resolve()
+    })
+    child.on('exit', () => reject(new Error(`exited early: ${out}`)))
+  })
+  const copy = /in (\/[^;\s]*allgreen-demo-[^;\s]+);/.exec(out)?.[1] ?? ''
+  const exited = new Promise((resolve) => child.on('exit', (c) => resolve(c)))
+  child.kill('SIGINT')
+  child.kill('SIGINT')
+  expect(await exited).toBe(0)
+  expect(existsSync(copy)).toBe(false)
+})

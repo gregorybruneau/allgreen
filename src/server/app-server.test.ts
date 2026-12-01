@@ -1,0 +1,202 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { expect, test } from 'vitest'
+import { fileKeyring } from '../core/file-keyring.js'
+import { appStore } from '../core/store.js'
+import { appServer, demo } from '../../test/helpers/app-server.js'
+
+test('switching A, B, then A again shows A and its plans', async () => {
+  const { api } = await appServer()
+  const a = await demo()
+  const b = await demo()
+  for (const dir of [a, b, a]) {
+    const r = await api('POST', '/api/app/open', { dir })
+    expect(r.body).toMatchObject({ open: { dir } })
+  }
+  const p = await api('GET', '/api/project', undefined, {
+    'x-allgreen-project': encodeURIComponent(a),
+  })
+  expect(p.status).toBe(200)
+  expect(p.body.plans.length).toBeGreaterThan(0)
+  // the window still refuses to act on a project it no longer shows
+  const stale = await api('GET', '/api/project', undefined, {
+    'x-allgreen-project': encodeURIComponent(b),
+  })
+  expect(stale.body.error).toBe('projectChanged')
+})
+
+test('a run file is shown in its folder, and nothing outside the run is', async () => {
+  const shown: string[] = []
+  const { api, dataDir } = await appServer({ reveal: (file) => void shown.push(file) })
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const runsDir = appStore(dir, dataDir, fileKeyring(dataDir)).runsDir
+  const run = '2026-11-27T10-00-00-000Z'
+  await mkdir(join(runsDir, run, 'artifacts', 'cell'), { recursive: true })
+  await writeFile(join(runsDir, run, 'artifacts', 'cell', 'shot.png'), 'png')
+  const result = {
+    version: 1,
+    id: run,
+    startedAt: '2026-11-27T10:00:00.000Z',
+    finishedAt: '2026-11-27T10:00:05.000Z',
+    projectName: 'Demo shop',
+    cells: [
+      {
+        plan: 'login',
+        browser: 'chromium',
+        device: 'Desktop',
+        status: 'passed',
+        durationMs: 10,
+        captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
+      },
+    ],
+    summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+  }
+  await writeFile(join(runsDir, run, 'result.json'), JSON.stringify(result))
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const ok = await api(
+    'POST',
+    `/api/runs/${run}/reveal`,
+    { file: 'artifacts/cell/shot.png' },
+    header,
+  )
+  expect(ok.status).toBe(202)
+  expect(shown).toEqual([join(runsDir, run, 'artifacts', 'cell', 'shot.png')])
+  for (const file of ['result.json', '../../x', 'artifacts/cell/other.png']) {
+    const refused = await api('POST', `/api/runs/${run}/reveal`, { file }, header)
+    expect(refused.status).toBe(404)
+  }
+  expect(shown).toHaveLength(1)
+})
+
+test('a file sent to the open project is kept in it, by a safe name', async () => {
+  const { api, base, server } = await appServer()
+  const dir = await demo()
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const send = (name: string, body: string | Blob, extra = {}) =>
+    fetch(`${base}/api/files?name=${encodeURIComponent(name)}`, {
+      method: 'POST',
+      headers: {
+        'x-allgreen-token': server.token,
+        'content-type': 'application/octet-stream',
+        ...header,
+        ...extra,
+      },
+      body,
+    })
+  expect((await send('cv.pdf', 'x')).status).toBe(409) // no project open
+  await api('POST', '/api/app/open', { dir })
+  const sent = await send('cv.pdf', 'x')
+  expect(sent.status).toBe(200)
+  expect(await sent.json()).toEqual({ name: 'cv.pdf' })
+  expect((await api('GET', '/api/files', undefined, header)).body).toEqual(['cv.pdf'])
+  expect((await send('../cv.pdf', 'x')).status).toBe(400)
+  expect((await send('big.bin', new Blob([new Uint8Array(50 * 1024 * 1024 + 1)]))).status).toBe(413)
+})
+
+test('a new look is accepted through the run, one or all', async () => {
+  const { api, dataDir } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const run = '2026-11-27T10-00-00-000Z'
+  await mkdir(join(store.runsDir, run, 'artifacts', 'c'), { recursive: true })
+  await writeFile(join(store.runsDir, run, 'artifacts', 'c', 'Box-actual.png'), 'new')
+  const look = (browser: string) => ({
+    plan: 'add-to-cart',
+    browser,
+    device: 'Desktop',
+    status: 'failed',
+    durationMs: 1,
+    failure: {
+      stepIndex: 1,
+      code: 'lookChanged',
+      params: {},
+      raw: '',
+      look: { name: 'Box', actual: 'artifacts/c/Box-actual.png' },
+    },
+  })
+  await writeFile(
+    join(store.runsDir, run, 'result.json'),
+    JSON.stringify({
+      version: 1,
+      id: run,
+      startedAt: '2026-11-27T10:00:00.000Z',
+      finishedAt: '2026-11-27T10:00:05.000Z',
+      projectName: 'Demo shop',
+      cells: [look('chromium'), look('firefox')],
+      summary: { passed: 0, failed: 2, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+    }),
+  )
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const one = await api(
+    'POST',
+    `/api/runs/${run}/accept`,
+    { plan: 'add-to-cart', browser: 'chromium', device: 'Desktop', name: 'Box' },
+    header,
+  )
+  expect(one.status).toBe(204)
+  const bad = await api(
+    'POST',
+    `/api/runs/${run}/accept`,
+    { plan: 'add-to-cart', browser: 'chromium', device: 'Desktop', name: 'Nope' },
+    header,
+  )
+  expect(bad.body.error).toBe('notFound')
+  const all = await api('POST', `/api/runs/${run}/accept-all`, {}, header)
+  // the one accepted already holds this run's image: accepted again without a fuss
+  expect(all.body).toEqual({ accepted: 2 })
+})
+
+test('a run repeats 2 to 10 times, no more, no less', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  for (const repeat of [1, 11, 2.5, '3'])
+    expect(
+      (await api('POST', '/api/runs', { locale: 'en', plans: ['checkout'], repeat }, header)).body
+        .error,
+      String(repeat),
+    ).toBe('badRequest')
+})
+
+test('watching runs one plan, on one browser and device of the project', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const start = (body: object) => api('POST', '/api/runs', { locale: 'en', ...body }, header)
+  const watch = { browser: 'chromium', device: 'Desktop' }
+  expect((await start({ plans: ['checkout', 'add-to-cart'], watch })).body.error).toBe('badRequest')
+  expect((await start({ watch })).body.error).toBe('badRequest')
+  expect(
+    (await start({ plans: ['checkout'], watch: { ...watch, browser: 'opera' } })).body.error,
+  ).toBe('badRequest')
+  expect(
+    (await start({ plans: ['checkout'], watch: { ...watch, device: 'Pixel 99' } })).body.error,
+  ).toBe('badRequest')
+  expect((await start({ plans: ['checkout'], watch, repeat: 2 })).body.error).toBe('badRequest')
+  // Firefox does not emulate mobiles
+  expect(
+    (await start({ plans: ['checkout'], watch: { browser: 'firefox', device: 'iPhone 15' } })).body
+      .error,
+  ).toBe('badRequest')
+})
+
+test('a step asking for a run that is not going is let go at once', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const asked = await api(
+    'POST',
+    '/api/runs/2026-11-27T10-00-00-000Z/next',
+    { plan: 'P', index: 0, total: 1, phrase: 'Go to /' },
+    header,
+  )
+  expect(asked.body).toEqual({ go: true })
+  expect(
+    (await api('POST', '/api/runs/2026-11-27T10-00-00-000Z/go', { all: true }, header)).status,
+  ).toBe(204)
+})
