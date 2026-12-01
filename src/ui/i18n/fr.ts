@@ -199,6 +199,7 @@ export default {
     lastPassed: 'Réussi le {date}',
     lastFailed: 'En échec le {date}',
     neverRun: 'Jamais lancé',
+    edit: 'Modifier {name}',
     runOne: 'Lancer {name}',
     title: 'Plans',
     intro:

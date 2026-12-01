@@ -187,6 +187,7 @@ export default {
     lastPassed: 'Passed on {date}',
     lastFailed: 'Failed on {date}',
     neverRun: 'Never run',
+    edit: 'Edit {name}',
     runOne: 'Run {name}',
     title: 'Plans',
     intro: 'Each plan is a short scenario on your site, written step by step in plain words.',

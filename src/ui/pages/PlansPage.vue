@@ -186,6 +186,15 @@ async function remove(ok: boolean) {
         </ul>
       </div>
       <div class="flex shrink-0 gap-1">
+        <!-- the name opens the plan too, but a pencil says it can be changed -->
+        <UButton
+          v-if="'plan' in p"
+          :to="`/plans/${p.slug}`"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-pencil"
+          :aria-label="t('plans.edit', { name: p.plan.name })"
+        />
         <UButton
           v-if="'plan' in p"
           color="neutral"

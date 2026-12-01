@@ -484,6 +484,9 @@ test('each plan says how its last run went, and runs on its own', async ({ page,
   )
   await row('Place an order').getByRole('button', { name: 'Run Place an order' }).click()
   await expect.poll(() => sent).toEqual([{ plans: ['checkout'], locale: 'en' }])
+  // a pencil says a plan can be changed, and opens it
+  await row('Place an order').getByRole('link', { name: 'Edit Place an order' }).click()
+  await expect(page.getByRole('textbox', { name: 'Plan name' })).toHaveValue('Place an order')
 })
 
 test('a secret is added right on the Secrets page, named the way the editor names them', async ({
