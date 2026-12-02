@@ -1,0 +1,31 @@
+import type { ReportTexts } from '../report-model.js'
+
+export const texts: ReportTexts = {
+  title: 'Test report - {project}',
+  runDate: 'Run on {date}',
+  duration: 'Duration: {duration}',
+  verdictOk: 'Everything passed',
+  verdictKoOne: '{failed} plan failed out of {total}',
+  verdictKoMany: '{failed} plans failed out of {total}',
+  countPassed: 'Passed',
+  countFailed: 'Failed',
+  countUnstable: 'Unstable',
+  countNotRun: 'Not run',
+  contents: 'Contents',
+  step: 'Step',
+  passed: 'Passed',
+  failed: 'Failed',
+  notRun: 'Not run',
+  unstable: 'Unstable',
+  passedNOfM: 'Passed {passed} of {total}',
+  passedSecondTry: 'Passed on a second try',
+  legend: 'Legend',
+  screenshots: 'Screenshots',
+  afterStep: 'After step {n}',
+  screenshotMissing: 'This screenshot is no longer available.',
+  stepsNotRecorded:
+    'The detail of the steps was not recorded for this run. Run it again to get it.',
+  downloadedFile: 'File downloaded: {name}',
+  page: 'Page {page} of {pages}',
+  desktop: 'Computer',
+}

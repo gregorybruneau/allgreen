@@ -1,0 +1,31 @@
+import type { ReportTexts } from '../report-model.js'
+
+export const texts: ReportTexts = {
+  title: 'Testbericht - {project}',
+  runDate: 'Gestartet am {date}',
+  duration: 'Dauer: {duration}',
+  verdictOk: 'Alles bestanden',
+  verdictKoOne: '{failed} Plan von {total} fehlgeschlagen',
+  verdictKoMany: '{failed} Pläne von {total} fehlgeschlagen',
+  countPassed: 'Bestanden',
+  countFailed: 'Fehlgeschlagen',
+  countUnstable: 'Instabil',
+  countNotRun: 'Nicht gestartet',
+  contents: 'Inhalt',
+  step: 'Schritt',
+  passed: 'Bestanden',
+  failed: 'Fehlgeschlagen',
+  notRun: 'Nicht gestartet',
+  unstable: 'Instabil',
+  passedNOfM: '{passed} von {total} bestanden',
+  passedSecondTry: 'Im zweiten Versuch bestanden',
+  legend: 'Legende',
+  screenshots: 'Bildschirmfotos',
+  afterStep: 'Nach Schritt {n}',
+  screenshotMissing: 'Dieses Bildschirmfoto ist nicht mehr verfügbar.',
+  stepsNotRecorded:
+    'Die Einzelheiten der Schritte wurden für diesen Lauf nicht gespeichert. Starten Sie ihn erneut, um sie zu erhalten.',
+  downloadedFile: 'Heruntergeladene Datei: {name}',
+  page: 'Seite {page} von {pages}',
+  desktop: 'Computer',
+}

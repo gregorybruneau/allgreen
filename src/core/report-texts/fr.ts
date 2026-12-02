@@ -1,0 +1,31 @@
+import type { ReportTexts } from '../report-model.js'
+
+export const texts: ReportTexts = {
+  title: 'Rapport de tests - {project}',
+  runDate: 'Lancé le {date}',
+  duration: 'Durée : {duration}',
+  verdictOk: 'Tout est passé',
+  verdictKoOne: '{failed} plan en échec sur {total}',
+  verdictKoMany: '{failed} plans en échec sur {total}',
+  countPassed: 'Réussis',
+  countFailed: 'En échec',
+  countUnstable: 'Instables',
+  countNotRun: 'Non lancés',
+  contents: 'Sommaire',
+  step: 'Étape',
+  passed: 'Réussi',
+  failed: 'Échec',
+  notRun: 'Non lancé',
+  unstable: 'Instable',
+  passedNOfM: 'Réussi {passed} fois sur {total}',
+  passedSecondTry: 'Réussi au deuxième essai',
+  legend: 'Légende',
+  screenshots: 'Captures d’écran',
+  afterStep: 'Après l’étape {n}',
+  screenshotMissing: 'Cette capture d’écran n’est plus disponible.',
+  stepsNotRecorded:
+    'Le détail des étapes n’a pas été enregistré pour ce lancement. Relancez-le pour l’obtenir.',
+  downloadedFile: 'Fichier téléchargé : {name}',
+  page: 'Page {page} sur {pages}',
+  desktop: 'Ordinateur',
+}

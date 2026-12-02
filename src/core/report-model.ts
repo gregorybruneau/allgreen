@@ -1,0 +1,169 @@
+import type { DeviceName } from './devices.js'
+import { failureText, type Failure } from './failures.js'
+import type { Locale } from './locales.js'
+import { stepPhrase } from './phrases.js'
+import { texts as de } from './report-texts/de.js'
+import { texts as en } from './report-texts/en.js'
+import { texts as es } from './report-texts/es.js'
+import { texts as fr } from './report-texts/fr.js'
+import { texts as it } from './report-texts/it.js'
+import type { Capture, Cell, CellStatus, RunResult } from './results.js'
+import type { BrowserName } from './schema.js'
+
+export type StepOutcome = 'passed' | 'failed' | 'notRun'
+export type ReportColumn = { browser: BrowserName; device: DeviceName; label: string }
+export type ReportCell = {
+  column: ReportColumn
+  status: CellStatus
+  outcomes: StepOutcome[]
+  failure?: {
+    stepIndex: number | null
+    text: string
+    screenshot?: string
+    look?: NonNullable<Failure['look']>
+  }
+  captures: Capture[]
+  repeats?: { passed: number; total: number }
+}
+export type ReportPlan = {
+  slug: string
+  name: string
+  status: CellStatus
+  /** Phrases; undefined: not recorded for this run. */
+  steps?: string[]
+  cells: ReportCell[]
+  /** Indexes into `cells`, at most 6 each. */
+  columnGroups: number[][]
+}
+export type ReportModel = {
+  locale: Locale
+  projectName: string
+  startedAt: string
+  finishedAt: string
+  ok: boolean
+  failedPlans: number
+  totalPlans: number
+  browsers: string[]
+  devices: string[]
+  summary: RunResult['summary']
+  stepsRecorded: boolean
+  plans: ReportPlan[]
+}
+
+/** Every string the report page and the PDF header and footer show; `{name}` marks a value to fill in. */
+export type ReportTexts = {
+  title: string
+  runDate: string
+  duration: string
+  verdictOk: string
+  verdictKoOne: string
+  verdictKoMany: string
+  countPassed: string
+  countFailed: string
+  countUnstable: string
+  countNotRun: string
+  contents: string
+  step: string
+  passed: string
+  failed: string
+  notRun: string
+  unstable: string
+  passedNOfM: string
+  passedSecondTry: string
+  legend: string
+  screenshots: string
+  afterStep: string
+  screenshotMissing: string
+  stepsNotRecorded: string
+  downloadedFile: string
+  page: string
+  desktop: string
+}
+
+export const REPORT_TEXTS: Record<Locale, ReportTexts> = { en, fr, de, es, it }
+
+/** Fills the `{name}` marks of a report text. */
+export const fill = (text: string, values: Record<string, string | number>): string =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
+
+/** What happened to each step of a cell; a failure without a step leaves every step passed. */
+export function stepOutcomes(cell: Cell, stepCount: number): StepOutcome[] {
+  const all = (o: StepOutcome): StepOutcome[] => Array.from({ length: stepCount }, () => o)
+  if (cell.status === 'notRun') return all('notRun')
+  const at = cell.failure?.stepIndex
+  if (typeof at !== 'number') return all('passed')
+  return all('passed').map((_, i): StepOutcome =>
+    i < at ? 'passed' : i === at ? 'failed' : 'notRun',
+  )
+}
+
+const RANK: CellStatus[] = ['notApplicable', 'passed', 'flaky', 'notRun', 'failed']
+const BROWSERS: Record<BrowserName, string> = {
+  chromium: 'Chromium',
+  firefox: 'Firefox',
+  webkit: 'WebKit',
+}
+
+export function reportModel(result: RunResult, locale: Locale): ReportModel {
+  const t = REPORT_TEXTS[locale]
+  const device = (d: DeviceName) => (d === 'Desktop' ? t.desktop : d)
+  const recorded = result.plans
+  const list =
+    recorded ??
+    [...new Set(result.cells.map((c) => c.plan))].map((slug) => ({
+      slug,
+      name: slug,
+      steps: undefined,
+    }))
+  const plans = list.map((p): ReportPlan => {
+    const steps = p.steps?.map((s) => stepPhrase(s, locale).replace(/\{\{\w+\}\}/g, '••••'))
+    const cells = result.cells
+      .filter((c) => c.plan === p.slug && c.status !== 'notApplicable')
+      .map((c): ReportCell => ({
+        column: {
+          browser: c.browser,
+          device: c.device,
+          label: `${BROWSERS[c.browser]} · ${device(c.device)}`,
+        },
+        status: c.status,
+        outcomes: steps ? stepOutcomes(c, steps.length) : [],
+        failure: c.failure && {
+          stepIndex: c.failure.stepIndex,
+          text: failureText(c.failure, locale),
+          screenshot: c.failure.screenshot,
+          look: c.failure.look,
+        },
+        captures: c.captures ?? [],
+        repeats: c.repeats,
+      }))
+    const groups = Array.from({ length: Math.ceil(cells.length / 6) }, (_, g) =>
+      cells.slice(g * 6, g * 6 + 6).map((_, i) => g * 6 + i),
+    )
+    return {
+      slug: p.slug,
+      name: p.name,
+      status: cells.reduce<CellStatus>(
+        (w, c) => (RANK.indexOf(c.status) > RANK.indexOf(w) ? c.status : w),
+        'notApplicable',
+      ),
+      steps,
+      cells,
+      columnGroups: groups,
+    }
+  })
+  const used = result.cells.filter((c) => c.status !== 'notApplicable')
+  return {
+    locale,
+    projectName: result.projectName,
+    startedAt: result.startedAt,
+    finishedAt: result.finishedAt,
+    ok: result.summary.ok,
+    failedPlans: plans.filter((p) => p.status === 'failed' || p.status === 'notRun').length,
+    totalPlans: plans.length,
+    browsers: [...new Set(used.map((c) => BROWSERS[c.browser]))],
+    devices: [...new Set(used.map((c) => device(c.device)))],
+    summary: result.summary,
+    stepsRecorded: !!recorded,
+    plans,
+  }
+}
