@@ -152,8 +152,10 @@ test('formatLive prints a step, a retry and an end, with the plan on its browser
   expect(
     formatLive({ ...where, kind: 'step', step: 2, steps: 5, text: 'Cliquer' }, 'fr', false),
   ).toBe(`${time}  checkout (chromium Desktop)  Étape 3/5: Cliquer`)
-  expect(formatLive({ ...where, kind: 'retry' }, 'fr', false)).toBe(
-    `${time}  ~ checkout (chromium Desktop) échec, nouvel essai`,
+  expect(formatLive({ ...where, kind: 'retry', ms: 3240 }, 'fr', false)).toBe(
+    `${time}  ~ checkout (chromium Desktop) échec, nouvel essai (3,2s)`,
   )
-  expect(formatLive({ ...where, kind: 'failed' }, 'fr', true)).toContain('\u001b[31m✗ checkout')
+  expect(formatLive({ ...where, kind: 'failed', ms: 500 }, 'fr', true)).toContain(
+    '\u001b[31m✗ checkout',
+  )
 })

@@ -86,6 +86,15 @@ const LABELS = {
   },
 } satisfies Record<Locale, unknown>
 
+/** `3.2s`, `3,2s`: a duration as people read it, to the tenth of a second. */
+export const seconds = (ms: number, locale: string) =>
+  new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'narrow',
+    maximumFractionDigits: 1,
+  }).format(ms / 1000)
+
 /** One line of a run as it goes, for the terminal: the time, the plan on its browser and device, a step or how it ended. */
 export function formatLive(line: LiveLine, locale: Locale, color: boolean): string {
   const paint = (text: string, code: number) => (color ? `\u001b[${code}m${text}\u001b[0m` : text)
@@ -93,9 +102,10 @@ export function formatLive(line: LiveLine, locale: Locale, color: boolean): stri
   const where = `${line.plan} (${line.browser} ${line.device})`
   if (line.kind === 'step')
     return `${time}  ${where}  ${LABELS[locale].step} ${line.step + 1}/${line.steps}: ${line.text}`
+  const took = seconds(line.ms, locale)
   if (line.kind === 'retry')
-    return `${time}  ${paint(`${SYMBOL.flaky} ${where}`, COLOR.flaky)} ${LABELS[locale].retry}`
-  return `${time}  ${paint(`${SYMBOL[line.kind]} ${where}`, COLOR[line.kind])}`
+    return `${time}  ${paint(`${SYMBOL.flaky} ${where}`, COLOR.flaky)} ${LABELS[locale].retry} (${took})`
+  return `${time}  ${paint(`${SYMBOL[line.kind]} ${where}`, COLOR[line.kind])} (${took})`
 }
 
 /**

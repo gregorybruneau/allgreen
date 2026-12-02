@@ -23,7 +23,22 @@ export class RunInProgressError extends Error {
 }
 
 /** How many of the latest live lines a running status carries. */
-const LOG_LINES = 100
+const LOG_LINES = 200
+
+/** `log` with `line` added at the end, or, for a step that ended, put in place of its start. */
+export function withLine(log: LiveLine[], line: LiveLine): LiveLine[] {
+  const same = (l: LiveLine) =>
+    l.kind === 'step' &&
+    line.kind === 'step' &&
+    l.ms === undefined &&
+    l.step === line.step &&
+    l.plan === line.plan &&
+    l.browser === line.browser &&
+    l.device === line.device
+  const at = line.kind === 'step' && line.ms !== undefined ? log.findLastIndex(same) : -1
+  if (at >= 0) return log.with(at, { ...line, at: log[at]!.at })
+  return [...log, line].slice(-LOG_LINES)
+}
 
 /** What {@link runRegistry}'s `status` reports. */
 export type RunStatus =
@@ -32,7 +47,7 @@ export type RunStatus =
       plans?: string[]
       waiting?: WaitingStep
       progress?: LiveProgress
-      /** The latest lines, most recent first. */
+      /** The latest lines, oldest first; a step's line gains its `ms` once it has ended. */
       log?: LiveLine[]
     }
   | { status: 'failedToStart'; error: unknown }
@@ -94,7 +109,7 @@ export function runRegistry(
         signal: controller.signal,
         onLive: (u) => {
           progress = u.progress
-          if (u.line) log = [u.line, ...log].slice(0, LOG_LINES)
+          if (u.line) log = withLine(log, u.line)
         },
       })
         .catch(async (e: unknown) => {

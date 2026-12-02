@@ -129,7 +129,10 @@ test('ambiguous target yields readable failure', async () => {
   const r = await runProject(fileStore(dir), { plans: ['ambiguous'], onLive: (u) => live.push(u) })
   const c = cell(r, 'ambiguous')
   // told as it went: each step started, then how it ended, every result counted
-  const mine = live.flatMap((u) => (u.line?.plan === 'ambiguous' ? [u.line] : []))
+  const all = live.flatMap((u) => (u.line?.plan === 'ambiguous' ? [u.line] : []))
+  // each step comes twice: when it starts, then with how long it took
+  expect(all.filter((l) => l.kind === 'step' && l.ms !== undefined)).toHaveLength(4) // two steps, tried twice: the failing one ends too
+  const mine = all.filter((l) => l.kind !== 'step' || l.ms === undefined)
   // one more try after the first failure (the default), then the end
   expect(mine.map((l) => (l.kind === 'step' ? l.step : l.kind))).toEqual([
     0,
@@ -141,6 +144,7 @@ test('ambiguous target yields readable failure', async () => {
   ])
   expect(mine[1]).toMatchObject({ kind: 'step', steps: 2, browser: 'chromium', device: 'Desktop' })
   expect(mine.at(-1)?.kind).toBe('failed')
+  expect(mine.at(-1)).toMatchObject({ ms: expect.any(Number) })
   expect(live.at(-1)?.progress).toEqual({ done: 2, total: 2 }) // the login plan, then this one
   expect(c?.status).toBe('failed')
   expect(c?.failure).toMatchObject({ code: 'ambiguous', params: { count: 3 }, stepIndex: 1 })

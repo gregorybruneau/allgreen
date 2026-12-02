@@ -305,8 +305,9 @@ test('a run in progress lists its plans and can be stopped from its report', asy
             plans: ['checkout'],
             progress: { done: 1, total: 3 },
             log: [
+              { ...LINE, browser: 'firefox', kind: 'failed', ms: 3240 },
+              { ...LINE, kind: 'step', step: 1, steps: 5, text: 'Fill in the email', ms: 420 },
               { ...LINE, kind: 'step', step: 2, steps: 5, text: 'Click the “Order” button' },
-              { ...LINE, browser: 'firefox', kind: 'failed' },
             ],
           },
     }),
@@ -322,11 +323,15 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   await expect(page.getByRole('main')).toContainText('Place an order')
   // where it is: how many results are in, and the latest steps
   await expect(page.getByText('1 of 3 results in')).toBeVisible()
-  const log = page.getByRole('list', { name: 'Log' })
-  await expect(log.getByRole('listitem').first()).toContainText(
-    'Chromium · Computer · Place an orderStep 3 of 5: Click the “Order” button',
+  // a console: the oldest line first, each step with how long it took once it has ended
+  const lines = page.getByRole('list', { name: 'Log' }).getByRole('listitem')
+  await expect(lines.nth(0)).toHaveText(
+    /\[Firefox · Computer\]\s+Place an order\s+✖ Failed\s+\(3\.2s\)/,
   )
-  await expect(log.getByRole('listitem').nth(1)).toContainText('FailedFirefox · Computer')
+  await expect(lines.nth(1)).toHaveText(
+    /Place an order\s+›\s+Step 2 of 5: Fill in the email\s+\(0\.4s\)/,
+  )
+  await expect(lines.nth(2)).toHaveText(/Step 3 of 5: Click the “Order” button\s+…/)
   await checkA11y(page)
   await page.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('Interrupted')

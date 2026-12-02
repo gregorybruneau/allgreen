@@ -129,10 +129,18 @@ function runPlaywright(
 /** This folder's live reporter: `.ts` when run from the sources, `.js` once built. */
 const LIVE_REPORTER = fileURLToPath(import.meta.url).replace(/run\.([jt]s)$/, 'live-reporter.$1')
 
-/** A plan on a browser and device: a step it started, or how it ended (`retry`: it failed and is tried again). */
-export type LiveLine = { at: string; plan: string; browser: BrowserName; device: DeviceName } & (
-  | { kind: 'step'; step: number; steps: number; text: string }
-  | { kind: 'passed' | 'failed' | 'retry' }
+/**
+ * A plan on a browser and device: a step it started (`ms` once it has ended: the same step, with how long it took),
+ * or how it ended (`retry`: it failed and is tried again).
+ */
+export type LiveLine = {
+  at: string
+  plan: string
+  browser: BrowserName
+  device: DeviceName
+} & (
+  | { kind: 'step'; step: number; steps: number; text: string; ms?: number }
+  | { kind: 'passed' | 'failed' | 'retry'; ms: number }
 )
 /** `done` of `total` plan x browser x device runs ended (repetitions counted). */
 export type LiveProgress = { done: number; total: number }
@@ -174,12 +182,13 @@ function liveReader(
           step: e.index,
           steps: steps.get(e.plan) ?? 0,
           text: redactSecrets(e.text, secrets),
+          ...(e.ms !== undefined && { ms: e.ms }),
         },
       })
     if (e.final) progress.done++
     onLive({
       progress: { ...progress },
-      line: { ...base, kind: e.passed ? 'passed' : e.final ? 'failed' : 'retry' },
+      line: { ...base, kind: e.passed ? 'passed' : e.final ? 'failed' : 'retry', ms: e.ms },
     })
   }
 }

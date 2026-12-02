@@ -59,7 +59,8 @@ program
       ...(o.everyStep && { everyStep: true as const }),
       // where the run is, on the error output: the summary below stays alone on the standard one
       onLive: ({ line }) => {
-        if (line)
+        if (line && !(line.kind === 'step' && line.ms !== undefined))
+          // a step that ended was printed when it started
           process.stderr.write(
             `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
           )
