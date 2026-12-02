@@ -159,6 +159,22 @@ it('step screenshots become captures of their step', () => {
     secrets: {},
   })
   expect(cell?.captures).toEqual([{ stepIndex: 1, name: '', path: 'x/step-1.png', kind: 'step' }])
+  const [none] = toCells({
+    report: withResults('expected', [
+      {
+        duration: 5,
+        errors: [],
+        steps: [],
+        attachments: [{ name: 'allgreen-step:5', path: join(runDir, 'x', 'step-5.png') }],
+      },
+    ]),
+    project,
+    slugs: ['plan'],
+    steps: { plan: [goto, goto] },
+    runDir,
+    secrets: {},
+  })
+  expect(none?.captures).toBeUndefined() // no such step: dropped
 })
 
 it('a failed cell carries its video and captures; a cell without captures has none', () => {

@@ -394,11 +394,14 @@ export function compilePlan(input: {
       )
     if (input.everyStep && step.action !== 'screenshot')
       lines.push(
+        // best effort: a page that cannot be shot (tab closed, dialog open) never fails a step
+        '    try {',
         // named by step index only, like captures
-        `    const stepShot = test.info().outputPath(${J(`step-${i}.png`)})`,
-        '    await page.screenshot({ path: stepShot })',
-        `    await test.info().attach(${J(`allgreen-step:${i}`)}, { path: stepShot, contentType: "image/png" })`,
-        "    await rm(stepShot) // the report keeps Playwright's copy",
+        `      const stepShot = test.info().outputPath(${J(`step-${i}.png`)})`,
+        '      await page.screenshot({ path: stepShot })',
+        `      await test.info().attach(${J(`allgreen-step:${i}`)}, { path: stepShot, contentType: "image/png" })`,
+        "      await rm(stepShot) // the report keeps Playwright's copy",
+        '    } catch {}',
       )
     lines.push('  }, { box: true })')
   })

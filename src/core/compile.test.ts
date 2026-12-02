@@ -117,6 +117,7 @@ describe('compilePlan', () => {
     expect(source).toContain('allgreen-step:0')
     expect(source).toContain('allgreen-step:1')
     expect(source).not.toContain('allgreen-step:2')
+    expect(source).toMatch(/try \{\n\s+const stepShot[^]*?\} catch \{\}/) // best effort: never fails a step
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
     expect(compile(p)).not.toContain('allgreen-step:')
   })
