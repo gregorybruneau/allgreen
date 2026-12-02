@@ -401,7 +401,12 @@ const routes: Route<Ctx>[] = [
         throw new HttpError(400, 'badRequest', '"format" must be html or pdf')
       if (!isLocale(b.locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
-      const done = await exportReport(ctx.store, id ?? '', { format, locale: b.locale, to })
+      const done = await exportReport(ctx.store, id ?? '', {
+        format,
+        locale: b.locale,
+        to,
+        failuresOnly: b.failuresOnly === true,
+      })
       ctx.exportedTo = done.file
       return { body: done }
     },

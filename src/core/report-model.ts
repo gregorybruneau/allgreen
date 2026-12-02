@@ -85,6 +85,8 @@ export type ReportTexts = {
   reference: string
   obtained: string
   differences: string
+  /** Under the contents, when only failures are detailed. */
+  failuresOnly: string
 }
 
 export const REPORT_TEXTS: Record<Locale, ReportTexts> = { en, fr, de, es, it }

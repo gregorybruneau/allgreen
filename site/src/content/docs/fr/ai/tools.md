@@ -119,6 +119,7 @@ Seules les captures citées par le rapport peuvent être lues. Les vidéos et le
 Écrit le rapport d’une exécution terminée, en page web ou en PDF, et donne son chemin. Le rapport est écrit dans le dossier de l’exécution, et son contenu n’est pas donné à l’IA : c’est vous qui ouvrez le fichier.
 
 - **Nécessite :** l’**identifiant de l’exécution** et le **format** : `html` ou `pdf`. Un PDF demande que Chromium soit installé.
+- **Facultatif :** **failuresOnly**, pour ne montrer étape par étape que les plans en échec. Les autres restent dans le récapitulatif, avec leur résultat.
 
 Les secrets n’apparaissent jamais dans le rapport. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 

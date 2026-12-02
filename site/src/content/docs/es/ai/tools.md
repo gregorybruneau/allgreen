@@ -119,6 +119,7 @@ Solo se pueden leer las capturas que nombra el informe. Los vídeos y las trazas
 Escribe el informe de una ejecución terminada, como página web o como PDF, y da su ruta. El informe se escribe en la carpeta de la ejecución, y su contenido no se da a la IA: tú abres el archivo.
 
 - **Necesita:** el **identificador de la ejecución** y el **formato**: `html` o `pdf`. Un PDF necesita que Chromium esté instalado.
+- **Opcional:** **failuresOnly**, para mostrar paso a paso solo los planes fallidos. Los demás siguen en el resumen, con su resultado.
 
 Los secretos nunca aparecen en el informe. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 

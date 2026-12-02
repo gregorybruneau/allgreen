@@ -39,6 +39,41 @@ const png = (w: number, h: number) => {
 }
 
 describe('renderReportHtml', () => {
+  it('with failuresOnly, a passed plan stays in the contents but is not detailed', () => {
+    const failed = cell({
+      plan: 'b',
+      status: 'failed',
+      failure: { code: 'unknown', message: 'boom', stepIndex: 0 },
+      captures: [{ stepIndex: 0, name: '', path: 'b-ok.png', kind: 'step' }],
+    } as never)
+    const passedThere = cell({
+      plan: 'b',
+      browser: 'firefox',
+      captures: [{ stepIndex: 0, name: '', path: 'b-firefox.png', kind: 'step' }],
+    })
+    const r = run([cell(), failed, passedThere], {
+      plans: [
+        { slug: 'a', name: 'Order', steps },
+        { slug: 'b', name: 'Sign in', steps },
+      ],
+    })
+    const out = renderReportHtml(reportModel(r, 'en'), (p) => p, { failuresOnly: true })
+    expect(out).toContain('Only failed, unstable or not run plans are detailed below.')
+    expect(out).toContain('Order')
+    expect(out).not.toContain('id="plan-1"')
+    expect(out).toContain('id="plan-2"')
+    expect(out).toContain('b-ok.png')
+    expect(out).not.toContain('b-firefox.png') // a passed browser of a failed plan: no pictures
+    expect(html(r)).toContain('id="plan-1"')
+  })
+
+  it('a picture at each step shows as a row of thumbnails', () => {
+    const c = cell({ captures: [{ stepIndex: 0, name: '', path: 'p.png', kind: 'step' }] })
+    expect(renderReportHtml(reportModel(run([c]), 'en'), () => png(2, 1))).toContain(
+      'class="shots thumbs"',
+    )
+  })
+
   it('escapes every text', () => {
     const out = html(run([cell()]))
     expect(out).toContain('&lt;b&gt;A&amp;B&lt;/b&gt;')

@@ -75,7 +75,7 @@ Jeder Durchlauf wird in `.allgreen/runs/` in Ihrem Projektordner aufbewahrt, mit
 ## `allgreen report`
 
 ```sh
-allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+allgreen report [run-id] [--pdf] [--out <dir>] [--failures-only] [--lang <language>]
 ```
 
 Schreibt den Bericht eines Durchlaufs als Webseite oder mit `--pdf` als PDF und gibt den Pfad der Datei aus. Ohne ID nimmt er den letzten beendeten Durchlauf. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
@@ -84,6 +84,7 @@ Schreibt den Bericht eines Durchlaufs als Webseite oder mit `--pdf` als PDF und 
 | --- | --- | --- |
 | `--pdf` | Schreibt ein PDF statt einer Webseite. Dafür braucht es Chromium: siehe `allgreen install-browsers`. | Eine Webseite |
 | `--out <dir>` | Der Ordner, in den der Bericht geschrieben wird. | Der aktuelle Ordner |
+| `--failures-only` | Zeigt nur die fehlgeschlagenen Pläne Schritt für Schritt. Die anderen bleiben in der Übersicht, mit ihrem Ergebnis. | Alle Pläne |
 | `--lang <language>` | Die Sprache des Berichts: `en`, `fr`, `de`, `es` oder `it`. | `en` |
 
 Für einen Bericht mit einem Screenshot bei jedem Schritt führen Sie die Pläne zuerst mit `--every-step` aus.

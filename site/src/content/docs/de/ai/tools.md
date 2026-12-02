@@ -119,6 +119,7 @@ Nur die Bildschirmfotos, die der Bericht nennt, können gelesen werden. Videos u
 Schreibt den Bericht eines beendeten Durchlaufs als Webseite oder als PDF und gibt seinen Pfad zurück. Der Bericht wird in den eigenen Ordner des Durchlaufs geschrieben, sein Inhalt wird der KI nicht gegeben: Sie öffnen die Datei.
 
 - **Braucht:** die **ID des Durchlaufs** und das **Format**: `html` oder `pdf`. Für ein PDF muss Chromium installiert sein.
+- **Optional:** **failuresOnly**, um nur die fehlgeschlagenen Pläne Schritt für Schritt zu zeigen. Die anderen bleiben in der Übersicht, mit ihrem Ergebnis.
 
 Geheimnisse erscheinen nie im Bericht. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 

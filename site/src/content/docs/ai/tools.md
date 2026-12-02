@@ -119,6 +119,7 @@ Only the screenshots the report names can be read. Videos and traces are not giv
 Writes the report of a finished run, as a web page or as a PDF, and gives its path. The report is written in the run's own folder, and its content is not given to the AI: you open the file.
 
 - **Needs:** the **run id** and the **format**: `html` or `pdf`. A PDF needs Chromium to be installed.
+- **Optional:** **failuresOnly**, to show step by step only the plans that failed. The others stay in the summary, with their result.
 
 Secrets never appear in the report. See [Share a report](/allgreen/run/share-a-report/).
 

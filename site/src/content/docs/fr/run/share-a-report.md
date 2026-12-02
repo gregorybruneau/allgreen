@@ -14,6 +14,8 @@ Une exécution terminée peut devenir un document à envoyer par e-mail : un PDF
 3. Choisissez le **Format** : **PDF** (pour imprimer ou envoyer par e-mail) ou **Page web** (un seul fichier qui s’ouvre dans n’importe quel navigateur).
 4. Choisissez le dossier où **Enregistrer le rapport dans**, puis exportez.
 
+Cochez **Détailler uniquement les échecs** pour un rapport plus court : chaque plan reste dans le récapitulatif avec son résultat, et seuls les plans en échec sont montrés étape par étape.
+
 Dans l’application de bureau, **Afficher dans son dossier** ouvre ensuite le dossier qui contient votre fichier.
 
 :::note
@@ -33,6 +35,7 @@ En ligne de commande, ajoutez `--every-step` à `allgreen run`. Une IA peut dema
 - Les navigateurs et appareils, les totaux et un sommaire.
 - Chaque plan sur sa propre page, avec chaque étape et son résultat sur chaque navigateur et appareil (4 au plus par tableau, puis un autre tableau).
 - Pour un échec, ce qui s’est passé en langage clair, avec la capture.
+- Les captures prises à chaque étape, en petit, côte à côte.
 
 Les secrets n’y figurent jamais : leur valeur n’est écrite nulle part dans le rapport.
 
@@ -42,5 +45,5 @@ Une exécution faite avec une ancienne version d’Allgreen peut aussi être exp
 
 ## En ligne de commande et par une IA
 
-- `allgreen report` écrit le rapport de la dernière exécution terminée dans le dossier courant. Ajoutez `--pdf` pour un PDF. Voir la [référence de la ligne de commande](/allgreen/fr/reference/cli/#allgreen-report).
+- `allgreen report` écrit le rapport de la dernière exécution terminée dans le dossier courant. Ajoutez `--pdf` pour un PDF, `--failures-only` pour ne détailler que les plans en échec. Voir la [référence de la ligne de commande](/allgreen/fr/reference/cli/#allgreen-report).
 - Une IA connectée à Allgreen peut utiliser `export_report`. Voir [les outils de l’IA](/allgreen/fr/ai/tools/#export_report).

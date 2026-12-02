@@ -14,6 +14,8 @@ Un’esecuzione terminata può diventare un documento da inviare per e-mail: un 
 3. Scegli il **Formato**: **PDF** (per stampare o inviare per e-mail) o **Pagina web** (un solo file che si apre in qualsiasi browser).
 4. Scegli la cartella in cui **Salva il rapporto in** ed esporta.
 
+Spunta **Dettagliare solo i piani non riusciti** per un rapporto più breve: ogni piano resta nel riepilogo con il suo risultato, e solo i piani non riusciti sono mostrati passaggio per passaggio.
+
 Nell’app per il desktop, **Mostra nella sua cartella** apre poi la cartella con il tuo file.
 
 :::note
@@ -33,6 +35,7 @@ Dalla riga di comando, aggiungi `--every-step` a `allgreen run`. Anche un’IA p
 - I browser e i dispositivi, i totali e un indice.
 - Ogni piano in una pagina tutta sua, con ogni passaggio e il suo esito su ogni browser e dispositivo (al massimo 4 per tabella, poi un’altra tabella).
 - Per un errore, che cosa è successo in parole semplici, con lo screenshot.
+- Gli screenshot fatti a ogni passaggio, piccoli e uno accanto all’altro.
 
 I segreti non compaiono mai: il loro valore non è scritto da nessuna parte nel rapporto.
 
@@ -42,5 +45,5 @@ Anche un’esecuzione fatta con una versione precedente di Allgreen si può espo
 
 ## Dalla riga di comando e con un’IA
 
-- `allgreen report` scrive il rapporto dell’ultima esecuzione terminata nella cartella corrente. Aggiungi `--pdf` per un PDF. Vedi il [riferimento della riga di comando](/allgreen/it/reference/cli/#allgreen-report).
+- `allgreen report` scrive il rapporto dell’ultima esecuzione terminata nella cartella corrente. Aggiungi `--pdf` per un PDF, `--failures-only` per dettagliare solo i piani non riusciti. Vedi il [riferimento della riga di comando](/allgreen/it/reference/cli/#allgreen-report).
 - Un’IA collegata ad Allgreen può usare `export_report`. Vedi [gli strumenti dell’IA](/allgreen/it/ai/tools/#export_report).

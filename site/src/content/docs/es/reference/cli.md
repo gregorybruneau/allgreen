@@ -75,7 +75,7 @@ Cada ejecución se guarda en `.allgreen/runs/` en la carpeta de tu proyecto, con
 ## `allgreen report`
 
 ```sh
-allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+allgreen report [run-id] [--pdf] [--out <dir>] [--failures-only] [--lang <language>]
 ```
 
 Escribe el informe de una ejecución como página web, o como PDF con `--pdf`, y muestra la ruta del archivo. Sin identificador de ejecución, toma la última ejecución terminada. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
@@ -84,6 +84,7 @@ Escribe el informe de una ejecución como página web, o como PDF con `--pdf`, y
 | --- | --- | --- |
 | `--pdf` | Escribe un PDF en lugar de una página web. Necesita Chromium: mira `allgreen install-browsers`. | Una página web |
 | `--out <dir>` | La carpeta donde escribir el informe. | La carpeta actual |
+| `--failures-only` | Muestra paso a paso solo los planes fallidos. Los demás siguen en el resumen, con su resultado. | Todos los planes |
 | `--lang <language>` | El idioma del informe: `en`, `fr`, `de`, `es` o `it`. | `en` |
 
 Para un informe con una captura en cada paso, ejecuta antes los planes con `--every-step`.

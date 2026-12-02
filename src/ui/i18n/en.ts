@@ -121,6 +121,8 @@ export default {
     exportPdfHelp: 'To print or send by email',
     exportWeb: 'Web page',
     exportWebHelp: 'One file that opens in any browser',
+    exportFailuresOnly: 'Detail only the plans that failed',
+    exportFailuresOnlyHelp: 'The other plans stay in the summary, with their result.',
     exportNoPdf:
       'To export as PDF, install Chromium in the Browsers page. You can export as a web page now.',
     exportNotDone: 'This run has no report yet: wait for it to finish.',

@@ -75,7 +75,7 @@ Each run is kept in `.allgreen/runs/` in your project folder, with its screensho
 ## `allgreen report`
 
 ```sh
-allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+allgreen report [run-id] [--pdf] [--out <dir>] [--failures-only] [--lang <language>]
 ```
 
 Writes the report of a run as a web page, or as a PDF with `--pdf`, and prints the path of the file. Without a run id, it reports the latest finished run. See [Share a report](/allgreen/run/share-a-report/).
@@ -84,6 +84,7 @@ Writes the report of a run as a web page, or as a PDF with `--pdf`, and prints t
 | --- | --- | --- |
 | `--pdf` | Writes a PDF instead of a web page. It needs Chromium: see `allgreen install-browsers`. | A web page |
 | `--out <dir>` | The folder to write the report in. | The current folder |
+| `--failures-only` | Shows step by step only the plans that failed. The others stay in the summary, with their result. | Every plan |
 | `--lang <language>` | The language of the report: `en`, `fr`, `de`, `es` or `it`. | `en` |
 
 For a report with a screenshot at each step, run the plans with `--every-step` first.

@@ -34,4 +34,5 @@ export const texts: ReportTexts = {
   reference: 'Reference',
   obtained: 'Obtained',
   differences: 'Differences',
+  failuresOnly: 'Only failed, unstable or not run plans are detailed below.',
 }

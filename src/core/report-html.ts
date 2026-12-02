@@ -72,7 +72,12 @@ function portrait(src: string): boolean {
   return u32(16) < u32(20)
 }
 
-export function renderReportHtml(model: ReportModel, image: Image): string {
+/** `failuresOnly`: every plan stays in the summary, only failed, unstable or not run ones are detailed. */
+export function renderReportHtml(
+  model: ReportModel,
+  image: Image,
+  opts: { failuresOnly?: boolean } = {},
+): string {
   const t = REPORT_TEXTS[model.locale]
   const title = fill(t.title, { project: model.projectName })
   const colon = model.locale === 'fr' ? '\u00a0: ' : ': ' // French puts a space before it, as the app does
@@ -152,14 +157,24 @@ ${shot}${looks ? `<div class="shots looks">${looks}</div>` : ''}
   }
 
   // like the app: one heading per step, a picture per browser and device under it
-  const shots = (plan: ReportPlan) => {
-    const steps = new Map<string, { at: number; text: string; pics: string[]; files: string[] }>()
-    for (const c of plan.cells)
+  const shots = (plan: ReportPlan, cells: ReportCell[]) => {
+    const steps = new Map<
+      string,
+      { at: number; text: string; thumbs: boolean; pics: string[]; files: string[] }
+    >()
+    for (const c of cells)
       // the failure's own screenshot is already in its block
       for (const x of c.captures.filter((x) => x.path !== c.failure?.screenshot)) {
         const key = `${x.stepIndex}|${x.kind ?? ''}|${x.name}|${x.file ? 'file' : ''}`
         const text = x.file ? stepText(plan, x.stepIndex) : captureText(plan, x)
-        const s = steps.get(key) ?? { at: x.stepIndex, text, pics: [], files: [] }
+        // a picture at each step is many pictures: small, side by side
+        const s = steps.get(key) ?? {
+          at: x.stepIndex,
+          text,
+          thumbs: x.kind === 'step',
+          pics: [],
+          files: [],
+        }
         steps.set(key, s)
         if (x.file)
           s.files.push(
@@ -167,11 +182,16 @@ ${shot}${looks ? `<div class="shots looks">${looks}</div>` : ''}
           )
         else s.pics.push(figure(x.path, `${c.column.label} · ${text}`, c.column.label))
       }
+    // computers on one row, phones on the next: a mixed row leaves gaps
+    const byShape = (pics: string[]) =>
+      [...pics].sort(
+        (x, y) => +x.includes('class="shot phone"') - +y.includes('class="shot phone"'),
+      )
     const groups = [...steps.values()]
       .sort((a, b) => a.at - b.at)
       .map(
         (s) => `<h4>${esc(s.text)}</h4>
-${s.pics.length ? `<div class="shots">${s.pics.join('')}</div>` : ''}
+${s.pics.length ? `<div class="shots${s.thumbs ? ' thumbs' : ''}">${(s.thumbs ? byShape(s.pics) : s.pics).join('')}</div>` : ''}
 ${s.files.length ? `<ul class="files">${s.files.join('')}</ul>` : ''}`,
       )
     return groups.length ? `<h3>${esc(t.screenshots)}</h3>\n${groups.join('\n')}` : ''
@@ -190,7 +210,7 @@ ${s.files.length ? `<ul class="files">${s.files.join('')}</ul>` : ''}`,
 ${head}
 ${body}
 ${plan.cells.map((c) => note(plan, c)).join('\n')}
-${shots(plan)}
+${shots(plan, opts.failuresOnly ? plan.cells.filter((c) => c.status !== 'passed') : plan.cells)}
 </section>`
   }
 
@@ -219,11 +239,13 @@ ${shots(plan)}
       return `<li>${esc(fill(plural.select(n) === 'one' ? one! : (other ?? one!), { n }))}</li>`
     })
     .join('')
+  const detailed = (p: ReportPlan) =>
+    !opts.failuresOnly || (p.status !== 'passed' && p.status !== 'notApplicable')
   const contents = model.plans
-    .map(
-      (p, i) =>
-        `<li><a href="#plan-${i + 1}"><span class="num">${i + 1}.</span> ${esc(p.name)}</a>${badge(t, p.status)}</li>`,
-    )
+    .map((p, i) => {
+      const name = `<span class="num">${i + 1}.</span> ${esc(p.name)}`
+      return `<li>${detailed(p) ? `<a href="#plan-${i + 1}">${name}</a>` : `<span class="name">${name}</span>`}${badge(t, p.status)}</li>`
+    })
     .join('\n')
 
   return `<!doctype html>
@@ -250,9 +272,10 @@ ${shots(plan)}
 <ol class="contents">
 ${contents}
 </ol>
+${opts.failuresOnly ? `<p class="na only">${esc(t.failuresOnly)}</p>` : ''}
 </nav>
 </header>
-${model.plans.map((p, i) => section(p, i + 1)).join('\n')}
+${model.plans.map((p, i) => (detailed(p) ? section(p, i + 1) : '')).join('\n')}
 </main>
 </body>
 </html>
@@ -308,9 +331,10 @@ nav h2 { font-size: 12pt; margin: 0 0 2mm }
 .contents, .results { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 2mm }
 .contents li, .results li { display: flex; gap: 4mm; justify-content: space-between; align-items: baseline; padding: 2.2mm 3.5mm; break-inside: avoid }
 .contents li + li, .results li + li { border-top: 1px solid var(--line) }
-.contents a { color: var(--highlighted); font-weight: 500; text-decoration: none; overflow-wrap: anywhere }
+.contents a, .contents .name { color: var(--highlighted); font-weight: 500; text-decoration: none; overflow-wrap: anywhere }
 .contents .st, .plan-head .st { white-space: nowrap }
 .results { margin: 3mm 0 }
+.only { margin: 2mm 0 0 }
 .results strong { font-weight: 500; color: var(--highlighted) }
 
 .plan { margin-top: 14mm; padding-top: 10mm; border-top: 1px solid var(--line); break-before: page }
@@ -346,7 +370,7 @@ td.o .st.failed, td.o .st.flaky { display: inline-block; margin: -0.6mm -1mm; pa
 .fail .why { overflow-wrap: anywhere }
 .fail .shots { margin: 3mm 0 0 }
 .fail .shot, .fail .shot.phone { width: auto; max-width: 100%; margin: 0 }
-.fail .shot img { max-height: 120mm; margin: 0; background: #fff }
+.fail .shot img { max-height: 75mm; margin: 0; background: #fff }
 /* reference, obtained, differences side by side */
 .fail .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm }
 .fail .looks .shot img { max-height: 60mm }
@@ -360,6 +384,12 @@ td.o .st.failed, td.o .st.flaky { display: inline-block; margin: -0.6mm -1mm; pa
 .shot figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; overflow-wrap: anywhere }
 .shot figcaption strong { color: var(--text); font-weight: 500 }
 .shot.missing p { padding: 6mm 4mm; text-align: center; color: var(--muted); background: var(--soft); border: 1px dashed var(--line-strong); border-radius: 1.5mm }
+/* a picture at each step: three computers or five phones to a row */
+.thumbs { display: flex; flex-wrap: wrap; gap: 3mm; align-items: flex-start }
+.thumbs .shot { width: calc((100% - 6mm) / 3); margin: 0 }
+.thumbs .shot.phone { width: calc((100% - 12mm) / 5); margin: 0 }
+.thumbs .shot img { max-height: 60mm }
+.thumbs .shot figcaption { font-size: 8pt }
 .files { margin: 2mm 0; padding-left: 5mm }
 .files li { overflow-wrap: anywhere }
 `

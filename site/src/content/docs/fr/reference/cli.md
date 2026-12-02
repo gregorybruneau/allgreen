@@ -75,7 +75,7 @@ Chaque exécution est gardée dans `.allgreen/runs/` dans le dossier de votre pr
 ## `allgreen report`
 
 ```sh
-allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+allgreen report [run-id] [--pdf] [--out <dir>] [--failures-only] [--lang <language>]
 ```
 
 Écrit le rapport d’une exécution en page web, ou en PDF avec `--pdf`, et affiche le chemin du fichier. Sans identifiant d’exécution, il prend la dernière exécution terminée. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
@@ -84,6 +84,7 @@ allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
 | --- | --- | --- |
 | `--pdf` | Écrit un PDF au lieu d’une page web. Il faut Chromium : voir `allgreen install-browsers`. | Une page web |
 | `--out <dir>` | Le dossier où écrire le rapport. | Le dossier courant |
+| `--failures-only` | Ne montre étape par étape que les plans en échec. Les autres restent dans le récapitulatif, avec leur résultat. | Tous les plans |
 | `--lang <language>` | La langue du rapport : `en`, `fr`, `de`, `es` ou `it`. | `en` |
 
 Pour un rapport avec une capture à chaque étape, lancez d’abord les plans avec `--every-step`.

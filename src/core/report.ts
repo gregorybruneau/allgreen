@@ -71,7 +71,7 @@ export async function printPdf(
 export async function exportReport(
   store: Pick<ProjectStore, 'runsDir'>,
   runId: string,
-  opts: { format: ReportFormat; locale: Locale; to: string },
+  opts: { format: ReportFormat; locale: Locale; to: string; failuresOnly?: boolean },
 ): Promise<{ file: string }> {
   const result = await readRun(store, runId).catch((e: NodeJS.ErrnoException) => {
     throw e.code === 'ENOENT' ? new RunNotDoneError() : e
@@ -93,7 +93,9 @@ export async function exportReport(
     }
   }
   const model = reportModel(result, opts.locale)
-  const html = renderReportHtml(model, (p) => images.get(p))
+  const html = renderReportHtml(model, (p) => images.get(p), {
+    failuresOnly: opts.failuresOnly,
+  })
   await mkdir(opts.to, { recursive: true })
   const file = join(opts.to, reportFileName(result.projectName, result.startedAt, opts.format))
   if (opts.format === 'html') {

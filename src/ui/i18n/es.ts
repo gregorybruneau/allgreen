@@ -128,6 +128,8 @@ export default {
     exportPdfHelp: 'Para imprimir o enviar por correo',
     exportWeb: 'Página web',
     exportWebHelp: 'Un solo archivo que se abre en cualquier navegador',
+    exportFailuresOnly: 'Detallar solo los planes fallidos',
+    exportFailuresOnlyHelp: 'Los demás planes siguen en el resumen, con su resultado.',
     exportNoPdf:
       'Para exportar en PDF, instala Chromium en la página Navegadores. Ahora puedes exportar como página web.',
     exportNotDone: 'Esta ejecución aún no tiene informe: espera a que termine.',

@@ -119,6 +119,7 @@ Si possono leggere solo gli screenshot indicati dal report. Video e tracce non v
 Scrive il rapporto di un’esecuzione terminata, come pagina web o come PDF, e dà il suo percorso. Il rapporto viene scritto nella cartella dell’esecuzione, e il suo contenuto non viene dato all’IA: sei tu ad aprire il file.
 
 - **Serve:** l’**id dell’esecuzione** e il **formato**: `html` o `pdf`. Un PDF richiede che Chromium sia installato.
+- **Facoltativo:** **failuresOnly**, per mostrare passaggio per passaggio solo i piani non riusciti. Gli altri restano nel riepilogo, con il loro risultato.
 
 I segreti non compaiono mai nel rapporto. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 

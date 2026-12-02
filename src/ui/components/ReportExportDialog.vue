@@ -13,6 +13,7 @@ const { t, locale } = i18n
 const shell = window.allgreenShell
 const dir = ref('')
 const format = ref<'pdf' | 'html'>('pdf')
+const failuresOnly = ref(false)
 const busy = ref(false)
 const failure = ref('')
 const done = ref<{ file: string }>()
@@ -23,7 +24,7 @@ watch(open, (o) => {
   done.value = undefined
 })
 // another format or folder is another file: what was said about the last one no longer holds
-watch([format, dir], () => {
+watch([format, dir, failuresOnly], () => {
   failure.value = ''
   done.value = undefined
 })
@@ -41,7 +42,12 @@ async function exportReport() {
     done.value = await api<{ file: string }>(
       'POST',
       `/api/runs/${encodeURIComponent(props.runId)}/report`,
-      { format: format.value, to: dir.value.trim(), locale: locale.value },
+      {
+        format: format.value,
+        to: dir.value.trim(),
+        locale: locale.value,
+        failuresOnly: failuresOnly.value,
+      },
     )
   } catch (e) {
     failure.value =
@@ -77,6 +83,11 @@ const reveal = () => api('POST', '/api/export/reveal', {}).catch(() => undefined
               description: t('report.exportWebHelp'),
             },
           ]"
+        />
+        <UCheckbox
+          v-model="failuresOnly"
+          :label="t('report.exportFailuresOnly')"
+          :description="t('report.exportFailuresOnlyHelp')"
         />
         <UFormField :label="t('report.exportFolder')" :help="t('plans.exportFolderHelp')">
           <div class="flex flex-wrap gap-2">

@@ -34,4 +34,5 @@ export const texts: ReportTexts = {
   reference: 'Riferimento',
   obtained: 'Ottenuto',
   differences: 'Differenze',
+  failuresOnly: 'Di seguito sono dettagliati solo i piani non riusciti, instabili o non avviati.',
 }

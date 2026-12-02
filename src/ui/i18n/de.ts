@@ -134,6 +134,8 @@ export default {
     exportPdfHelp: 'Zum Drucken oder Versenden per E-Mail',
     exportWeb: 'Webseite',
     exportWebHelp: 'Eine einzige Datei, die sich in jedem Browser öffnet',
+    exportFailuresOnly: 'Nur fehlgeschlagene Pläne im Detail',
+    exportFailuresOnlyHelp: 'Die anderen Pläne bleiben in der Übersicht, mit ihrem Ergebnis.',
     exportNoPdf:
       'Für den Export als PDF installieren Sie Chromium auf der Seite Browser. Als Webseite können Sie jetzt exportieren.',
     exportNotDone: 'Dieser Durchlauf hat noch keinen Bericht: Warten Sie, bis er fertig ist.',

@@ -14,6 +14,8 @@ Una ejecución terminada puede convertirse en un documento que envías por corre
 3. Elige el **Formato**: **PDF** (para imprimir o enviar por correo) o **Página web** (un solo archivo que se abre en cualquier navegador).
 4. Elige la carpeta donde **Guardar el informe en** y exporta.
 
+Marca **Detallar solo los planes fallidos** para un informe más corto: cada plan sigue en el resumen con su resultado, y solo los planes fallidos se muestran paso a paso.
+
 En la aplicación de escritorio, **Mostrar en su carpeta** abre después la carpeta con tu archivo.
 
 :::note
@@ -33,6 +35,7 @@ En la línea de comandos, añade `--every-step` a `allgreen run`. Una IA puede p
 - Los navegadores y dispositivos, los totales y un índice.
 - Cada plan en su propia página, con cada paso y su resultado en cada navegador y dispositivo (como máximo 4 por tabla, y luego otra tabla).
 - Para un fallo, lo que ha pasado en palabras claras, con la captura.
+- Las capturas hechas en cada paso, en pequeño y una al lado de otra.
 
 Los secretos nunca aparecen: su valor no se escribe en ninguna parte del informe.
 
@@ -42,5 +45,5 @@ Una ejecución hecha con una versión anterior de Allgreen también se puede exp
 
 ## En la línea de comandos y con una IA
 
-- `allgreen report` escribe el informe de la última ejecución terminada en la carpeta actual. Añade `--pdf` para un PDF. Mira la [referencia de la línea de comandos](/allgreen/es/reference/cli/#allgreen-report).
+- `allgreen report` escribe el informe de la última ejecución terminada en la carpeta actual. Añade `--pdf` para un PDF, `--failures-only` para detallar solo los planes fallidos. Mira la [referencia de la línea de comandos](/allgreen/es/reference/cli/#allgreen-report).
 - Una IA conectada a Allgreen puede usar `export_report`. Mira [las herramientas de la IA](/allgreen/es/ai/tools/#export_report).

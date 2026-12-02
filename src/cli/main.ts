@@ -71,26 +71,33 @@ program
   .addOption(lang())
   .option('--pdf', 'write a PDF instead of a web page')
   .option('--out <dir>', 'folder to write the report in (default: the current folder)')
-  .action(async (id: string | undefined, o: { lang: Locale; pdf?: true; out?: string }) => {
-    const store = fileStore(dir)
-    const runId = id ?? (await listRuns(store)).find((r) => r.status === 'done')?.id
-    // exit 1 like a failed run: nothing to report on, not a broken setup
-    if (!runId || !RUN_ID.test(runId)) {
-      console.error(
-        id
-          ? `No such run: ${id}`
-          : 'There is no finished run yet: run the plans first (allgreen run).',
-      )
-      process.exitCode = 1
-      return
-    }
-    const { file } = await exportReport(store, runId, {
-      format: o.pdf ? 'pdf' : 'html',
-      locale: o.lang,
-      to: resolve(o.out ?? dir),
-    })
-    console.log(file)
-  })
+  .option('--failures-only', 'detail only the plans that failed; the others stay in the summary')
+  .action(
+    async (
+      id: string | undefined,
+      o: { lang: Locale; pdf?: true; out?: string; failuresOnly?: true },
+    ) => {
+      const store = fileStore(dir)
+      const runId = id ?? (await listRuns(store)).find((r) => r.status === 'done')?.id
+      // exit 1 like a failed run: nothing to report on, not a broken setup
+      if (!runId || !RUN_ID.test(runId)) {
+        console.error(
+          id
+            ? `No such run: ${id}`
+            : 'There is no finished run yet: run the plans first (allgreen run).',
+        )
+        process.exitCode = 1
+        return
+      }
+      const { file } = await exportReport(store, runId, {
+        format: o.pdf ? 'pdf' : 'html',
+        locale: o.lang,
+        to: resolve(o.out ?? dir),
+        failuresOnly: o.failuresOnly === true,
+      })
+      console.log(file)
+    },
+  )
 
 program
   .command('export <outDir> [plans...]')

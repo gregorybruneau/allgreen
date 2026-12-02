@@ -14,6 +14,8 @@ Ein beendeter Durchlauf kann zu einem Dokument werden, das Sie per E-Mail versch
 3. Wählen Sie das **Format**: **PDF** (zum Drucken oder Versenden per E-Mail) oder **Webseite** (eine einzige Datei, die sich in jedem Browser öffnet).
 4. Wählen Sie den Ordner für **Bericht speichern in** und exportieren Sie.
 
+Setzen Sie ein Häkchen bei **Nur fehlgeschlagene Pläne im Detail** für einen kürzeren Bericht: Jeder Plan bleibt mit seinem Ergebnis in der Übersicht, und nur die fehlgeschlagenen Pläne werden Schritt für Schritt gezeigt.
+
 In der Desktop-App öffnet **Im Ordner anzeigen** danach den Ordner mit Ihrer Datei.
 
 :::note
@@ -33,6 +35,7 @@ Auf der Befehlszeile fügen Sie `--every-step` zu `allgreen run` hinzu. Eine KI 
 - Die Browser und Geräte, die Summen und ein Inhaltsverzeichnis.
 - Jeder Plan auf einer eigenen Seite, mit jedem Schritt und seinem Ergebnis in jedem Browser und auf jedem Gerät (höchstens 4 pro Tabelle, dann eine weitere Tabelle).
 - Bei einem Fehler, was schiefging, in klaren Worten, mit dem Screenshot.
+- Die Screenshots, die bei jedem Schritt gemacht wurden, klein und nebeneinander.
 
 Geheimnisse erscheinen nie darin: Ihr Wert wird nirgends im Bericht geschrieben.
 
@@ -42,5 +45,5 @@ Ein Durchlauf, der mit einer älteren Version von Allgreen gemacht wurde, lässt
 
 ## Auf der Befehlszeile und per KI
 
-- `allgreen report` schreibt den Bericht des letzten beendeten Durchlaufs in den aktuellen Ordner. Mit `--pdf` entsteht ein PDF. Siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/#allgreen-report).
+- `allgreen report` schreibt den Bericht des letzten beendeten Durchlaufs in den aktuellen Ordner. Mit `--pdf` entsteht ein PDF, mit `--failures-only` werden nur die fehlgeschlagenen Pläne im Detail gezeigt. Siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/#allgreen-report).
 - Eine mit Allgreen verbundene KI kann `export_report` benutzen. Siehe [die Werkzeuge der KI](/allgreen/de/ai/tools/#export_report).
