@@ -12,7 +12,7 @@ import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
-import { missingSecrets, redactSecrets, secretEnv, secretRefs } from './secrets.js'
+import { missingSecrets, redactSecrets, redactStep, secretEnv, secretRefs } from './secrets.js'
 import { ignoreRuns, type ProjectStore } from './store.js'
 
 export { BrowsersMissingError, type Cell, type CellStatus, type RunResult } from './results.js'
@@ -279,6 +279,11 @@ export async function runProject(
     finishedAt: new Date().toISOString(),
     projectName: project.name,
     cells,
+    plans: plans.map(({ slug, plan }) => ({
+      slug,
+      name: plan.name,
+      steps: plan.steps.map((s) => redactStep(s, secrets)),
+    })),
     summary: summarize(cells),
   }
   await writeFileAtomic(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)

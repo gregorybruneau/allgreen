@@ -1,5 +1,5 @@
 import { inspect } from 'node:util'
-import type { Plan, Project, SecretName } from './schema.js'
+import type { Plan, Project, SecretName, Step } from './schema.js'
 import { secretRefName, stepValue } from './refs.js'
 
 export { secretRefName, stepValue }
@@ -56,4 +56,11 @@ export function redactSecrets(text: string, values: Record<string, string>): str
     ])
     .sort((a, b) => b.length - a.length) // longest first: a secret containing another is masked whole
     .reduce((t, v) => t.split(v).join('••••'), text)
+}
+
+/** A copy of the step with every secret value masked in its texts (string values only, so the step keeps its shape). */
+export function redactStep(step: Step, secrets: Record<string, string>): Step {
+  return JSON.parse(
+    JSON.stringify(step, (_k, v) => (typeof v === 'string' ? redactSecrets(v, secrets) : v)),
+  ) as Step
 }

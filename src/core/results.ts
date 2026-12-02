@@ -37,6 +37,9 @@ export type Cell = {
 /** A screenshot, or with `file` a file a click downloaded (`name`: as the site named it). */
 export type Capture = { stepIndex: number; name: string; path: string; file?: true }
 
+/** A plan as it ran, secrets masked; `slug` is what `Cell.plan` holds. */
+export type RunPlan = { slug: string; name: string; steps: Step[] }
+
 /** What `result.json` holds. `summary.ok` is true when no cell is `failed` or `notRun` (`flaky` keeps it true). */
 export type RunResult = {
   version: 1
@@ -45,6 +48,8 @@ export type RunResult = {
   finishedAt: string
   projectName: string
   cells: Cell[]
+  /** The plans that ran, in project order (absent in results saved before this was kept). */
+  plans?: RunPlan[]
   summary: Record<CellStatus, number> & { ok: boolean }
 }
 

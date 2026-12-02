@@ -295,6 +295,30 @@ test('a missing secret throws before anything is generated', async () => {
   expect(existsSync(join(dir, '.allgreen'))).toBe(false)
 })
 
+test('a run keeps the plans that ran, secrets hidden', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    secrets: { PASSWORD, TOKEN: 's3cret' },
+    plans: {
+      kept: {
+        steps: [
+          { action: 'goto', path: '/' },
+          { action: 'screenshot', name: 'x s3cret {{PASSWORD}}' },
+        ],
+      },
+    },
+  })
+  const r = await runProject(fileStore(dir), { plans: ['kept'] })
+  expect(r.plans?.map((p) => p.slug)).toContain('kept')
+  expect(r.plans?.find((p) => p.slug === 'kept')?.steps).toEqual([
+    { action: 'goto', path: '/' },
+    { action: 'screenshot', name: 'x •••• {{PASSWORD}}' },
+  ])
+  const onDisk = await readFile(join(dir, '.allgreen', 'runs', r.id, 'result.json'), 'utf8')
+  expect(onDisk).not.toContain('s3cret')
+  expect(onDisk).not.toContain(PASSWORD)
+})
+
 test('a failed fill with a secret keeps the secret value out of result.json', async () => {
   const dir = await demoCopy({
     project: CHROMIUM_DESKTOP,
