@@ -101,6 +101,26 @@ describe('compilePlan', () => {
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
+  it('everyStep attaches a screenshot after each step but screenshot steps', () => {
+    const p = plan([
+      { action: 'goto', path: '/' },
+      { action: 'click', target: { by: 'text', text: 'Go' } },
+      { action: 'screenshot', name: 'S' },
+    ])
+    const source = compilePlan({
+      isLoginPlan: false,
+      plan: p,
+      locale: 'en',
+      importFrom: '@playwright/test',
+      everyStep: true,
+    })
+    expect(source).toContain('allgreen-step:0')
+    expect(source).toContain('allgreen-step:1')
+    expect(source).not.toContain('allgreen-step:2')
+    expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+    expect(compile(p)).not.toContain('allgreen-step:')
+  })
+
   it('names capture files and attachments by step index only', () => {
     const name = 'He said "hi" / à l\'œil'
     const source = compile(

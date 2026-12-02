@@ -315,6 +315,8 @@ export function compilePlan(input: {
   banners?: Project['banners']
   /** The project fails a step in which the page had an error. */
   pageErrors?: true
+  /** A screenshot of the page after each step (screenshot steps aside), for the report. */
+  everyStep?: true
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -331,7 +333,7 @@ export function compilePlan(input: {
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
-    ...(plan.steps.some((s) => s.action === 'screenshot')
+    ...(input.everyStep || plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
@@ -389,6 +391,14 @@ export function compilePlan(input: {
         // a round trip to the page first: an error its last action raised has arrived by then
         '    await page.evaluate(() => 0).catch(() => {})',
         '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
+      )
+    if (input.everyStep && step.action !== 'screenshot')
+      lines.push(
+        // named by step index only, like captures
+        `    const stepShot = test.info().outputPath(${J(`step-${i}.png`)})`,
+        '    await page.screenshot({ path: stepShot })',
+        `    await test.info().attach(${J(`allgreen-step:${i}`)}, { path: stepShot, contentType: "image/png" })`,
+        "    await rm(stepShot) // the report keeps Playwright's copy",
       )
     lines.push('  }, { box: true })')
   })

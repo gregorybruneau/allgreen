@@ -51,6 +51,8 @@ export function runRegistry(
       watch?: Watch
       /** Where a step-by-step run's steps ask to go (this server, its token, the project shown). */
       gate?: GateAddress
+      /** A screenshot after each step, kept in the report. */
+      everyStep?: true
     }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()

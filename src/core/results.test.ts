@@ -136,6 +136,31 @@ it("flaky cell keeps the last attempt's captures", () => {
   ])
 })
 
+it('step screenshots become captures of their step', () => {
+  const [cell] = toCells({
+    report: withResults('expected', [
+      {
+        duration: 5,
+        errors: [],
+        steps: [],
+        attachments: [
+          {
+            name: 'allgreen-step:1',
+            path: join(runDir, 'x', 'step-1.png'),
+            contentType: 'image/png',
+          },
+        ],
+      },
+    ]),
+    project,
+    slugs: ['plan'],
+    steps: { plan: [goto, goto] },
+    runDir,
+    secrets: {},
+  })
+  expect(cell?.captures).toEqual([{ stepIndex: 1, name: '', path: 'x/step-1.png', kind: 'step' }])
+})
+
 it('a failed cell carries its video and captures; a cell without captures has none', () => {
   const video = join(runDir, 'artifacts', 'plan-chromium', 'video.webm')
   const [failed] = toCells({

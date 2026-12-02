@@ -35,7 +35,14 @@ export type Cell = {
 
 /** A screenshot taken by a plan step. */
 /** A screenshot, or with `file` a file a click downloaded (`name`: as the site named it). */
-export type Capture = { stepIndex: number; name: string; path: string; file?: true }
+export type Capture = {
+  stepIndex: number
+  name: string
+  path: string
+  file?: true
+  /** A screenshot taken after the step (a run asked for one per step), not a screenshot step's own. */
+  kind?: 'step'
+}
 
 /** A plan as it ran, secrets masked; `slug` is what `Cell.plan` holds. */
 export type RunPlan = { slug: string; name: string; steps: Step[] }
@@ -102,6 +109,9 @@ function capturesOf(
         },
       ]
     }
+    const shot = /^allgreen-step:(\d+)$/.exec(a.name)
+    if (shot && steps[Number(shot[1])])
+      return [{ stepIndex: Number(shot[1]), name: '', path: runPath(runDir, a.path), kind: 'step' }]
     const stepIndex = Number(/^allgreen-capture:(\d+)$/.exec(a.name)?.[1] ?? NaN)
     const step = steps[stepIndex]
     return step?.action === 'screenshot'

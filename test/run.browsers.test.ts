@@ -151,6 +151,21 @@ test('a screenshot step adds a capture to the passed cell', async () => {
   expect(png.subarray(1, 4).toString()).toBe('PNG')
 })
 
+test('everyStep keeps a screenshot after each step', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    plans: { cart: { steps: ADD_TO_CART.steps } },
+  })
+  const r = await runProject(fileStore(dir), { plans: ['cart'], everyStep: true })
+  const c = cell(r, 'cart')
+  expect(c?.status, JSON.stringify(c)).toBe('passed')
+  expect(c?.captures?.map((x) => [x.stepIndex, x.kind])).toEqual(
+    ADD_TO_CART.steps.map((_, i) => [i, 'step']),
+  )
+  for (const x of c?.captures ?? [])
+    expect(existsSync(join(dir, '.allgreen', 'runs', r.id, x.path))).toBe(true)
+})
+
 test('captures taken before a failure are kept', async () => {
   const dir = await demoCopy({
     project: CHROMIUM_DESKTOP,

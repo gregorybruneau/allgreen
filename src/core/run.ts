@@ -168,6 +168,8 @@ export async function runProject(
     watch?: Watch
     /** Where a step-by-step run's steps ask to go. */
     gate?: GateAddress
+    /** A screenshot after each step, kept in the report. */
+    everyStep?: true
   } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
@@ -201,6 +203,7 @@ export async function runProject(
         importFrom,
         filesDir: filesDir(store.dir),
         ...(opts.watch?.stepByStep && { stepByStep: true as const }),
+        ...(opts.everyStep && { everyStep: true as const }),
       }),
     )
   const config = join(generated, 'playwright.config.ts')
