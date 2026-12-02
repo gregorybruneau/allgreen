@@ -111,4 +111,9 @@ describe('reportModel', () => {
     expect(phrase).toContain('x ••••')
     expect(phrase).not.toContain('{{PASS}}')
   })
+  it('a step it cannot phrase does not stop the report', () => {
+    const s = [{ action: 'cli••••' }] as never
+    const m = reportModel(run([cell()], { plans: [{ slug: 'a', name: 'A', steps: s }] }), 'en')
+    expect(m.plans[0]!.steps).toEqual([''])
+  })
 })

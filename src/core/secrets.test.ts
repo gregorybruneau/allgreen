@@ -96,6 +96,25 @@ describe('redactStep', () => {
     expect(out).toContain('{{PASS}}')
   })
 
+  it('never masks a fixed word of the step, only its texts', () => {
+    const step: Step = {
+      action: 'click',
+      target: { by: 'role', role: 'link', name: 'Back ck' },
+    }
+    expect(redactStep(step, { S: 'ck' })).toEqual({
+      action: 'click',
+      target: { by: 'role', role: 'link', name: 'Ba•••• ••••' },
+    })
+  })
+
+  it('masks a secret in a nested target text', () => {
+    const step: Step = {
+      action: 'click',
+      target: { by: 'text', text: 'Go', within: { by: 'text', text: 'Row hunter2' } },
+    }
+    expect(JSON.stringify(redactStep(step, { PASS: 'hunter2' }))).not.toContain('hunter2')
+  })
+
   it('leaves a step without secrets unchanged', () => {
     const step = fill('hello')
     expect(redactStep(step, { PASS: 'hunter2' })).toEqual(step)

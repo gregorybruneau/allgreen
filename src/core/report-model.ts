@@ -8,7 +8,7 @@ import { texts as es } from './report-texts/es.js'
 import { texts as fr } from './report-texts/fr.js'
 import { texts as it } from './report-texts/it.js'
 import type { Capture, Cell, CellStatus, RunResult } from './results.js'
-import type { BrowserName } from './schema.js'
+import type { BrowserName, Step } from './schema.js'
 
 export type StepOutcome = 'passed' | 'failed' | 'notRun'
 export type ReportColumn = { browser: BrowserName; device: DeviceName; label: string }
@@ -75,6 +75,7 @@ export type ReportTexts = {
   afterStep: string
   screenshotMissing: string
   stepsNotRecorded: string
+  noSteps: string
   downloadedFile: string
   page: string
   desktop: string
@@ -110,6 +111,15 @@ const BROWSERS: Record<BrowserName, string> = {
   webkit: 'WebKit',
 }
 
+/** A step's phrase, or an empty one for a step it cannot phrase (a damaged run file): the report still opens. */
+const phraseOf = (s: Step, locale: Locale): string => {
+  try {
+    return stepPhrase(s, locale) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 export function reportModel(result: RunResult, locale: Locale): ReportModel {
   const t = REPORT_TEXTS[locale]
   const device = (d: DeviceName) => (d === 'Desktop' ? t.desktop : d)
@@ -122,7 +132,7 @@ export function reportModel(result: RunResult, locale: Locale): ReportModel {
       steps: undefined,
     }))
   const plans = list.map((p): ReportPlan => {
-    const steps = p.steps?.map((s) => stepPhrase(s, locale).replace(/\{\{\w+\}\}/g, '••••'))
+    const steps = p.steps?.map((s) => phraseOf(s, locale).replace(/\{\{\w+\}\}/g, '••••'))
     const cells = result.cells
       .filter((c) => c.plan === p.slug && c.status !== 'notApplicable')
       .map((c): ReportCell => ({
