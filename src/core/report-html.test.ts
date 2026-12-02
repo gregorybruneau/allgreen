@@ -128,6 +128,27 @@ describe('renderReportHtml', () => {
     expect(out).toContain('<figcaption><strong>Firefox · Computer</strong></figcaption>')
   })
 
+  it('a failure is one block: where, the step, why and its screenshot, not shown again below', () => {
+    const failure = {
+      stepIndex: 1,
+      code: 'timeout' as const,
+      params: {},
+      raw: '',
+      screenshot: 'fail.png',
+      look: { name: 'home', actual: 'a.png', expected: 'e.png', diff: 'd.png' },
+    }
+    const captures = [{ stepIndex: 1, name: '', path: 'fail.png', kind: 'step' as const }]
+    const out = html(run([cell({ status: 'failed', failure, captures })]), (p) =>
+      p === 'fail.png' ? png(3, 2) : png(2, 1),
+    )
+    const block = /<div class="fail failed">([\s\S]*?)<\/div>\n<\/div>/.exec(out)?.[1] ?? ''
+    expect(block).toContain('Chromium · Computer')
+    expect(block).toContain('Step 2')
+    expect(block).toContain(png(3, 2))
+    for (const name of ['Reference', 'Obtained', 'Differences']) expect(block).toContain(name)
+    expect(out.split(png(3, 2))).toHaveLength(2) // once, in the block
+  })
+
   it('has no long dash', () => {
     expect(html(run([cell({ status: 'notRun' })]))).not.toMatch(/[—–]/)
   })

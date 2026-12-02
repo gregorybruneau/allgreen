@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Export a run's report to send it: a PDF or a web page, with the verdict first, every plan on its own page with each step and its outcome per browser and device, failures explained and screenshots. It works for failed runs too, secrets never appear in it, and older runs export without step detail. In the app, the **Export the report** button of a finished run; in the terminal, `allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]`; for an AI, the `export_report` tool.
+- Export a run's report to send it: a PDF or a web page, with the verdict first, every plan on its own page with each step and its outcome per browser and device, each failure explained with its screenshot, and the other screenshots. It works for failed runs too, secrets never appear in it, and older runs export without step detail. In the app, the **Export the report** button of a finished run; in the terminal, `allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]`; for an AI, the `export_report` tool.
 - A screenshot at each step, for a report to send: **Run differently…** in the app, `allgreen run --every-step`, and `everyStep` for the AI's `run_plans`.
 - The documentation page "Share a report", in five languages.
 

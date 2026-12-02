@@ -12,6 +12,7 @@ const ID = '2026-12-02T09-12-00-000Z'
 const OUT = join(process.cwd(), 'test-results', 'report')
 const A4_CONTENT_PX = 680 // 210 mm minus 2 x 15 mm margins, at 96 dpi
 const MAX_IMG_PX = 907 // 240 mm
+const A4_HEIGHT_PX = 971 // 297 mm minus 2 x 20 mm margins
 
 let browser: Browser
 let dir: string
@@ -91,6 +92,19 @@ beforeAll(async () => {
           c.status = 'failed'
           c.failure = { stepIndex: 1, code: 'timeout', params: {}, raw: '', screenshot: 'page.png' }
         }
+        if (plan === 'login' && browserName === 'firefox' && device === 'Desktop') {
+          c.status = 'failed'
+          c.failure = {
+            stepIndex: 2,
+            code: 'expectationFailed',
+            params: {},
+            raw: '',
+            screenshot: 'full.png',
+            look: { name: 'home', expected: 'page.png', actual: 'page.png', diff: 'page.png' },
+          }
+        }
+        if (plan === 'search' && browserName === 'chromium' && device === 'Pixel 7')
+          c.status = 'flaky'
         if (plan === 'order' && browserName === 'chromium' && device === 'Desktop')
           c.captures = [{ stepIndex: 2, name: '', path: 'full.png', kind: 'step' }]
         if (plan === 'order' && device === 'iPhone 13')
@@ -105,7 +119,7 @@ beforeAll(async () => {
     projectName: 'Boutique Martin',
     plans: ['order', 'login', 'search'].map((slug) => ({ slug, name: `Plan ${slug}`, steps })),
     cells,
-    summary: { passed: 26, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+    summary: { passed: 24, failed: 2, flaky: 1, notRun: 0, notApplicable: 0, ok: false },
   }
   await writeFile(join(runDir, 'result.json'), JSON.stringify(result))
   html = await readFile(
@@ -126,7 +140,7 @@ test('the PDF is a few A4 pages', () => {
   expect(pages).toBeLessThanOrEqual(20)
 })
 
-test('the page fits A4 width, and no picture is taller than a page', async () => {
+test('the page fits A4 width, no picture is taller than a page, each failure block fits one', async () => {
   const page = await browser.newPage({ viewport: { width: A4_CONTENT_PX, height: 1000 } })
   await page.emulateMedia({ media: 'print' })
   await page.setContent(html, { waitUntil: 'load' })
@@ -134,7 +148,10 @@ test('the page fits A4 width, and no picture is taller than a page', async () =>
     scroll: document.documentElement.scrollWidth,
     imgs: [...document.images].map((i) => i.getBoundingClientRect().height),
     tables: [...document.querySelectorAll('table')].map((t) => t.getBoundingClientRect().width),
+    fails: [...document.querySelectorAll('.fail')].map((f) => f.getBoundingClientRect().height),
   }))
+  expect(m.fails).toHaveLength(3)
+  for (const h of m.fails) expect(h).toBeLessThanOrEqual(A4_HEIGHT_PX) // a failure block always fits one page
   expect(m.imgs.length).toBeGreaterThan(0)
   expect(m.scroll).toBeLessThanOrEqual(A4_CONTENT_PX)
   for (const h of m.imgs) expect(h).toBeLessThanOrEqual(MAX_IMG_PX + 1) // sub-pixel rounding

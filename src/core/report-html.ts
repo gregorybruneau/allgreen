@@ -81,13 +81,12 @@ export function renderReportHtml(model: ReportModel, image: Image): string {
     const phrase = plan.steps?.[i]
     return `${t.step} ${i + 1}${phrase ? `${colon}${phrase}` : ''}`
   }
-  /** `under` a heading that already says the step: the caption names only the browser and device. */
-  const figure = (path: string | undefined, label: string, text: string, under = false) => {
+  const figure = (path: string | undefined, alt: string, caption?: string) => {
     const src = path === undefined ? undefined : image(path)
-    const caption = `<figcaption><strong>${esc(label)}</strong>${under ? '' : ` · ${esc(text)}`}</figcaption>`
+    const cap = caption ? `<figcaption><strong>${esc(caption)}</strong></figcaption>` : ''
     if (!src)
-      return `<figure class="shot missing"><p>${esc(t.screenshotMissing)}</p>${caption}</figure>`
-    return `<figure class="shot${portrait(src) ? ' phone' : ''}"><img src="${esc(src)}" alt="${esc(`${label} · ${text}`)}">${caption}</figure>`
+      return `<figure class="shot missing"><p>${esc(t.screenshotMissing)}</p>${cap}</figure>`
+    return `<figure class="shot${portrait(src) ? ' phone' : ''}"><img src="${esc(src)}" alt="${esc(alt)}">${cap}</figure>`
   }
   const captureText = (plan: ReportPlan, c: Capture) =>
     c.kind === 'step'
@@ -127,36 +126,37 @@ ${rows}
         ? t.passedSecondTry
         : ''
     const at = f && f.stepIndex !== null ? stepText(plan, f.stepIndex) : ''
-    const look = f?.look
-    const figures = [
-      f?.screenshot && figure(f.screenshot, c.column.label, at || word(t, c.status)),
-      ...(look
-        ? (
-            [
-              [look.expected, t.reference],
-              [look.actual, t.obtained],
-              [look.diff, t.differences],
-            ] as const
-          )
-            .filter(([p]) => p)
-            .map(([p, name]) => figure(p, c.column.label, name))
-        : []),
-    ].filter(Boolean)
-    // images stay out of the unbreakable block: with them inside, a tall one would leave a blank page
-    // like the app's failure detail: where, the step, then why with the status icon
-    const why = f ? f.text : extra
-    return `<div class="note">
-<p class="where">${esc(c.column.label)}${f && extra ? ` · ${esc(extra)}` : ''}</p>
-${at ? `<p class="at">${esc(at)}</p>` : ''}<p class="why st ${c.status}">${icon(c.status)}<span>${esc(why)}</span></p>
-</div>
-${figures.length ? `<div class="shots">${figures.join('')}</div>` : ''}`
+    const label = c.column.label
+    const shot = f?.screenshot
+      ? `<div class="shots">${figure(f.screenshot, `${label} · ${at || word(t, c.status)}`)}</div>`
+      : ''
+    const looks = f?.look
+      ? (
+          [
+            [f.look.expected, t.reference],
+            [f.look.actual, t.obtained],
+            [f.look.diff, t.differences],
+          ] as const
+        )
+          .filter(([p]) => p)
+          .map(([p, name]) => figure(p, `${name} · ${label}`, name))
+          .join('')
+      : ''
+    // one block that stays on one page: the images inside are sized so that it always fits one
+    // like the app's failure detail: where, the step, then why
+    return `<div class="fail ${c.status}">
+<p class="where st ${c.status}">${icon(c.status)}<span>${esc(label)}${f && extra ? ` · ${esc(extra)}` : ''}</span></p>
+${at ? `<p class="at">${esc(at)}</p>` : ''}<p class="why">${esc(f ? f.text : extra)}</p>
+${shot}${looks ? `<div class="shots looks">${looks}</div>` : ''}
+</div>`
   }
 
   // like the app: one heading per step, a picture per browser and device under it
   const shots = (plan: ReportPlan) => {
     const steps = new Map<string, { at: number; text: string; pics: string[]; files: string[] }>()
     for (const c of plan.cells)
-      for (const x of c.captures) {
+      // the failure's own screenshot is already in its block
+      for (const x of c.captures.filter((x) => x.path !== c.failure?.screenshot)) {
         const key = `${x.stepIndex}|${x.kind ?? ''}|${x.name}|${x.file ? 'file' : ''}`
         const text = x.file ? stepText(plan, x.stepIndex) : captureText(plan, x)
         const s = steps.get(key) ?? { at: x.stepIndex, text, pics: [], files: [] }
@@ -165,7 +165,7 @@ ${figures.length ? `<div class="shots">${figures.join('')}</div>` : ''}`
           s.files.push(
             `<li>${esc(fill(t.downloadedFile, { name: x.name }))} <span class="muted">· ${esc(c.column.label)}</span></li>`,
           )
-        else s.pics.push(figure(x.path, c.column.label, text, true))
+        else s.pics.push(figure(x.path, `${c.column.label} · ${text}`, c.column.label))
       }
     const groups = [...steps.values()]
       .sort((a, b) => a.at - b.at)
@@ -338,12 +338,18 @@ td.n { color: var(--muted); text-align: right; padding-right: 2.5mm; font-varian
 /* a failed or unstable step stands out as the app's soft button does */
 td.o .st.failed, td.o .st.flaky { display: inline-block; margin: -0.6mm -1mm; padding: 0.6mm 1.5mm 0.6mm 1mm; border-radius: 1.2mm; color: var(--k); font-weight: 500; background: color-mix(in oklch, var(--k) 10%, #fff) }
 
-/* the app's failure detail: where, the step, why */
-.note { break-inside: avoid; margin: 6mm 0 3mm }
-.note .where { font-size: 9pt }
-.note .at { font-weight: 500; color: var(--highlighted); margin: 0.5mm 0 1.5mm; overflow-wrap: anywhere }
-.note .why { display: flex; align-items: flex-start }
-.note .why svg { margin-top: 0.25em }
+/* each failure in its own frame, like the app's cards, with its images inside; sized so the whole block fits a page */
+.fail { break-inside: avoid; page-break-inside: avoid; margin: 6mm 0; padding: 3.5mm 4mm; border: 1px solid var(--k); border-radius: 2mm; background: color-mix(in oklch, var(--k) 3%, #fff) }
+.fail .where { display: flex; align-items: flex-start; font-weight: 500; color: var(--k) }
+.fail .where svg { margin-top: 0.2em }
+.fail .at { font-weight: 500; color: var(--highlighted); margin: 1mm 0 0.5mm; overflow-wrap: anywhere }
+.fail .why { overflow-wrap: anywhere }
+.fail .shots { margin: 3mm 0 0 }
+.fail .shot, .fail .shot.phone { width: auto; max-width: 100%; margin: 0 }
+.fail .shot img { max-height: 120mm; margin: 0; background: #fff }
+/* reference, obtained, differences side by side */
+.fail .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm }
+.fail .looks .shot img { max-height: 60mm }
 
 .shots { margin: 2mm 0; orphans: 1; widows: 1 } /* each row of images is a line: let a lone one start or end a page */
 .shot { display: inline-block; vertical-align: top; width: 100%; margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid }
