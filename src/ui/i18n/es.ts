@@ -117,6 +117,21 @@ export default {
     notGreen: 'Con fallos',
   },
   report: {
+    exportFolder: 'Guardar el informe en',
+    afterStep: 'Después del paso {n}: {phrase}',
+    export: 'Exportar el informe',
+    exportTitle: 'Exportar el informe',
+    exportIntro:
+      'Guarda el informe de esta ejecución para enviarlo: un PDF o una página web que se abre en cualquier navegador.',
+    exportFormat: 'Formato',
+    exportPdf: 'PDF',
+    exportPdfHelp: 'Para imprimir o enviar por correo',
+    exportWeb: 'Página web',
+    exportWebHelp: 'Un solo archivo que se abre en cualquier navegador',
+    exportNoPdf:
+      'Para exportar en PDF, instala Chromium en la página Navegadores. Ahora puedes exportar como página web.',
+    exportNotDone: 'Esta ejecución aún no tiene informe: espera a que termine.',
+    exported: 'Informe guardado como {file}',
     stopFailed: 'No se pudo detener la ejecución',
     acceptAll: 'Aceptar todas las apariencias nuevas',
     acceptedAll:
@@ -834,6 +849,8 @@ export default {
     device: 'Dispositivo',
     stepByStep: 'Paso a paso',
     stepByStepHelp: 'Se detiene antes de cada paso hasta que lo dejes continuar',
+    everyStep: 'Para un informe que enviar: una captura en cada paso',
+    everyStepHelp: 'Más lento, porque se hace una captura después de cada paso',
     run: 'Ejecutar',
     cancel: 'Cancelar',
   },

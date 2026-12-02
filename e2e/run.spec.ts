@@ -1,5 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { checkA11y, expect, test } from './fixtures.js'
 
@@ -188,6 +189,30 @@ test.describe('with the demo secrets', () => {
     await checkA11y(page)
     await runs.nth(1).getByRole('link').click()
     await expect(heading(page)).toHaveText('Tout est vert')
+  })
+})
+
+test.describe('exporting a report', () => {
+  test.use({ secrets: true })
+
+  test('a finished run is exported as a web page, in a folder', async ({ page, app }) => {
+    test.setTimeout(RUN + 60_000)
+    await narrow(app.dir, ['chromium'], ['Desktop'])
+    await page.goto(app.url)
+    await page.getByRole('button', { name: 'Run all' }).click()
+    await expect(heading(page)).toHaveText('All green', { timeout: RUN })
+    await page.getByRole('button', { name: 'Export the report' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Export the report' })
+    await dialog.getByRole('radio', { name: /Web page/ }).check()
+    const to = await mkdtemp(join(tmpdir(), 'allgreen-report-'))
+    await dialog.getByRole('textbox', { name: 'Save the report in' }).fill(to)
+    await checkA11y(page)
+    await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+    const saved = dialog.getByRole('status')
+    await expect(saved).toContainText('Report saved as')
+    const file = (await saved.innerText()).replace('Report saved as ', '').trim()
+    expect(basename(file)).toMatch(/-report-.*\.html$/)
+    expect(await readFile(file, 'utf8')).toContain('<html')
   })
 })
 

@@ -123,6 +123,21 @@ export default {
     notGreen: 'Fehlgeschlagen',
   },
   report: {
+    exportFolder: 'Bericht speichern in',
+    afterStep: 'Nach Schritt {n}: {phrase}',
+    export: 'Bericht exportieren',
+    exportTitle: 'Bericht exportieren',
+    exportIntro:
+      'Speichern Sie den Bericht dieses Durchlaufs, um ihn zu verschicken: als PDF oder als Webseite, die sich in jedem Browser öffnet.',
+    exportFormat: 'Format',
+    exportPdf: 'PDF',
+    exportPdfHelp: 'Zum Drucken oder Versenden per E-Mail',
+    exportWeb: 'Webseite',
+    exportWebHelp: 'Eine einzige Datei, die sich in jedem Browser öffnet',
+    exportNoPdf:
+      'Für den Export als PDF installieren Sie Chromium auf der Seite Browser. Als Webseite können Sie jetzt exportieren.',
+    exportNotDone: 'Dieser Durchlauf hat noch keinen Bericht: Warten Sie, bis er fertig ist.',
+    exported: 'Bericht gespeichert als {file}',
     stopFailed: 'Der Durchlauf konnte nicht gestoppt werden',
     acceptAll: 'Jedes neue Aussehen übernehmen',
     acceptedAll:
@@ -851,6 +866,8 @@ export default {
     device: 'Gerät',
     stepByStep: 'Schritt für Schritt',
     stepByStepHelp: 'Er hält vor jedem Schritt an, bis Sie ihn weiterlaufen lassen',
+    everyStep: 'Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt',
+    everyStepHelp: 'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird',
     run: 'Ausführen',
     cancel: 'Abbrechen',
   },

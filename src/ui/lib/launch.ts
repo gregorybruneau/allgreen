@@ -8,10 +8,12 @@ import { errorText, focusFailure } from '../errors.js'
 /** Why a run did not start, with a link to where it can be fixed (secrets) or seen (the run in progress). */
 export type LaunchFailure = { text: string; link?: { to: string; label: string } }
 
-/** How a run goes when it is not a plain one: repeated, or watched (on one browser and device, maybe step by step). */
+/** How a run goes when it is not a plain one: repeated, watched (on one browser and device, maybe step by step), or with a screenshot at each step. */
 export type RunHow = {
   repeat?: number
   watch?: { browser: string; device: string; stepByStep?: true }
+  /** A screenshot after each step, for a report to send. */
+  everyStep?: true
 }
 
 /** Starts a run (all plans, or the given ones) in the interface language and opens its report. */

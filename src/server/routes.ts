@@ -35,6 +35,7 @@ import {
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import { exportZip } from '../core/export.js'
+import { exportReport } from '../core/report.js'
 import { isLocale, LOCALES, type Locale } from '../core/locales.js'
 import type { appEvents } from './app-events.js'
 import { appTools } from './app-mcp.js'
@@ -309,7 +310,7 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs$/,
     async ({ runs, dir }, _, body, res) => {
-      const { plans, locale, repeat, watch } = await body()
+      const { plans, locale, repeat, watch, everyStep } = await body()
       if (!isLocale(locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
       if (
@@ -317,6 +318,14 @@ const routes: Route<Ctx>[] = [
         !(typeof repeat === 'number' && Number.isInteger(repeat) && repeat >= 2 && repeat <= 10)
       )
         throw new HttpError(400, 'badRequest', '"repeat" must be a whole number from 2 to 10')
+      if (everyStep !== undefined && everyStep !== true)
+        throw new HttpError(400, 'badRequest', '"everyStep" must be true when given')
+      if (everyStep && (repeat !== undefined || watch !== undefined))
+        throw new HttpError(
+          400,
+          'badRequest',
+          'A screenshot at each step is not repeated or watched',
+        )
       if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
@@ -330,6 +339,7 @@ const routes: Route<Ctx>[] = [
             locale,
             ...(repeat !== undefined && { repeat }),
             ...(watch !== undefined && { watch: watch as Watch }),
+            ...(everyStep && { everyStep: true as const }),
             // a step-by-step run's steps ask this server, as this page does
             ...((watch as Watch | undefined)?.stepByStep && {
               gate: {
@@ -374,6 +384,24 @@ const routes: Route<Ctx>[] = [
       const done = await exportZip(ctx.dir, to, {
         ...(isLocale(b.locale) && { locale: b.locale }),
       })
+      ctx.exportedTo = done.file
+      return { body: done }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/report$/,
+    async (ctx, [id], body) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const b = await body()
+      const to = str(b, 'to')
+      if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
+      const format = b.format
+      if (format !== 'html' && format !== 'pdf')
+        throw new HttpError(400, 'badRequest', '"format" must be html or pdf')
+      if (!isLocale(b.locale))
+        throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
+      const done = await exportReport(ctx.store, id ?? '', { format, locale: b.locale, to })
       ctx.exportedTo = done.file
       return { body: done }
     },

@@ -120,6 +120,21 @@ export default {
     notGreen: 'En échec',
   },
   report: {
+    exportFolder: 'Enregistrer le rapport dans',
+    afterStep: 'Après l’étape {n} : {phrase}',
+    export: 'Exporter le rapport',
+    exportTitle: 'Exporter le rapport',
+    exportIntro:
+      'Enregistrez le rapport de cette exécution pour l’envoyer : un PDF ou une page web qui s’ouvre dans n’importe quel navigateur.',
+    exportFormat: 'Format',
+    exportPdf: 'PDF',
+    exportPdfHelp: 'Pour imprimer ou envoyer par e-mail',
+    exportWeb: 'Page web',
+    exportWebHelp: 'Un seul fichier qui s’ouvre dans n’importe quel navigateur',
+    exportNoPdf:
+      'Pour exporter en PDF, installez Chromium dans la page Navigateurs. Vous pouvez exporter en page web dès maintenant.',
+    exportNotDone: 'Cette exécution n’a pas encore de rapport : attendez qu’elle se termine.',
+    exported: 'Rapport enregistré sous {file}',
     stopFailed: 'Impossible d’arrêter l’exécution',
     acceptAll: 'Accepter toutes les nouvelles apparences',
     acceptedAll:
@@ -848,6 +863,8 @@ export default {
     device: 'Appareil',
     stepByStep: 'Pas à pas',
     stepByStepHelp: 'Il s’arrête avant chaque étape jusqu’à ce que vous le laissiez continuer',
+    everyStep: 'Pour un rapport à envoyer : une capture à chaque étape',
+    everyStepHelp: 'Plus lent, car une capture est prise après chaque étape',
     run: 'Lancer',
     cancel: 'Annuler',
   },

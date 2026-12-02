@@ -8,6 +8,7 @@ import type { Cell, CellStatus, RunResult } from '../../core/results.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
+import ReportExportDialog from '../components/ReportExportDialog.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
 import { errorText } from '../errors.js'
@@ -185,6 +186,13 @@ const grid = computed(() =>
       )
     : undefined,
 )
+// the step as the run had it (its own copy of the plans), else the plan as it is now
+function phraseOf(slug: string, index: number) {
+  const s =
+    done.value?.plans?.find((p) => p.slug === slug)?.steps[index] ?? plans.value[slug]?.steps[index]
+  return s && stepPhrase(s, locale.value as Locale)
+}
+const exporting = ref(false)
 const captures = computed(() => (grid.value ? groupCaptures(grid.value) : []))
 const counts = computed(() => grid.value && planCounts(grid.value))
 const headline = computed(() => {
@@ -358,6 +366,15 @@ const step = computed(() => {
       >
       <LaunchAlert v-if="launchFailure" class="mt-4" :failure="launchFailure" />
       <UButton
+        class="mt-4 ml-2"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-file-output"
+        @click="exporting = true"
+        >{{ t('report.export') }}</UButton
+      >
+      <ReportExportDialog v-model:open="exporting" :run-id="id" />
+      <UButton
         v-if="changedLooks"
         class="mt-4 ml-2"
         color="neutral"
@@ -402,7 +419,13 @@ const step = computed(() => {
         {{ t('report.limitsPhones') }}
       </li>
     </ul>
-    <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
+    <RunCaptures
+      v-if="captures.length"
+      class="mt-10"
+      :run-id="id"
+      :groups="captures"
+      :phrase="phraseOf"
+    />
     <!-- one per cell: an accepted look in one cell says nothing of another -->
     <FailureDetail
       v-if="picked"

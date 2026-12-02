@@ -116,6 +116,21 @@ export default {
     notGreen: 'Non riuscita',
   },
   report: {
+    exportFolder: 'Salva il rapporto in',
+    afterStep: 'Dopo il passaggio {n}: {phrase}',
+    export: 'Esporta il rapporto',
+    exportTitle: 'Esporta il rapporto',
+    exportIntro:
+      'Salva il rapporto di questa esecuzione per inviarlo: un PDF o una pagina web che si apre in qualsiasi browser.',
+    exportFormat: 'Formato',
+    exportPdf: 'PDF',
+    exportPdfHelp: 'Per stampare o inviare per e-mail',
+    exportWeb: 'Pagina web',
+    exportWebHelp: 'Un solo file che si apre in qualsiasi browser',
+    exportNoPdf:
+      'Per esportare in PDF, installa Chromium nella pagina Browser. Ora puoi esportare come pagina web.',
+    exportNotDone: 'Questa esecuzione non ha ancora un rapporto: aspetta che finisca.',
+    exported: 'Rapporto salvato come {file}',
     stopFailed: 'Impossibile fermare l’esecuzione',
     acceptAll: 'Accetta tutti i nuovi aspetti',
     acceptedAll:
@@ -838,6 +853,8 @@ export default {
     device: 'Dispositivo',
     stepByStep: 'Passo dopo passo',
     stepByStepHelp: 'Si ferma prima di ogni passaggio finché non lo lasci proseguire',
+    everyStep: 'Per un rapporto da inviare: uno screenshot a ogni passaggio',
+    everyStepHelp: 'Più lento, perché dopo ogni passaggio viene fatto uno screenshot',
     run: 'Esegui',
     cancel: 'Annulla',
   },
