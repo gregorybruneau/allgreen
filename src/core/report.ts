@@ -1,0 +1,111 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { chromium } from '@playwright/test'
+import { writeFileAtomic } from './atomic.js'
+import type { Locale } from './locales.js'
+import { renderReportHtml } from './report-html.js'
+import { REPORT_TEXTS, fill, reportModel } from './report-model.js'
+import { BrowsersMissingError } from './results.js'
+import { readRun, runFiles } from './runs-history.js'
+import type { ProjectStore } from './store.js'
+
+export type ReportFormat = 'html' | 'pdf'
+
+/** The run has no result yet: it is still going, or was interrupted. */
+export class RunNotDoneError extends Error {
+  constructor() {
+    super('This run has no result yet')
+  }
+}
+
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+/** `<project>-report-<UTC date>-<hhmm>.<ext>`: letters and digits of any language, nothing a file system refuses, under 120 characters. */
+export function reportFileName(projectName: string, startedAt: string, format: ReportFormat) {
+  const project =
+    projectName
+      .normalize('NFC')
+      .replace(/[^\p{L}\p{N}._-]+/gu, '-')
+      .replace(/^[-.]+|[-.]+$/g, '')
+      .slice(0, 60)
+      .replace(/-+$/, '') || 'report'
+  const d = new Date(startedAt).toISOString()
+  return `${project}-report-${d.slice(0, 10)}-${d.slice(11, 13)}${d.slice(14, 16)}.${format}`
+}
+
+const missing = (e: unknown) => e instanceof Error && e.message.includes("Executable doesn't exist")
+
+/** Prints a report page to A4 with Chromium; the header and footer are small HTML templates. */
+export async function printPdf(
+  html: string,
+  opts: { headerTemplate: string; footerTemplate: string },
+): Promise<Buffer> {
+  let browser
+  for (const channel of [undefined, 'chrome', 'msedge']) {
+    try {
+      browser = await chromium.launch({ headless: true, handleSIGINT: false, channel })
+      break
+    } catch (e) {
+      if (!missing(e)) throw e
+    }
+  }
+  if (!browser) throw new BrowsersMissingError(['chromium'])
+  try {
+    const page = await browser.newPage()
+    await page.setContent(html, { waitUntil: 'load' })
+    // the page's own @page rule sets A4 and its margins; the header and footer live inside them
+    return await page.pdf({
+      preferCSSPageSize: true,
+      printBackground: true,
+      displayHeaderFooter: true,
+      ...opts,
+    })
+  } finally {
+    await browser.close()
+  }
+}
+
+/** Writes the report of a finished run into the folder `to`. */
+export async function exportReport(
+  store: Pick<ProjectStore, 'runsDir'>,
+  runId: string,
+  opts: { format: ReportFormat; locale: Locale; to: string },
+): Promise<{ file: string }> {
+  const result = await readRun(store, runId).catch((e: NodeJS.ErrnoException) => {
+    throw e.code === 'ENOENT' ? new RunNotDoneError() : e
+  })
+  // only the run's own pictures: never its session state, traces or videos
+  const allowed = new Set(runFiles(result).filter((f) => /\.png$/i.test(f)))
+  const images = new Map<string, string>()
+  for (const path of allowed) {
+    try {
+      const data = await readFile(join(store.runsDir, runId, path))
+      images.set(path, `data:image/png;base64,${data.toString('base64')}`)
+    } catch {
+      // a missing capture shows as "no longer available"
+    }
+  }
+  const model = reportModel(result, opts.locale)
+  const html = renderReportHtml(model, (p) => images.get(p))
+  const file = join(opts.to, reportFileName(result.projectName, result.startedAt, opts.format))
+  if (opts.format === 'html') {
+    await writeFileAtomic(file, html)
+    return { file }
+  }
+  const t = REPORT_TEXTS[opts.locale]
+  const date = new Intl.DateTimeFormat(opts.locale, {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  }).format(new Date(result.startedAt))
+  const style = 'style="font-size: 9px; width: 100%; margin: 0 15mm; color: #555;'
+  const pdf = await printPdf(html, {
+    headerTemplate: `<div ${style}">${escapeHtml(result.projectName)} - ${escapeHtml(date)}</div>`,
+    footerTemplate: `<div ${style} text-align: right;">${escapeHtml(
+      fill(t.page, { page: '@@p', pages: '@@n' }),
+    )
+      .replace('@@p', '<span class="pageNumber"></span>')
+      .replace('@@n', '<span class="totalPages"></span>')}</div>`,
+  })
+  await writeFileAtomic(file, pdf)
+  return { file }
+}

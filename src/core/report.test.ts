@@ -1,0 +1,80 @@
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { exportReport, reportFileName, RunNotDoneError } from './report.js'
+import type { RunResult } from './results.js'
+import { fileStore } from './store.js'
+
+const ID = '2026-12-02T13-05-00-000Z'
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+describe('reportFileName', () => {
+  it('names the file after the project and the run start in UTC', () => {
+    expect(reportFileName('Boutique Martin', '2026-12-02T13:05:00.000Z', 'pdf')).toBe(
+      'Boutique-Martin-report-2026-12-02-1305.pdf',
+    )
+  })
+  it('keeps only what every system accepts, short, never empty', () => {
+    const odd = reportFileName('a/b\\c:*?"<>|', '2026-12-02T13:05:00.000Z', 'html')
+    expect(odd).toMatch(/^[\p{L}\p{N}._-]+$/u)
+    expect(odd).not.toMatch(/[/\\:*?"<>|]/)
+    const long = reportFileName('é'.repeat(200), '2026-12-02T13:05:00.000Z', 'html')
+    expect(long.length).toBeLessThan(120)
+    expect(reportFileName('???', '2026-12-02T13:05:00.000Z', 'html')).toMatch(/^report-report-/)
+    expect(reportFileName('CON', '2026-12-02T13:05:00.000Z', 'html')).not.toMatch(/^CON\./)
+  })
+})
+
+describe('exportReport', () => {
+  async function runFolder(withResult: boolean) {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const store = fileStore(dir)
+    const runDir = join(store.runsDir, ID)
+    await mkdir(join(runDir, 'auth'), { recursive: true })
+    await writeFile(join(runDir, 'auth', 'state.json'), 'SECRET-SESSION')
+    await writeFile(join(runDir, 'cap.png'), PNG)
+    if (withResult) {
+      const result: RunResult = {
+        version: 1,
+        id: ID,
+        startedAt: '2026-12-02T13:05:00.000Z',
+        finishedAt: '2026-12-02T13:06:00.000Z',
+        projectName: 'Shop',
+        plans: [{ slug: 'home', name: 'Home', steps: [{ action: 'goto', path: '/' }] as never }],
+        cells: [
+          {
+            plan: 'home',
+            browser: 'chromium',
+            device: 'Desktop',
+            status: 'passed',
+            durationMs: 1,
+            captures: [{ stepIndex: 0, name: '', path: 'cap.png', kind: 'step' }],
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      }
+      await writeFile(join(runDir, 'result.json'), JSON.stringify(result))
+    }
+    return { store, dir }
+  }
+
+  it('refuses a run without a result', async () => {
+    const { store, dir } = await runFolder(false)
+    await expect(
+      exportReport(store, ID, { format: 'html', locale: 'en', to: dir }),
+    ).rejects.toBeInstanceOf(RunNotDoneError)
+  })
+  it('writes the page with the run captures, and nothing else from the run folder', async () => {
+    const { store, dir } = await runFolder(true)
+    const { file } = await exportReport(store, ID, { format: 'html', locale: 'en', to: dir })
+    expect(file).toBe(join(dir, 'Shop-report-2026-12-02-1305.html'))
+    const html = await readFile(file, 'utf8')
+    expect(html).toContain(PNG.toString('base64'))
+    expect(html).not.toContain('SECRET-SESSION')
+    expect(Buffer.from(html).includes(Buffer.from('U0VDUkVULVNFU1NJT04='))).toBe(false)
+  })
+})
