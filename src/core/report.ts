@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { chromium } from '@playwright/test'
 import { writeFileAtomic } from './atomic.js'
 import type { Locale } from './locales.js'
@@ -39,11 +39,12 @@ const missing = (e: unknown) => e instanceof Error && e.message.includes("Execut
 export async function printPdf(
   html: string,
   opts: { headerTemplate: string; footerTemplate: string },
+  launch: typeof chromium.launch = (o) => chromium.launch(o), // a test seam
 ): Promise<Buffer> {
   let browser
   for (const channel of [undefined, 'chrome', 'msedge']) {
     try {
-      browser = await chromium.launch({ headless: true, handleSIGINT: false, channel })
+      browser = await launch({ headless: true, handleSIGINT: false, channel })
       break
     } catch (e) {
       if (!missing(e)) throw e
@@ -75,11 +76,16 @@ export async function exportReport(
     throw e.code === 'ENOENT' ? new RunNotDoneError() : e
   })
   // only the run's own pictures: never its session state, traces or videos
-  const allowed = new Set(runFiles(result).filter((f) => /\.png$/i.test(f)))
+  const runDir = resolve(store.runsDir, runId)
+  const allowed = new Set(
+    runFiles(result).filter(
+      (f) => /\.png$/i.test(f) && resolve(runDir, f).startsWith(runDir + sep), // a tampered result must not reach outside the run
+    ),
+  )
   const images = new Map<string, string>()
   for (const path of allowed) {
     try {
-      const data = await readFile(join(store.runsDir, runId, path))
+      const data = await readFile(join(runDir, path))
       images.set(path, `data:image/png;base64,${data.toString('base64')}`)
     } catch {
       // a missing capture shows as "no longer available"

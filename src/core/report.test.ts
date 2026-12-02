@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportReport, reportFileName, RunNotDoneError } from './report.js'
-import type { RunResult } from './results.js'
+import { exportReport, printPdf, reportFileName, RunNotDoneError } from './report.js'
+import { BrowsersMissingError, type RunResult } from './results.js'
 import { fileStore } from './store.js'
 
 const ID = '2026-12-02T13-05-00-000Z'
@@ -25,12 +25,14 @@ describe('reportFileName', () => {
     const long = reportFileName('é'.repeat(200), '2026-12-02T13:05:00.000Z', 'html')
     expect(long.length).toBeLessThan(120)
     expect(reportFileName('???', '2026-12-02T13:05:00.000Z', 'html')).toMatch(/^report-report-/)
-    expect(reportFileName('CON', '2026-12-02T13:05:00.000Z', 'html')).not.toMatch(/^CON\./)
+    expect(reportFileName('CON', '2026-12-02T13:05:00.000Z', 'html')).toBe(
+      'CON-report-2026-12-02-1305.html',
+    )
   })
 })
 
 describe('exportReport', () => {
-  async function runFolder(withResult: boolean) {
+  async function runFolder(withResult: boolean, capture = 'cap.png') {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     const store = fileStore(dir)
     const runDir = join(store.runsDir, ID)
@@ -52,7 +54,7 @@ describe('exportReport', () => {
             device: 'Desktop',
             status: 'passed',
             durationMs: 1,
-            captures: [{ stepIndex: 0, name: '', path: 'cap.png', kind: 'step' }],
+            captures: [{ stepIndex: 0, name: '', path: capture, kind: 'step' }],
           },
         ],
         summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
@@ -76,5 +78,31 @@ describe('exportReport', () => {
     expect(html).toContain(PNG.toString('base64'))
     expect(html).not.toContain('SECRET-SESSION')
     expect(Buffer.from(html).includes(Buffer.from('U0VDUkVULVNFU1NJT04='))).toBe(false)
+  })
+  it('never reads a picture outside the run folder', async () => {
+    const { store, dir } = await runFolder(true, '../outside.png')
+    await writeFile(
+      join(store.runsDir, 'outside.png'),
+      Buffer.concat([PNG, Buffer.from('OUTSIDE')]),
+    )
+    const { file } = await exportReport(store, ID, { format: 'html', locale: 'en', to: dir })
+    const html = await readFile(file, 'utf8')
+    expect(html).not.toContain(Buffer.concat([PNG, Buffer.from('OUTSIDE')]).toString('base64'))
+    expect(html).not.toContain(PNG.toString('base64'))
+  })
+})
+
+describe('printPdf', () => {
+  const none = () => Promise.reject(new Error("browserType.launch: Executable doesn't exist at /x"))
+  const tpl = { headerTemplate: '', footerTemplate: '' }
+  it('tries the installed Chrome and Edge, then says the browsers are missing', async () => {
+    const channels: unknown[] = []
+    await expect(
+      printPdf('', tpl, (o) => (channels.push(o?.channel), none()) as never),
+    ).rejects.toBeInstanceOf(BrowsersMissingError)
+    expect(channels).toEqual([undefined, 'chrome', 'msedge'])
+  })
+  it('rethrows any other launch error', async () => {
+    await expect(printPdf('', tpl, () => Promise.reject(new Error('boom')))).rejects.toThrow('boom')
   })
 })
