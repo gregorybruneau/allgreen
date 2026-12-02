@@ -26,6 +26,7 @@ Kein Werkzeug löscht einen Plan oder ein Projekt, ändert die Projekteinstellun
 | [`get_run`](#get_run) | Ja | Ja |
 | [`list_runs`](#list_runs) | Ja | Ja |
 | [`get_image`](#get_image) | Ja | Ja |
+| [`export_report`](#export_report) | Ja | Ja |
 | [`show_in_app`](#show_in_app) | Ja | Nein |
 
 ## Das Projekt wählen
@@ -83,6 +84,7 @@ Der Plan wird geprüft wie einer, den Sie im Editor schreiben. Ein Geheimwert st
 Startet einen Durchlauf im Hintergrund und antwortet sofort mit der ID des Durchlaufs. Die KI verfolgt ihn dann mit `get_run`.
 
 - **Optional:** die auszuführenden **Pläne**, nach Slug. Ohne diese Angabe laufen alle Pläne. Der Anmeldeplan des Projekts läuft immer mit.
+- **Optional:** **everyStep**, um nach jedem Schritt einen Screenshot zu machen, für einen Bericht zum Versenden. Langsamer.
 
 Jeder Plan läuft in jedem Browser und auf jedem Gerät des Projekts. Ein Durchlauf pro Projekt auf einmal: Solange einer läuft, wird ein neuer abgelehnt. Ein Durchlauf startet nicht, wenn ein Geheimwert keinen Wert hat, ein Browser fehlt oder eine hochzuladende Datei fehlt; die KI erfährt dann, worum sie Sie bitten soll, etwa den Geheimwert auf der Seite **Geheimwerte** festzulegen.
 
@@ -111,6 +113,14 @@ Gibt der KI ein Bildschirmfoto eines beendeten Durchlaufs, als Bild, das sie ans
 - **Braucht:** die **ID des Durchlaufs** und den **Pfad** des Bildschirmfotos, wie `get_run` ihn geliefert hat.
 
 Nur die Bildschirmfotos, die der Bericht nennt, können gelesen werden. Videos und Traces werden der KI nicht gegeben: Sie sagt Ihnen, wo sie liegen, damit Sie sie öffnen.
+
+### `export_report`
+
+Schreibt den Bericht eines beendeten Durchlaufs als Webseite oder als PDF und gibt seinen Pfad zurück. Der Bericht wird in den eigenen Ordner des Durchlaufs geschrieben, sein Inhalt wird der KI nicht gegeben: Sie öffnen die Datei.
+
+- **Braucht:** die **ID des Durchlaufs** und das **Format**: `html` oder `pdf`. Für ein PDF muss Chromium installiert sein.
+
+Geheimnisse erscheinen nie im Bericht. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
 ## Das Fenster der App
 

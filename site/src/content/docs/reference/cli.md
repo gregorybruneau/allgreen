@@ -60,6 +60,7 @@ Runs all the plans, or only the ones you name, on every browser and device of th
 | Option | What it does | Default |
 | --- | --- | --- |
 | `--lang <language>` | The language of the step sentences and failure messages: `en`, `fr`, `de`, `es` or `it`. | `en` |
+| `--every-step` | Takes a screenshot after each step, kept in the run and its report. Slower. | Off |
 
 When it ends, it says how it went with its exit code, for scripts:
 
@@ -70,6 +71,22 @@ When it ends, it says how it went with its exit code, for scripts:
 | `2` | A problem with the project, a secret or the browsers: nothing could run. |
 
 Each run is kept in `.allgreen/runs/` in your project folder, with its screenshots and videos. Delete old run folders to free space.
+
+## `allgreen report`
+
+```sh
+allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+```
+
+Writes the report of a run as a web page, or as a PDF with `--pdf`, and prints the path of the file. Without a run id, it reports the latest finished run. See [Share a report](/allgreen/run/share-a-report/).
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `--pdf` | Writes a PDF instead of a web page. It needs Chromium: see `allgreen install-browsers`. | A web page |
+| `--out <dir>` | The folder to write the report in. | The current folder |
+| `--lang <language>` | The language of the report: `en`, `fr`, `de`, `es` or `it`. | `en` |
+
+For a report with a screenshot at each step, run the plans with `--every-step` first.
 
 ## `allgreen export`
 

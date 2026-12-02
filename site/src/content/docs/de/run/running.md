@@ -35,9 +35,11 @@ Der Bericht hat eine Zeile pro Plan und eine Spalte pro Browser und Gerät. Jede
 
 In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/).
 
+Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+
 ## Anders ausführen…
 
-Im Plan-Editor bietet **Anders ausführen…** zwei weitere Arten, den geöffneten Plan auszuführen.
+Im Plan-Editor bietet **Anders ausführen…** drei weitere Arten, den geöffneten Plan auszuführen.
 
 ### In einem Browserfenster zusehen
 
@@ -48,6 +50,10 @@ Schalten Sie **Schritt für Schritt** ein, um vor jedem Schritt anzuhalten. Der 
 ### Wiederholen
 
 Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so oft in jedem Browser auf jedem Gerät, ohne neuen Versuch, sodass Sie sehen, ob er immer erfolgreich ist oder nur manchmal.
+
+### Ein Screenshot bei jedem Schritt
+
+Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Nutzen Sie das, bevor Sie einen Bericht exportieren: siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
 ## Einstellungen zur Ausführung
 

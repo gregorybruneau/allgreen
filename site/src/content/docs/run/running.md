@@ -35,9 +35,11 @@ The report has one line per plan and one column per browser and device. Each res
 
 From the command line, `allgreen run` does the same: see the [command line reference](/allgreen/reference/cli/).
 
+To send the result of a run to someone, see [Share a report](/allgreen/run/share-a-report/).
+
 ## Run differently…
 
-In the plan editor, **Run differently…** offers two other ways to run the open plan.
+In the plan editor, **Run differently…** offers three other ways to run the open plan.
 
 ### Watch it in a browser window
 
@@ -48,6 +50,10 @@ Turn on **Step by step** to stop before each step. The report shows the step abo
 ### Repeat it
 
 Choose **Repeat it** and **How many times** (from 2 to 10). The plan runs that many times on every browser and device, with no new try, so you see whether it always passes or only sometimes.
+
+### A screenshot at each step
+
+Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. Use it before you export a report: see [Share a report](/allgreen/run/share-a-report/).
 
 ## Running settings
 

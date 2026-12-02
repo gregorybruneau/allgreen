@@ -60,6 +60,7 @@ Esegue tutti i piani, o solo quelli che indichi, su ogni browser e dispositivo d
 | Opzione | Cosa fa | Predefinito |
 | --- | --- | --- |
 | `--lang <language>` | La lingua delle frasi dei passaggi e dei messaggi di errore: `en`, `fr`, `de`, `es` o `it`. | `en` |
+| `--every-step` | Fa uno screenshot dopo ogni passaggio, conservato nell’esecuzione e nel suo rapporto. Più lento. | Disattivato |
 
 Alla fine, dice com’è andata con il suo codice di uscita, per gli script:
 
@@ -70,6 +71,22 @@ Alla fine, dice com’è andata con il suo codice di uscita, per gli script:
 | `2` | Un problema con il progetto, un segreto o i browser: non è stato possibile eseguire niente. |
 
 Ogni esecuzione viene conservata in `.allgreen/runs/` nella cartella del tuo progetto, con i suoi screenshot e video. Elimina le cartelle delle vecchie esecuzioni per liberare spazio.
+
+## `allgreen report`
+
+```sh
+allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+```
+
+Scrive il rapporto di un’esecuzione come pagina web, o come PDF con `--pdf`, e mostra il percorso del file. Senza id dell’esecuzione, prende l’ultima esecuzione terminata. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
+
+| Opzione | Cosa fa | Predefinito |
+| --- | --- | --- |
+| `--pdf` | Scrive un PDF invece di una pagina web. Serve Chromium: vedi `allgreen install-browsers`. | Una pagina web |
+| `--out <dir>` | La cartella in cui scrivere il rapporto. | La cartella corrente |
+| `--lang <language>` | La lingua del rapporto: `en`, `fr`, `de`, `es` o `it`. | `en` |
+
+Per un rapporto con uno screenshot a ogni passaggio, esegui prima i piani con `--every-step`.
 
 ## `allgreen export`
 

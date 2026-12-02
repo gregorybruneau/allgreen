@@ -35,9 +35,11 @@ Le rapport a une ligne par plan et une colonne par navigateur et appareil. Chaqu
 
 En ligne de commande, `allgreen run` fait la même chose : voir la [référence de la ligne de commande](/allgreen/fr/reference/cli/).
 
+Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
+
 ## Lancer autrement…
 
-Dans l’éditeur de plan, **Lancer autrement…** propose deux autres façons de lancer le plan ouvert.
+Dans l’éditeur de plan, **Lancer autrement…** propose trois autres façons de lancer le plan ouvert.
 
 ### Le regarder dans une fenêtre de navigateur
 
@@ -48,6 +50,10 @@ Activez **Pas à pas** pour vous arrêter avant chaque étape. Le rapport montre
 ### Le répéter
 
 Choisissez **Le répéter** et **Combien de fois** (de 2 à 10). Le plan s’exécute autant de fois sur chaque navigateur et appareil, sans nouvelle tentative, pour que vous voyiez s’il passe toujours ou seulement parfois.
+
+### Une capture à chaque étape
+
+Choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Le plan est lancé sur chaque navigateur et appareil, un peu plus lentement, avec une capture après chaque étape. Utilisez-le avant d’exporter un rapport : voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
 ## Réglages d’exécution
 

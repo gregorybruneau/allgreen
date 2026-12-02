@@ -35,9 +35,11 @@ Il report ha una riga per piano e una colonna per browser e dispositivo. Ogni ri
 
 Dalla riga di comando, `allgreen run` fa la stessa cosa: vedi il [riferimento della riga di comando](/allgreen/it/reference/cli/).
 
+Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
+
 ## Esegui in un altro modo…
 
-Nell’editor del piano, **Esegui in un altro modo…** offre altri due modi di eseguire il piano aperto.
+Nell’editor del piano, **Esegui in un altro modo…** offre altri tre modi di eseguire il piano aperto.
 
 ### Guardalo in una finestra del browser
 
@@ -48,6 +50,10 @@ Attiva **Passo dopo passo** per fermarti prima di ogni passaggio. Il report most
 ### Ripetilo
 
 Scegli **Ripetilo** e **Quante volte** (da 2 a 10). Il piano viene eseguito quel numero di volte su ogni browser e dispositivo, senza nuovi tentativi, così vedi se riesce sempre o solo a volte.
+
+### Uno screenshot a ogni passaggio
+
+Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Usalo prima di esportare un rapporto: vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
 ## Impostazioni di esecuzione
 

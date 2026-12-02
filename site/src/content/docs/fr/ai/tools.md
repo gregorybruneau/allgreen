@@ -26,6 +26,7 @@ Aucun outil ne supprime un plan ou un projet, ne modifie les réglages du projet
 | [`get_run`](#get_run) | Oui | Oui |
 | [`list_runs`](#list_runs) | Oui | Oui |
 | [`get_image`](#get_image) | Oui | Oui |
+| [`export_report`](#export_report) | Oui | Oui |
 | [`show_in_app`](#show_in_app) | Oui | Non |
 
 ## Choisir le projet
@@ -83,6 +84,7 @@ Le plan est vérifié comme un plan que vous écrivez dans l’éditeur. Un secr
 Lance une exécution en arrière-plan et répond aussitôt avec l’identifiant de l’exécution. L’IA la suit ensuite avec `get_run`.
 
 - **Facultatif :** les **plans** à lancer, par slug. Sans cela, tous les plans sont lancés. Le plan de connexion du projet est toujours lancé aussi.
+- **Facultatif :** **everyStep**, pour prendre une capture après chaque étape, pour un rapport à envoyer. Plus lent.
 
 Chaque plan s’exécute sur chaque navigateur et appareil du projet. Une seule exécution à la fois par projet : tant qu’une exécution est en cours, une nouvelle est refusée. Une exécution ne démarre pas quand un secret n’a pas de valeur, qu’un navigateur manque ou qu’un fichier à envoyer manque ; l’IA est alors informée de ce qu’elle doit vous demander, par exemple de définir le secret dans la page **Secrets**.
 
@@ -111,6 +113,14 @@ Donne à l’IA une capture d’une exécution terminée, sous forme d’image q
 - **Besoin :** l’**identifiant de l’exécution** et le **chemin** de la capture, tel que `get_run` l’a donné.
 
 Seules les captures citées par le rapport peuvent être lues. Les vidéos et les traces ne sont pas données à l’IA : elle vous dit où elles se trouvent, pour que vous les ouvriez.
+
+### `export_report`
+
+Écrit le rapport d’une exécution terminée, en page web ou en PDF, et donne son chemin. Le rapport est écrit dans le dossier de l’exécution, et son contenu n’est pas donné à l’IA : c’est vous qui ouvrez le fichier.
+
+- **Nécessite :** l’**identifiant de l’exécution** et le **format** : `html` ou `pdf`. Un PDF demande que Chromium soit installé.
+
+Les secrets n’apparaissent jamais dans le rapport. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
 ## La fenêtre de l’application
 

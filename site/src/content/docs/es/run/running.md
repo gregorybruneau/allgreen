@@ -35,9 +35,11 @@ El informe tiene una línea por plan y una columna por navegador y dispositivo. 
 
 Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referencia de la línea de comandos](/allgreen/es/reference/cli/).
 
+Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe](/allgreen/es/run/share-a-report/).
+
 ## Ejecutar de otra forma…
 
-En el editor del plan, **Ejecutar de otra forma…** ofrece otras dos maneras de ejecutar el plan abierto.
+En el editor del plan, **Ejecutar de otra forma…** ofrece otras tres maneras de ejecutar el plan abierto.
 
 ### Verlo en una ventana del navegador
 
@@ -48,6 +50,10 @@ Activa **Paso a paso** para que se detenga antes de cada paso. El informe muestr
 ### Repetirlo
 
 Elige **Repetirlo** y **Cuántas veces** (de 2 a 10). El plan se ejecuta ese número de veces en cada navegador y dispositivo, sin nuevos intentos, para que veas si pasa siempre o solo a veces.
+
+### Una captura en cada paso
+
+Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Úsalo antes de exportar un informe: mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
 ## Ajustes de ejecución
 

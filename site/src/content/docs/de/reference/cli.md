@@ -60,6 +60,7 @@ Führt alle Pläne aus, oder nur die genannten, in jedem Browser und auf jedem G
 | Option | Was sie bewirkt | Standard |
 | --- | --- | --- |
 | `--lang <language>` | Die Sprache der Schrittsätze und Fehlermeldungen: `en`, `fr`, `de`, `es` oder `it`. | `en` |
+| `--every-step` | Macht nach jedem Schritt einen Screenshot, der im Durchlauf und in seinem Bericht bleibt. Langsamer. | Aus |
 
 Am Ende meldet der Befehl über seinen Exit-Code, wie es gelaufen ist, für Skripte:
 
@@ -70,6 +71,22 @@ Am Ende meldet der Befehl über seinen Exit-Code, wie es gelaufen ist, für Skri
 | `2` | Ein Problem mit dem Projekt, einem Geheimwert oder den Browsern: Nichts konnte laufen. |
 
 Jeder Durchlauf wird in `.allgreen/runs/` in Ihrem Projektordner aufbewahrt, mit seinen Bildschirmfotos und Videos. Löschen Sie alte Durchlauf-Ordner, um Platz freizugeben.
+
+## `allgreen report`
+
+```sh
+allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]
+```
+
+Schreibt den Bericht eines Durchlaufs als Webseite oder mit `--pdf` als PDF und gibt den Pfad der Datei aus. Ohne ID nimmt er den letzten beendeten Durchlauf. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+
+| Option | Was sie bewirkt | Standard |
+| --- | --- | --- |
+| `--pdf` | Schreibt ein PDF statt einer Webseite. Dafür braucht es Chromium: siehe `allgreen install-browsers`. | Eine Webseite |
+| `--out <dir>` | Der Ordner, in den der Bericht geschrieben wird. | Der aktuelle Ordner |
+| `--lang <language>` | Die Sprache des Berichts: `en`, `fr`, `de`, `es` oder `it`. | `en` |
+
+Für einen Bericht mit einem Screenshot bei jedem Schritt führen Sie die Pläne zuerst mit `--every-step` aus.
 
 ## `allgreen export`
 
