@@ -78,6 +78,12 @@ export type ReportTexts = {
   downloadedFile: string
   page: string
   desktop: string
+  browsers: string
+  devices: string
+  notApplicable: string
+  reference: string
+  obtained: string
+  differences: string
 }
 
 export const REPORT_TEXTS: Record<Locale, ReportTexts> = { en, fr, de, es, it }

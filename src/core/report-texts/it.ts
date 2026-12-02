@@ -28,4 +28,10 @@ export const texts: ReportTexts = {
   downloadedFile: 'File scaricato: {name}',
   page: 'Pagina {page} di {pages}',
   desktop: 'Computer',
+  browsers: 'Browser',
+  devices: 'Dispositivi',
+  notApplicable: 'Questo piano non è previsto per i browser e i dispositivi di questa esecuzione.',
+  reference: 'Riferimento',
+  obtained: 'Ottenuto',
+  differences: 'Differenze',
 }
