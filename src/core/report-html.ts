@@ -145,7 +145,7 @@ ${rows}
     // one block that stays on one page: the images inside are sized so that it always fits one
     // like the app's failure detail: where, the step, then why
     return `<div class="fail ${c.status}">
-<p class="where st ${c.status}">${icon(c.status)}<span>${esc(label)}${f && extra ? ` · ${esc(extra)}` : ''}</span></p>
+<p class="where st ${c.status}">${icon(c.status)}<span>${esc(`${word(t, c.status)} · ${label}`)}${f && extra ? ` · ${esc(extra)}` : ''}</span></p>
 ${at ? `<p class="at">${esc(at)}</p>` : ''}<p class="why">${esc(f ? f.text : extra)}</p>
 ${shot}${looks ? `<div class="shots looks">${looks}</div>` : ''}
 </div>`

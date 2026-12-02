@@ -142,7 +142,7 @@ describe('renderReportHtml', () => {
       p === 'fail.png' ? png(3, 2) : png(2, 1),
     )
     const block = /<div class="fail failed">([\s\S]*?)<\/div>\n<\/div>/.exec(out)?.[1] ?? ''
-    expect(block).toContain('Chromium · Computer')
+    expect(block).toContain('Failed · Chromium · Computer')
     expect(block).toContain('Step 2')
     expect(block).toContain(png(3, 2))
     for (const name of ['Reference', 'Obtained', 'Differences']) expect(block).toContain(name)
