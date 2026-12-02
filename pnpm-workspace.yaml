@@ -1,2 +1,5 @@
 allowBuilds:
   vue-demi: false
+# a fixed cross-spawn under the dev tools (eslint, the MCP SDK) until they move to it themselves
+overrides:
+  cross-spawn: '^7.1.0'
