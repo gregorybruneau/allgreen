@@ -48,7 +48,7 @@ test('the relay lists the app tools and passes calls to the open app', async () 
   const r = relay(dataDir)
   const listed = await r.send('tools/list')
   expect(listed.result.tools.map((t: { name: string }) => t.name)).toContain('show_in_app')
-  expect(listed.result.tools).toHaveLength(12)
+  expect(listed.result.tools).toHaveLength(13)
   expect((await r.call('list_projects')).body.projects).toEqual([
     // the home folder (the temp folder in tests) as ~: the user's name never reaches the AI
     expect.objectContaining({

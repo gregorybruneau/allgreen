@@ -10,7 +10,9 @@ import { fileKeyring } from '../core/file-keyring.js'
 import { systemKeyring } from '../core/system-keyring.js'
 import { LOCALES, type Locale } from '../core/locales.js'
 import { initProject, loadProject } from '../core/project-files.js'
-import { playwrightPaths, runProject } from '../core/run.js'
+import { exportReport } from '../core/report.js'
+import { listRuns } from '../core/runs-history.js'
+import { playwrightPaths, RUN_ID, runProject } from '../core/run.js'
 import { fileStore } from '../core/store.js'
 import { startAppMcp } from '../mcp/app-relay.js'
 import { removeConnection, writeConnection } from '../mcp/connection.js'
@@ -49,16 +51,45 @@ program
   .command('run [plans...]')
   .description('run the plans (all, or the named ones) and print a summary; exit 1 if any failed')
   .addOption(lang())
-  .action(async (names: string[], o: { lang: Locale }) => {
+  .option('--every-step', 'take a screenshot after each step, kept in the run and its report')
+  .action(async (names: string[], o: { lang: Locale; everyStep?: true }) => {
     const result = await runProject(fileStore(dir), {
       plans: names.length ? names : undefined,
       locale: o.lang,
+      ...(o.everyStep && { everyStep: true as const }),
     })
     const { plans } = await loadProject(dir)
     console.log(
       formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
     )
     process.exitCode = result.summary.ok ? 0 : 1
+  })
+
+program
+  .command('report [run-id]')
+  .description("write a run's report as a web page or a PDF (default: the latest finished run)")
+  .addOption(lang())
+  .option('--pdf', 'write a PDF instead of a web page')
+  .option('--out <dir>', 'folder to write the report in (default: the current folder)')
+  .action(async (id: string | undefined, o: { lang: Locale; pdf?: true; out?: string }) => {
+    const store = fileStore(dir)
+    const runId = id ?? (await listRuns(store)).find((r) => r.status === 'done')?.id
+    // exit 1 like a failed run: nothing to report on, not a broken setup
+    if (!runId || !RUN_ID.test(runId)) {
+      console.error(
+        id
+          ? `No such run: ${id}`
+          : 'There is no finished run yet: run the plans first (allgreen run).',
+      )
+      process.exitCode = 1
+      return
+    }
+    const { file } = await exportReport(store, runId, {
+      format: o.pdf ? 'pdf' : 'html',
+      locale: o.lang,
+      to: resolve(o.out ?? dir),
+    })
+    console.log(file)
   })
 
 program

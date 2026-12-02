@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { chromium } from '@playwright/test'
 import { writeFileAtomic } from './atomic.js'
@@ -93,6 +93,7 @@ export async function exportReport(
   }
   const model = reportModel(result, opts.locale)
   const html = renderReportHtml(model, (p) => images.get(p))
+  await mkdir(opts.to, { recursive: true })
   const file = join(opts.to, reportFileName(result.projectName, result.startedAt, opts.format))
   if (opts.format === 'html') {
     await writeFileAtomic(file, html)
