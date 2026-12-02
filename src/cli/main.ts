@@ -19,7 +19,7 @@ import { removeConnection, writeConnection } from '../mcp/connection.js'
 import { startMcp } from '../mcp/server.js'
 import { serveDemoSite } from '../server/demo-site.js'
 import { startServer } from '../server/server.js'
-import { describeError, formatRun } from './format.js'
+import { describeError, formatLive, formatRun } from './format.js'
 import { openBrowser } from './open-browser.js'
 
 const lang = () =>
@@ -57,6 +57,13 @@ program
       plans: names.length ? names : undefined,
       locale: o.lang,
       ...(o.everyStep && { everyStep: true as const }),
+      // where the run is, on the error output: the summary below stays alone on the standard one
+      onLive: ({ line }) => {
+        if (line)
+          process.stderr.write(
+            `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
+          )
+      },
     })
     const { plans } = await loadProject(dir)
     console.log(

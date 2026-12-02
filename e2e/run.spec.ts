@@ -284,6 +284,13 @@ test('a run that could not start reads as an error with the fix', async ({ page,
   await expect(alert).toContainText('npx allgreen install-browsers')
 })
 
+const LINE = {
+  at: '2026-11-30T10:00:05Z',
+  plan: 'checkout',
+  browser: 'chromium',
+  device: 'Desktop',
+}
+
 test('a run in progress lists its plans and can be stopped from its report', async ({
   page,
   app,
@@ -291,7 +298,17 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   let stopped = false
   await page.route(/\/api\/runs\/[^/]+$/, (route) =>
     route.fulfill({
-      json: stopped ? { status: 'interrupted' } : { status: 'running', plans: ['checkout'] },
+      json: stopped
+        ? { status: 'interrupted' }
+        : {
+            status: 'running',
+            plans: ['checkout'],
+            progress: { done: 1, total: 3 },
+            log: [
+              { ...LINE, kind: 'step', step: 2, steps: 5, text: 'Click the “Order” button' },
+              { ...LINE, browser: 'firefox', kind: 'failed' },
+            ],
+          },
     }),
   )
   await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) => {
@@ -303,6 +320,13 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
   await expect(heading(page)).toHaveText('Running…')
   await expect(page.getByRole('main')).toContainText('Place an order')
+  // where it is: how many results are in, and the latest steps
+  await expect(page.getByText('1 of 3 results in')).toBeVisible()
+  const log = page.getByRole('list', { name: 'Log' })
+  await expect(log.getByRole('listitem').first()).toContainText(
+    'Chromium · Computer · Place an orderStep 3 of 5: Click the “Order” button',
+  )
+  await expect(log.getByRole('listitem').nth(1)).toContainText('FailedFirefox · Computer')
   await checkA11y(page)
   await page.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('Interrupted')

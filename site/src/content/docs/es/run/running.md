@@ -29,6 +29,8 @@ Si el proyecto tiene un plan de inicio de sesión, siempre se ejecuta primero, i
 
 El informe se abre y se actualiza solo mientras se ejecutan los planes. Puedes **Detener la ejecución** en cualquier momento. Solo hay una ejecución a la vez.
 
+Durante la ejecución, una barra muestra cuántos resultados han terminado, y el **Registro** de debajo muestra los últimos pasos en cuanto empiezan, y luego cada plan correcto o fallido en cada navegador y dispositivo.
+
 ![Un informe en el que todos los planes pasaron](../../../../assets/screens/es/report-pass.png)
 
 El informe tiene una línea por plan y una columna por navegador y dispositivo. Cada resultado dice **Correcto**, **Fallido**, **Correcto, inestable**, **No ejecutado** o **N/A**. Haz clic en un resultado fallido para ver el paso que falló, una captura de la página en ese momento, el vídeo del intento fallido y la traza (para un desarrollador). Desde ahí puedes **Volver a ejecutar este plan**, y desde el informe **Volver a ejecutar los planes con fallos**. Consulta [Entender un fallo](/allgreen/es/run/understand-a-failure/).

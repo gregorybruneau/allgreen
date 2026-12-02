@@ -57,6 +57,8 @@ allgreen run [plans...] [--lang <language>]
 
 Führt alle Pläne aus, oder nur die genannten, in jedem Browser und auf jedem Gerät des Projekts, und gibt dann eine Zusammenfassung aus. Nennen Sie Pläne mit ihrem Dateinamen ohne `.json`, zum Beispiel `allgreen run checkout add-to-cart`. Der Anmeldeplan läuft immer mit, und zwar zuerst.
 
+Während des Durchlaufs wird jeder Schritt und jedes Ergebnis sofort ausgegeben, auf der Fehlerausgabe: Die Zusammenfassung bleibt allein auf der Standardausgabe.
+
 | Option | Was sie bewirkt | Standard |
 | --- | --- | --- |
 | `--lang <language>` | Die Sprache der Schrittsätze und Fehlermeldungen: `en`, `fr`, `de`, `es` oder `it`. | `en` |

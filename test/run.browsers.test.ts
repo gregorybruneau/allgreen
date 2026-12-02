@@ -25,6 +25,7 @@ import {
   newRunId,
   RunAbortedError,
   runProject,
+  type LiveUpdate,
 } from '../src/core/run.js'
 import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
@@ -124,8 +125,23 @@ test('ambiguous target yields readable failure', async () => {
       },
     },
   })
-  const r = await runProject(fileStore(dir), { plans: ['ambiguous'] })
+  const live: LiveUpdate[] = []
+  const r = await runProject(fileStore(dir), { plans: ['ambiguous'], onLive: (u) => live.push(u) })
   const c = cell(r, 'ambiguous')
+  // told as it went: each step started, then how it ended, every result counted
+  const mine = live.flatMap((u) => (u.line?.plan === 'ambiguous' ? [u.line] : []))
+  // one more try after the first failure (the default), then the end
+  expect(mine.map((l) => (l.kind === 'step' ? l.step : l.kind))).toEqual([
+    0,
+    1,
+    'retry',
+    0,
+    1,
+    'failed',
+  ])
+  expect(mine[1]).toMatchObject({ kind: 'step', steps: 2, browser: 'chromium', device: 'Desktop' })
+  expect(mine.at(-1)?.kind).toBe('failed')
+  expect(live.at(-1)?.progress).toEqual({ done: 2, total: 2 }) // the login plan, then this one
   expect(c?.status).toBe('failed')
   expect(c?.failure).toMatchObject({ code: 'ambiguous', params: { count: 3 }, stepIndex: 1 })
   expect(c?.failure?.screenshot).toBeDefined()
@@ -298,7 +314,12 @@ test('a step that passes on retry is flaky and keeps the run ok', async () => {
   const project = JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))
   delete project.loginPlan
   await writeFile(join(dir, 'allgreen', 'project.json'), JSON.stringify(project))
-  const r = await runProject(fileStore(dir), { plans: ['flaky'] })
+  const kinds: string[] = []
+  const r = await runProject(fileStore(dir), {
+    plans: ['flaky'],
+    onLive: ({ line }) => line && line.kind !== 'step' && kinds.push(line.kind),
+  })
+  expect(kinds).toEqual(['retry', 'passed'])
   expect(cell(r, 'flaky')?.status).toBe('flaky')
   expect(r.summary).toMatchObject({ flaky: 1, ok: true })
 })

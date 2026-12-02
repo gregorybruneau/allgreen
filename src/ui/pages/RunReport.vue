@@ -5,12 +5,14 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
+import type { LiveLine, LiveProgress } from '../../core/run.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
 import ReportExportDialog from '../components/ReportExportDialog.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
+import RunLog from '../components/RunLog.vue'
 import { errorText } from '../errors.js'
 import { groupCaptures } from '../lib/captures.js'
 import { useLaunch } from '../lib/launch.js'
@@ -23,6 +25,8 @@ type Status =
       plans?: string[]
       /** A step-by-step run's step waiting for the user. */
       waiting?: { plan: string; index: number; total: number; phrase: string }
+      progress?: LiveProgress
+      log?: LiveLine[]
     }
   | { status: 'failedToStart'; error: { error?: string; message?: string } }
   | { status: 'interrupted' }
@@ -394,9 +398,12 @@ const step = computed(() => {
       </p>
     </template>
   </div>
-  <p v-if="run?.status === 'running'" class="mt-4 font-medium tabular-nums">
-    {{ t('report.elapsed', { time: elapsed }) }}
-  </p>
+  <template v-if="run?.status === 'running'">
+    <p class="mt-4 font-medium tabular-nums">
+      {{ t('report.elapsed', { time: elapsed }) }}
+    </p>
+    <RunLog :progress="run.progress" :log="run.log" :plan-name="planName" />
+  </template>
   <p v-else-if="run" class="mt-2 text-sm text-muted">
     {{ t('report.started', { date: date(startedAt) }) }}
   </p>

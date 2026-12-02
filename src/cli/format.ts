@@ -5,6 +5,7 @@ import {
   BrowsersMissingError,
   MissingSecretsError,
   type CellStatus,
+  type LiveLine,
   type RunResult,
 } from '../core/run.js'
 
@@ -24,6 +25,7 @@ const COLOR: Record<CellStatus, number> = {
 }
 const LABELS = {
   en: {
+    retry: 'failed, trying again',
     step: 'Step',
     screenshot: 'Screenshot',
     summary: {
@@ -35,6 +37,7 @@ const LABELS = {
     },
   },
   fr: {
+    retry: 'échec, nouvel essai',
     step: 'Étape',
     screenshot: 'Capture',
     summary: {
@@ -46,6 +49,7 @@ const LABELS = {
     },
   },
   de: {
+    retry: 'fehlgeschlagen, neuer Versuch',
     step: 'Schritt',
     screenshot: 'Bildschirmfoto',
     summary: {
@@ -57,6 +61,7 @@ const LABELS = {
     },
   },
   es: {
+    retry: 'fallido, nuevo intento',
     step: 'Paso',
     screenshot: 'Captura',
     summary: {
@@ -68,6 +73,7 @@ const LABELS = {
     },
   },
   it: {
+    retry: 'fallito, nuovo tentativo',
     step: 'Passo',
     screenshot: 'Schermata',
     summary: {
@@ -79,6 +85,18 @@ const LABELS = {
     },
   },
 } satisfies Record<Locale, unknown>
+
+/** One line of a run as it goes, for the terminal: the time, the plan on its browser and device, a step or how it ended. */
+export function formatLive(line: LiveLine, locale: Locale, color: boolean): string {
+  const paint = (text: string, code: number) => (color ? `\u001b[${code}m${text}\u001b[0m` : text)
+  const time = new Date(line.at).toLocaleTimeString(locale)
+  const where = `${line.plan} (${line.browser} ${line.device})`
+  if (line.kind === 'step')
+    return `${time}  ${where}  ${LABELS[locale].step} ${line.step + 1}/${line.steps}: ${line.text}`
+  if (line.kind === 'retry')
+    return `${time}  ${paint(`${SYMBOL.flaky} ${where}`, COLOR.flaky)} ${LABELS[locale].retry}`
+  return `${time}  ${paint(`${SYMBOL[line.kind]} ${where}`, COLOR[line.kind])}`
+}
 
 /**
  * Terminal report of a run: a plan x (browser, device) grid, the summary counts, then one block per failed cell

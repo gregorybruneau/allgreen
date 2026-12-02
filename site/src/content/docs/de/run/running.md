@@ -29,6 +29,8 @@ Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, auch wenn Sie nur ein
 
 Der Bericht öffnet sich und aktualisiert sich von selbst, während die Pläne laufen. Sie können jederzeit **Durchlauf stoppen** wählen. Es läuft immer nur ein Durchlauf gleichzeitig.
 
+Während des Durchlaufs zeigt ein Balken, wie viele Ergebnisse fertig sind, und das **Protokoll** darunter zeigt die letzten Schritte, sobald sie beginnen, dann jeden Plan, der in jedem Browser und auf jedem Gerät besteht oder fehlschlägt.
+
 ![Ein Bericht, in dem jeder Plan erfolgreich war](../../../../assets/screens/de/report-pass.png)
 
 Der Bericht hat eine Zeile pro Plan und eine Spalte pro Browser und Gerät. Jedes Ergebnis lautet **Erfolgreich**, **Fehlgeschlagen**, **Erfolgreich, instabil**, **Nicht ausgeführt** oder **Entfällt**. Klicken Sie auf ein fehlgeschlagenes Ergebnis, um den fehlgeschlagenen Schritt zu sehen, ein Bildschirmfoto der Seite in diesem Moment, das Video des fehlgeschlagenen Versuchs und den Trace (für Entwickler). Von dort aus können Sie **Diesen Plan erneut ausführen** wählen, und im Bericht **Fehlgeschlagene Pläne erneut ausführen**. Siehe [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).

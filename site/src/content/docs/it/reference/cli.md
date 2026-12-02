@@ -57,6 +57,8 @@ allgreen run [plans...] [--lang <language>]
 
 Esegue tutti i piani, o solo quelli che indichi, su ogni browser e dispositivo del progetto, poi mostra un riepilogo. Indica i piani con il nome del loro file senza `.json`, per esempio `allgreen run checkout add-to-cart`. Il piano di accesso viene sempre eseguito anche lui, per primo.
 
+Durante l’esecuzione, ogni passaggio e ogni risultato vengono mostrati man mano, sull’output degli errori: il riepilogo resta da solo sull’output standard.
+
 | Opzione | Cosa fa | Predefinito |
 | --- | --- | --- |
 | `--lang <language>` | La lingua delle frasi dei passaggi e dei messaggi di errore: `en`, `fr`, `de`, `es` o `it`. | `en` |

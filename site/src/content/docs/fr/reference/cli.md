@@ -57,6 +57,8 @@ allgreen run [plans...] [--lang <language>]
 
 Lance tous les plans, ou seulement ceux que vous nommez, sur chaque navigateur et appareil du projet, puis affiche un résumé. Nommez les plans par leur nom de fichier sans `.json`, par exemple `allgreen run checkout add-to-cart`. Le plan de connexion est toujours lancé aussi, en premier.
 
+Pendant l’exécution, chaque étape et chaque résultat s’affichent au fur et à mesure, sur la sortie d’erreur : le résumé reste seul sur la sortie standard.
+
 | Option | Ce qu’elle fait | Par défaut |
 | --- | --- | --- |
 | `--lang <language>` | La langue des phrases des étapes et des messages d’échec : `en`, `fr`, `de`, `es` ou `it`. | `en` |

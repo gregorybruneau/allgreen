@@ -6,7 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
 import { writeFileAtomic } from './atomic.js'
 import { compilePlan } from './compile.js'
-import { compileConfig } from './config.js'
+import { compileConfig, matrix, projectId, setupProjectId } from './config.js'
+import type { DeviceName } from './devices.js'
+import { LIVE_MARK, type LiveRaw } from './live-reporter.js'
 import type { Locale } from './phrases.js'
 import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate } from './files.js'
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
@@ -93,6 +95,7 @@ function runPlaywright(
   env: Record<string, string>,
   abort?: AbortSignal,
   args: string[] = [],
+  onLive?: (json: string) => void,
 ): Promise<{ output: string; signal: NodeJS.Signals | null }> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, 'test', '-c', config, ...args], {
@@ -105,14 +108,80 @@ function runPlaywright(
     const kill = () => killTree(child)
     abort?.addEventListener('abort', kill, { once: true })
     let output = ''
-    child.stdout.on('data', (d: Buffer) => (output += d.toString()))
+    let partial = '' // a live line may come in two pieces
+    child.stdout.on('data', (d: Buffer) => {
+      if (!onLive) return void (output += d.toString())
+      const lines = (partial + d.toString()).split('\n')
+      partial = lines.pop() ?? ''
+      for (const l of lines)
+        if (l.startsWith(LIVE_MARK)) onLive(l.slice(LIVE_MARK.length))
+        else output += `${l}\n`
+    })
     child.stderr.on('data', (d: Buffer) => (output += d.toString()))
     child.on('error', reject)
     child.on('close', (_code, signal) => {
       abort?.removeEventListener('abort', kill)
-      resolve({ output, signal })
+      resolve({ output: output + partial, signal })
     })
   })
+}
+
+/** This folder's live reporter: `.ts` when run from the sources, `.js` once built. */
+const LIVE_REPORTER = fileURLToPath(import.meta.url).replace(/run\.([jt]s)$/, 'live-reporter.$1')
+
+/** A plan on a browser and device: a step it started, or how it ended (`retry`: it failed and is tried again). */
+export type LiveLine = { at: string; plan: string; browser: BrowserName; device: DeviceName } & (
+  | { kind: 'step'; step: number; steps: number; text: string }
+  | { kind: 'passed' | 'failed' | 'retry' }
+)
+/** `done` of `total` plan x browser x device runs ended (repetitions counted). */
+export type LiveProgress = { done: number; total: number }
+export type LiveUpdate = { progress: LiveProgress; line?: LiveLine }
+
+/** Turns the live reporter's lines into updates; secret values never reach them. */
+function liveReader(
+  project: Project,
+  plans: { slug: string; plan: { steps: unknown[] } }[],
+  secrets: Record<string, string>,
+  onLive: (u: LiveUpdate) => void,
+): (json: string) => void {
+  const pairs = new Map<string, { browser: BrowserName; device: DeviceName }>()
+  for (const { browser, device } of matrix(project)) {
+    pairs.set(projectId(browser, device), { browser, device })
+    pairs.set(setupProjectId(browser, device), { browser, device })
+  }
+  const steps = new Map(plans.map((p) => [p.slug, p.plan.steps.length]))
+  const progress: LiveProgress = { done: 0, total: 0 }
+  return (json) => {
+    let e: LiveRaw
+    try {
+      e = JSON.parse(json) as LiveRaw
+    } catch {
+      return
+    }
+    if (e.type === 'begin')
+      return onLive({ progress: { ...Object.assign(progress, { total: e.total }) } })
+    const pair = pairs.get(e.project)
+    if (!pair) return
+    const at = new Date().toISOString()
+    const base = { at, plan: e.plan, ...pair }
+    if (e.type === 'step')
+      return onLive({
+        progress: { ...progress },
+        line: {
+          ...base,
+          kind: 'step',
+          step: e.index,
+          steps: steps.get(e.plan) ?? 0,
+          text: redactSecrets(e.text, secrets),
+        },
+      })
+    if (e.final) progress.done++
+    onLive({
+      progress: { ...progress },
+      line: { ...base, kind: e.passed ? 'passed' : e.final ? 'failed' : 'retry' },
+    })
+  }
 }
 
 /** The shape of a run id: an ISO timestamp with `:` and `.` replaced by `-`. */
@@ -170,6 +239,8 @@ export async function runProject(
     gate?: GateAddress
     /** A screenshot after each step, kept in the report. */
     everyStep?: true
+    /** Told where the run is as it goes: each step started, each plan ended on a browser and device. */
+    onLive?: (update: LiveUpdate) => void
   } = {},
 ): Promise<RunResult> {
   if (opts.id !== undefined && !RUN_ID.test(opts.id)) throw new Error(`Invalid run id: ${opts.id}`)
@@ -219,6 +290,7 @@ export async function runProject(
       updateSnapshots: 'missing',
       ...(opts.repeat && { repeatEach: opts.repeat }),
       ...(opts.watch && { slowMo: WATCH_SLOW_MO_MS }),
+      ...(opts.onLive && { liveReporter: LIVE_REPORTER }),
     }),
   )
 
@@ -244,6 +316,7 @@ export async function runProject(
     },
     opts.signal,
     watchArgs,
+    opts.onLive && liveReader(project, plans, secrets, opts.onLive),
   )
   let text: string | undefined
   try {

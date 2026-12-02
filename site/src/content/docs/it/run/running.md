@@ -29,6 +29,8 @@ Se il progetto ha un piano di accesso, viene sempre eseguito per primo, anche qu
 
 Il report si apre e si aggiorna da solo mentre i piani sono in esecuzione. Puoi fare clic su **Ferma l’esecuzione** in qualsiasi momento. Si fa una sola esecuzione alla volta.
 
+Durante l’esecuzione, una barra mostra quanti risultati sono terminati, e il **Registro** sotto mostra gli ultimi passaggi appena iniziano, poi ogni piano riuscito o non riuscito su ogni browser e dispositivo.
+
 ![Un report in cui ogni piano è riuscito](../../../../assets/screens/it/report-pass.png)
 
 Il report ha una riga per piano e una colonna per browser e dispositivo. Ogni risultato dice **Riuscito**, **Non riuscito**, **Riuscito, instabile**, **Non eseguito** o **N/D**. Fai clic su un risultato non riuscito per vedere il passaggio non riuscito, uno screenshot della pagina in quel momento, il video del tentativo non riuscito e la traccia (per uno sviluppatore). Da lì puoi fare **Esegui di nuovo questo piano**, e dal report **Esegui di nuovo i piani non riusciti**. Vedi [Capire un errore](/allgreen/it/run/understand-a-failure/).

@@ -57,6 +57,8 @@ allgreen run [plans...] [--lang <language>]
 
 Ejecuta todos los planes, o solo los que indiques, en cada navegador y dispositivo del proyecto, y luego muestra un resumen. Indica los planes por su nombre de archivo sin `.json`, por ejemplo `allgreen run checkout add-to-cart`. El plan de inicio de sesión también se ejecuta siempre, el primero.
 
+Durante la ejecución, cada paso y cada resultado se muestran a medida que llegan, en la salida de errores: el resumen queda solo en la salida estándar.
+
 | Opción | Lo que hace | Por defecto |
 | --- | --- | --- |
 | `--lang <language>` | El idioma de las frases de los pasos y de los mensajes de fallo: `en`, `fr`, `de`, `es` o `it`. | `en` |

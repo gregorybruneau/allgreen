@@ -29,6 +29,8 @@ If the project has a sign-in plan, it always runs first, even when you run only 
 
 The report opens and updates by itself while the plans run. You can **Stop the run** at any time. Only one run goes at a time.
 
+While it runs, a bar shows how many results are in, and the **Log** below it shows the latest steps as they start, then each plan passing or failing on each browser and device.
+
 ![A report where every plan passed](../../../assets/screens/en/report-pass.png)
 
 The report has one line per plan and one column per browser and device. Each result says **Passed**, **Failed**, **Passed, unstable**, **Not run** or **N/A**. Click a failed result to see the step that failed, a screenshot of the page at that moment, the video of the failed try and the trace (for a developer). From there you can **Run this plan again**, and from the report **Run the failed plans again**. See [Understand a failure](/allgreen/run/understand-a-failure/).
