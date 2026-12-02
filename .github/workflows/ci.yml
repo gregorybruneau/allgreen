@@ -58,7 +58,8 @@ jobs:
           FULL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
   test:
     needs: matrix
-    timeout-minutes: 30
+    # a full Linux run takes 20 to 30 minutes on GitHub's machines
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
