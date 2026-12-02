@@ -25,6 +25,7 @@ export const texts: ReportTexts = {
   screenshotMissing: 'This screenshot is no longer available.',
   stepsNotRecorded:
     'The detail of the steps was not recorded for this run. Run it again to get it.',
+  noSteps: 'This plan has no steps.',
   downloadedFile: 'File downloaded: {name}',
   page: 'Page {page} of {pages}',
   desktop: 'Computer',

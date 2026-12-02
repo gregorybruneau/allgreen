@@ -20,7 +20,7 @@ export class RunNotDoneError extends Error {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-/** `<project>-report-<UTC date>-<hhmm>.<ext>`: letters and digits of any language, nothing a file system refuses, under 120 characters. */
+/** `<project>-report-<UTC date>-<hhmmss>.<ext>`: letters and digits of any language, nothing a file system refuses, under 120 characters. */
 export function reportFileName(projectName: string, startedAt: string, format: ReportFormat) {
   const project =
     projectName
@@ -30,7 +30,7 @@ export function reportFileName(projectName: string, startedAt: string, format: R
       .slice(0, 60)
       .replace(/-+$/, '') || 'report'
   const d = new Date(startedAt).toISOString()
-  return `${project}-report-${d.slice(0, 10)}-${d.slice(11, 13)}${d.slice(14, 16)}.${format}`
+  return `${project}-report-${d.slice(0, 10)}-${d.slice(11, 19).replaceAll(':', '')}.${format}`
 }
 
 const missing = (e: unknown) => e instanceof Error && e.message.includes("Executable doesn't exist")
@@ -53,7 +53,8 @@ export async function printPdf(
   if (!browser) throw new BrowsersMissingError(['chromium'])
   try {
     const page = await browser.newPage()
-    await page.setContent(html, { waitUntil: 'load' })
+    // no time limit: a large run with a picture at each step takes long to load (page.pdf has none in Playwright)
+    await page.setContent(html, { waitUntil: 'load', timeout: 0 })
     // the page's own @page rule sets A4 and its margins; the header and footer live inside them
     return await page.pdf({
       preferCSSPageSize: true,

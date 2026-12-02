@@ -867,7 +867,8 @@ export default {
     stepByStep: 'Schritt für Schritt',
     stepByStepHelp: 'Er hält vor jedem Schritt an, bis Sie ihn weiterlaufen lassen',
     everyStep: 'Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt',
-    everyStepHelp: 'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird',
+    everyStepHelp:
+      'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird. Ein langer Durchlauf ergibt einen großen Bericht',
     run: 'Ausführen',
     cancel: 'Abbrechen',
   },

@@ -25,6 +25,7 @@ export const texts: ReportTexts = {
   screenshotMissing: 'Esta captura de pantalla ya no está disponible.',
   stepsNotRecorded:
     'El detalle de los pasos no se guardó en esta ejecución. Vuelva a ejecutarla para obtenerlo.',
+  noSteps: 'Este plan no tiene pasos.',
   downloadedFile: 'Archivo descargado: {name}',
   page: 'Página {page} de {pages}',
   desktop: 'Ordenador',

@@ -213,6 +213,9 @@ test.describe('exporting a report', () => {
     const file = (await saved.innerText()).replace('Report saved as ', '').trim()
     expect(basename(file)).toMatch(/-report-.*\.html$/)
     expect(await readFile(file, 'utf8')).toContain('<html')
+    // another format is another file: the message about the last one goes
+    await dialog.getByRole('radio', { name: /PDF/ }).check()
+    await expect(saved).toHaveText('')
   })
 })
 

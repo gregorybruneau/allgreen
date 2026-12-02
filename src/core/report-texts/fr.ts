@@ -25,6 +25,7 @@ export const texts: ReportTexts = {
   screenshotMissing: 'Cette capture d’écran n’est plus disponible.',
   stepsNotRecorded:
     'Le détail des étapes n’a pas été enregistré pour ce lancement. Relancez-le pour l’obtenir.',
+  noSteps: 'Ce plan n’a aucune étape.',
   downloadedFile: 'Fichier téléchargé : {name}',
   page: 'Page {page} sur {pages}',
   desktop: 'Ordinateur',

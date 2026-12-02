@@ -14,8 +14,8 @@ const PNG = Buffer.from(
 
 describe('reportFileName', () => {
   it('names the file after the project and the run start in UTC', () => {
-    expect(reportFileName('Boutique Martin', '2026-12-02T13:05:00.000Z', 'pdf')).toBe(
-      'Boutique-Martin-report-2026-12-02-1305.pdf',
+    expect(reportFileName('Boutique Martin', '2026-12-02T13:05:07.000Z', 'pdf')).toBe(
+      'Boutique-Martin-report-2026-12-02-130507.pdf',
     )
   })
   it('keeps only what every system accepts, short, never empty', () => {
@@ -25,8 +25,8 @@ describe('reportFileName', () => {
     const long = reportFileName('é'.repeat(200), '2026-12-02T13:05:00.000Z', 'html')
     expect(long.length).toBeLessThan(120)
     expect(reportFileName('???', '2026-12-02T13:05:00.000Z', 'html')).toMatch(/^report-report-/)
-    expect(reportFileName('CON', '2026-12-02T13:05:00.000Z', 'html')).toBe(
-      'CON-report-2026-12-02-1305.html',
+    expect(reportFileName('CON', '2026-12-02T13:05:07.000Z', 'html')).toBe(
+      'CON-report-2026-12-02-130507.html',
     )
   })
 })
@@ -73,7 +73,7 @@ describe('exportReport', () => {
   it('writes the page with the run captures, and nothing else from the run folder', async () => {
     const { store, dir } = await runFolder(true)
     const { file } = await exportReport(store, ID, { format: 'html', locale: 'en', to: dir })
-    expect(file).toBe(join(dir, 'Shop-report-2026-12-02-1305.html'))
+    expect(file).toBe(join(dir, 'Shop-report-2026-12-02-130500.html'))
     const html = await readFile(file, 'utf8')
     expect(html).toContain(PNG.toString('base64'))
     expect(html).not.toContain('SECRET-SESSION')
@@ -101,6 +101,16 @@ describe('printPdf', () => {
       printPdf('', tpl, (o) => (channels.push(o?.channel), none()) as never),
     ).rejects.toBeInstanceOf(BrowsersMissingError)
     expect(channels).toEqual([undefined, 'chrome', 'msedge'])
+  })
+  it('waits as long as a large report needs', async () => {
+    let loading: unknown
+    const page = {
+      setContent: (_h: string, o: unknown) => ((loading = o), Promise.resolve()),
+      pdf: () => Promise.resolve(Buffer.from('')), // Playwright's page.pdf has no time limit
+    }
+    const browser = { newPage: () => Promise.resolve(page), close: () => Promise.resolve() }
+    await printPdf('', tpl, () => Promise.resolve(browser) as never)
+    expect(loading).toEqual({ waitUntil: 'load', timeout: 0 })
   })
   it('rethrows any other launch error', async () => {
     await expect(printPdf('', tpl, () => Promise.reject(new Error('boom')))).rejects.toThrow('boom')

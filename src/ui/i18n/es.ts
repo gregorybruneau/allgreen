@@ -850,7 +850,8 @@ export default {
     stepByStep: 'Paso a paso',
     stepByStepHelp: 'Se detiene antes de cada paso hasta que lo dejes continuar',
     everyStep: 'Para un informe que enviar: una captura en cada paso',
-    everyStepHelp: 'Más lento, porque se hace una captura después de cada paso',
+    everyStepHelp:
+      'Más lento, porque se hace una captura después de cada paso. Una ejecución larga da un informe grande',
     run: 'Ejecutar',
     cancel: 'Cancelar',
   },

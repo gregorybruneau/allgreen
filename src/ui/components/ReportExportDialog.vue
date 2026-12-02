@@ -22,6 +22,11 @@ watch(open, (o) => {
   failure.value = ''
   done.value = undefined
 })
+// another format or folder is another file: what was said about the last one no longer holds
+watch([format, dir], () => {
+  failure.value = ''
+  done.value = undefined
+})
 
 async function choose() {
   const picked = await shell?.pickFolder()

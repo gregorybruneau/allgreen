@@ -176,9 +176,9 @@ ${files.length ? `<ul class="files">${files.map((x) => `<li>${esc(fill(t.downloa
     const head = `<div class="plan-head"><h2 id="${id}-h"><span class="num">${n}.</span> ${esc(plan.name)}</h2>${badge(t, plan.status)}</div>`
     if (!plan.cells.length)
       return `<section class="plan" id="${id}" aria-labelledby="${id}-h">${head}<p class="na">${esc(t.notApplicable)}</p></section>`
-    const body = plan.steps
+    const body = plan.steps?.length
       ? plan.columnGroups.map((g) => table(plan, g)).join('\n')
-      : `<p class="na">${esc(t.stepsNotRecorded)}</p>
+      : `<p class="na">${esc(plan.steps ? t.noSteps : t.stepsNotRecorded)}</p>
 <ul class="results">${plan.cells.map((c) => `<li><strong>${esc(c.column.label)}</strong>${badge(t, c.status)}</li>`).join('')}</ul>`
     return `<section class="plan" id="${id}" aria-labelledby="${id}-h">
 ${head}

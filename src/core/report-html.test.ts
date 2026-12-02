@@ -48,6 +48,12 @@ describe('renderReportHtml', () => {
     expect(out).not.toMatch(/<script/i)
   })
 
+  it('a plan with no steps says so, without an empty table', () => {
+    const out = html(run([cell()], { plans: [{ slug: 'a', name: 'Order', steps: [] }] }))
+    expect(out).toContain('This plan has no steps.')
+    expect(out).not.toContain('<table class="steps">')
+  })
+
   it('a missing image is said, not fatal', () => {
     const c = cell({ captures: [{ stepIndex: 0, name: '', path: 'gone.png', kind: 'step' }] })
     const out = html(run([c]))

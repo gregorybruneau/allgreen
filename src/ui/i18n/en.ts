@@ -830,7 +830,8 @@ export default {
     stepByStep: 'Step by step',
     stepByStepHelp: 'It stops before each step until you let it go on',
     everyStep: 'For a report to send: a screenshot at each step',
-    everyStepHelp: 'Slower, because it takes a screenshot after every step',
+    everyStepHelp:
+      'Slower, because it takes a screenshot after every step. A long run makes a large report',
     run: 'Run',
     cancel: 'Cancel',
   },

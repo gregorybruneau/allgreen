@@ -25,6 +25,7 @@ export const texts: ReportTexts = {
   screenshotMissing: 'Questa schermata non è più disponibile.',
   stepsNotRecorded:
     'Il dettaglio dei passi non è stato salvato per questa esecuzione. Eseguila di nuovo per ottenerlo.',
+  noSteps: 'Questo piano non ha passaggi.',
   downloadedFile: 'File scaricato: {name}',
   page: 'Pagina {page} di {pages}',
   desktop: 'Computer',

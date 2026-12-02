@@ -854,7 +854,8 @@ export default {
     stepByStep: 'Passo dopo passo',
     stepByStepHelp: 'Si ferma prima di ogni passaggio finché non lo lasci proseguire',
     everyStep: 'Per un rapporto da inviare: uno screenshot a ogni passaggio',
-    everyStepHelp: 'Più lento, perché dopo ogni passaggio viene fatto uno screenshot',
+    everyStepHelp:
+      'Più lento, perché dopo ogni passaggio viene fatto uno screenshot. Un’esecuzione lunga dà un rapporto grande',
     run: 'Esegui',
     cancel: 'Annulla',
   },

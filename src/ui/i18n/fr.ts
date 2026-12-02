@@ -864,7 +864,8 @@ export default {
     stepByStep: 'Pas à pas',
     stepByStepHelp: 'Il s’arrête avant chaque étape jusqu’à ce que vous le laissiez continuer',
     everyStep: 'Pour un rapport à envoyer : une capture à chaque étape',
-    everyStepHelp: 'Plus lent, car une capture est prise après chaque étape',
+    everyStepHelp:
+      'Plus lent, car une capture est prise après chaque étape. Une longue exécution donne un gros rapport',
     run: 'Lancer',
     cancel: 'Annuler',
   },
