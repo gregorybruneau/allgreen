@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- No long dashes in what you read: the documentation's page titles, the names of screenshots in a report, the message about a conflict copy of a plan, and the "not run" mark in the terminal.
+
+### Changed
+
+- New versions reach npm through trusted publishing: no token, and a version is public only once the maintainer approves it.
+- Updated dependencies: the desktop app's build tools (Tauri CLI 2.13), Vite 8.4, Vue I18n and Vue Router.
+
 ## [0.1.0] - 2026-12-01
 
 First release.
@@ -47,5 +58,6 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gregorybruneau/allgreen/releases/tag/v0.1.0

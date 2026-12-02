@@ -47,7 +47,7 @@ test('a click on an element gives it as a plan target', async () => {
     target: {
       by: 'role',
       role: 'button',
-      within: { by: 'role', role: 'listitem', hasText: 'Order 42 — pending Open' },
+      within: { by: 'role', role: 'listitem', hasText: 'Order 42: pending Open' },
     },
   })
 }, 60_000)

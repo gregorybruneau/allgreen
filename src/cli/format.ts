@@ -12,7 +12,7 @@ const SYMBOL: Record<CellStatus, string> = {
   passed: '✓',
   failed: '✗',
   flaky: '~',
-  notRun: '–',
+  notRun: '-',
   notApplicable: 'n/a',
 }
 const COLOR: Record<CellStatus, number> = {

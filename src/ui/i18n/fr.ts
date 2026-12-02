@@ -209,7 +209,7 @@ export default {
     steps: '{n} étapes',
     oneStep: '1 étape',
     conflictCopy:
-      'Copie de conflit de «\u00a0{of}\u00a0» — ouvrez-la pour comparer, puis supprimez celle dont vous ne voulez pas',
+      'Copie de conflit de «\u00a0{of}\u00a0»\u00a0: ouvrez-la pour comparer, puis supprimez celle dont vous ne voulez pas',
     notDownloaded: 'Pas encore téléchargé depuis iCloud',
     login: 'Connexion',
     loginHelp: 'S’exécute en premier, pour que les autres plans démarrent connectés.',

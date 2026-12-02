@@ -54,7 +54,7 @@ test.describe('with the demo secrets', () => {
     await expect(captures.getByRole('heading', { name: 'Add a product to the cart' })).toBeVisible()
     const shots = captures.getByRole('img')
     await expect(shots).toHaveCount(5)
-    await expect(shots.first()).toHaveAccessibleName('Full cart — Chromium · Computer')
+    await expect(shots.first()).toHaveAccessibleName('Full cart (Chromium · Computer)')
     // large enough to judge a rendering, several per row on a desktop
     const [first, second] = await Promise.all([
       shots.nth(0).boundingBox(),
@@ -68,8 +68,8 @@ test.describe('with the demo secrets', () => {
         .toBeGreaterThan(0)
     await checkA11y(page)
     // a screenshot opens whole, here in the page; a browser tab is one link away
-    await captures.getByRole('button', { name: 'View Full cart — Chromium · Computer' }).click()
-    const viewer = page.getByRole('dialog', { name: 'Full cart — Chromium · Computer' })
+    await captures.getByRole('button', { name: 'View Full cart (Chromium · Computer)' }).click()
+    const viewer = page.getByRole('dialog', { name: 'Full cart (Chromium · Computer)' })
     await expect(viewer.getByRole('img')).toBeVisible()
     await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveAttribute(
       'target',
@@ -166,7 +166,7 @@ test.describe('with the demo secrets', () => {
     await expect(failed).toBeFocused()
     const captures = page.getByRole('region', { name: 'Captures' })
     await expect(
-      captures.getByRole('img', { name: 'Boutique — Chromium · Ordinateur' }),
+      captures.getByRole('img', { name: 'Boutique (Chromium · Ordinateur)' }),
     ).toBeVisible()
 
     await page.setViewportSize({ width: 390, height: 844 })

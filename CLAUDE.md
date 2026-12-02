@@ -11,6 +11,7 @@ Setup, the full check chain, CI and commit rules: see [CONTRIBUTING.md](CONTRIBU
 - **Never push, merge, or open/close a pull request without Greg's explicit go**, even when CI is green.
 - **Commits:** a [gitmoji](https://gitmoji.dev/), then the conventional type: `✨ feat: …`, `🐛 fix(mcp): …`. Full list in CONTRIBUTING.md.
 - **Audience is non-developers.** No jargon in anything a user reads (selector, locator, CSS, JSON, Basic Auth…): `src/ui/i18n/messages.test.ts` rejects some of it. Say what happens and what to do, never only that something failed.
+- **No long dashes (— or –)** in anything a user reads, page titles included: a simple hyphen (-) in a title, a comma, a colon or a new sentence elsewhere. `messages.test.ts` checks the app's texts.
 - **Five languages: en, fr, de, es, it**, everywhere a user reads: UI (`src/ui/i18n/<l>.ts`), step phrases (`src/core/phrases/<l>.ts`), failure texts (`src/core/failure-texts/<l>.ts`), docs (`site/src/content/docs/` + `fr/ de/ es/ it/`), coverage notes (`site/src/data/coverage/<l>.json`). A change in one language is a change in all five; tests check key parity. French with every accent.
 - **A user-visible change updates:** the docs pages that mention it (5 languages), `CHANGELOG.md` under `## [Unreleased]`, the coverage doc if Playwright coverage moves, and the screenshots if a page shown in them changed (`pnpm docs:screens`, `pnpm readme:media`).
 - **Accessibility:** every e2e test of a page ends with `checkA11y(page)`; real headings and labels, no colour-only meaning.

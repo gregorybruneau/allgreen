@@ -46,7 +46,7 @@ test('an empty list, then the demo opened by its path lists its plans', async ({
   await expect(page.getByRole('link', { name: 'Place an order', exact: true })).toBeVisible()
   await expect(
     page.getByText(
-      "Conflict copy of “checkout” — open it to compare, then delete the one you don't want",
+      "Conflict copy of “checkout”: open it to compare, then delete the one you don't want",
     ),
   ).toBeVisible()
   await expect(page.getByText('To fix')).toHaveCount(0)
@@ -502,8 +502,8 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
     return route.fulfill({ status: 202, json: {} })
   })
   await page.goto(new URL(`/runs/${run}`, page.url()).href)
-  await page.getByRole('button', { name: 'View Home — Chromium · Computer' }).click()
-  const viewer = page.getByRole('dialog', { name: 'Home — Chromium · Computer' })
+  await page.getByRole('button', { name: 'View Home (Chromium · Computer)' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Home (Chromium · Computer)' })
   await expect(viewer.getByRole('img')).toBeVisible()
   await expect(viewer.getByRole('link', { name: 'Open in a new tab' })).toHaveCount(0)
   await viewer.getByRole('button', { name: 'Show in its folder' }).click()
@@ -513,7 +513,7 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
   const files = page.getByRole('region', { name: 'Screenshots and files downloaded' })
   await expect(files.getByRole('heading', { name: 'order.txt' })).toBeVisible()
   await files
-    .getByRole('button', { name: 'Show in its folder — order.txt — Chromium · Computer' })
+    .getByRole('button', { name: 'Show in its folder: order.txt (Chromium · Computer)' })
     .click()
   await expect.poll(() => revealed).toHaveLength(2)
   expect(revealed[1]).toEqual({ file: 'artifacts/cell/order.dat' })

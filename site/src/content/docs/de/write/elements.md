@@ -64,7 +64,7 @@ Ein Plan sollte auch dann noch erfolgreich sein, wenn sich die Website ein wenig
 - Verwenden Sie **Seine Test-ID**, wenn Ihre Entwickler solche vergeben: Sie sind dafür gemacht, gleich zu bleiben.
 - Vermeiden Sie **Sein Code in der Seite (für Fortgeschrittene)**: Er bricht, wenn Entwickler den Aufbau der Seite ändern, auch wenn sich sichtbar nichts geändert hat.
 - Vermeiden Sie **Welches**, wo es geht: Positionen ändern sich, wenn Inhalte hinzukommen. **Das den Text enthält** oder **Nur in einem Bereich suchen** halten meist länger.
-- Halten Sie Namen kurz und beständig. `In den Warenkorb` hält länger als `In den Warenkorb – nur noch 3 da!`.
+- Halten Sie Namen kurz und beständig. `In den Warenkorb` hält länger als `In den Warenkorb (nur noch 3 da!)`.
 
 :::tip
 Wenn ein Schritt mit „Kein Element passt“ fehlschlägt, öffnen Sie das Bildschirmfoto des Fehlschlags: Der Text kann leicht abweichen (ein Tippfehler, andere Worte), oder das Element liegt in einem eingebetteten Rahmen.
