@@ -115,6 +115,7 @@ function expectOnlyJsonRpc(stdout: Buffer[]) {
 async function journey(client: Client) {
   const { tools } = await client.listTools()
   expect(tools.map((t) => t.name).sort()).toEqual([
+    'export_report',
     'get_image',
     'get_run',
     'list_plans',
