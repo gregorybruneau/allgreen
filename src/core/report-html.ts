@@ -20,20 +20,20 @@ const ESC: Record<string, string> = {
 }
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!)
 
-// distinct shapes, so a status reads without colour and prints the same with backgrounds off
+// the app's Lucide icons (circle-check, circle-x, triangle-alert, circle-minus): a status reads by shape and word, never colour alone
 const ICONS: Record<Kind, string> = {
-  passed:
-    '<circle cx="8" cy="8" r="8"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  failed:
-    '<rect x=".5" y=".5" width="15" height="15" rx="3"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+  passed: '<circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/>',
+  failed: '<circle cx="12" cy="12" r="10"/><path d="m15 9l-6 6m0-6l6 6"/>',
   flaky:
-    '<path d="M8 1 15.4 14.5H.6z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M8 5.8v3.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#fff"/>',
-  notRun:
-    '<circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    '<path d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/>',
+  notRun: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',
   notApplicable: '',
 }
 const icon = (k: Kind) =>
-  `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${ICONS[k]}</svg>`
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`
+/** The app's mark: a white check in an emerald circle. */
+export const LOGO =
+  '<svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#065f46"/><path d="M26 12 15 23l-5-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 const word = (t: ReportTexts, k: Kind) =>
   ({ passed: t.passed, failed: t.failed, flaky: t.unstable, notRun: t.notRun, notApplicable: '' })[
@@ -75,15 +75,16 @@ function portrait(src: string): boolean {
 export function renderReportHtml(model: ReportModel, image: Image): string {
   const t = REPORT_TEXTS[model.locale]
   const title = fill(t.title, { project: model.projectName })
-  let legendShown = false
+  const colon = model.locale === 'fr' ? '\u00a0: ' : ': ' // French puts a space before it, as the app does
 
   const stepText = (plan: ReportPlan, i: number) => {
     const phrase = plan.steps?.[i]
-    return `${t.step} ${i + 1}${phrase ? `: ${phrase}` : ''}`
+    return `${t.step} ${i + 1}${phrase ? `${colon}${phrase}` : ''}`
   }
-  const figure = (path: string | undefined, label: string, text: string) => {
+  /** `under` a heading that already says the step: the caption names only the browser and device. */
+  const figure = (path: string | undefined, label: string, text: string, under = false) => {
     const src = path === undefined ? undefined : image(path)
-    const caption = `<figcaption><strong>${esc(label)}</strong> · ${esc(text)}</figcaption>`
+    const caption = `<figcaption><strong>${esc(label)}</strong>${under ? '' : ` · ${esc(text)}`}</figcaption>`
     if (!src)
       return `<figure class="shot missing"><p>${esc(t.screenshotMissing)}</p>${caption}</figure>`
     return `<figure class="shot${portrait(src) ? ' phone' : ''}"><img src="${esc(src)}" alt="${esc(`${label} · ${text}`)}">${caption}</figure>`
@@ -91,7 +92,7 @@ export function renderReportHtml(model: ReportModel, image: Image): string {
   const captureText = (plan: ReportPlan, c: Capture) =>
     c.kind === 'step'
       ? fill(t.afterStep, { n: c.stepIndex + 1 }) +
-        (plan.steps?.[c.stepIndex] ? `: ${plan.steps[c.stepIndex]}` : '')
+        (plan.steps?.[c.stepIndex] ? `${colon}${plan.steps[c.stepIndex]}` : '')
       : stepText(plan, c.stepIndex)
 
   const table = (plan: ReportPlan, group: number[]) => {
@@ -108,22 +109,13 @@ export function renderReportHtml(model: ReportModel, image: Image): string {
             .join('')}</tr>`,
       )
       .join('\n')
-    const legend = legendShown
-      ? ''
-      : `<p class="legend"><span>${esc(t.legend)}</span>${(
-          ['passed', 'failed', 'notRun', 'flaky'] as const
-        )
-          .map((k) => badge(t, k))
-          .join('')}</p>`
-    legendShown = true
     return `<table class="steps">
 <colgroup><col class="n"><col>${cells.map(() => '<col class="r">').join('')}</colgroup>
 <thead><tr><th scope="col" colspan="2">${esc(t.step)}</th>${head}</tr></thead>
 <tbody>
 ${rows}
 </tbody>
-</table>
-${legend}`
+</table>`
   }
 
   const note = (plan: ReportPlan, c: ReportCell) => {
@@ -151,23 +143,37 @@ ${legend}`
         : []),
     ].filter(Boolean)
     // images stay out of the unbreakable block: with them inside, a tall one would leave a blank page
-    return `<div class="note ${c.status}">
-<p class="note-head">${badge(t, c.status)} <strong>${esc(c.column.label)}</strong>${extra ? ` · ${esc(extra)}` : ''}</p>
-${at ? `<p class="at">${esc(at)}</p>` : ''}${f ? `<p>${esc(f.text)}</p>` : ''}
+    // like the app's failure detail: where, the step, then why with the status icon
+    const why = f ? f.text : extra
+    return `<div class="note">
+<p class="where">${esc(c.column.label)}${f && extra ? ` · ${esc(extra)}` : ''}</p>
+${at ? `<p class="at">${esc(at)}</p>` : ''}<p class="why st ${c.status}">${icon(c.status)}<span>${esc(why)}</span></p>
 </div>
 ${figures.length ? `<div class="shots">${figures.join('')}</div>` : ''}`
   }
 
+  // like the app: one heading per step, a picture per browser and device under it
   const shots = (plan: ReportPlan) => {
-    const groups = plan.cells
-      .filter((c) => c.captures.length)
-      .map((c) => {
-        const pics = c.captures.filter((x) => !x.file)
-        const files = c.captures.filter((x) => x.file)
-        return `<h4>${esc(c.column.label)}</h4>
-${pics.length ? `<div class="shots">${pics.map((x) => figure(x.path, c.column.label, captureText(plan, x))).join('')}</div>` : ''}
-${files.length ? `<ul class="files">${files.map((x) => `<li>${esc(fill(t.downloadedFile, { name: x.name }))} <span class="muted">· ${esc(stepText(plan, x.stepIndex))}</span></li>`).join('')}</ul>` : ''}`
-      })
+    const steps = new Map<string, { at: number; text: string; pics: string[]; files: string[] }>()
+    for (const c of plan.cells)
+      for (const x of c.captures) {
+        const key = `${x.stepIndex}|${x.kind ?? ''}|${x.name}|${x.file ? 'file' : ''}`
+        const text = x.file ? stepText(plan, x.stepIndex) : captureText(plan, x)
+        const s = steps.get(key) ?? { at: x.stepIndex, text, pics: [], files: [] }
+        steps.set(key, s)
+        if (x.file)
+          s.files.push(
+            `<li>${esc(fill(t.downloadedFile, { name: x.name }))} <span class="muted">· ${esc(c.column.label)}</span></li>`,
+          )
+        else s.pics.push(figure(x.path, c.column.label, text, true))
+      }
+    const groups = [...steps.values()]
+      .sort((a, b) => a.at - b.at)
+      .map(
+        (s) => `<h4>${esc(s.text)}</h4>
+${s.pics.length ? `<div class="shots">${s.pics.join('')}</div>` : ''}
+${s.files.length ? `<ul class="files">${s.files.join('')}</ul>` : ''}`,
+      )
     return groups.length ? `<h3>${esc(t.screenshots)}</h3>\n${groups.join('\n')}` : ''
   }
 
@@ -199,6 +205,7 @@ ${shots(plan)}
     timeStyle: 'short',
   }).format(new Date(model.startedAt))
   const took = duration(Date.parse(model.finishedAt) - Date.parse(model.startedAt), model.locale)
+  const plural = new Intl.PluralRules(model.locale)
   const counts = (
     [
       ['passed', model.summary.passed, t.countPassed],
@@ -207,10 +214,10 @@ ${shots(plan)}
       ['notRun', model.summary.notRun, t.countNotRun],
     ] as const
   )
-    .map(
-      ([k, n, label]) =>
-        `<li class="${k}"><span class="count">${n}</span><span class="st ${k}">${icon(k)}${esc(label)}</span></li>`,
-    )
+    .map(([, n, text]) => {
+      const [one, other] = text.split(' | ')
+      return `<li>${esc(fill(plural.select(n) === 'one' ? one! : (other ?? one!), { n }))}</li>`
+    })
     .join('')
   const contents = model.plans
     .map(
@@ -230,9 +237,9 @@ ${shots(plan)}
 <body>
 <main>
 <header class="cover">
-<h1>${esc(title)}</h1>
-<p class="meta">${esc(fill(t.runDate, { date }))} · ${esc(fill(t.duration, { duration: took }))}</p>
-<p class="verdict ${model.ok ? 'passed' : 'failed'}">${icon(model.ok ? 'passed' : 'failed')}<strong>${esc(verdict)}</strong></p>
+<p class="brand">${LOGO}Allgreen</p>
+<h1 class="verdict ${model.ok ? 'passed' : 'failed'}">${icon(model.ok ? 'passed' : 'failed')}<span>${esc(verdict)}</span></h1>
+<p class="meta">${esc(title)}<br>${esc(fill(t.runDate, { date }))} · ${esc(fill(t.duration, { duration: took }))}</p>
 <dl class="facts">
 <div><dt>${esc(t.browsers)}</dt><dd>${esc(model.browsers.join(', '))}</dd></div>
 <div><dt>${esc(t.devices)}</dt><dd>${esc(model.devices.join(', '))}</dd></div>
@@ -252,95 +259,101 @@ ${model.plans.map((p, i) => section(p, i + 1)).join('\n')}
 `
 }
 
+// the app's look: Tailwind's sans stack and stone neutrals, Nuxt UI's status colours at their 800 shade (AA on white)
 const STYLE = `
 @page { size: A4; margin: 20mm 15mm }
 :root {
   color-scheme: light;
-  --ink: #1b1f24; --muted: #545d68; --line: #d4d9df; --soft: #f5f6f8;
-  --passed: #1a7f37; --failed: #b42318; --flaky: #8a4b00; --notRun: #545d68;
-  --passed-bg: #e9f6ec; --failed-bg: #fdeceb; --flaky-bg: #fdf3e3; --notRun-bg: #f1f2f4;
+  --text: oklch(37.4% 0.01 67.558); --highlighted: oklch(21.6% 0.006 56.043); --muted: oklch(55.3% 0.013 58.071);
+  --line: oklch(92.3% 0.003 48.717); --line-strong: oklch(86.9% 0.005 56.366); --soft: oklch(98.5% 0.001 106.423);
+  --passed: oklch(44.8% 0.119 151.328); --failed: oklch(44.4% 0.177 26.899);
+  --flaky: oklch(47.6% 0.114 61.907); --notRun: var(--muted);
 }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact }
-html { background: #e9ebee }
 body {
-  margin: 0; color: var(--ink); background: #e9ebee;
-  font: 10.5pt/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0; color: var(--text); background: #fff;
+  font: 10pt/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
-main { display: block; background: #fff; max-width: 210mm; margin: 8mm auto; padding: 18mm 15mm; box-shadow: 0 1px 4px rgb(0 0 0 / 0.18) }
-@media print {
-  html, body { background: #fff }
-  main { max-width: none; margin: 0; padding: 0; box-shadow: none }
-}
-h1, h2, h3, h4 { line-height: 1.25; break-after: avoid }
-h1 { font-size: 22pt; font-weight: 700; margin: 0 0 2mm; letter-spacing: -0.01em; overflow-wrap: anywhere }
-h2 { font-size: 15pt; font-weight: 650; margin: 0 }
-h3 { font-size: 12pt; font-weight: 650; margin: 8mm 0 3mm }
-h4 { font-size: 10pt; font-weight: 600; margin: 5mm 0 2mm; color: var(--muted) }
-.num { color: var(--muted); font-weight: 500 }
-.muted, .meta { color: var(--muted) }
-.meta { margin: 0 0 7mm }
-svg { width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-right: 0.35em; flex: none }
-.st { font-weight: 600; white-space: normal }
-.passed { --k: var(--passed); --k-bg: var(--passed-bg) }
-.failed { --k: var(--failed); --k-bg: var(--failed-bg) }
-.flaky { --k: var(--flaky); --k-bg: var(--flaky-bg) }
-.notRun { --k: var(--notRun); --k-bg: var(--notRun-bg) }
-.st, .verdict { color: var(--k) }
+main { display: block; max-width: 210mm; margin: 0 auto; padding: 12mm 15mm }
+@media print { main { max-width: none; padding: 0 } }
+h1, h2, h3, h4 { color: var(--highlighted); line-height: 1.3; letter-spacing: -0.01em; break-after: avoid }
+h2 { font-size: 14pt; font-weight: 600; margin: 0 }
+h3 { font-size: 12pt; font-weight: 600; margin: 9mm 0 3mm }
+h4 { font-size: 10.5pt; font-weight: 500; margin: 5mm 0 2mm }
+p { margin: 0 }
+.num, .muted, .meta, .facts, .where { color: var(--muted) }
+svg { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.4em; flex: none }
+.passed { --k: var(--passed) }
+.failed { --k: var(--failed) }
+.flaky { --k: var(--flaky) }
+.notRun { --k: var(--notRun) }
+.st svg, .verdict { color: var(--k) }
+.st { white-space: normal }
 
-.verdict { font-size: 16pt; margin: 0 0 7mm; padding: 4.5mm 6mm; background: var(--k-bg); border: 1px solid var(--k); border-left-width: 6px; border-radius: 2mm }
-.verdict svg { width: 1.2em; height: 1.2em; vertical-align: -0.22em; margin-right: 0.45em }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 1.5mm 6mm; margin: 0 0 6mm }
-.facts div { display: contents }
-.facts dt { font-weight: 600 }
-.facts dd { margin: 0 }
-.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; list-style: none; padding: 0; margin: 0 0 9mm }
-.counts li { border: 1px solid var(--line); border-top: 3px solid var(--k); border-radius: 1.5mm; padding: 3mm 3.5mm; font-size: 9.5pt }
-.counts .count { display: block; font-size: 20pt; font-weight: 700; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums }
+.brand { display: flex; align-items: center; gap: 2.5mm; font-size: 11pt; font-weight: 600; color: var(--highlighted); letter-spacing: -0.01em; margin: 0 0 9mm }
+.brand .logo { width: 7mm; height: 7mm; margin: 0 }
+h1.verdict { display: flex; align-items: center; gap: 3mm; font-size: 20pt; font-weight: 600; margin: 0 0 2mm; overflow-wrap: anywhere }
+h1.verdict svg { width: 9mm; height: 9mm; margin: 0 }
+.meta { margin: 0 0 1.5mm }
+.facts { margin: 0 0 6mm }
+.facts div { display: inline }
+.facts div + div::before { content: " · " }
+.facts dt { display: inline }
+.facts dt::after { content: ": " }
+:lang(fr) .facts dt::after { content: "\\a0: " }
+.facts dd { display: inline; margin: 0 }
+.counts { display: flex; flex-wrap: wrap; gap: 2mm; list-style: none; padding: 0; margin: 0 0 9mm }
+.counts li { border: 1px solid var(--line-strong); border-radius: 1.5mm; padding: 1mm 2.5mm; font-size: 9.5pt; color: var(--text) }
 nav h2 { font-size: 12pt; margin: 0 0 2mm }
-.contents { list-style: none; padding: 0; margin: 0 }
-.contents li { display: flex; gap: 4mm; justify-content: space-between; align-items: baseline; padding: 1.6mm 0; border-bottom: 1px solid var(--line); break-inside: avoid }
-.contents a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere }
-.contents .st { font-size: 9pt; white-space: nowrap }
+.contents, .results { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 2mm }
+.contents li, .results li { display: flex; gap: 4mm; justify-content: space-between; align-items: baseline; padding: 2.2mm 3.5mm; break-inside: avoid }
+.contents li + li, .results li + li { border-top: 1px solid var(--line) }
+.contents a { color: var(--highlighted); font-weight: 500; text-decoration: none; overflow-wrap: anywhere }
+.contents .st, .plan-head .st { white-space: nowrap }
+.results { margin: 3mm 0 }
+.results strong { font-weight: 500; color: var(--highlighted) }
 
-.plan { margin-top: 14mm; padding-top: 10mm; border-top: 2px solid var(--ink); break-before: page }
+.plan { margin-top: 14mm; padding-top: 10mm; border-top: 1px solid var(--line); break-before: page }
 @media print { .plan { margin-top: 0; padding-top: 0; border-top: 0 } }
 .plan-head { display: flex; gap: 4mm; justify-content: space-between; align-items: baseline; margin-bottom: 5mm; break-after: avoid }
 .plan-head h2 { overflow-wrap: anywhere }
-.plan-head .st { white-space: nowrap }
-.na { padding: 3mm 4mm; background: var(--soft); border-left: 4px solid var(--line) }
+.na { color: var(--muted); margin: 0 0 3mm }
 
-table.steps { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 2mm; font-size: 9.5pt }
+/* like the app's run table: a light rounded frame, a light header row, rows split by thin lines */
+table.steps { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin: 0 0 5mm; font-size: 9pt; border: 1px solid var(--line); border-radius: 2mm }
 thead { display: table-header-group }
 tr { break-inside: avoid }
 col.n { width: 9mm }
 col.r { width: 31mm } /* the step column takes what is left */
-th, td { padding: 1.8mm 1.8mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; hyphens: manual; border-bottom: 1px solid var(--line) }
-thead th { font-size: 8.5pt; font-weight: 600; vertical-align: bottom; border-bottom: 1.5px solid var(--ink); background: var(--soft) }
+th, td { padding: 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; hyphens: manual }
+tbody td, tbody th { border-top: 1px solid var(--line) }
+thead th { font-weight: 500; color: var(--highlighted); vertical-align: bottom; background: var(--soft) }
+thead th:first-child { border-top-left-radius: 2mm }
+thead th:last-child { border-top-right-radius: 2mm }
 /* names and status words never break mid-word nor hyphenate: they wrap at spaces only */
-thead th:not(:first-child), td.o { font-size: 8pt; padding-left: 1.4mm; padding-right: 1.2mm; overflow-wrap: normal; hyphens: manual }
-td.o .st, thead th .st { font-weight: 500 }
-thead th .st { display: block; margin-top: 1mm }
+thead th:not(:first-child), td.o { padding-left: 1.4mm; padding-right: 1.2mm; overflow-wrap: normal; hyphens: manual }
+thead th .st { display: block; margin-top: 1mm; font-weight: 400; color: var(--text) }
 tbody th { font-weight: 400 }
 td.n { color: var(--muted); text-align: right; padding-right: 2.5mm; font-variant-numeric: tabular-nums }
-td.o.failed { background: var(--failed-bg) }
-.legend { display: flex; flex-wrap: wrap; gap: 1.5mm 5mm; margin: 0 0 6mm; font-size: 8.5pt; color: var(--muted) }
-.legend > span:first-child { font-weight: 600 }
+/* a failed or unstable step stands out as the app's soft button does */
+td.o .st.failed, td.o .st.flaky { display: inline-block; margin: -0.6mm -1mm; padding: 0.6mm 1.5mm 0.6mm 1mm; border-radius: 1.2mm; color: var(--k); font-weight: 500; background: color-mix(in oklch, var(--k) 10%, #fff) }
 
-.note { break-inside: avoid; margin: 4mm 0; padding: 3mm 4mm; border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 1mm }
-.note p { margin: 0 0 1.5mm }
-.note .at { color: var(--muted); overflow-wrap: anywhere }
-.note-head .st { margin-right: 2mm }
-.results { list-style: none; padding: 0; margin: 3mm 0 }
-.results li { display: flex; gap: 4mm; justify-content: space-between; padding: 1.6mm 0; border-bottom: 1px solid var(--line) }
+/* the app's failure detail: where, the step, why */
+.note { break-inside: avoid; margin: 6mm 0 3mm }
+.note .where { font-size: 9pt }
+.note .at { font-weight: 500; color: var(--highlighted); margin: 0.5mm 0 1.5mm; overflow-wrap: anywhere }
+.note .why { display: flex; align-items: flex-start }
+.note .why svg { margin-top: 0.25em }
 
 .shots { margin: 2mm 0; orphans: 1; widows: 1 } /* each row of images is a line: let a lone one start or end a page */
-.shot { display: inline-block; vertical-align: top; width: 100%; margin: 0 0 4mm; break-inside: avoid; page-break-inside: avoid }
-.shot.phone { width: 48% }
-.shot.phone:nth-child(odd of .phone) { margin-right: 4% }
-.shot img { display: block; max-width: 100%; max-height: 240mm; width: auto; height: auto; object-fit: contain; margin: 0 auto; border: 1px solid var(--line) }
-.shot figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; overflow-wrap: anywhere }
-.shot figcaption strong { color: var(--ink); font-weight: 600 }
-.shot.missing p { margin: 0; padding: 6mm 4mm; text-align: center; color: var(--muted); background: var(--soft); border: 1px dashed var(--muted) }
+.shot { display: inline-block; vertical-align: top; width: 100%; margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid }
+.shot.phone { width: 32% } /* three to a row, as the app shows them */
+.shot.phone:not(:nth-child(3n of .phone)) { margin-right: 2% }
+/* short enough that the headings above an image still fit on its page */
+.shot img { display: block; max-width: 100%; max-height: 195mm; width: auto; height: auto; object-fit: contain; margin: 0 auto; border: 1px solid var(--line); border-radius: 1.5mm }
+.shot figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; overflow-wrap: anywhere }
+.shot figcaption strong { color: var(--text); font-weight: 500 }
+.shot.missing p { padding: 6mm 4mm; text-align: center; color: var(--muted); background: var(--soft); border: 1px dashed var(--line-strong); border-radius: 1.5mm }
 .files { margin: 2mm 0; padding-left: 5mm }
 .files li { overflow-wrap: anywhere }
 `

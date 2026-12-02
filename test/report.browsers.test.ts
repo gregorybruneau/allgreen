@@ -18,11 +18,48 @@ let dir: string
 let html: string
 let pdf: Buffer
 
-async function png(width: number, height: number, fullPage: boolean) {
-  const page = await browser.newPage({ viewport: { width, height: fullPage ? 800 : height } })
-  await page.setContent(
-    `<body style="margin:0;font:20px sans-serif">${Array.from({ length: Math.ceil(height / 100) }, (_, i) => `<p style="margin:0;height:100px;background:hsl(${i * 9} 60% 85%)">Section ${i}</p>`).join('')}</body>`,
-  )
+// a small shop, drawn with shapes only (no font or picture to fetch), so the sample reads like a real report
+const PRODUCTS = [
+  ['Linen shirt', '49.00', '#d9cbb3'],
+  ['Wool scarf', '35.00', '#b7c4cf'],
+  ['Canvas tote', '24.00', '#cfd8c4'],
+  ['Leather belt', '39.00', '#c9a88a'],
+  ['Cotton cap', '19.00', '#e2d5c0'],
+  ['Denim jacket', '89.00', '#9fb1c4'],
+  ['Knit sweater', '65.00', '#d8c3c3'],
+  ['Silk tie', '29.00', '#c4c0d8'],
+]
+function shop(rows: number) {
+  const cards = Array.from({ length: rows * 4 }, (_, i) => {
+    const [name, price, tint] = PRODUCTS[i % PRODUCTS.length]!
+    return `<div class="card"><div class="pic" style="background:${tint}"><div class="item"></div></div><p class="name">${name}</p><p class="price">€${price}</p><button>Add to cart</button></div>`
+  }).join('')
+  return `<style>
+body { margin: 0; font: 15px/1.4 Arial, sans-serif; color: #222; background: #fff }
+header { display: flex; align-items: center; gap: 24px; padding: 18px 32px; border-bottom: 1px solid #eee }
+.logo { font: bold 22px Georgia, serif; letter-spacing: .02em; margin-right: auto }
+nav a { color: #444; text-decoration: none; margin-left: 18px }
+.cart { background: #222; color: #fff; padding: 8px 14px; border-radius: 4px }
+.hero { margin: 24px 32px; padding: 40px; background: #f3efe8; border-radius: 6px }
+.hero h1 { margin: 0 0 8px; font: 32px Georgia, serif }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; padding: 0 32px 32px }
+.pic { height: 180px; border-radius: 6px; display: grid; place-items: center }
+.item { width: 46%; height: 56%; background: rgb(255 255 255 / .45); border-radius: 40% 40% 8px 8px }
+.name { margin: 10px 0 2px; font-weight: bold }
+.price { margin: 0 0 8px; color: #555 }
+button { border: 1px solid #222; background: #fff; padding: 6px 12px; border-radius: 4px; font: inherit }
+footer { padding: 24px 32px; background: #f5f5f5; color: #666 }
+@media (max-width: 500px) { nav { display: none } .hero { padding: 24px } main { grid-template-columns: 1fr 1fr; gap: 14px } .pic { height: 130px } }
+</style>
+<header><span class="logo">Boutique Martin</span><nav><a href="#">New in</a><a href="#">Men</a><a href="#">Women</a></nav><span class="cart">Cart (1)</span></header>
+<section class="hero"><h1>Autumn collection</h1><p>Natural fabrics, made to last. Free delivery from €60.</p></section>
+<main>${cards}</main>
+<footer>Boutique Martin · 12 rue des Lilas, Lyon · Opening hours: 10 am to 7 pm</footer>`
+}
+
+async function png(width: number, height: number, rows: number, fullPage = false) {
+  const page = await browser.newPage({ viewport: { width, height } })
+  await page.setContent(shop(rows))
   const shot = await page.screenshot({ fullPage })
   await page.close()
   return shot
@@ -34,8 +71,9 @@ beforeAll(async () => {
   const store = fileStore(dir)
   const runDir = join(store.runsDir, ID)
   await mkdir(runDir, { recursive: true })
-  await writeFile(join(runDir, 'full.png'), await png(1280, 6000, true))
-  await writeFile(join(runDir, 'phone.png'), await png(390, 844, false))
+  await writeFile(join(runDir, 'full.png'), await png(1280, 800, 24, true)) // over 6000 px tall: taller than a page once shrunk
+  await writeFile(join(runDir, 'page.png'), await png(1280, 800, 2))
+  await writeFile(join(runDir, 'phone.png'), await png(390, 844, 4))
   const steps = [
     {
       action: 'goto',
@@ -51,7 +89,7 @@ beforeAll(async () => {
         const c: Cell = { plan, browser: browserName, device, status: 'passed', durationMs: 1 }
         if (plan === 'order' && browserName === 'webkit' && device === 'Desktop') {
           c.status = 'failed'
-          c.failure = { stepIndex: 1, code: 'timeout', params: {}, raw: '', screenshot: 'full.png' }
+          c.failure = { stepIndex: 1, code: 'timeout', params: {}, raw: '', screenshot: 'page.png' }
         }
         if (plan === 'order' && browserName === 'chromium' && device === 'Desktop')
           c.captures = [{ stepIndex: 2, name: '', path: 'full.png', kind: 'step' }]

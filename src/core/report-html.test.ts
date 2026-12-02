@@ -108,6 +108,26 @@ describe('renderReportHtml', () => {
     expect(out).toContain('This plan is not meant for the browsers and devices of this run.')
   })
 
+  it('counts agree in number, by the rule of the language', () => {
+    const summary = { passed: 2, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false }
+    const r = run([cell({ status: 'failed' })], { summary })
+    const en = renderReportHtml(reportModel(r, 'en'), () => undefined)
+    expect(en).toContain('<li>2 results passed</li>')
+    expect(en).toContain('<li>1 result failed</li>')
+    expect(en).toContain('<li>0 results not run</li>')
+    expect(renderReportHtml(reportModel(r, 'fr'), () => undefined)).toContain(
+      '<li>0 résultat non lancé</li>',
+    )
+  })
+
+  it('screenshots of the same step share one heading, one picture per browser and device', () => {
+    const at = { stepIndex: 0, name: '', path: 'p.png', kind: 'step' as const }
+    const out = html(run([cell({ captures: [at] }), cell({ browser: 'firefox', captures: [at] })]))
+    expect(out.match(/<h4>After step 1/g)).toHaveLength(1)
+    expect(out).toContain('<figcaption><strong>Chromium · Computer</strong></figcaption>')
+    expect(out).toContain('<figcaption><strong>Firefox · Computer</strong></figcaption>')
+  })
+
   it('has no long dash', () => {
     expect(html(run([cell({ status: 'notRun' })]))).not.toMatch(/[—–]/)
   })

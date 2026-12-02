@@ -3,7 +3,7 @@ import { join, resolve, sep } from 'node:path'
 import { chromium } from '@playwright/test'
 import { writeFileAtomic } from './atomic.js'
 import type { Locale } from './locales.js'
-import { renderReportHtml } from './report-html.js'
+import { LOGO, renderReportHtml } from './report-html.js'
 import { REPORT_TEXTS, fill, reportModel } from './report-model.js'
 import { BrowsersMissingError } from './results.js'
 import { readRun, runFiles } from './runs-history.js'
@@ -105,14 +105,16 @@ export async function exportReport(
     dateStyle: 'long',
     timeStyle: 'short',
   }).format(new Date(result.startedAt))
-  const style = 'style="font-size: 9px; width: 100%; margin: 0 15mm; color: #555;'
+  // the templates inherit nothing from the page: the app's font and muted stone set here
+  const style =
+    "style=\"font: 8px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif; width: 100%; margin: 0 15mm; color: #78716c; display: flex; align-items: center; gap: 5px;"
   const pdf = await printPdf(html, {
-    headerTemplate: `<div ${style}">${escapeHtml(result.projectName)} - ${escapeHtml(date)}</div>`,
-    footerTemplate: `<div ${style} text-align: right;">${escapeHtml(
+    headerTemplate: `<div ${style}">${LOGO.replace('class="logo"', 'width="10" height="10"')}<span>Allgreen</span><span>·</span><span>${escapeHtml(result.projectName)}</span><span>·</span><span>${escapeHtml(date)}</span></div>`,
+    footerTemplate: `<div ${style} justify-content: flex-end;"><span>${escapeHtml(
       fill(t.page, { page: '@@p', pages: '@@n' }),
     )
       .replace('@@p', '<span class="pageNumber"></span>')
-      .replace('@@n', '<span class="totalPages"></span>')}</div>`,
+      .replace('@@n', '<span class="totalPages"></span>')}</span></div>`, // one item: no flex gaps between the words
   })
   await writeFileAtomic(file, pdf)
   return { file }

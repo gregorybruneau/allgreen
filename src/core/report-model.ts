@@ -58,6 +58,7 @@ export type ReportTexts = {
   verdictOk: string
   verdictKoOne: string
   verdictKoMany: string
+  /** `one | other`, picked by the language's plural rule. */
   countPassed: string
   countFailed: string
   countUnstable: string
@@ -70,7 +71,6 @@ export type ReportTexts = {
   unstable: string
   passedNOfM: string
   passedSecondTry: string
-  legend: string
   screenshots: string
   afterStep: string
   screenshotMissing: string
