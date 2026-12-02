@@ -85,11 +85,12 @@ describe('reportModel', () => {
     expect(m.browsers).toEqual(['Chromium', 'Firefox'])
     expect(m.devices).toEqual(['Computer', 'iPhone 13'])
   })
-  it('columns split by six', () => {
+  it('columns split by four', () => {
     const cells = Array.from({ length: 9 }, (_, i) => cell({ device: `D${i}` }))
     expect(reportModel(run(cells), 'en').plans[0]!.columnGroups).toEqual([
-      [0, 1, 2, 3, 4, 5],
-      [6, 7, 8],
+      [0, 1, 2, 3],
+      [4, 5, 6, 7],
+      [8],
     ])
   })
   it('failedPlans counts plans with a failed or notRun cell', () => {

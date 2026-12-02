@@ -97,10 +97,9 @@ export function renderReportHtml(model: ReportModel, image: Image): string {
   const table = (plan: ReportPlan, group: number[]) => {
     const cells = group.map((i) => plan.cells[i]!)
     // the step column narrows as result columns are added; all of it stays within the page
-    const phrase = cells.length >= 5 ? 27 : cells.length >= 3 ? 40 : 52
-    const head = cells
-      .map((c) => `<th scope="col">${esc(c.column.label)}${badge(t, c.status)}</th>`)
-      .join('')
+    // browser over device: a name breaks only between words, never mid-word
+    const label = (c: ReportCell) => c.column.label.split(' · ').map(esc).join('<br>')
+    const head = cells.map((c) => `<th scope="col">${label(c)}${badge(t, c.status)}</th>`).join('')
     const rows = (plan.steps ?? [])
       .map(
         (s, i) =>
@@ -118,7 +117,7 @@ export function renderReportHtml(model: ReportModel, image: Image): string {
           .join('')}</p>`
     legendShown = true
     return `<table class="steps">
-<colgroup><col class="n"><col style="width:${phrase}%">${cells.map(() => '<col>').join('')}</colgroup>
+<colgroup><col class="n"><col>${cells.map(() => '<col class="r">').join('')}</colgroup>
 <thead><tr><th scope="col" colspan="2">${esc(t.step)}</th>${head}</tr></thead>
 <tbody>
 ${rows}
@@ -314,10 +313,12 @@ table.steps { width: 100%; border-collapse: collapse; table-layout: fixed; margi
 thead { display: table-header-group }
 tr { break-inside: avoid }
 col.n { width: 9mm }
-th, td { padding: 1.8mm 1.8mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; hyphens: auto; border-bottom: 1px solid var(--line) }
+col.r { width: 31mm } /* the step column takes what is left */
+th, td { padding: 1.8mm 1.8mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; hyphens: manual; border-bottom: 1px solid var(--line) }
 thead th { font-size: 8.5pt; font-weight: 600; vertical-align: bottom; border-bottom: 1.5px solid var(--ink); background: var(--soft) }
-/* result columns are narrow: words break only when one cannot fit, then hyphenated */
-thead th:not(:first-child), td.o { font-size: 8pt; padding-left: 1.2mm; padding-right: 1.2mm; overflow-wrap: break-word }
+/* names and status words never break mid-word nor hyphenate: they wrap at spaces only */
+thead th:not(:first-child), td.o { font-size: 8pt; padding-left: 1.4mm; padding-right: 1.2mm; overflow-wrap: normal; hyphens: manual }
+td.o .st, thead th .st { font-weight: 500 }
 thead th .st { display: block; margin-top: 1mm }
 tbody th { font-weight: 400 }
 td.n { color: var(--muted); text-align: right; padding-right: 2.5mm; font-variant-numeric: tabular-nums }

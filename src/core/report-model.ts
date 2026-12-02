@@ -32,7 +32,7 @@ export type ReportPlan = {
   /** Phrases; undefined: not recorded for this run. */
   steps?: string[]
   cells: ReportCell[]
-  /** Indexes into `cells`, at most 6 each. */
+  /** Indexes into `cells`, at most 4 each, so a table fits A4 portrait without breaking words. */
   columnGroups: number[][]
 }
 export type ReportModel = {
@@ -142,8 +142,8 @@ export function reportModel(result: RunResult, locale: Locale): ReportModel {
         captures: c.captures ?? [],
         repeats: c.repeats,
       }))
-    const groups = Array.from({ length: Math.ceil(cells.length / 6) }, (_, g) =>
-      cells.slice(g * 6, g * 6 + 6).map((_, i) => g * 6 + i),
+    const groups = Array.from({ length: Math.ceil(cells.length / 4) }, (_, g) =>
+      cells.slice(g * 4, g * 4 + 4).map((_, i) => g * 4 + i),
     )
     return {
       slug: p.slug,
