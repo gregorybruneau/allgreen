@@ -10,6 +10,9 @@ updates:
     ignore:
       # Exact version chosen by hand: it also pins the browsers.
       - dependency-name: '@playwright/test'
+      # 7 has no compiler API yet, which the tests and vue-tsc need: try again when it does
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       # majors in their own pull request: they may need code changes
       minor-and-patch:
