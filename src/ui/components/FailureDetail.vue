@@ -190,6 +190,7 @@ async function accept() {
           <figure class="grid gap-2">
             <video
               :src="fileUrl(runId, failure.video)"
+              :poster="failure.screenshot && fileUrl(runId, failure.screenshot)"
               controls
               preload="metadata"
               :aria-label="t('detail.video')"
