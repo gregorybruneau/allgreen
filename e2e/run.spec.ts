@@ -135,6 +135,8 @@ test.describe('with the demo secrets', () => {
     const video = detail.getByLabel('Vidéo de l’essai en échec')
     await expect(video).toHaveAttribute('controls')
     await expect(video).toHaveAttribute('preload', 'metadata')
+    // a recording starts on a blank page: before it plays, the player shows the page that failed
+    await expect(video).toHaveAttribute('poster', (await shot.getAttribute('src')) ?? 'missing')
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState))
       .toBeGreaterThanOrEqual(1) // metadata loaded

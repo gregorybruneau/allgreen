@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The video of a failed try no longer shows a blank page before it plays: it shows the page that failed, like the screenshot above it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
