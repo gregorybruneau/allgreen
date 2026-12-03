@@ -58,18 +58,29 @@ function duration(ms: number, locale: string): string {
     .join(' ')
 }
 
-/** A PNG's header says its size: taller than wide (a phone, a full page) goes two to a row. */
-function portrait(src: string): boolean {
-  const head = /^data:image\/png;base64,([A-Za-z0-9+/]{32})/.exec(src)?.[1]
-  if (!head) return false
-  const b = atob(head)
-  const u32 = (at: number) =>
-    ((b.charCodeAt(at) << 24) |
-      (b.charCodeAt(at + 1) << 16) |
-      (b.charCodeAt(at + 2) << 8) |
-      b.charCodeAt(at + 3)) >>>
-    0
-  return u32(16) < u32(20)
+/** A picture's header says its size (PNG or WebP): taller than wide (a phone, a full page) goes two to a row. */
+export function portrait(src: string): boolean {
+  const m = /^data:image\/(png|webp);base64,((?:[A-Za-z0-9+/]{4}){8,10})/.exec(src)
+  if (!m) return false
+  const b = atob(m[2]!)
+  const at = (i: number) => b.charCodeAt(i)
+  const size = m[1] === 'png' ? pngSize(at) : webpSize(b, at)
+  return !!size && size.width < size.height
+}
+
+const pngSize = (at: (i: number) => number) => {
+  const u32 = (i: number) =>
+    ((at(i) << 24) | (at(i + 1) << 16) | (at(i + 2) << 8) | at(i + 3)) >>> 0
+  return { width: u32(16), height: u32(20) }
+}
+
+/** Playwright's WebP encoder always writes the extended kind (`VP8X`), whose header holds the size. */
+function webpSize(b: string, at: (i: number) => number) {
+  if (b.length < 30 || b.slice(0, 4) !== 'RIFF' || b.slice(8, 16) !== 'WEBPVP8X') return undefined
+  return {
+    width: 1 + (at(24) | (at(25) << 8) | (at(26) << 16)),
+    height: 1 + (at(27) | (at(28) << 8) | (at(29) << 16)),
+  }
 }
 
 /** `failuresOnly`: every plan stays in the summary, only failed, unstable or not run ones are detailed. */

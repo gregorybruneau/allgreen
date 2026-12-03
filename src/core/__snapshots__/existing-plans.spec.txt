@@ -99,9 +99,9 @@ test("P", async ({ page }) => {
     await expect.poll(async () => (await page.getByLabel("Pwd").inputValue()) === (process.env.ALLGREEN_PASSWORD ?? ""), { message: "value matches secret PASSWORD" }).toBe(true)
   }, { box: true })
   await test.step("[14] Take a screenshot \"End\"", async () => {
-    const path = test.info().outputPath("capture-14.png")
-    await page.screenshot({ path })
-    await test.info().attach("allgreen-capture:14", { path, contentType: "image/png" })
+    const path = test.info().outputPath("capture-14.webp")
+    await page.screenshot({ path, type: "webp", quality: 80 })
+    await test.info().attach("allgreen-capture:14", { path, contentType: "image/webp" })
     await rm(path) // the report keeps Playwright's copy
   }, { box: true })
 })

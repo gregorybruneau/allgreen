@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderReportHtml } from './report-html.js'
+import { portrait, renderReportHtml } from './report-html.js'
 import { reportModel } from './report-model.js'
 import type { Cell, RunResult } from './results.js'
 
@@ -39,6 +39,18 @@ const png = (w: number, h: number) => {
 }
 
 describe('renderReportHtml', () => {
+  it('reads which way a picture is from its PNG or WebP header', () => {
+    // real headers of Playwright screenshots, 300x200 and 200x300, lossy (quality 80) and lossless (100)
+    const webp = (head: string) => `data:image/webp;base64,${head}AAAA`
+    expect(portrait(webp('UklGRigEAABXRUJQVlA4WAoAAAAgAAAAKwEAxwAA'))).toBe(false)
+    expect(portrait(webp('UklGRnwDAABXRUJQVlA4WAoAAAAgAAAAKwEAxwAA'))).toBe(false)
+    expect(portrait(webp('UklGRigEAABXRUJQVlA4WAoAAAAgAAAAxwAAKwEA'))).toBe(true)
+    expect(portrait(webp('UklGRn4DAABXRUJQVlA4WAoAAAAgAAAAxwAAKwEA'))).toBe(true)
+    expect(portrait(png(1, 2))).toBe(true)
+    expect(portrait(png(2, 1))).toBe(false)
+    expect(portrait('data:image/gif;base64,R0lGODlhAQABAAAAACw=')).toBe(false)
+  })
+
   it('with failuresOnly, a passed plan stays in the contents but is not detailed', () => {
     const failed = cell({
       plan: 'b',

@@ -131,8 +131,8 @@ describe('compilePlan', () => {
         { action: 'screenshot', name },
       ]),
     )
-    expect(source).toContain('outputPath("capture-1.png")')
-    expect(source).toContain('outputPath("capture-2.png")')
+    expect(source).toContain('outputPath("capture-1.webp")')
+    expect(source).toContain('outputPath("capture-2.webp")')
     expect(source).toContain('attach("allgreen-capture:1", { path')
     expect(source).toContain('attach("allgreen-capture:2", { path')
     expect(source).toContain('import { rm } from "node:fs/promises"')
@@ -368,10 +368,10 @@ describe('looks', () => {
   })
   it('takes a screenshot of the whole page or of an element', () => {
     expect(compile(plan([{ action: 'screenshot', name: 'A', full: true }]))).toContain(
-      'await page.screenshot({ path, fullPage: true })',
+      'await page.screenshot({ path, type: "webp", quality: 80, fullPage: true })',
     )
     expect(compile(plan([{ action: 'screenshot', name: 'A', target: t }]))).toContain(
-      'await page.getByText("X").screenshot({ path })',
+      'await page.getByText("X").screenshot({ path, type: "webp", quality: 80 })',
     )
   })
 })

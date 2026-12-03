@@ -1324,7 +1324,7 @@
   },
   {
     "name": "get_image",
-    "description": "One PNG of a finished run's report: a capture or a failure screenshot path from get_run.",
+    "description": "One image (PNG or WebP) of a finished run's report: a capture or a failure screenshot path from get_run.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1335,7 +1335,7 @@
         },
         "path": {
           "type": "string",
-          "description": "A .png path from get_run"
+          "description": "A .png or .webp path from get_run"
         },
         "project": {
           "description": "Path of an allowed project folder (see list_projects); optional when only one is allowed",

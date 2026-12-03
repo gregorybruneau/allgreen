@@ -106,6 +106,7 @@ describe('printPdf', () => {
     let loading: unknown
     const page = {
       setContent: (_h: string, o: unknown) => ((loading = o), Promise.resolve()),
+      evaluate: () => Promise.resolve(),
       pdf: () => Promise.resolve(Buffer.from('')), // Playwright's page.pdf has no time limit
     }
     const browser = { newPage: () => Promise.resolve(page), close: () => Promise.resolve() }

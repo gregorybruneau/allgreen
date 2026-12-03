@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Detail only the plans that failed in a report: the others stay in the summary with their result. **Detail only the plans that failed** in the export window, `allgreen report --failures-only`, and `failuresOnly` for the AI's `export_report`.
 - In a report, the screenshots taken at each step show small and side by side, and two failures fit on a page.
 - The documentation page "Share a report", in five languages.
+- Screenshots taken by a run (a screenshot step, a picture at each step) are saved as WebP: on a site with photos, about five times lighter, and a report four times lighter. Look checks keep PNG, to compare pixels exactly.
 - Exporting no longer asks for a folder path to type: the desktop app picks a folder with its dialog, and a browser downloads the report or the Playwright zip to its downloads.
 - A run shows where it is as it goes: on its page, a bar with how many results are in and a **Log** of the latest steps and results; in the terminal, `allgreen run` prints each step and result as it comes.
 

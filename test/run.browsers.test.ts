@@ -167,8 +167,8 @@ test('a screenshot step adds a capture to the passed cell', async () => {
   const c = cell(r, 'cart')
   expect(c?.status, JSON.stringify(c)).toBe('passed')
   expect(c?.captures).toEqual([{ stepIndex: 4, name: 'Cart', path: expect.any(String) }])
-  const png = await readFile(join(dir, '.allgreen', 'runs', r.id, c?.captures?.[0]?.path ?? ''))
-  expect(png.subarray(1, 4).toString()).toBe('PNG')
+  const shot = await readFile(join(dir, '.allgreen', 'runs', r.id, c?.captures?.[0]?.path ?? ''))
+  expect(shot.subarray(8, 12).toString()).toBe('WEBP')
 })
 
 test('everyStep keeps a screenshot after each step', async () => {
@@ -239,7 +239,7 @@ test('capture names are data, not code or paths', async () => {
     expect(existsSync(file)).toBe(true)
   }
   const pngs = (await readdir(dir, { recursive: true, withFileTypes: true }))
-    .filter((e) => e.isFile() && e.name.endsWith('.png'))
+    .filter((e) => e.isFile() && /\.(png|webp)$/.test(e.name))
     .map((e) => join(e.parentPath, e.name))
   expect(
     pngs.every((f) => f.startsWith(artifacts)),
@@ -268,7 +268,7 @@ test('a capture name never reaches a file name, and its secrets are redacted', a
   expect(JSON.stringify(c)).not.toContain('s3cret')
   const runDir = join(dir, '.allgreen', 'runs', r.id)
   const pngs = (await readdir(runDir, { recursive: true, withFileTypes: true })).filter(
-    (e) => e.isFile() && e.name.endsWith('.png'),
+    (e) => e.isFile() && e.name.endsWith('.webp'),
   )
   expect(pngs.map((e) => e.name)).toEqual([basename(c?.captures?.[0]?.path ?? '')]) // one file per capture
 })

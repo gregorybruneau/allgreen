@@ -55,6 +55,24 @@ export async function printPdf(
     const page = await browser.newPage()
     // no time limit: a large run with a picture at each step takes long to load (page.pdf has none in Playwright)
     await page.setContent(html, { waitUntil: 'load', timeout: 0 })
+    // a PDF keeps a JPEG as it is but re-packs a WebP's pixels without loss, which then weighs more
+    await page.evaluate(async () => {
+      for (const img of document.querySelectorAll<HTMLImageElement>(
+        'img[src^="data:image/webp"]',
+      )) {
+        const canvas = Object.assign(document.createElement('canvas'), {
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+        })
+        canvas.getContext('2d')?.drawImage(img, 0, 0)
+        // too large for a canvas (a very long full-page capture): it stays as it is
+        const jpeg = canvas.toDataURL('image/jpeg', 0.8)
+        if (!jpeg.startsWith('data:image/jpeg')) continue
+        const before = img.src
+        img.src = jpeg
+        await img.decode().catch(() => (img.src = before))
+      }
+    })
     // the page's own @page rule sets A4 and its margins; the header and footer live inside them
     return await page.pdf({
       preferCSSPageSize: true,
@@ -80,14 +98,15 @@ export async function exportReport(
   const runDir = resolve(store.runsDir, runId)
   const allowed = new Set(
     runFiles(result).filter(
-      (f) => /\.png$/i.test(f) && resolve(runDir, f).startsWith(runDir + sep), // a tampered result must not reach outside the run
+      (f) => /\.(png|webp)$/i.test(f) && resolve(runDir, f).startsWith(runDir + sep), // a tampered result must not reach outside the run
     ),
   )
   const images = new Map<string, string>()
   for (const path of allowed) {
     try {
       const data = await readFile(join(runDir, path))
-      images.set(path, `data:image/png;base64,${data.toString('base64')}`)
+      const type = /\.webp$/i.test(path) ? 'webp' : 'png'
+      images.set(path, `data:image/${type};base64,${data.toString('base64')}`)
     } catch {
       // a missing capture shows as "no longer available"
     }

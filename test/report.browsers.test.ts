@@ -58,10 +58,13 @@ footer { padding: 24px 32px; background: #f5f5f5; color: #666 }
 <footer>Boutique Martin · 12 rue des Lilas, Lyon · Opening hours: 10 am to 7 pm</footer>`
 }
 
-async function png(width: number, height: number, rows: number, fullPage = false) {
+async function png(width: number, height: number, rows: number, fullPage = false, webp = false) {
   const page = await browser.newPage({ viewport: { width, height } })
   await page.setContent(shop(rows))
-  const shot = await page.screenshot({ fullPage })
+  const shot = await page.screenshot({
+    fullPage,
+    ...(webp && { type: 'webp' as const, quality: 80 }),
+  })
   await page.close()
   return shot
 }
@@ -75,6 +78,9 @@ beforeAll(async () => {
   await writeFile(join(runDir, 'full.png'), await png(1280, 800, 24, true)) // over 6000 px tall: taller than a page once shrunk
   await writeFile(join(runDir, 'page.png'), await png(1280, 800, 2))
   await writeFile(join(runDir, 'phone.png'), await png(390, 844, 4))
+  // captures are WebP, as runs take them; one cannot be read, so the PDF cannot redraw it as a JPEG
+  await writeFile(join(runDir, 'phone.webp'), await png(390, 844, 4, false, true))
+  await writeFile(join(runDir, 'broken.webp'), Buffer.from('RIFF\0\0\0\0WEBPVP8X not an image'))
   const steps = [
     {
       action: 'goto',
@@ -109,6 +115,11 @@ beforeAll(async () => {
           c.captures = [{ stepIndex: 2, name: '', path: 'full.png', kind: 'step' }]
         if (plan === 'order' && device === 'iPhone 13')
           c.captures = [{ stepIndex: 2, name: '', path: 'phone.png', kind: 'step' }]
+        if (plan === 'search' && device === 'iPhone 13')
+          c.captures = [
+            { stepIndex: 1, name: '', path: 'phone.webp', kind: 'step' },
+            { stepIndex: 2, name: 'Whole page', path: 'broken.webp' },
+          ]
         cells.push(c)
       }
   const result: RunResult = {
@@ -132,6 +143,12 @@ beforeAll(async () => {
   await writeFile(join(OUT, 'sample.pdf'), pdf)
 }, 120_000)
 afterAll(() => browser?.close())
+
+test('WebP captures show in the web page, phones side by side, and print in the PDF', () => {
+  expect(html).toContain('data:image/webp')
+  expect(html).toMatch(/<figure class="shot phone"><img src="data:image\/webp/)
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+})
 
 test('the PDF is a few A4 pages', () => {
   expect(pdf.subarray(0, 4).toString()).toBe('%PDF')
