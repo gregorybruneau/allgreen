@@ -54,6 +54,8 @@ export type RunResult = {
   startedAt: string
   finishedAt: string
   projectName: string
+  /** The address of the site tested, without any name or password in it (absent in older results). */
+  baseUrl?: string
   cells: Cell[]
   /** The plans that ran, in project order (absent in results saved before this was kept). */
   plans?: RunPlan[]

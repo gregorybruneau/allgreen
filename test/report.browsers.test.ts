@@ -128,6 +128,7 @@ beforeAll(async () => {
     startedAt: '2026-12-02T09:12:00.000Z',
     finishedAt: '2026-12-02T09:15:41.000Z',
     projectName: 'Boutique Martin',
+    baseUrl: 'https://preprod.boutique-martin.example.com/collections/autumn?preview=1',
     plans: ['order', 'login', 'search'].map((slug) => ({ slug, name: `Plan ${slug}`, steps })),
     cells,
     summary: { passed: 24, failed: 2, flaky: 1, notRun: 0, notApplicable: 0, ok: false },

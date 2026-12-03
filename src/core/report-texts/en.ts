@@ -30,6 +30,7 @@ export const texts: ReportTexts = {
   desktop: 'Computer',
   browsers: 'Browsers',
   devices: 'Devices',
+  site: 'Site tested',
   notApplicable: 'This plan is not meant for the browsers and devices of this run.',
   reference: 'Reference',
   obtained: 'Obtained',

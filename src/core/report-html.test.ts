@@ -39,6 +39,13 @@ const png = (w: number, h: number) => {
 }
 
 describe('renderReportHtml', () => {
+  it('says which site was tested, when the run kept it', () => {
+    expect(html(run([cell()], { baseUrl: 'https://preprod.example.com/' }))).toMatch(
+      /<dt>Site tested<\/dt><dd>https:\/\/preprod\.example\.com\/<\/dd>/,
+    )
+    expect(html(run([cell()]))).not.toContain('Site tested') // an older run
+  })
+
   it('reads which way a picture is from its PNG or WebP header', () => {
     // real headers of Playwright screenshots, 300x200 and 200x300, lossy (quality 80) and lossless (100)
     const webp = (head: string) => `data:image/webp;base64,${head}AAAA`

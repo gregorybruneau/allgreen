@@ -273,7 +273,7 @@ ${shots(plan, opts.failuresOnly ? plan.cells.filter((c) => c.status !== 'passed'
 <p class="brand">${LOGO}Allgreen</p>
 <h1 class="verdict ${model.ok ? 'passed' : 'failed'}">${icon(model.ok ? 'passed' : 'failed')}<span>${esc(verdict)}</span></h1>
 <p class="meta">${esc(title)}<br>${esc(fill(t.runDate, { date }))} · ${esc(fill(t.duration, { duration: took }))}</p>
-<dl class="facts">
+${model.siteUrl ? `<dl class="facts site"><div><dt>${esc(t.site)}</dt><dd>${esc(model.siteUrl)}</dd></div></dl>\n` : ''}<dl class="facts">
 <div><dt>${esc(t.browsers)}</dt><dd>${esc(model.browsers.join(', '))}</dd></div>
 <div><dt>${esc(t.devices)}</dt><dd>${esc(model.devices.join(', '))}</dd></div>
 </dl>
@@ -330,6 +330,7 @@ h1.verdict { display: flex; align-items: center; gap: 3mm; font-size: 20pt; font
 h1.verdict svg { width: 9mm; height: 9mm; margin: 0 }
 .meta { margin: 0 0 1.5mm }
 .facts { margin: 0 0 6mm }
+.facts.site { margin-bottom: 1mm; overflow-wrap: anywhere } /* the address on its own line: proof of which site was tested */
 .facts div { display: inline }
 .facts div + div::before { content: " · " }
 .facts dt { display: inline }

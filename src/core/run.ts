@@ -193,6 +193,17 @@ function liveReader(
   }
 }
 
+/** An address as it can be shown: a name or password written in it is dropped. */
+export function shownUrl(url: string): string {
+  try {
+    const u = new URL(url)
+    u.username = u.password = ''
+    return u.href
+  } catch {
+    return url
+  }
+}
+
 /** The shape of a run id: an ISO timestamp with `:` and `.` replaced by `-`. */
 export const RUN_ID = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/
 
@@ -363,6 +374,7 @@ export async function runProject(
     startedAt,
     finishedAt: new Date().toISOString(),
     projectName: project.name,
+    baseUrl: shownUrl(project.baseUrl),
     cells,
     plans: plans.map(({ slug, plan }) => ({
       slug,

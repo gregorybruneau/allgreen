@@ -38,6 +38,8 @@ export type ReportPlan = {
 export type ReportModel = {
   locale: Locale
   projectName: string
+  /** The site tested, when the run kept it. */
+  siteUrl?: string
   startedAt: string
   finishedAt: string
   ok: boolean
@@ -81,6 +83,8 @@ export type ReportTexts = {
   desktop: string
   browsers: string
   devices: string
+  /** Before the address of the site tested. */
+  site: string
   notApplicable: string
   reference: string
   obtained: string
@@ -173,6 +177,7 @@ export function reportModel(result: RunResult, locale: Locale): ReportModel {
   return {
     locale,
     projectName: result.projectName,
+    ...(result.baseUrl && { siteUrl: result.baseUrl }),
     startedAt: result.startedAt,
     finishedAt: result.finishedAt,
     ok: result.summary.ok,

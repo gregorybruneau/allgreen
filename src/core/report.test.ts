@@ -1,3 +1,4 @@
+import { shownUrl } from './run.js'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -115,5 +116,15 @@ describe('printPdf', () => {
   })
   it('rethrows any other launch error', async () => {
     await expect(printPdf('', tpl, () => Promise.reject(new Error('boom')))).rejects.toThrow('boom')
+  })
+})
+
+describe('shownUrl', () => {
+  it('drops a name or password written in the address', () => {
+    expect(shownUrl('https://bob:s3cret@preprod.example.com/shop')).toBe(
+      'https://preprod.example.com/shop',
+    )
+    expect(shownUrl('http://localhost:3000')).toBe('http://localhost:3000/')
+    expect(shownUrl('not an address')).toBe('not an address')
   })
 })
