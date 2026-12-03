@@ -194,3 +194,8 @@ figure img {
 .compare table td:first-child {
   font-weight: 600;
 }
+
+/* a link in the home page's tagline: the site's accent, as in the text */
+.hero .tagline a {
+  color: var(--sl-color-text-accent);
+}

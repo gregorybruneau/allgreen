@@ -73,6 +73,10 @@ Der Bericht zeigt **Erfolgreich, instabil**, wenn ein Plan fehlgeschlagen und da
 
 Wird Ihr Projektordner synchronisiert (iCloud, Dropbox, OneDrive…), werden auch Ihre Pläne synchronisiert. Durchläufe und Geheimwerte bleiben auf jedem Computer. Ändern zwei Computer denselben Plan, sehen Sie vielleicht eine Konfliktkopie auf der Seite Pläne: Öffnen Sie sie zum Vergleichen und löschen Sie dann die, die Sie nicht wollen.
 
+## Ist Allgreen kostenlos?
+
+Ja. Es ist quelloffen, unter der [MIT-Lizenz](https://github.com/gregorybruneau/allgreen/blob/main/LICENSE): kostenlos nutzbar, auch für Kundenprojekte. Es läuft auf Ihrem Computer, ohne Konto und ohne Abonnement. Hilfe gibt es über [GitHub-Issues](https://github.com/gregorybruneau/allgreen/issues).
+
 ## Sprachen
 
 Allgreen spricht Englisch, Französisch, Deutsch, Spanisch und Italienisch: die Oberfläche, die Sätze der Schritte und die Fehlermeldungen. Ändern Sie die Sprache mit dem Menü **Sprache** in der Seitenleiste oder mit `--lang` auf der Kommandozeile.

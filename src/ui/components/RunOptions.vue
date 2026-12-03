@@ -11,7 +11,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ run: [how: RunHow] }>()
 const { t } = useI18n()
 
-const mode = ref<'repeat' | 'watch'>('repeat')
+const mode = ref<'repeat' | 'watch' | 'everyStep'>('repeat')
 const times = ref('5')
 const browser = ref<BrowserName>()
 const device = ref<string>()
@@ -54,7 +54,7 @@ watch(deviceItems, (items) => {
 const valid = computed(() =>
   mode.value === 'repeat'
     ? Number.isInteger(Number(times.value)) && Number(times.value) >= 2 && Number(times.value) <= 10
-    : !!browser.value && !!device.value,
+    : mode.value === 'everyStep' || (!!browser.value && !!device.value),
 )
 function run() {
   if (!valid.value) return
@@ -63,13 +63,15 @@ function run() {
     'run',
     mode.value === 'repeat'
       ? { repeat: Number(times.value) }
-      : {
-          watch: {
-            browser: browser.value!,
-            device: device.value!,
-            ...(stepByStep.value && { stepByStep: true as const }),
+      : mode.value === 'everyStep'
+        ? { everyStep: true as const }
+        : {
+            watch: {
+              browser: browser.value!,
+              device: device.value!,
+              ...(stepByStep.value && { stepByStep: true as const }),
+            },
           },
-        },
   )
 }
 </script>
@@ -91,6 +93,11 @@ function run() {
               label: t('runOptions.watch'),
               description: t('runOptions.watchHelp'),
             },
+            {
+              value: 'everyStep',
+              label: t('runOptions.everyStep'),
+              description: t('runOptions.everyStepHelp'),
+            },
           ]"
           :legend="t('runOptions.how')"
         />
@@ -101,7 +108,7 @@ function run() {
         >
           <UInput v-model="times" type="number" min="2" max="10" inputmode="numeric" class="w-28" />
         </UFormField>
-        <template v-else>
+        <template v-else-if="mode === 'watch'">
           <div class="grid gap-4 sm:grid-cols-2">
             <UFormField :label="t('runOptions.browser')">
               <USelect v-model="browser" :items="browserItems" class="w-full" />

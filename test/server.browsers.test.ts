@@ -437,7 +437,7 @@ test('serves captures and videos named by the report only', async () => {
   const files = `/api/runs/${bad.body.id}/files`
   const png = await call('GET', `${files}/${capture}`)
   expect(png.status).toBe(200)
-  expect(png.headers['content-type']).toBe('image/png')
+  expect(png.headers['content-type']).toBe('image/webp')
   const webm = await call('GET', `${files}/${video}`)
   expect(webm.status).toBe(200)
   expect(webm.headers['content-type']).toBe('video/webm')

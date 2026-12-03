@@ -34,7 +34,7 @@ Si un plan usa un secreto sin valor, la ejecución no empieza. Allgreen nombra l
 
 ### Dónde se guardan los secretos
 
-Los secretos nunca salen de tu ordenador, y Allgreen nunca los envía a ningún sitio.
+Los secretos se quedan en tu ordenador.
 
 - **En la aplicación de escritorio**, se guardan en el llavero de tu ordenador (el almacén de contraseñas del sistema).
 - **Con la línea de comandos**, se guardan en `allgreen/secrets.local.json`, en la carpeta de tu proyecto. Allgreen marca ese archivo para que Git lo deje fuera. No lo compartas.

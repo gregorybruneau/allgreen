@@ -2,16 +2,16 @@
 title: Exportar para la integración continua
 description: Convierte tus planes en un proyecto de Playwright estándar que un desarrollador puede ejecutar en cada cambio del sitio.
 sidebar:
-  order: 1
+  order: 3
 ---
 
-Puede que tu equipo quiera que tus planes se ejecuten solos cada vez que cambia el sitio, en un servidor, como parte de la «integración continua» (IC). Allgreen no se ejecuta allí por sí mismo. En su lugar, **exporta** tus planes como un proyecto de Playwright estándar, que cualquier desarrollador y cualquier servicio de IC saben ejecutar.
+Para ejecutar tus planes en un servidor en cada cambio del sitio (integración continua, IC), **expórtalos** como un proyecto de Playwright estándar. Cualquier desarrollador y cualquier servicio de IC saben ejecutarlo. Para ejecutar los propios planes en la IC, mira [Para desarrolladores](/allgreen/es/teams/for-developers/#cómo-trabaja-un-equipo-con-ella).
 
 ## Exportar tus planes
 
-En la página **Planes**, elige **Exportar a Playwright**. En **Guardar el zip en**, indica una carpeta (Descargas, por ejemplo), o usa **Elegir una carpeta…** en la aplicación de escritorio, y luego **Exportar**. Allgreen guarda allí un zip con el nombre de tu proyecto (`demo-shop-playwright.zip`), nunca encima de otro archivo. En la aplicación de escritorio, **Mostrar en su carpeta** lo abre.
+En la página **Planes**, elige **Exportar a Playwright**. En un navegador, haz clic en **Descargar**: el zip, con el nombre de tu proyecto (`demo-shop-playwright.zip`), llega a las descargas de tu navegador. En la aplicación de escritorio, haz clic en **Elegir una carpeta…** y luego en **Exportar**: Allgreen guarda allí el zip, nunca encima de otro archivo, y **Mostrar en su carpeta** lo abre.
 
-También puedes exportar desde la línea de comandos. En la carpeta de tu proyecto (la que contiene `allgreen/`), ejecuta:
+Desde la línea de comandos, en la carpeta del proyecto:
 
 ```sh
 npx allgreen export playwright-tests
@@ -50,7 +50,7 @@ npx playwright install
 npx playwright test
 ```
 
-En la IC, define las variables `ALLGREEN_…` como secretos del servicio y añade estos comandos al flujo de trabajo.
+En la IC, define las variables `ALLGREEN_…` como secretos del servicio y añade estos comandos al flujo de trabajo. Para un informe JUnit o HTML, añaden un reporter de Playwright: `npx playwright test --reporter=junit`.
 
 :::note
 Las comprobaciones «tiene la misma apariencia» comparan con imágenes de referencia hechas en un tipo de sistema. En un sistema que aún no tiene ninguna (un servidor de IC con Linux, por ejemplo), el desarrollador las crea una vez con `npx playwright test --update-snapshots` y luego las conserva.
@@ -60,14 +60,6 @@ Las comprobaciones «tiene la misma apariencia» comparan con imágenes de refer
 Playwright guarda una traza cuando una prueba falla, y puede registrar los valores escritos, secretos incluidos. Trata los resultados de la IC como los propios secretos.
 :::
 
-## Por qué los informes JUnit y HTML se dejan a la exportación
-
-El informe propio de Allgreen está escrito para personas: lenguaje claro, una línea por plan, capturas. Las herramientas de IC quieren otros formatos, como archivos JUnit o el informe HTML de Playwright. Playwright ya los hace muy bien, y el proyecto exportado es Playwright puro: el desarrollador elige el formato que necesita, por ejemplo `npx playwright test --reporter=junit`. Allgreen mantiene su propio informe sencillo en lugar de copiarlos.
-
 ## Después de la exportación
 
-La exportación es una copia. Si cambias un plan en Allgreen, vuelve a exportar en una carpeta nueva y sustituye las pruebas antiguas. Los cambios que un desarrollador hace en los archivos exportados no vuelven a Allgreen.
-
-:::note[Bajo el capó]
-La exportación es un proyecto estándar de Playwright Test: una [configuración](https://playwright.dev/docs/test-configuration) con un [proyecto](https://playwright.dev/docs/test-projects) por navegador y dispositivo, una prueba por plan y un [`test.step`](https://playwright.dev/docs/api/class-test#test-step) por paso. La guía de Playwright sobre la [integración continua](https://playwright.dev/docs/ci) explica cómo ejecutarlo en un servicio de IC, y sus [reporters](https://playwright.dev/docs/test-reporters) dan resultados JUnit o HTML.
-:::
+La exportación es una copia en un solo sentido: después de cambiar un plan, vuelve a exportar. Mira [Para desarrolladores](/allgreen/es/teams/for-developers/) para el lado de Playwright.

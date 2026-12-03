@@ -18,12 +18,7 @@ Der Bericht öffnet sich sofort und aktualisiert sich von selbst, während die P
 Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, damit die anderen Pläne angemeldet beginnen.
 :::
 
-### Anders ausführen
-
-Im Editor bietet **Anders ausführen…** zwei weitere Arten, einen Plan auszuführen:
-
-- **Wiederholen**, 2- bis 10-mal: um zu sehen, ob er immer erfolgreich ist oder nur manchmal.
-- **In einem Browserfenster zusehen**: in einem Browser und auf einem Gerät, verlangsamt, damit Sie sehen, was passiert. Haken Sie **Schritt für Schritt** an, damit er vor jedem Schritt anhält, bis Sie **Weiter** (oder **Alles abspielen**) wählen.
+Um einen Plan in einem Browserfenster zu beobachten, ihn zu wiederholen oder bei jedem Schritt einen Screenshot zu machen, siehe [Anders ausführen](/allgreen/de/run/running/#anders-ausführen).
 
 ## Die Ergebnisse
 

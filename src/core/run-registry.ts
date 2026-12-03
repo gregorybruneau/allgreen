@@ -5,6 +5,8 @@ import {
   RunAbortedError,
   runProject,
   runStartedAt,
+  type LiveLine,
+  type LiveProgress,
   type RunResult,
 } from './run.js'
 import type { GateAddress, Watch } from './run.js'
@@ -20,9 +22,34 @@ export class RunInProgressError extends Error {
   }
 }
 
+/** How many of the latest live lines a running status carries. */
+const LOG_LINES = 200
+
+/** `log` with `line` added at the end, or, for a step that ended, put in place of its start. */
+export function withLine(log: LiveLine[], line: LiveLine): LiveLine[] {
+  const same = (l: LiveLine) =>
+    l.kind === 'step' &&
+    line.kind === 'step' &&
+    l.ms === undefined &&
+    l.step === line.step &&
+    l.plan === line.plan &&
+    l.browser === line.browser &&
+    l.device === line.device
+  const at = line.kind === 'step' && line.ms !== undefined ? log.findLastIndex(same) : -1
+  if (at >= 0) return log.with(at, { ...line, at: log[at]!.at })
+  return [...log, line].slice(-LOG_LINES)
+}
+
 /** What {@link runRegistry}'s `status` reports. */
 export type RunStatus =
-  | { status: 'running'; plans?: string[]; waiting?: WaitingStep }
+  | {
+      status: 'running'
+      plans?: string[]
+      waiting?: WaitingStep
+      progress?: LiveProgress
+      /** The latest lines, oldest first; a step's line gains its `ms` once it has ended. */
+      log?: LiveLine[]
+    }
   | { status: 'failedToStart'; error: unknown }
   | { status: 'interrupted' }
   | (RunResult & { status: 'done' })
@@ -42,6 +69,8 @@ export function runRegistry(
   let ended: Promise<unknown> = Promise.resolve()
   const failed = new Map<string, unknown>()
   let gate = stepGate()
+  let progress: LiveProgress | undefined
+  let log: LiveLine[] = []
   return {
     /** Checks the project and secrets (throwing like `runProject`), then starts the run and returns its id. */
     async start(opts: {
@@ -51,12 +80,16 @@ export function runRegistry(
       watch?: Watch
       /** Where a step-by-step run's steps ask to go (this server, its token, the project shown). */
       gate?: GateAddress
+      /** A screenshot after each step, kept in the report. */
+      everyStep?: true
     }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()
       running = id // claimed before the first await: two concurrent starts cannot both pass
       plans = opts.plans
       gate = stepGate()
+      progress = undefined
+      log = []
       const controller = (abort = new AbortController())
       try {
         const prepared = await prepareRun(store, opts.plans)
@@ -70,7 +103,15 @@ export function runRegistry(
         running = abort = undefined
         throw e
       }
-      ended = runProject(store, { ...opts, id, signal: controller.signal })
+      ended = runProject(store, {
+        ...opts,
+        id,
+        signal: controller.signal,
+        onLive: (u) => {
+          progress = u.progress
+          if (u.line) log = withLine(log, u.line)
+        },
+      })
         .catch(async (e: unknown) => {
           if (!(e instanceof RunAbortedError)) failed.set(id, await describe(e)) // aborted: listed as interrupted
         })
@@ -108,7 +149,13 @@ export function runRegistry(
     async status(id: string): Promise<RunStatus> {
       if (id === running) {
         const waiting = gate.waiting()
-        return { status: 'running', ...(plans && { plans }), ...(waiting && { waiting }) }
+        return {
+          status: 'running',
+          ...(plans && { plans }),
+          ...(waiting && { waiting }),
+          ...(progress && { progress }),
+          ...(log.length && { log }),
+        }
       }
       if (failed.has(id)) return { status: 'failedToStart', error: failed.get(id) }
       try {

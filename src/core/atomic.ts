@@ -18,10 +18,10 @@ async function renameWithRetry(from: string, to: string, renameFn: typeof rename
   }
 }
 
-/** Writes `data` (with file `mode` if given) to a temp file next to `path`, then renames it over `path`; the temp file is removed on failure. `renameFn` is a test seam. */
+/** Writes `data` (text or bytes, with file `mode` if given) to a temp file next to `path`, then renames it over `path`; the temp file is removed on failure. `renameFn` is a test seam. */
 export async function writeFileAtomic(
   path: string,
-  data: string,
+  data: string | Uint8Array,
   mode?: number,
   renameFn: typeof rename = rename,
 ): Promise<void> {

@@ -3,10 +3,11 @@ import type { Readable, Writable } from 'node:stream'
 import { z, type ZodType } from 'zod'
 import { zodIssues } from '../core/schema.js'
 
-/** What a tool call returns: text (JSON for Allgreen's tools) or a PNG image, `isError` for a refusal. */
+/** What a tool call returns: text (JSON for Allgreen's tools) or an image (PNG or WebP), `isError` for a refusal. */
 export type ToolResult = {
   content: (
-    { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: 'image/png' }
+    | { type: 'text'; text: string }
+    | { type: 'image'; data: string; mimeType: 'image/png' | 'image/webp' }
   )[]
   isError?: boolean
 }

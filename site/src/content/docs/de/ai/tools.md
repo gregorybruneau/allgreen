@@ -7,7 +7,7 @@ sidebar:
 
 Eine mit Allgreen verbundene KI arbeitet mit **Werkzeugen**: Jedes tut eine einzige Sache. Diese Seite listet sie alle auf, damit Sie genau wissen, was die KI kann und was nicht.
 
-Die Desktop-App gibt 12 Werkzeuge; die Befehlszeile (`allgreen mcp`) gibt 8 davon.
+Die Desktop-App gibt 13 Werkzeuge; die Befehlszeile (`allgreen mcp`) gibt 9 davon.
 
 :::note
 Kein Werkzeug löscht einen Plan oder ein Projekt, ändert die Projekteinstellungen, liest oder setzt den Wert eines Geheimwerts oder installiert Browser. Dafür bittet die KI Sie.
@@ -26,6 +26,7 @@ Kein Werkzeug löscht einen Plan oder ein Projekt, ändert die Projekteinstellun
 | [`get_run`](#get_run) | Ja | Ja |
 | [`list_runs`](#list_runs) | Ja | Ja |
 | [`get_image`](#get_image) | Ja | Ja |
+| [`export_report`](#export_report) | Ja | Ja |
 | [`show_in_app`](#show_in_app) | Ja | Nein |
 
 ## Das Projekt wählen
@@ -83,6 +84,7 @@ Der Plan wird geprüft wie einer, den Sie im Editor schreiben. Ein Geheimwert st
 Startet einen Durchlauf im Hintergrund und antwortet sofort mit der ID des Durchlaufs. Die KI verfolgt ihn dann mit `get_run`.
 
 - **Optional:** die auszuführenden **Pläne**, nach Slug. Ohne diese Angabe laufen alle Pläne. Der Anmeldeplan des Projekts läuft immer mit.
+- **Optional:** **everyStep**, um nach jedem Schritt einen Screenshot zu machen, für einen Bericht zum Versenden. Langsamer.
 
 Jeder Plan läuft in jedem Browser und auf jedem Gerät des Projekts. Ein Durchlauf pro Projekt auf einmal: Solange einer läuft, wird ein neuer abgelehnt. Ein Durchlauf startet nicht, wenn ein Geheimwert keinen Wert hat, ein Browser fehlt oder eine hochzuladende Datei fehlt; die KI erfährt dann, worum sie Sie bitten soll, etwa den Geheimwert auf der Seite **Geheimwerte** festzulegen.
 
@@ -106,11 +108,20 @@ Listet die 20 neuesten Durchläufe auf, die neuesten zuerst: ihre ID, Startzeit,
 
 ### `get_image`
 
-Gibt der KI ein Bildschirmfoto eines beendeten Durchlaufs, als Bild, das sie ansehen kann: ein Bildschirmfoto, das ein Schritt „Bildschirmfoto aufnehmen“ gemacht hat, oder das Bildschirmfoto eines Fehlschlags.
+Gibt der KI ein Bildschirmfoto eines beendeten Durchlaufs, als Bild, das sie ansehen kann: ein Bildschirmfoto, das ein Schritt „Bildschirmfoto aufnehmen“ gemacht hat oder das nach jedem Schritt aufgenommen wurde, oder das Bildschirmfoto eines Fehlschlags.
 
 - **Braucht:** die **ID des Durchlaufs** und den **Pfad** des Bildschirmfotos, wie `get_run` ihn geliefert hat.
 
 Nur die Bildschirmfotos, die der Bericht nennt, können gelesen werden. Videos und Traces werden der KI nicht gegeben: Sie sagt Ihnen, wo sie liegen, damit Sie sie öffnen.
+
+### `export_report`
+
+Schreibt den Bericht eines beendeten Durchlaufs als Webseite oder als PDF und gibt seinen Pfad zurück. Der Bericht wird in den eigenen Ordner des Durchlaufs geschrieben, sein Inhalt wird der KI nicht gegeben: Sie öffnen die Datei.
+
+- **Braucht:** die **ID des Durchlaufs** und das **Format**: `html` oder `pdf`. Für ein PDF muss Chromium installiert sein.
+- **Optional:** **failuresOnly**, um nur die fehlgeschlagenen Pläne Schritt für Schritt zu zeigen. Die anderen bleiben in der Übersicht, mit ihrem Ergebnis.
+
+Geheimnisse erscheinen nie im Bericht. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
 ## Das Fenster der App
 

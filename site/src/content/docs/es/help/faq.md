@@ -73,6 +73,10 @@ El informe muestra **Correcto, inestable** cuando un plan falló y luego pasó e
 
 Si la carpeta de tu proyecto está sincronizada (iCloud, Dropbox, OneDrive…), tus planes también se sincronizan. Las ejecuciones y los secretos se quedan en cada ordenador. Si dos ordenadores cambian el mismo plan, puede que veas una copia en conflicto en la página Planes: ábrela para comparar y luego elimina la que no quieras.
 
+## ¿Allgreen es gratis?
+
+Sí. Es de código abierto, con [licencia MIT](https://github.com/gregorybruneau/allgreen/blob/main/LICENSE): gratis de usar, también para trabajos de clientes. Funciona en tu ordenador, sin cuenta y sin suscripción. El soporte se da en las [incidencias de GitHub](https://github.com/gregorybruneau/allgreen/issues).
+
 ## Idiomas
 
 Allgreen habla inglés, francés, alemán, español e italiano: la interfaz, las frases de los pasos y los mensajes de fallo. Cámbialo con el menú **Idioma** de la barra lateral, o con `--lang` en la línea de comandos.

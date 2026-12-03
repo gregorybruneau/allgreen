@@ -60,6 +60,8 @@ export function compileConfig(input: {
   importFrom: string
   /** JSON report path; omitted, Playwright's default reporter is kept (exported projects). */
   reportFile?: string
+  /** A reporter file added next to the JSON one: Allgreen's live progress. */
+  liveReporter?: string
   /** Where look checks keep their references (Playwright's `snapshotPathTemplate`). */
   snapshotPathTemplate?: string
   /** `missing`: a look with no reference yet writes it and passes (Allgreen's runs, not an export). */
@@ -141,7 +143,9 @@ export function compileConfig(input: {
     `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS} },`,
     ...(reportFile === undefined
       ? []
-      : [`  reporter: [["json", { outputFile: ${J(reportFile)} }]],`]),
+      : [
+          `  reporter: [["json", { outputFile: ${J(reportFile)} }]${input.liveReporter ? `, [${J(input.liveReporter)}]` : ''}],`,
+        ]),
     '  use: {',
     `    baseURL: ${J(project.baseUrl)},`,
     ...auth,

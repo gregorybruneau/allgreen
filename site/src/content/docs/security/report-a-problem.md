@@ -38,6 +38,4 @@ Each version is published to npm from the project's GitHub workflow with npm's p
 - **Windows:** the installer is not signed. Windows may warn you that the publisher is unknown.
 :::
 
-- **Where builds come from:** the desktop app is built by the project's GitHub workflow, which keeps the Windows installer as a build file for 14 days. Nothing is published as a release.
-
 Get the app only from the project's own GitHub repository.

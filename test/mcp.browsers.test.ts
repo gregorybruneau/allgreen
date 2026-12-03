@@ -115,6 +115,7 @@ function expectOnlyJsonRpc(stdout: Buffer[]) {
 async function journey(client: Client) {
   const { tools } = await client.listTools()
   expect(tools.map((t) => t.name).sort()).toEqual([
+    'export_report',
     'get_image',
     'get_run',
     'list_plans',
@@ -145,10 +146,12 @@ async function journey(client: Client) {
   expect(cell?.captures.map((c) => c.name)).toEqual(['Shop'])
   const image = await call(client, 'get_image', { runId, path: cell?.captures[0]?.path })
   const [content] = image.content as { type: string; data: string; mimeType: string }[]
-  expect(content).toMatchObject({ type: 'image', mimeType: 'image/png' })
-  expect(Buffer.from(content?.data ?? '', 'base64').subarray(0, 8)).toEqual(
-    Buffer.from('89504e470d0a1a0a', 'hex'),
-  )
+  expect(content).toMatchObject({ type: 'image', mimeType: 'image/webp' })
+  expect(
+    Buffer.from(content?.data ?? '', 'base64')
+      .subarray(8, 12)
+      .toString(),
+  ).toBe('WEBP')
 }
 
 test('an assistant writes a plan, runs it and sees its capture', async () => {

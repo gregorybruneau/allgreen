@@ -1,10 +1,10 @@
 ---
-title: "Allgreen - una interfaz gráfica para Playwright"
-description: "Una interfaz gráfica para Playwright: escribe pruebas de navegador para tu sitio con palabras sencillas, ejecútalas en navegadores y teléfonos reales y lee informes claros. Sin código."
+title: "Allgreen - Prueba tu sitio antes de cada entrega"
+description: "Escribe pruebas de navegador para tu sitio con palabras sencillas, ejecútalas con Playwright en Chromium, Firefox y WebKit, y envía un informe a tu cliente. Sin código, gratis y de código abierto."
 template: splash
 hero:
-  title: "Una interfaz gráfica para Playwright"
-  tagline: "Escribe con palabras sencillas lo que hace un visitante en tu sitio. Allgreen lo reproduce con Playwright en navegadores y teléfonos reales, y te dice con palabras sencillas qué funciona y qué ha dejado de funcionar. Sin código que escribir, nada se envía a la nube."
+  title: "Prueba tu sitio antes de cada entrega"
+  tagline: "Escribe con palabras sencillas lo que hace un visitante. Allgreen lo reproduce con <a href='https://playwright.dev'>Playwright</a> en Chromium, Firefox y WebKit, en un ordenador y en teléfonos emulados, y te da un informe para enviar a tu cliente. Sin código, gratis y de código abierto, en tu ordenador."
   image:
     file: ../../../assets/logo.svg
   actions:
@@ -28,9 +28,7 @@ import reportfail from '../../../assets/screens/es/report-fail.png'
 
 ## Playwright, sin el código
 
-[Playwright](https://playwright.dev) es la herramienta libre de pruebas de navegador creada por Microsoft, usada por miles de equipos para comprobar sus sitios en Chromium, Firefox y WebKit (Safari). Es potente, pero es código. Allgreen le da una ventana: eliges los pasos de una lista, nombras los botones y campos tal como los ves, y lees los resultados como frases.
-
-Debajo hay Playwright de verdad: los mismos navegadores, la misma espera automática, las mismas trazas y vídeos. Y tus planes se exportan como pruebas Playwright estándar cuando un desarrollador las necesite.
+[Playwright](https://playwright.dev) es la herramienta de código abierto de Microsoft para probar navegadores. Allgreen le da una ventana: eliges los pasos de una lista y lees los resultados como frases. Por debajo, es Playwright de verdad, y tus planes se exportan como pruebas Playwright estándar.
 
 ## Cómo funciona
 
@@ -38,8 +36,8 @@ Debajo hay Playwright de verdad: los mismos navegadores, la misma espera automá
 
 1. **Indica tu sitio.** Da su dirección y elige los navegadores y los dispositivos: ordenador, teléfonos, tabletas.
 2. **Escribe un plan.** Añade pasos como «Ir a una página», «Hacer clic», «Rellenar un campo» o «Comprobar un elemento». O «Grabar en el navegador» mientras usas el sitio, o «Elegir en la página» para señalar un botón.
-3. **Ejecútalo.** Un clic ejecuta cada plan en cada navegador y dispositivo.
-4. **Lee el informe.** Verde o rojo para cada uno y, para cada fallo, una frase que dice qué se esperaba y qué mostraba la página, con su captura y su vídeo.
+3. **Ejecútalo.** Un clic ejecuta cada plan en cada navegador y dispositivo. Un registro muestra cada paso a medida que avanza.
+4. **Lee el informe.** Verde o rojo para cada uno y, para cada fallo, una frase que dice qué se esperaba y qué mostraba la página, con su captura y su vídeo. Para enviarlo a un cliente, expórtalo en PDF o en página web.
 
 </Steps>
 
@@ -47,34 +45,19 @@ Debajo hay Playwright de verdad: los mismos navegadores, la misma espera automá
 
 <CardGrid>
   <Card title="Palabras sencillas, sin código" icon="pencil">
-    Los pasos se leen como frases: «Hacer clic en el botón «Añadir al carrito» en la región «Producto B»». Elígelos de una lista, con una línea que dice qué hace cada uno.
+    Los pasos se leen como frases: «Hacer clic en el botón «Añadir al carrito»». Elígelos de una lista, grábalos mientras usas el sitio o señala un elemento en la página.
   </Card>
-  <Card title="Grabar, o señalar" icon="rocket">
-    Usa tu sitio en una ventana del navegador y cada clic y cada entrada se convierten en un paso. O haz clic en un elemento de la página para rellenar cómo reconocerlo.
+  <Card title="Chromium, Firefox y WebKit" icon="laptop">
+    En un ordenador y en teléfonos y tabletas emulados, todo en una cuadrícula. Apariencia comparada con la última vez, avisos de cookies cerrados, cuadros de diálogo respondidos.
   </Card>
-  <Card title="Navegadores y teléfonos reales" icon="laptop">
-    Chromium, Firefox y WebKit (Safari), en ordenador y en pantallas de teléfono y tableta, todo en una cuadrícula.
+  <Card title="Un informe para tu cliente" icon="document">
+    El sitio probado, cada paso en cada navegador y dispositivo, cada fallo en una frase con su captura. En PDF o como página web.
   </Card>
-  <Card title="Informes que todos entienden" icon="document">
-    Sin trazas de pila: «“Blue Top” no se muestra en la página.», con la captura, el vídeo y la traza de Playwright para los desarrolladores.
+  <Card title="Entregado a los desarrolladores" icon="code-branch">
+    Los planes son archivos sencillos para Git. Se exportan como pruebas Playwright estándar, listas para la integración continua (CI/CD).
   </Card>
-  <Card title="Igual que antes" icon="seti:image">
-    Compara una página o un elemento con su apariencia de la última vez, ignora las zonas que siempre cambian y acepta una nueva apariencia con un clic.
-  </Card>
-  <Card title="Lo imprevisto, resuelto" icon="puzzle">
-    Avisos de cookies cerrados en cuanto aparecen, ventanas «¿Estás seguro?» respondidas, pestañas nuevas seguidas, descargas comprobadas, formularios de pago integrados alcanzados.
-  </Card>
-  <Card title="Mirar, paso a paso" icon="setting">
-    Ejecuta un plan en un navegador visible, un paso cada vez, o repítelo para pillar un resultado inestable. Los reintentos y la paciencia los decides tú.
-  </Card>
-  <Card title="Preguntar a una IA" icon="comment-alt">
-    Conecta Claude o cualquier aplicación que hable MCP: puede escribir planes, ejecutarlos y leer los resultados por ti, en tu Allgreen.
-  </Card>
-  <Card title="Cinco idiomas" icon="translate">
-    La aplicación, las frases de los pasos y los informes en inglés, francés, alemán, español e italiano.
-  </Card>
-  <Card title="Tuyo, en tu ordenador" icon="approve-check">
-    Los planes son archivos sencillos en la carpeta de tu proyecto. Las ejecuciones y las contraseñas se quedan en tu equipo. Exporta pruebas Playwright estándar cuando quieras.
+  <Card title="Gratis, y en tu ordenador" icon="approve-check">
+    Código abierto (MIT). Las ejecuciones y las contraseñas se quedan en tu equipo. En cinco idiomas. Una IA puede ayudarte, si conectas una.
   </Card>
 </CardGrid>
 
@@ -97,10 +80,9 @@ Debajo hay Playwright de verdad: los mismos navegadores, la misma espera automá
 
 ## Para quién
 
-- **Testers y QA** que quieren una cobertura amplia sin código que mantener.
-- **Equipos de producto y diseñadores** que quieren comprobar sus recorridos ellos mismos, tras cada publicación.
-- **Agencias y equipos pequeños** sin nadie que escriba código de pruebas.
-- **Desarrolladores** que quieren que sus compañeros escriban pruebas que puedan exportar y ejecutar en integración continua.
+- **Agencias y jefes de proyecto** que revisan un sitio antes de entregarlo: mira [Pruebas de aceptación para un cliente](/allgreen/es/teams/client-acceptance/).
+- **Testers y equipos de producto** que quieren una cobertura amplia sin código que mantener.
+- **Desarrolladores** cuyos compañeros escriben las pruebas: mira [Para desarrolladores](/allgreen/es/teams/for-developers/).
 
 ## Cuánto de Playwright
 
@@ -113,6 +95,7 @@ Allgreen cubre el **73 %** de lo que Playwright permite hacer a una prueba, medi
 <CardGrid>
   <LinkCard title="Instalar Allgreen" description="La aplicación de escritorio o la línea de comandos." href="/allgreen/es/start/install/" />
   <LinkCard title="Tu primer plan" description="De un plan vacío a una ejecución en verde." href="/allgreen/es/start/first-plan/" />
+  <LinkCard title="Pruebas de aceptación para un cliente" description="Revisa un sitio y envía la prueba." href="/allgreen/es/teams/client-acceptance/" />
   <LinkCard title="Conectar una IA" description="Lo que puede hacer por ti y cómo conectarla." href="/allgreen/es/ai/overview/" />
   <LinkCard title="Seguridad y privacidad" description="Lo que se queda en tu ordenador y cómo se guardan los secretos." href="/allgreen/es/security/overview/" />
 </CardGrid>

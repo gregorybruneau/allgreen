@@ -7,6 +7,8 @@ export type Shot = {
   images: { column: Grid['columns'][number]; path: string }[]
   /** A file a click downloaded, not a screenshot. */
   file?: true
+  /** Taken after the step by a run that asked for one per step: it has no name of its own. */
+  kind?: 'step'
 }
 
 /**
@@ -20,9 +22,15 @@ export function groupCaptures(grid: Grid): { slug: string; plan: string; shots: 
     const shots = new Map<number, Shot>()
     cells.forEach((cell, i) => {
       const column = grid.columns[i]
-      for (const { stepIndex, name, path, file } of cell?.captures ?? []) {
+      for (const { stepIndex, name, path, file, kind } of cell?.captures ?? []) {
         if (!column) continue
-        const shot = shots.get(stepIndex) ?? { stepIndex, name, images: [], ...(file && { file }) }
+        const shot = shots.get(stepIndex) ?? {
+          stepIndex,
+          name,
+          images: [],
+          ...(file && { file }),
+          ...(kind && { kind }),
+        }
         shots.set(stepIndex, shot)
         shot.images.push({ column, path })
       }

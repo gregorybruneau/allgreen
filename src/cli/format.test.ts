@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Cell, RunResult } from '../core/run.js'
 import { summarize } from '../core/results.js'
 import type { LoadedProject } from '../core/project-files.js'
-import { describeError, formatRun } from './format.js'
+import { describeError, formatLive, formatRun } from './format.js'
 
 const plans: LoadedProject['plans'] = [
   {
@@ -143,4 +143,19 @@ test('describeError prints a run error in full, capped, without a stack', () => 
   expect(text).toContain('line 1\n')
   expect(text.split('\n')).toHaveLength(20)
   expect(text).not.toContain('    at ')
+})
+
+test('formatLive prints a step, a retry and an end, with the plan on its browser and device', () => {
+  const at = '2026-12-02T10:00:00Z'
+  const where = { at, plan: 'checkout', browser: 'chromium', device: 'Desktop' } as const
+  const time = new Date(at).toLocaleTimeString('fr')
+  expect(
+    formatLive({ ...where, kind: 'step', step: 2, steps: 5, text: 'Cliquer' }, 'fr', false),
+  ).toBe(`${time}  checkout (chromium Desktop)  Étape 3/5: Cliquer`)
+  expect(formatLive({ ...where, kind: 'retry', ms: 3240 }, 'fr', false)).toBe(
+    `${time}  ~ checkout (chromium Desktop) échec, nouvel essai (3,2s)`,
+  )
+  expect(formatLive({ ...where, kind: 'failed', ms: 500 }, 'fr', true)).toContain(
+    '\u001b[31m✗ checkout',
+  )
 })

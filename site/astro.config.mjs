@@ -56,7 +56,7 @@ export default defineConfig({
           'security',
         ),
         group(
-          { en: 'Teams and CI', fr: 'Équipes et CI', de: 'Teams und CI', es: 'Equipos e IC', it: 'Team e CI' },
+          { en: 'Teams and delivery', fr: 'Équipes et livraison', de: 'Teams und Auslieferung', es: 'Equipos y entregas', it: 'Team e consegne' },
           'teams',
         ),
         group(

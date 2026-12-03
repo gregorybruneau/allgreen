@@ -73,6 +73,10 @@ Le rapport affiche **Réussi, instable** quand un plan a échoué, puis réussi 
 
 Si le dossier de votre projet est synchronisé (iCloud, Dropbox, OneDrive…), vos plans le sont aussi. Les exécutions et les secrets restent sur chaque ordinateur. Si deux ordinateurs modifient le même plan, une copie de conflit peut apparaître dans la page Plans : ouvrez-la pour comparer, puis supprimez celle dont vous ne voulez pas.
 
+## Allgreen est-il gratuit ?
+
+Oui. C’est un logiciel libre, sous [licence MIT](https://github.com/gregorybruneau/allgreen/blob/main/LICENSE) : gratuit à utiliser, y compris pour des travaux clients. Il tourne sur votre ordinateur, sans compte ni abonnement. L’aide passe par les [issues GitHub](https://github.com/gregorybruneau/allgreen/issues).
+
 ## Langues
 
 Allgreen parle anglais, français, allemand, espagnol et italien : l’interface, les phrases des étapes et les messages d’échec. Changez de langue avec le menu **Langue** dans la barre latérale, ou avec `--lang` en ligne de commande.

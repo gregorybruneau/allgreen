@@ -52,16 +52,19 @@ Crea `allgreen/` en la carpeta actual, con los ajustes del proyecto, un plan de 
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--lang <language>]
+allgreen run [plans...] [--every-step] [--lang <language>]
 ```
 
 Ejecuta todos los planes, o solo los que indiques, en cada navegador y dispositivo del proyecto, y luego muestra un resumen. Indica los planes por su nombre de archivo sin `.json`, por ejemplo `allgreen run checkout add-to-cart`. El plan de inicio de sesión también se ejecuta siempre, el primero.
 
+Durante la ejecución, cada paso y cada resultado se muestran a medida que llegan, en la salida de errores: el resumen queda solo en la salida estándar.
+
 | Opción | Lo que hace | Por defecto |
 | --- | --- | --- |
 | `--lang <language>` | El idioma de las frases de los pasos y de los mensajes de fallo: `en`, `fr`, `de`, `es` o `it`. | `en` |
+| `--every-step` | Hace una captura después de cada paso, que se guarda en la ejecución y en su informe. Más lento. | Desactivado |
 
-Al terminar, indica cómo fue con su código de salida, para los scripts:
+Códigos de salida:
 
 | Código de salida | Significado |
 | --- | --- |
@@ -70,6 +73,23 @@ Al terminar, indica cómo fue con su código de salida, para los scripts:
 | `2` | Un problema con el proyecto, un secreto o los navegadores: no se pudo ejecutar nada. |
 
 Cada ejecución se guarda en `.allgreen/runs/` en la carpeta de tu proyecto, con sus capturas y sus vídeos. Elimina las carpetas de ejecuciones antiguas para liberar espacio.
+
+## `allgreen report`
+
+```sh
+allgreen report [run-id] [--pdf] [--out <dir>] [--failures-only] [--lang <language>]
+```
+
+Escribe el informe de una ejecución como página web, o como PDF con `--pdf`, y muestra la ruta del archivo. Sin identificador de ejecución, toma la última ejecución terminada. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
+
+| Opción | Lo que hace | Por defecto |
+| --- | --- | --- |
+| `--pdf` | Escribe un PDF en lugar de una página web. Necesita Chromium: mira `allgreen install-browsers`. | Una página web |
+| `--out <dir>` | La carpeta donde escribir el informe. | La carpeta actual |
+| `--failures-only` | Muestra paso a paso solo los planes fallidos. Los demás siguen en el resumen, con su resultado. | Todos los planes |
+| `--lang <language>` | El idioma del informe: `en`, `fr`, `de`, `es` o `it`. | `en` |
+
+Para un informe con una captura en cada paso, ejecuta antes los planes con `--every-step`.
 
 ## `allgreen export`
 

@@ -29,15 +29,19 @@ Si le projet a un plan de connexion, il s’exécute toujours en premier, même 
 
 Le rapport s’ouvre et se met à jour tout seul pendant que les plans tournent. Vous pouvez **Arrêter l’exécution** à tout moment. Une seule exécution a lieu à la fois.
 
+Pendant l’exécution, une barre montre combien de résultats sont terminés, et le **Journal** en dessous affiche les dernières étapes dès qu’elles commencent, puis chaque plan réussi ou en échec sur chaque navigateur et appareil. Chaque étape affiche sa durée une fois terminée.
+
 ![Un rapport où chaque plan a réussi](../../../../assets/screens/fr/report-pass.png)
 
-Le rapport a une ligne par plan et une colonne par navigateur et appareil. Chaque résultat affiche **Réussi**, **Échec**, **Réussi, instable**, **Non lancé** ou **N/A**. Cliquez sur un résultat en échec pour voir l’étape en échec, une capture de la page à ce moment, la vidéo de l’essai en échec et la trace (pour un développeur). De là, vous pouvez **Relancer ce plan**, et depuis le rapport **Relancer les plans en échec**. Voir [Comprendre un échec](/allgreen/fr/run/understand-a-failure/).
+Pour le lire, voir [Lancer et lire le rapport](/allgreen/fr/start/run-and-report/#les-résultats) et [Comprendre un échec](/allgreen/fr/run/understand-a-failure/).
 
 En ligne de commande, `allgreen run` fait la même chose : voir la [référence de la ligne de commande](/allgreen/fr/reference/cli/).
 
+Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
+
 ## Lancer autrement…
 
-Dans l’éditeur de plan, **Lancer autrement…** propose deux autres façons de lancer le plan ouvert.
+Dans l’éditeur de plan, **Lancer autrement…** propose trois autres façons de lancer le plan ouvert.
 
 ### Le regarder dans une fenêtre de navigateur
 
@@ -48,6 +52,10 @@ Activez **Pas à pas** pour vous arrêter avant chaque étape. Le rapport montre
 ### Le répéter
 
 Choisissez **Le répéter** et **Combien de fois** (de 2 à 10). Le plan s’exécute autant de fois sur chaque navigateur et appareil, sans nouvelle tentative, pour que vous voyiez s’il passe toujours ou seulement parfois.
+
+### Une capture à chaque étape
+
+Choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Le plan est lancé sur chaque navigateur et appareil, un peu plus lentement, avec une capture après chaque étape. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans**. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
 ## Réglages d’exécution
 
@@ -87,6 +95,4 @@ La page Plans montre aussi, pour chaque plan, quand il a réussi ou échoué pou
 
 Chaque exécution est gardée avec ses captures, ses vidéos et ses fichiers téléchargés. En ligne de commande, les exécutions sont gardées dans `.allgreen/runs/` dans le dossier de votre projet : supprimez les anciens dossiers d’exécution pour libérer de la place. Voir [où sont gardés les fichiers](/allgreen/fr/help/faq/#où-sont-gardés-mes-fichiers).
 
-:::note[Sous le capot]
-Une exécution est [`playwright test`](https://playwright.dev/docs/test-cli) sur votre ordinateur. Chaque paire navigateur et appareil est un [projet](https://playwright.dev/docs/test-projects#configure-projects-for-multiple-browsers) Playwright, qui utilise les [navigateurs](https://playwright.dev/docs/browsers) de Playwright et son [émulation d’appareils](https://playwright.dev/docs/emulation#devices). **Nouvelles tentatives après un échec** est [`retries`](https://playwright.dev/docs/api/class-testconfig#test-config-retries) (voir [Retries](https://playwright.dev/docs/test-retries)), **Patience** règle [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) et le [délai d’`expect`](https://playwright.dev/docs/test-timeouts#expect-timeout), **S’arrêter après ce nombre d’échecs** est [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures), et **Le répéter** est [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each). **Le regarder dans une fenêtre de navigateur** désactive [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless).
-:::
+Pour les réglages Playwright derrière ces options, voir [Pour les développeurs](/allgreen/fr/teams/for-developers/#réglages-dans-playwright).

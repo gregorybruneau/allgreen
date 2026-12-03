@@ -12,6 +12,7 @@ import {
 import { LookError } from './looks.js'
 import { CannotNameError } from './recorder.js'
 import { BrowsersMissingError, MissingFilesError, MissingSecretsError } from './run.js'
+import { RunNotDoneError } from './report.js'
 import { RunInProgressError } from './run-registry.js'
 import { redactSecrets, SecretsFileError } from './secrets.js'
 import { SecretsUnavailableError, type ProjectStore } from './store.js'
@@ -101,6 +102,7 @@ export function describeError(e: unknown, dir?: string): ErrorDescription {
   if (e instanceof CannotNameError) return r(422, 'cannotName', { described: e.described })
   if (e instanceof LookError) return r(e.code === 'notFound' ? 404 : 409, e.code, {})
   if (e instanceof MissingFilesError) return r(422, 'missingFiles', { names: e.names })
+  if (e instanceof RunNotDoneError) return r(409, 'runNotDone')
   if (e instanceof BrowsersMissingError) return r(422, 'browsersMissing', { browsers: e.browsers })
   if (e instanceof SecretsFileError)
     return {

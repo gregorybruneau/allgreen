@@ -100,9 +100,24 @@ const exporting = ref(false)
         @click="exporting = true"
         >{{ t('plans.export') }}</UButton
       >
-      <UButton v-if="plans.length" icon="i-lucide-play" :loading="launching" @click="launch()">{{
-        t('plans.runAll')
-      }}</UButton>
+      <UFieldGroup v-if="plans.length">
+        <UButton icon="i-lucide-play" :loading="launching" @click="launch()">{{
+          t('plans.runAll')
+        }}</UButton>
+        <!-- every plan in one run, so one report to send -->
+        <UDropdownMenu
+          :modal="false"
+          :items="[
+            {
+              label: t('runOptions.everyStep'),
+              icon: 'i-lucide-camera',
+              onSelect: () => launch(undefined, { everyStep: true }),
+            },
+          ]"
+        >
+          <UButton icon="i-lucide-chevron-down" :aria-label="t('plans.runAllOther')" />
+        </UDropdownMenu>
+      </UFieldGroup>
     </div>
   </div>
   <ExportDialog v-model:open="exporting" />

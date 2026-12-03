@@ -46,33 +46,15 @@ Open **Project settings** in the menu. The site address is in the first card, **
 
 Choose **Save**, in the bar at the bottom of the page, when you are done.
 
-:::note[About phones and Safari]
-A phone here is **emulated**: a desktop browser takes the phone's screen size, touch and identity. It is close to a real phone, but it is not one. In the same way, WebKit is not the real Safari. Firefox cannot emulate phones: its phone results show **N/A**.
+:::note
+Phones are emulated, and WebKit is not the real Safari: see [Browsers and devices](/allgreen/run/running/#browsers-and-devices).
 :::
 
 The same page has more settings: a password the site asks for before showing anything, a sign-in plan that runs first, how many new tries a failed plan gets, how long a step waits, and banners to close whenever they show (a cookie banner, a newsletter window).
 
 ## What is saved where
 
-Your plans are files, in the `allgreen` folder of your project:
-
-| What | Where |
-| --- | --- |
-| The project settings | `allgreen/` in the project folder |
-| Your plans, one file each | `allgreen/plans/` |
-| Files your plans upload | `allgreen/files/` |
-| References for look checks | `allgreen/references/` |
-| Runs (reports, screenshots, videos) | On this computer only |
-| Secrets (passwords…) | On this computer only |
-
-So you can copy, share or back up the project folder: your plans go with it, your secrets do not.
-
-- In the **desktop app**, runs stay in the app's own folder, and secrets in your computer's keychain.
-- With the **command line**, runs are in `.allgreen/runs/` next to the `allgreen` folder, and secrets in `allgreen/secrets.local.json`. Do not share either one. If you use git, the secrets file is already left out; add `.allgreen/` to your `.gitignore` too.
-
-:::caution
-Runs take space: each failed try keeps a video. With the command line, delete old folders in `.allgreen/runs/` to free space.
-:::
+Your plans, settings and reference images are in the `allgreen` folder: copy, share or back it up. Runs and secrets stay on this computer. Exact places: [Where are my files kept?](/allgreen/help/faq/#where-are-my-files-kept)
 
 ## Next
 

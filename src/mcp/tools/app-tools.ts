@@ -8,6 +8,7 @@ import { LOCALES, type Locale } from '../../core/locales.js'
 import { RUN_ID } from '../../core/run.js'
 import { jsonResult, type Tool, type ToolResult } from '../protocol.js'
 import { inHome, runIdArg, toolContext, type McpProject } from './context.js'
+import { exportReportTool } from './export-report.js'
 import { getImage } from './get-image.js'
 import { getRun } from './get-run.js'
 import { listPlans } from './list-plans.js'
@@ -206,6 +207,7 @@ export function appMcpTools(deps: AppToolDeps): Tool[] {
     getRun(ctx),
     listRuns(ctx),
     getImage(ctx),
+    exportReportTool(ctx),
     showInApp,
   ]
 }

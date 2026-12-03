@@ -38,6 +38,4 @@ Cada versión se publica en npm desde el flujo de trabajo de GitHub del proyecto
 - **Windows:** el instalador no está firmado. Windows puede avisarte de que el editor es desconocido.
 :::
 
-- **De dónde salen las compilaciones:** la aplicación de escritorio la construye el flujo de trabajo de GitHub del proyecto, que guarda el instalador de Windows como archivo de compilación durante 14 días. No se publica nada como versión.
-
 Consigue la aplicación solo desde el propio repositorio de GitHub del proyecto.

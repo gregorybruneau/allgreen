@@ -10,8 +10,14 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
       'the project, in the background, and returns its runId at once: poll get_run. One run at a time per project.',
     input: z.object({
       plans: z.array(z.string()).optional().describe('Plan slugs to run; omit to run them all'),
+      everyStep: z
+        .boolean()
+        .optional()
+        .describe('Also take a screenshot after each step, kept in the run (and its report)'),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
-    run: async ({ runs }, { plans }) =>
-      jsonResult({ runId: await runs.start({ plans, locale: locale() }) }),
+    run: async ({ runs }, { plans, everyStep }) =>
+      jsonResult({
+        runId: await runs.start({ plans, locale: locale(), ...(everyStep && { everyStep }) }),
+      }),
   })
