@@ -50,7 +50,7 @@ npx allgreen demo               # the editor on a demo project and a small demo 
   ![The detail of a failure: step 2, verify that "Free delivery" is visible, did not pass, with the screenshot of the page](docs/media/failure.png)
 
 - **Test what visitors meet.** Their language, time zone, light or dark look, reduced motion and screen size; cookie banners closed whenever they show, dialogs answered, new tabs followed, downloaded files checked, embedded payment forms reached, the look of a page compared with a reference.
-- **Hand over to developers.** "Export to Playwright" saves your plans as a zip of a standard Playwright project, ready for CI.
+- **Hand over to developers.** "Export to Playwright" saves your plans as a zip of a standard Playwright project, ready for CI/CD.
 - **Let an AI assistant help.** Claude Desktop, Claude Code or any MCP app can write plans, run them and read the reports; the plans, not the AI, decide what passed. It never sees a secret.
 - **In five languages:** English, French, German, Spanish and Italian, for the app, the steps, the reports and the documentation. German, Spanish and Italian are machine-written and await a native review: corrections welcome.
 
