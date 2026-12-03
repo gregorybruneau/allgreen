@@ -154,6 +154,16 @@ for (const locale of LOCALES) {
   await go(`/runs/${fail.id}`)
   // a failed cell opened: what went wrong, in plain words
   await page.locator('table button').first().click()
+  // the video's first frame, not its loading circle
+  await page.locator('video').evaluate(async (v) => {
+    v.preload = 'auto'
+    if (v.readyState < 4)
+      await new Promise((r) => v.addEventListener('canplaythrough', r, { once: true }))
+    // the controls were laid out while it loaded: draw them again, full width and without the loading circle
+    v.controls = false
+    await new Promise((r) => requestAnimationFrame(r))
+    v.controls = true
+  })
   await page.waitForTimeout(500)
   await shot('report-fail')
   await go('/project')
