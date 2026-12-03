@@ -256,6 +256,7 @@ export default {
     exported:
       'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',
     runAll: 'Esegui tutti',
+    runAllOther: 'Altri modi di eseguire',
   },
   plan: {
     clickThen: 'Cosa fa il clic',

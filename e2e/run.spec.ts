@@ -230,6 +230,28 @@ test('missing secret links to the secrets page', async ({ page, app }) => {
 const RUN_ID = '2026-01-01T00-00-00-000Z'
 const runUrl = `**/api/runs/${RUN_ID}`
 
+test('every plan can run with a screenshot at each step, for one report to send', async ({
+  page,
+  app,
+}) => {
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await checkA11y(page)
+  await page
+    .getByRole('menuitem', { name: 'For a report to send: a screenshot at each step' })
+    .click()
+  await expect(heading(page)).toHaveText('Running…')
+  expect(sent).toMatchObject({ everyStep: true })
+  expect(sent).not.toHaveProperty('plans')
+})
+
 test('in the desktop app, the report goes to a folder picked with its dialog, not typed', async ({
   page,
   app,

@@ -246,6 +246,7 @@ export default {
     exportGo: 'Export',
     exported: 'No plan exported | 1 plan exported to {file} | {n} plans exported to {file}',
     runAll: 'Run all',
+    runAllOther: 'More ways to run',
   },
   plan: {
     clickThen: 'What the click does',

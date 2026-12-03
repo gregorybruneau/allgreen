@@ -263,6 +263,7 @@ export default {
     exported:
       'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',
     runAll: 'Alle ausführen',
+    runAllOther: 'Anders ausführen',
   },
   plan: {
     clickThen: 'Was der Klick bewirkt',

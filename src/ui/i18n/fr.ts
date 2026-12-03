@@ -260,6 +260,7 @@ export default {
     exportGo: 'Exporter',
     exported: 'Aucun plan exporté | 1 plan exporté dans {file} | {n} plans exportés dans {file}',
     runAll: 'Lancer tout',
+    runAllOther: 'Autres façons de lancer',
   },
   plan: {
     clickThen: 'Ce que fait le clic',

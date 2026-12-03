@@ -255,6 +255,7 @@ export default {
     exportGo: 'Exportar',
     exported: 'Ningún plan exportado | 1 plan exportado a {file} | {n} planes exportados a {file}',
     runAll: 'Ejecutar todo',
+    runAllOther: 'Otras formas de ejecutar',
   },
   plan: {
     clickThen: 'Qué hace el clic',
