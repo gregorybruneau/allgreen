@@ -31,4 +31,4 @@ Nella pagina dell’esecuzione, scegli **Esporta il rapporto**, poi **PDF**. Spu
 
 ## Dopo una correzione
 
-Nel report, scegli **Esegui di nuovo i piani non riusciti**, poi esporta un nuovo report.
+Per verificare una correzione, scegli **Esegui di nuovo i piani non riusciti** nel report. Per il cliente, esegui di nuovo tutti i piani come al passaggio 3, poi esporta: un report contiene solo i piani della sua esecuzione.

@@ -31,4 +31,4 @@ On the run's page, choose **Export the report**, then **PDF**. Tick **Detail onl
 
 ## After a fix
 
-On the report, choose **Run the failed plans again**, then export a new report.
+To check a fix, **Run the failed plans again** from the report. For the client, run every plan again as in step 3, then export: a report holds only the plans of its run.

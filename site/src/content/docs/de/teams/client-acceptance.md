@@ -31,4 +31,4 @@ Wählen Sie auf der Seite des Durchlaufs **Bericht exportieren**, dann **PDF**. 
 
 ## Nach einer Korrektur
 
-Wählen Sie im Bericht **Fehlgeschlagene Pläne erneut ausführen**, dann exportieren Sie einen neuen Bericht.
+Um eine Korrektur zu prüfen, wählen Sie im Bericht **Fehlgeschlagene Pläne erneut ausführen**. Für den Kunden führen Sie alle Pläne erneut aus wie in Schritt 3 und exportieren dann: Ein Bericht enthält nur die Pläne seines Durchlaufs.

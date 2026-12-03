@@ -31,4 +31,4 @@ En la página de la ejecución, elige **Exportar el informe** y luego **PDF**. M
 
 ## Después de una corrección
 
-En el informe, elige **Volver a ejecutar los planes con fallos** y exporta un informe nuevo.
+Para comprobar una corrección, elige **Volver a ejecutar los planes con fallos** en el informe. Para el cliente, vuelve a ejecutar todos los planes como en el paso 3 y exporta: un informe solo contiene los planes de su ejecución.

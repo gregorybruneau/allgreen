@@ -31,4 +31,4 @@ Dans la page de l’exécution, choisissez **Exporter le rapport**, puis **PDF**
 
 ## Après une correction
 
-Dans le rapport, choisissez **Relancer les plans en échec**, puis exportez un nouveau rapport.
+Pour vérifier une correction, choisissez **Relancer les plans en échec** dans le rapport. Pour le client, relancez tous les plans comme à l’étape 3, puis exportez : un rapport ne contient que les plans de son exécution.
