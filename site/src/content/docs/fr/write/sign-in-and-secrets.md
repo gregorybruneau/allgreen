@@ -34,7 +34,7 @@ Si un plan utilise un secret sans valeur, l’exécution ne démarre pas. Allgre
 
 ### Où sont gardés les secrets
 
-Les secrets ne quittent jamais votre ordinateur, et Allgreen ne les envoie jamais nulle part.
+Les secrets restent sur votre ordinateur.
 
 - **Dans l’application de bureau**, ils sont gardés dans le trousseau de votre ordinateur (le coffre à mots de passe du système).
 - **En ligne de commande**, ils sont gardés dans `allgreen/secrets.local.json`, dans le dossier de votre projet. Allgreen marque ce fichier pour que Git le laisse de côté. Ne le partagez pas.

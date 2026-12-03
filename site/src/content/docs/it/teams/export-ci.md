@@ -2,10 +2,10 @@
 title: Esportare per l’integrazione continua
 description: Trasforma i tuoi piani in un progetto Playwright standard che uno sviluppatore può eseguire a ogni modifica del sito.
 sidebar:
-  order: 1
+  order: 3
 ---
 
-Il tuo team potrebbe volere che i tuoi piani girino da soli ogni volta che il sito cambia, su un server, nell’ambito dell’«integrazione continua» (CI). Allgreen non gira lì direttamente. Invece **esporta** i tuoi piani come un progetto Playwright standard, che qualsiasi sviluppatore e qualsiasi servizio di CI sanno eseguire.
+Per eseguire i tuoi piani su un server a ogni modifica del sito (integrazione continua, CI), **esportali** come progetto Playwright standard. Qualsiasi sviluppatore e qualsiasi servizio di CI sanno eseguirlo. Per eseguire direttamente i piani nella CI, vedi [Per gli sviluppatori](/allgreen/it/teams/for-developers/#come-lavora-un-team).
 
 ## Esporta i tuoi piani
 
@@ -50,7 +50,7 @@ npx playwright install
 npx playwright test
 ```
 
-Nella CI, imposta le variabili `ALLGREEN_…` come segreti del servizio e aggiunge questi comandi alla pipeline.
+Nella CI, imposta le variabili `ALLGREEN_…` come segreti del servizio e aggiunge questi comandi alla pipeline. Per un report JUnit o HTML, aggiunge un reporter di Playwright: `npx playwright test --reporter=junit`.
 
 :::note
 Le verifiche «ha lo stesso aspetto» confrontano con immagini di riferimento create su un tipo di sistema. Su un sistema che non ne ha ancora (un server di CI Linux, per esempio), lo sviluppatore le crea una volta con `npx playwright test --update-snapshots`, poi le conserva.
@@ -59,10 +59,6 @@ Le verifiche «ha lo stesso aspetto» confrontano con immagini di riferimento cr
 :::caution
 Playwright conserva una traccia quando un test non riesce, e può registrare i valori digitati, segreti compresi. Tratta i risultati della CI come i segreti stessi.
 :::
-
-## Perché i report JUnit e HTML sono lasciati all’esportazione
-
-Il report di Allgreen è scritto per le persone: parole semplici, una riga per piano, screenshot. Gli strumenti di CI vogliono altri formati, come i file JUnit o il report HTML di Playwright. Playwright li produce già molto bene, e il progetto esportato è Playwright puro: lo sviluppatore sceglie il formato che gli serve, per esempio `npx playwright test --reporter=junit`. Allgreen mantiene semplice il suo report invece di copiarli.
 
 ## Dopo l’esportazione
 

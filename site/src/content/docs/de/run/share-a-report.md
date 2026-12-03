@@ -24,20 +24,21 @@ Ein PDF braucht Chromium. Ist es noch nicht installiert, installieren Sie es auf
 
 ## Bei jedem Schritt einen Screenshot machen
 
-Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Klicken Sie im Plan-Editor auf **Anders ausführen…** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
+Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Für einen einzelnen Plan nutzen Sie **Anders ausführen…** im Plan-Editor. Es ist etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
 
 Auf der Befehlszeile fügen Sie `--every-step` zu `allgreen run` hinzu. Eine KI kann dasselbe verlangen.
 
 ## Was im Bericht steht
 
 - Der Titel **Testbericht** mit dem Namen des Projekts, dem Datum des Durchlaufs und seiner Dauer.
+- Die Adresse der getesteten Website.
 - Zuerst das Urteil: Ist alles durchgelaufen?
 - Die Browser und Geräte, die Summen und ein Inhaltsverzeichnis.
 - Jeder Plan auf einer eigenen Seite, mit jedem Schritt und seinem Ergebnis in jedem Browser und auf jedem Gerät (höchstens 4 pro Tabelle, dann eine weitere Tabelle).
 - Bei einem Fehler, was schiefging, in klaren Worten, mit dem Screenshot.
 - Die Screenshots, die bei jedem Schritt gemacht wurden, klein und nebeneinander.
 
-Geheimnisse erscheinen nie darin: Ihr Wert wird nirgends im Bericht geschrieben.
+Geheimwerte werden nie darin geschrieben. Ein Bildschirmfoto zeigt aber, was die Seite zeigte: Ein Geheimwert, der in ein gewöhnliches Feld (kein Passwortfeld) getippt wurde, ist darauf lesbar. Für eine Übergabe an einen Kunden siehe [Abnahmetest für einen Kunden](/allgreen/de/teams/client-acceptance/).
 
 :::note
 Ein Durchlauf, der mit einer älteren Version von Allgreen gemacht wurde, lässt sich auch exportieren, aber ohne die Einzelheiten jedes Schritts. Der Bericht sagt das.

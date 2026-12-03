@@ -33,7 +33,7 @@ Während des Durchlaufs zeigt ein Balken, wie viele Ergebnisse fertig sind, und 
 
 ![Ein Bericht, in dem jeder Plan erfolgreich war](../../../../assets/screens/de/report-pass.png)
 
-Der Bericht hat eine Zeile pro Plan und eine Spalte pro Browser und Gerät. Jedes Ergebnis lautet **Erfolgreich**, **Fehlgeschlagen**, **Erfolgreich, instabil**, **Nicht ausgeführt** oder **Entfällt**. Klicken Sie auf ein fehlgeschlagenes Ergebnis, um den fehlgeschlagenen Schritt zu sehen, ein Bildschirmfoto der Seite in diesem Moment, das Video des fehlgeschlagenen Versuchs und den Trace (für Entwickler). Von dort aus können Sie **Diesen Plan erneut ausführen** wählen, und im Bericht **Fehlgeschlagene Pläne erneut ausführen**. Siehe [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).
+Zum Lesen siehe [Ausführen und den Bericht lesen](/allgreen/de/start/run-and-report/#die-ergebnisse) und [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).
 
 In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/).
 
@@ -55,7 +55,7 @@ Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so o
 
 ### Ein Screenshot bei jedem Schritt
 
-Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Nutzen Sie das, bevor Sie einen Bericht exportieren: siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Für alle Pläne auf einmal öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen**. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
 ## Einstellungen zur Ausführung
 

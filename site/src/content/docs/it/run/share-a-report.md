@@ -24,20 +24,21 @@ Un PDF richiede Chromium. Se non è ancora installato, installalo dalla pagina *
 
 ## Aggiungere uno screenshot a ogni passaggio
 
-Per un rapporto da inviare, esegui i piani con uno screenshot a ogni passaggio. Nell’editor dei piani, fai clic su **Esegui in un altro modo…** e scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, perché dopo ogni passaggio viene fatto uno screenshot.
+Per un rapporto da inviare, esegui i piani con uno screenshot a ogni passaggio. Nella pagina **Piani**, apri il menu accanto a **Esegui tutti** e scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Per un solo piano, usa **Esegui in un altro modo…** nell’editor dei piani. È un po’ più lento, perché dopo ogni passaggio viene fatto uno screenshot.
 
 Dalla riga di comando, aggiungi `--every-step` a `allgreen run`. Anche un’IA può chiedere lo stesso.
 
 ## Che cosa contiene il rapporto
 
 - Il titolo **Rapporto dei test** con il nome del progetto, la data dell’esecuzione e la sua durata.
+- L’indirizzo del sito testato.
 - Prima il verdetto: è passato tutto?
 - I browser e i dispositivi, i totali e un indice.
 - Ogni piano in una pagina tutta sua, con ogni passaggio e il suo esito su ogni browser e dispositivo (al massimo 4 per tabella, poi un’altra tabella).
 - Per un errore, che cosa è successo in parole semplici, con lo screenshot.
 - Gli screenshot fatti a ogni passaggio, piccoli e uno accanto all’altro.
 
-I segreti non compaiono mai: il loro valore non è scritto da nessuna parte nel rapporto.
+I segreti non vengono mai scritti nel rapporto. Ma uno screenshot mostra ciò che la pagina mostrava: un segreto digitato in un campo normale (non in un campo password) vi si può leggere. Per una consegna a un cliente, vedi [Test di accettazione per un cliente](/allgreen/it/teams/client-acceptance/).
 
 :::note
 Anche un’esecuzione fatta con una versione precedente di Allgreen si può esportare, ma senza il dettaglio di ogni passaggio. Il rapporto lo dice.

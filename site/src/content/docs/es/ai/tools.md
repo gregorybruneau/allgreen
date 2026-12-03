@@ -7,7 +7,7 @@ sidebar:
 
 Una IA conectada a Allgreen trabaja mediante **herramientas**: cada una hace una sola cosa. Esta página las enumera todas, para que sepas exactamente lo que la IA puede y no puede hacer.
 
-La aplicación de escritorio da 12 herramientas; la línea de comandos (`allgreen mcp`) da 8 de ellas.
+La aplicación de escritorio da 13 herramientas; la línea de comandos (`allgreen mcp`) da 9 de ellas.
 
 :::note
 Ninguna herramienta elimina un plan o un proyecto, cambia los ajustes del proyecto, lee o establece el valor de un secreto, ni instala navegadores. Para eso, la IA te lo pide.

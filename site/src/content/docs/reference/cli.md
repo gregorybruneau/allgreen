@@ -52,7 +52,7 @@ Creates `allgreen/` in the current folder, with the project settings, an example
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--lang <language>]
+allgreen run [plans...] [--every-step] [--lang <language>]
 ```
 
 Runs all the plans, or only the ones you name, on every browser and device of the project, then prints a summary. Name plans by their file name without `.json`, for example `allgreen run checkout add-to-cart`. The sign-in plan always runs too, first.
@@ -64,7 +64,7 @@ While it runs, each step and each result is printed as it comes, on the error ou
 | `--lang <language>` | The language of the step sentences and failure messages: `en`, `fr`, `de`, `es` or `it`. | `en` |
 | `--every-step` | Takes a screenshot after each step, kept in the run and its report. Slower. | Off |
 
-When it ends, it says how it went with its exit code, for scripts:
+Exit codes:
 
 | Exit code | Meaning |
 | --- | --- |

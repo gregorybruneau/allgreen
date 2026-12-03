@@ -33,7 +33,7 @@ While it runs, a bar shows how many results are in, and the **Log** below it sho
 
 ![A report where every plan passed](../../../assets/screens/en/report-pass.png)
 
-The report has one line per plan and one column per browser and device. Each result says **Passed**, **Failed**, **Passed, unstable**, **Not run** or **N/A**. Click a failed result to see the step that failed, a screenshot of the page at that moment, the video of the failed try and the trace (for a developer). From there you can **Run this plan again**, and from the report **Run the failed plans again**. See [Understand a failure](/allgreen/run/understand-a-failure/).
+To read it, see [Run and read the report](/allgreen/start/run-and-report/#the-results) and [Understand a failure](/allgreen/run/understand-a-failure/).
 
 From the command line, `allgreen run` does the same: see the [command line reference](/allgreen/reference/cli/).
 
@@ -55,7 +55,7 @@ Choose **Repeat it** and **How many times** (from 2 to 10). The plan runs that m
 
 ### A screenshot at each step
 
-Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. Use it before you export a report: see [Share a report](/allgreen/run/share-a-report/).
+Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. For every plan at once, open the menu next to **Run all** on the **Plans** page. See [Share a report](/allgreen/run/share-a-report/).
 
 ## Running settings
 

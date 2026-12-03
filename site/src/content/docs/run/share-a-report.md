@@ -24,20 +24,21 @@ A PDF needs Chromium. If it is not installed yet, install it from the **Browsers
 
 ## Add a screenshot at each step
 
-For a report to send, run the plans with a screenshot at each step. In the plan editor, click **Run differently…** and choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, because a screenshot is taken after every step.
+For a report to send, run the plans with a screenshot at each step. On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. For one plan, use **Run differently…** in the plan editor. It is a little slower, because a screenshot is taken after every step.
 
 From the command line, add `--every-step` to `allgreen run`. An AI can ask for the same.
 
 ## What is in the report
 
 - The title **Test report** with the project's name, the date of the run and how long it took.
+- The address of the site tested.
 - The verdict first: did everything pass?
 - The browsers and devices, the counts and a table of contents.
 - Each plan on its own page, with every step and how it went on each browser and device (at most 4 per table, then another table).
 - For a failure, what went wrong in plain words, with the screenshot.
 - The screenshots taken at each step, small and side by side.
 
-Secrets never appear in it: their value is not written anywhere in the report.
+Secrets are never written in it. A screenshot shows what the page showed, though: a secret typed in an ordinary field (not a password field) can be read in it. For a delivery to a client, see [Acceptance testing for a client](/allgreen/teams/client-acceptance/).
 
 :::note
 A run made with an older version of Allgreen can be exported too, but without the detail of each step. The report says so.

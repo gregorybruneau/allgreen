@@ -7,7 +7,7 @@ sidebar:
 
 Une IA connectée à Allgreen travaille avec des **outils** : chacun fait une seule chose. Cette page les liste tous, pour que vous sachiez exactement ce que l’IA peut faire et ne pas faire.
 
-L’application de bureau donne 12 outils ; la ligne de commande (`allgreen mcp`) en donne 8.
+L’application de bureau donne 13 outils ; la ligne de commande (`allgreen mcp`) en donne 9.
 
 :::note
 Aucun outil ne supprime un plan ou un projet, ne modifie les réglages du projet, ne lit ou ne définit la valeur d’un secret, ni n’installe de navigateurs. Pour cela, l’IA vous le demande.

@@ -2,10 +2,10 @@
 title: Exportar para la integración continua
 description: Convierte tus planes en un proyecto de Playwright estándar que un desarrollador puede ejecutar en cada cambio del sitio.
 sidebar:
-  order: 1
+  order: 3
 ---
 
-Puede que tu equipo quiera que tus planes se ejecuten solos cada vez que cambia el sitio, en un servidor, como parte de la «integración continua» (IC). Allgreen no se ejecuta allí por sí mismo. En su lugar, **exporta** tus planes como un proyecto de Playwright estándar, que cualquier desarrollador y cualquier servicio de IC saben ejecutar.
+Para ejecutar tus planes en un servidor en cada cambio del sitio (integración continua, IC), **expórtalos** como un proyecto de Playwright estándar. Cualquier desarrollador y cualquier servicio de IC saben ejecutarlo. Para ejecutar los propios planes en la IC, mira [Para desarrolladores](/allgreen/es/teams/for-developers/#cómo-trabaja-un-equipo-con-ella).
 
 ## Exportar tus planes
 
@@ -50,7 +50,7 @@ npx playwright install
 npx playwright test
 ```
 
-En la IC, define las variables `ALLGREEN_…` como secretos del servicio y añade estos comandos al flujo de trabajo.
+En la IC, define las variables `ALLGREEN_…` como secretos del servicio y añade estos comandos al flujo de trabajo. Para un informe JUnit o HTML, añaden un reporter de Playwright: `npx playwright test --reporter=junit`.
 
 :::note
 Las comprobaciones «tiene la misma apariencia» comparan con imágenes de referencia hechas en un tipo de sistema. En un sistema que aún no tiene ninguna (un servidor de IC con Linux, por ejemplo), el desarrollador las crea una vez con `npx playwright test --update-snapshots` y luego las conserva.
@@ -59,10 +59,6 @@ Las comprobaciones «tiene la misma apariencia» comparan con imágenes de refer
 :::caution
 Playwright guarda una traza cuando una prueba falla, y puede registrar los valores escritos, secretos incluidos. Trata los resultados de la IC como los propios secretos.
 :::
-
-## Por qué los informes JUnit y HTML se dejan a la exportación
-
-El informe propio de Allgreen está escrito para personas: lenguaje claro, una línea por plan, capturas. Las herramientas de IC quieren otros formatos, como archivos JUnit o el informe HTML de Playwright. Playwright ya los hace muy bien, y el proyecto exportado es Playwright puro: el desarrollador elige el formato que necesita, por ejemplo `npx playwright test --reporter=junit`. Allgreen mantiene su propio informe sencillo en lugar de copiarlos.
 
 ## Después de la exportación
 

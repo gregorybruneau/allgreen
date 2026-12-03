@@ -38,6 +38,4 @@ Jede Version wird aus dem GitHub-Workflow des Projekts mit der Herkunftsangabe v
 - **Windows:** Das Installationsprogramm ist nicht signiert. Windows kann Sie warnen, dass der Herausgeber unbekannt ist.
 :::
 
-- **Woher die Builds kommen:** Die Desktop-App wird vom GitHub-Workflow des Projekts gebaut, der das Windows-Installationsprogramm 14 Tage lang als Build-Datei aufbewahrt. Nichts wird als Release veröffentlicht.
-
 Beziehen Sie die App nur aus dem eigenen GitHub-Repository des Projekts.

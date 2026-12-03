@@ -33,7 +33,7 @@ Durante la ejecución, una barra muestra cuántos resultados han terminado, y el
 
 ![Un informe en el que todos los planes pasaron](../../../../assets/screens/es/report-pass.png)
 
-El informe tiene una línea por plan y una columna por navegador y dispositivo. Cada resultado dice **Correcto**, **Fallido**, **Correcto, inestable**, **No ejecutado** o **N/A**. Haz clic en un resultado fallido para ver el paso que falló, una captura de la página en ese momento, el vídeo del intento fallido y la traza (para un desarrollador). Desde ahí puedes **Volver a ejecutar este plan**, y desde el informe **Volver a ejecutar los planes con fallos**. Consulta [Entender un fallo](/allgreen/es/run/understand-a-failure/).
+Para leerlo, mira [Ejecutar y leer el informe](/allgreen/es/start/run-and-report/#los-resultados) y [Entender un fallo](/allgreen/es/run/understand-a-failure/).
 
 Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referencia de la línea de comandos](/allgreen/es/reference/cli/).
 
@@ -55,7 +55,7 @@ Elige **Repetirlo** y **Cuántas veces** (de 2 a 10). El plan se ejecuta ese nú
 
 ### Una captura en cada paso
 
-Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Úsalo antes de exportar un informe: mira [Compartir un informe](/allgreen/es/run/share-a-report/).
+Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes**. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
 ## Ajustes de ejecución
 

@@ -34,7 +34,7 @@ Verwendet ein Plan einen Geheimwert ohne Wert, startet der Durchlauf nicht. Allg
 
 ### Wo Geheimwerte aufbewahrt werden
 
-Geheimwerte verlassen nie Ihren Computer, und Allgreen sendet sie nirgendwohin.
+Geheimwerte bleiben auf Ihrem Computer.
 
 - **In der Desktop-App** werden sie im Schlüsselbund Ihres Computers aufbewahrt (dem Passwortspeicher des Systems).
 - **Über die Befehlszeile** werden sie in `allgreen/secrets.local.json` in Ihrem Projektordner aufbewahrt. Allgreen markiert diese Datei so, dass Git sie auslässt. Geben Sie sie nicht weiter.

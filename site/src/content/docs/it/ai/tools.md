@@ -7,7 +7,7 @@ sidebar:
 
 Un’IA collegata ad Allgreen lavora tramite degli **strumenti**: ognuno fa una sola cosa. Questa pagina li elenca tutti, così sai esattamente cosa l’IA può fare e cosa no.
 
-L’app desktop dà 12 strumenti; la riga di comando (`allgreen mcp`) ne dà 8.
+L’app desktop dà 13 strumenti; la riga di comando (`allgreen mcp`) ne dà 9.
 
 :::note
 Nessuno strumento elimina un piano o un progetto, cambia le impostazioni del progetto, legge o imposta il valore di un segreto, né installa i browser. Per queste cose, l’IA te lo chiede.

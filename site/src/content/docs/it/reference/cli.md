@@ -52,7 +52,7 @@ Crea `allgreen/` nella cartella corrente, con le impostazioni del progetto, un p
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--lang <language>]
+allgreen run [plans...] [--every-step] [--lang <language>]
 ```
 
 Esegue tutti i piani, o solo quelli che indichi, su ogni browser e dispositivo del progetto, poi mostra un riepilogo. Indica i piani con il nome del loro file senza `.json`, per esempio `allgreen run checkout add-to-cart`. Il piano di accesso viene sempre eseguito anche lui, per primo.
@@ -64,7 +64,7 @@ Durante l’esecuzione, ogni passaggio e ogni risultato vengono mostrati man man
 | `--lang <language>` | La lingua delle frasi dei passaggi e dei messaggi di errore: `en`, `fr`, `de`, `es` o `it`. | `en` |
 | `--every-step` | Fa uno screenshot dopo ogni passaggio, conservato nell’esecuzione e nel suo rapporto. Più lento. | Disattivato |
 
-Alla fine, dice com’è andata con il suo codice di uscita, per gli script:
+Codici di uscita:
 
 | Codice di uscita | Significato |
 | --- | --- |

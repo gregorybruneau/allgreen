@@ -24,20 +24,21 @@ Un PDF necesita Chromium. Si aún no está instalado, instálalo desde la págin
 
 ## Añadir una captura en cada paso
 
-Para un informe que enviar, ejecuta los planes con una captura en cada paso. En el editor de planes, haz clic en **Ejecutar de otra forma…** y elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, porque se hace una captura después de cada paso.
+Para un informe que enviar, ejecuta los planes con una captura en cada paso. En la página **Planes**, abre el menú junto a **Ejecutar todo** y elige **Para un informe que enviar: una captura en cada paso**. Para un solo plan, usa **Ejecutar de otra forma…** en el editor de planes. Es un poco más lento, porque se hace una captura después de cada paso.
 
 En la línea de comandos, añade `--every-step` a `allgreen run`. Una IA puede pedir lo mismo.
 
 ## Qué contiene el informe
 
 - El título **Informe de pruebas** con el nombre del proyecto, la fecha de la ejecución y su duración.
+- La dirección del sitio probado.
 - El veredicto primero: ¿ha pasado todo?
 - Los navegadores y dispositivos, los totales y un índice.
 - Cada plan en su propia página, con cada paso y su resultado en cada navegador y dispositivo (como máximo 4 por tabla, y luego otra tabla).
 - Para un fallo, lo que ha pasado en palabras claras, con la captura.
 - Las capturas hechas en cada paso, en pequeño y una al lado de otra.
 
-Los secretos nunca aparecen: su valor no se escribe en ninguna parte del informe.
+Los secretos nunca se escriben en él. Pero una captura muestra lo que mostraba la página: un secreto escrito en un campo normal (que no sea de contraseña) se puede leer en ella. Para una entrega a un cliente, mira [Pruebas de aceptación para un cliente](/allgreen/es/teams/client-acceptance/).
 
 :::note
 Una ejecución hecha con una versión anterior de Allgreen también se puede exportar, pero sin el detalle de cada paso. El informe lo dice.

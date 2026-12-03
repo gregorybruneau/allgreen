@@ -52,7 +52,7 @@ Erstellt `allgreen/` im aktuellen Ordner, mit den Projekteinstellungen, einem Be
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--lang <language>]
+allgreen run [plans...] [--every-step] [--lang <language>]
 ```
 
 Führt alle Pläne aus, oder nur die genannten, in jedem Browser und auf jedem Gerät des Projekts, und gibt dann eine Zusammenfassung aus. Nennen Sie Pläne mit ihrem Dateinamen ohne `.json`, zum Beispiel `allgreen run checkout add-to-cart`. Der Anmeldeplan läuft immer mit, und zwar zuerst.
@@ -64,7 +64,7 @@ Während des Durchlaufs wird jeder Schritt und jedes Ergebnis sofort ausgegeben,
 | `--lang <language>` | Die Sprache der Schrittsätze und Fehlermeldungen: `en`, `fr`, `de`, `es` oder `it`. | `en` |
 | `--every-step` | Macht nach jedem Schritt einen Screenshot, der im Durchlauf und in seinem Bericht bleibt. Langsamer. | Aus |
 
-Am Ende meldet der Befehl über seinen Exit-Code, wie es gelaufen ist, für Skripte:
+Exit-Codes:
 
 | Exit-Code | Bedeutung |
 | --- | --- |

@@ -38,6 +38,4 @@ Chaque version est publiée sur npm depuis le workflow GitHub du projet avec la 
 - **Windows :** le programme d’installation n’est pas signé. Windows peut vous avertir que l’éditeur est inconnu.
 :::
 
-- **D’où viennent les versions construites :** l’application de bureau est construite par le workflow GitHub du projet, qui garde le programme d’installation Windows comme fichier de construction pendant 14 jours. Rien n’est publié comme version officielle.
-
 Ne récupérez l’application que depuis le dépôt GitHub du projet lui-même.

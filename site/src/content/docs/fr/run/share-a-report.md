@@ -24,20 +24,21 @@ Un PDF demande Chromium. S’il n’est pas encore installé, installez-le depui
 
 ## Ajouter une capture à chaque étape
 
-Pour un rapport à envoyer, lancez les plans avec une capture à chaque étape. Dans l’éditeur de plan, cliquez sur **Lancer autrement…** et choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Le plan est lancé sur chaque navigateur et appareil, un peu plus lentement, car une capture est prise après chaque étape.
+Pour un rapport à envoyer, lancez les plans avec une capture à chaque étape. Dans la page **Plans**, ouvrez le menu à côté de **Lancer tout** et choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Pour un seul plan, utilisez **Lancer autrement…** dans l’éditeur de plan. C’est un peu plus lent, car une capture est prise après chaque étape.
 
 En ligne de commande, ajoutez `--every-step` à `allgreen run`. Une IA peut demander la même chose.
 
 ## Ce que contient le rapport
 
 - Le titre **Rapport de tests** avec le nom du projet, la date de l’exécution et sa durée.
+- L’adresse du site testé.
 - Le verdict d’abord : tout a-t-il réussi ?
 - Les navigateurs et appareils, les totaux et un sommaire.
 - Chaque plan sur sa propre page, avec chaque étape et son résultat sur chaque navigateur et appareil (4 au plus par tableau, puis un autre tableau).
 - Pour un échec, ce qui s’est passé en langage clair, avec la capture.
 - Les captures prises à chaque étape, en petit, côte à côte.
 
-Les secrets n’y figurent jamais : leur valeur n’est écrite nulle part dans le rapport.
+Les secrets n’y sont jamais écrits. Une capture montre pourtant ce que la page affichait : un secret saisi dans un champ ordinaire (pas un champ de mot de passe) peut s’y lire. Pour une livraison à un client, voir [Recette pour un client](/allgreen/fr/teams/client-acceptance/).
 
 :::note
 Une exécution faite avec une ancienne version d’Allgreen peut aussi être exportée, mais sans le détail de chaque étape. Le rapport le dit.

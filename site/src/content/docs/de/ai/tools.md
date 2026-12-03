@@ -7,7 +7,7 @@ sidebar:
 
 Eine mit Allgreen verbundene KI arbeitet mit **Werkzeugen**: Jedes tut eine einzige Sache. Diese Seite listet sie alle auf, damit Sie genau wissen, was die KI kann und was nicht.
 
-Die Desktop-App gibt 12 Werkzeuge; die Befehlszeile (`allgreen mcp`) gibt 8 davon.
+Die Desktop-App gibt 13 Werkzeuge; die Befehlszeile (`allgreen mcp`) gibt 9 davon.
 
 :::note
 Kein Werkzeug löscht einen Plan oder ein Projekt, ändert die Projekteinstellungen, liest oder setzt den Wert eines Geheimwerts oder installiert Browser. Dafür bittet die KI Sie.

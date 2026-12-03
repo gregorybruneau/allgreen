@@ -34,7 +34,7 @@ If a plan uses a secret with no value, the run does not start. Allgreen names th
 
 ### Where secrets are kept
 
-Secrets never leave your computer, and Allgreen never sends them anywhere.
+Secrets stay on your computer.
 
 - **In the desktop app**, they are kept in your computer's keychain (the system's password store).
 - **With the command line**, they are kept in `allgreen/secrets.local.json`, in your project folder. Allgreen marks that file so that Git leaves it out. Do not share it.

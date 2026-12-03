@@ -73,6 +73,10 @@ The report shows **Passed, unstable** when a plan failed, then passed on a new t
 
 If your project folder is synced (iCloud, Dropbox, OneDrive…), your plans are synced too. Runs and secrets stay on each computer. If two computers change the same plan, you may see a conflict copy on the Plans page: open it to compare, then delete the one you don't want.
 
+## Is Allgreen free?
+
+Yes. It is open source, under the [MIT license](https://github.com/gregorybruneau/allgreen/blob/main/LICENSE): free to use, also for client work. It runs on your computer, with no account and no subscription. Support is through [GitHub issues](https://github.com/gregorybruneau/allgreen/issues).
+
 ## Languages
 
 Allgreen speaks English, French, German, Spanish and Italian: the interface, the step sentences and the failure messages. Change it with the **Language** menu in the sidebar, or with `--lang` on the command line.

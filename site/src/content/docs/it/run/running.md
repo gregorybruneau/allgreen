@@ -33,7 +33,7 @@ Durante l’esecuzione, una barra mostra quanti risultati sono terminati, e il *
 
 ![Un report in cui ogni piano è riuscito](../../../../assets/screens/it/report-pass.png)
 
-Il report ha una riga per piano e una colonna per browser e dispositivo. Ogni risultato dice **Riuscito**, **Non riuscito**, **Riuscito, instabile**, **Non eseguito** o **N/D**. Fai clic su un risultato non riuscito per vedere il passaggio non riuscito, uno screenshot della pagina in quel momento, il video del tentativo non riuscito e la traccia (per uno sviluppatore). Da lì puoi fare **Esegui di nuovo questo piano**, e dal report **Esegui di nuovo i piani non riusciti**. Vedi [Capire un errore](/allgreen/it/run/understand-a-failure/).
+Per leggerlo, vedi [Eseguire e leggere il report](/allgreen/it/start/run-and-report/#i-risultati) e [Capire un errore](/allgreen/it/run/understand-a-failure/).
 
 Dalla riga di comando, `allgreen run` fa la stessa cosa: vedi il [riferimento della riga di comando](/allgreen/it/reference/cli/).
 
@@ -55,7 +55,7 @@ Scegli **Ripetilo** e **Quante volte** (da 2 a 10). Il piano viene eseguito quel
 
 ### Uno screenshot a ogni passaggio
 
-Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Usalo prima di esportare un rapporto: vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
+Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani**. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
 ## Impostazioni di esecuzione
 

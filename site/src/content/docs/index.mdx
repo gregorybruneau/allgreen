@@ -1,10 +1,10 @@
 ---
-title: "Allgreen - A Playwright GUI"
-description: "A Playwright GUI: write browser tests for your site in plain words, run them on real browsers and phones, and read plain-language reports. No code."
+title: "Allgreen - Test your site before every delivery"
+description: "Write browser tests for your site in plain words, run them with Playwright in Chromium, Firefox and WebKit, and send your client a report. No code, free and open source."
 template: splash
 hero:
-  title: "A Playwright GUI, for everyone"
-  tagline: "Write what a visitor does on your site in plain words. Allgreen runs it with Playwright on real browsers and phones, and tells you in plain words what works and what broke. No code to write, nothing sent to a cloud."
+  title: "Test your site before every delivery"
+  tagline: "Write what a visitor does, in plain words. Allgreen runs it with Playwright in Chromium, Firefox and WebKit, on a computer and emulated phones, and gives you a report to send your client. No code, free and open source, on your computer."
   image:
     file: ../../assets/logo.svg
   actions:
@@ -28,9 +28,7 @@ import reportfail from '../../assets/screens/en/report-fail.png'
 
 ## Playwright, without the code
 
-[Playwright](https://playwright.dev) is the open-source browser testing tool made by Microsoft, used by thousands of teams to check their sites in Chromium, Firefox and WebKit (Safari). It is powerful, but it is code. Allgreen gives it a window: you pick steps from a list, name buttons and fields the way you see them, and read the results as sentences.
-
-Underneath, it is real Playwright: the same browsers, the same automatic waiting, the same traces and videos. And your plans export to standard Playwright tests whenever a developer wants them.
+[Playwright](https://playwright.dev) is Microsoft's open-source browser testing tool. Allgreen gives it a window: you pick steps from a list and read the results as sentences. Underneath, it is real Playwright, and your plans export as standard Playwright tests.
 
 ## How it works
 
@@ -47,34 +45,19 @@ Underneath, it is real Playwright: the same browsers, the same automatic waiting
 
 <CardGrid>
   <Card title="Plain words, no code" icon="pencil">
-    Steps read like sentences: “Click the “Add to cart” button in the “Product B” region”. Pick them from a list, with a line saying what each does.
+    Steps read like sentences: “Click the “Add to cart” button”. Pick them from a list, record them while you use the site, or point at an element in the page.
   </Card>
-  <Card title="Record, or point and click" icon="rocket">
-    Use your site in a browser window and every click and entry becomes a step. Or click an element in the page to fill in how to recognize it.
+  <Card title="Chromium, Firefox and WebKit" icon="laptop">
+    On a computer and on emulated phones and tablets, all in one grid. Looks compared with last time, cookie banners closed, dialogs answered.
   </Card>
-  <Card title="Real browsers and phones" icon="laptop">
-    Chromium, Firefox and WebKit (Safari), on a computer and on phone and tablet screens, all in one grid.
+  <Card title="A report for your client" icon="document">
+    The site tested, each step on each browser and device, each failure in one sentence with its screenshot. As a PDF or a web page.
   </Card>
-  <Card title="Reports anyone can read" icon="document">
-    No stack traces: ““Blue Top” is not shown on the page.”, with the screenshot, the video and Playwright’s trace for the developers.
+  <Card title="Handed over to developers" icon="code-branch">
+    Plans are plain files for Git. They export as standard Playwright tests, ready for continuous integration.
   </Card>
-  <Card title="Looks the same as before" icon="seti:image">
-    Compare a page or an element with how it looked last time, ignore the parts that always change, accept a new look in one click.
-  </Card>
-  <Card title="The unexpected, handled" icon="puzzle">
-    Cookie banners closed whenever they show, “Are you sure?” windows answered, new tabs followed, downloaded files checked, embedded payment forms reached.
-  </Card>
-  <Card title="Watch it, step by step" icon="setting">
-    Run a plan in a visible browser, one step at a time, or repeat it to catch an unstable result. New tries and patience are yours to set.
-  </Card>
-  <Card title="Ask an AI" icon="comment-alt">
-    Connect Claude or any app that speaks MCP: it can write plans, run them and read the results for you, in your Allgreen.
-  </Card>
-  <Card title="Five languages" icon="translate">
-    The app, the step sentences and the reports in English, French, German, Spanish and Italian.
-  </Card>
-  <Card title="Yours, on your computer" icon="approve-check">
-    Plans are plain files in your project folder. Runs and passwords stay on your machine. Export standard Playwright tests at any time.
+  <Card title="Free, and on your computer" icon="approve-check">
+    Open source (MIT). Runs and passwords stay on your machine. In five languages. An AI can help, if you connect one.
   </Card>
 </CardGrid>
 
@@ -97,10 +80,9 @@ Underneath, it is real Playwright: the same browsers, the same automatic waiting
 
 ## Who it is for
 
-- **Testers and QA** who want wide coverage without code to maintain.
-- **Product people and designers** who want to check their journeys themselves, after every release.
-- **Agencies and small teams** with no one to write test code.
-- **Developers** who want colleagues to write tests they can export and run in continuous integration.
+- **Agencies and project managers** who check a site before delivery: see [Acceptance testing for a client](/allgreen/teams/client-acceptance/).
+- **Testers and product people** who want wide coverage without code to maintain.
+- **Developers** whose colleagues write the tests: see [For developers](/allgreen/teams/for-developers/).
 
 ## How much of Playwright
 
@@ -113,6 +95,7 @@ Allgreen covers **73 %** of what Playwright lets a test do, measured feature by 
 <CardGrid>
   <LinkCard title="Install Allgreen" description="The desktop app, or the command line." href="/allgreen/start/install/" />
   <LinkCard title="Your first plan" description="From an empty plan to a green run." href="/allgreen/start/first-plan/" />
+  <LinkCard title="Acceptance testing for a client" description="Check a site, then send the proof." href="/allgreen/teams/client-acceptance/" />
   <LinkCard title="Connect an AI" description="What it can do for you, and how to connect it." href="/allgreen/ai/overview/" />
   <LinkCard title="Security and privacy" description="What stays on your computer, and how secrets are kept." href="/allgreen/security/overview/" />
 </CardGrid>

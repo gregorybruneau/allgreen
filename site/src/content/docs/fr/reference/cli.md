@@ -52,7 +52,7 @@ Crée `allgreen/` dans le dossier courant, avec les réglages du projet, un plan
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--lang <language>]
+allgreen run [plans...] [--every-step] [--lang <language>]
 ```
 
 Lance tous les plans, ou seulement ceux que vous nommez, sur chaque navigateur et appareil du projet, puis affiche un résumé. Nommez les plans par leur nom de fichier sans `.json`, par exemple `allgreen run checkout add-to-cart`. Le plan de connexion est toujours lancé aussi, en premier.
@@ -64,7 +64,7 @@ Pendant l’exécution, chaque étape et chaque résultat s’affichent au fur e
 | `--lang <language>` | La langue des phrases des étapes et des messages d’échec : `en`, `fr`, `de`, `es` ou `it`. | `en` |
 | `--every-step` | Prend une capture après chaque étape, gardée dans l’exécution et son rapport. Plus lent. | Désactivé |
 
-À la fin, elle dit comment cela s’est passé par son code de sortie, pour les scripts :
+Codes de sortie :
 
 | Code de sortie | Signification |
 | --- | --- |

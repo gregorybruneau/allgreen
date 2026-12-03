@@ -7,7 +7,7 @@ sidebar:
 
 An AI connected to Allgreen works through **tools**: each one does a single thing. This page lists them all, so you know exactly what the AI can and cannot do.
 
-The desktop app gives 12 tools; the command line (`allgreen mcp`) gives 8 of them.
+The desktop app gives 13 tools; the command line (`allgreen mcp`) gives 9 of them.
 
 :::note
 No tool deletes a plan or a project, changes the project settings, reads or sets a secret's value, or installs browsers. For these, the AI asks you.

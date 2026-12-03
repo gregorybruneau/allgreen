@@ -46,8 +46,8 @@ Ouvrez **Réglages du projet** dans le menu. L’adresse du site est dans la pre
 
 Choisissez **Enregistrer**, dans la barre en bas de la page, quand vous avez fini.
 
-:::note[À propos des téléphones et de Safari]
-Un téléphone, ici, est **émulé** : un navigateur d’ordinateur prend la taille d’écran, le toucher et l’identité du téléphone. C’est proche d’un vrai téléphone, mais ce n’en est pas un. De même, WebKit n’est pas le vrai Safari. Firefox ne sait pas émuler les téléphones : ses résultats sur téléphone affichent **N/A**.
+:::note
+Les téléphones sont émulés, et WebKit n’est pas le vrai Safari : voir [Navigateurs et appareils](/allgreen/fr/run/running/#navigateurs-et-appareils).
 :::
 
 La même page a d’autres réglages : un mot de passe que le site demande avant d’afficher quoi que ce soit, un plan de connexion qui s’exécute en premier, le nombre de nouvelles tentatives d’un plan en échec, le temps qu’une étape attend, et les bannières à fermer dès qu’elles apparaissent (une bannière de cookies, une fenêtre de newsletter).
@@ -65,14 +65,7 @@ Vos plans sont des fichiers, dans le dossier `allgreen` de votre projet :
 | Les exécutions (rapports, captures, vidéos) | Sur cet ordinateur uniquement |
 | Les secrets (mots de passe…) | Sur cet ordinateur uniquement |
 
-Vous pouvez donc copier, partager ou sauvegarder le dossier du projet : vos plans le suivent, vos secrets non.
-
-- Dans l’**application de bureau**, les exécutions restent dans le dossier propre à l’application, et les secrets dans le trousseau de votre ordinateur.
-- En **ligne de commande**, les exécutions sont dans `.allgreen/runs/` à côté du dossier `allgreen`, et les secrets dans `allgreen/secrets.local.json`. Ne partagez ni l’un ni l’autre. Si vous utilisez git, le fichier des secrets est déjà exclu ; ajoutez aussi `.allgreen/` à votre `.gitignore`.
-
-:::caution
-Les exécutions prennent de la place : chaque essai en échec garde une vidéo. En ligne de commande, supprimez les anciens dossiers de `.allgreen/runs/` pour libérer de la place.
-:::
+Vous pouvez donc copier, partager ou sauvegarder le dossier du projet : vos plans le suivent, vos secrets non. Les emplacements exacts : [Où sont gardés mes fichiers ?](/allgreen/fr/help/faq/#où-sont-gardés-mes-fichiers)
 
 ## Ensuite
 
