@@ -14,6 +14,7 @@ export default {
     search: 'Search projects',
     app: 'App',
     browsers: 'Browsers',
+    docs: 'Documentation',
     assistant: 'Connect an AI',
   },
   devices: { desktop: 'Computer' },

@@ -18,6 +18,7 @@ export default {
     search: 'Projekte durchsuchen',
     app: 'App',
     browsers: 'Browser',
+    docs: 'Dokumentation',
     assistant: 'KI verbinden',
   },
   devices: { desktop: 'Computer' },

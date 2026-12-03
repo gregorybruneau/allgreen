@@ -18,6 +18,7 @@ export default {
     search: 'Cerca un progetto',
     app: 'App',
     browsers: 'Browser',
+    docs: 'Documentazione',
     assistant: 'Collega un’IA',
   },
   devices: { desktop: 'Computer' },

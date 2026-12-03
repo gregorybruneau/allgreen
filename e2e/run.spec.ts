@@ -230,6 +230,23 @@ test('missing secret links to the secrets page', async ({ page, app }) => {
 const RUN_ID = '2026-01-01T00-00-00-000Z'
 const runUrl = `**/api/runs/${RUN_ID}`
 
+test('the sidebar links to the documentation, in the language of the interface', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  const docs = page.getByRole('link', { name: 'Documentation' })
+  await expect(docs).toHaveAttribute('href', 'https://gregorybruneau.github.io/allgreen/')
+  await expect(docs).toHaveAttribute('target', '_blank')
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  await expect(page.getByRole('link', { name: 'Documentation' })).toHaveAttribute(
+    'href',
+    'https://gregorybruneau.github.io/allgreen/fr/',
+  )
+  await checkA11y(page)
+})
+
 test('every plan can run with a screenshot at each step, for one report to send', async ({
   page,
   app,

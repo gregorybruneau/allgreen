@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Detail only the plans that failed in a report: the others stay in the summary with their result. **Detail only the plans that failed** in the export window, `allgreen report --failures-only`, and `failuresOnly` for the AI's `export_report`.
 - In a report, the screenshots taken at each step show small and side by side, and two failures fit on a page.
 - The documentation page "Share a report", in five languages.
+- A **Documentation** link in the sidebar, to the documentation in the interface's language.
 - A report says which site was tested: the address, under the date, as proof of what was checked.
 - Every plan can run with a screenshot at each step, for one report to send: the menu next to **Run all**.
 - Documentation pages "Acceptance testing for a client" and "For developers"; a shorter home page and documentation, with fewer repeats.

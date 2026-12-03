@@ -18,6 +18,7 @@ export default {
     search: 'Rechercher un projet',
     app: 'Application',
     browsers: 'Navigateurs',
+    docs: 'Documentation',
     assistant: 'Connecter une IA',
   },
   devices: { desktop: 'Ordinateur' },
