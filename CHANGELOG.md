@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Added
 
 - Export a run's report to send it: a PDF or a web page, with the verdict first, every plan on its own page with each step and its outcome per browser and device, each failure explained with its screenshot, and the other screenshots. It works for failed runs too, secrets never appear in it, and older runs export without step detail. In the app, the **Export the report** button of a finished run; in the terminal, `allgreen report [run-id] [--pdf] [--out <dir>] [--lang <language>]`; for an AI, the `export_report` tool.
@@ -11,9 +13,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - Detail only the plans that failed in a report: the others stay in the summary with their result. **Detail only the plans that failed** in the export window, `allgreen report --failures-only`, and `failuresOnly` for the AI's `export_report`.
 - In a report, the screenshots taken at each step show small and side by side, and two failures fit on a page.
 - The documentation page "Share a report", in five languages.
+- A run shows where it is as it goes: on its page, a bar with how many results are in and a **Log** of the latest steps and results; in the terminal, `allgreen run` prints each step and result as it comes.
+
+### Changed
+
 - Screenshots taken by a run (a screenshot step, a picture at each step) are saved as WebP: on a site with photos, about five times lighter, and a report four times lighter. Look checks keep PNG, to compare pixels exactly.
 - Exporting no longer asks for a folder path to type: the desktop app picks a folder with its dialog, and a browser downloads the report or the Playwright zip to its downloads.
-- A run shows where it is as it goes: on its page, a bar with how many results are in and a **Log** of the latest steps and results; in the terminal, `allgreen run` prints each step and result as it comes.
 
 ## [0.1.1] - 2026-12-02
 
@@ -69,6 +74,7 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gregorybruneau/allgreen/releases/tag/v0.1.0
