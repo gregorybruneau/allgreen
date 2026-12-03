@@ -113,9 +113,15 @@ function runPlaywright(
       if (!onLive) return void (output += d.toString())
       const lines = (partial + d.toString()).split('\n')
       partial = lines.pop() ?? ''
-      for (const l of lines)
-        if (l.startsWith(LIVE_MARK)) onLive(l.slice(LIVE_MARK.length))
-        else output += `${l}\n`
+      for (const l of lines) {
+        // Playwright's own progress may print right before it, on the same line (the dots of its CI reporter)
+        const at = l.indexOf(LIVE_MARK)
+        if (at < 0) output += `${l}\n`
+        else {
+          output += l.slice(0, at)
+          onLive(l.slice(at + LIVE_MARK.length))
+        }
+      }
     })
     child.stderr.on('data', (d: Buffer) => (output += d.toString()))
     child.on('error', reject)
