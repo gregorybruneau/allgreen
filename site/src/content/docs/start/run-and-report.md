@@ -18,12 +18,7 @@ The report opens at once and updates by itself while the plans run. To stop earl
 If the project has a sign-in plan, it always runs first, so the other plans start signed in.
 :::
 
-### Run differently
-
-In the editor, **Run differently…** offers two more ways to run a plan:
-
-- **Repeat it**, from 2 to 10 times: to see whether it always passes, or only sometimes.
-- **Watch it in a browser window**: on one browser and device, slowed down, so you can see what happens. Tick **Step by step** to have it stop before each step until you choose **Continue** (or **Play all**).
+To watch a plan in a browser window, repeat it, or take a screenshot at each step, see [Run differently](/allgreen/run/running/#run-differently).
 
 ## The results
 

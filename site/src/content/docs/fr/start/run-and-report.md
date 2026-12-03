@@ -18,12 +18,7 @@ Le rapport s’ouvre tout de suite et se met à jour tout seul pendant que les p
 Si le projet a un plan de connexion, il s’exécute toujours en premier, pour que les autres plans démarrent connectés.
 :::
 
-### Lancer autrement
-
-Dans l’éditeur, **Lancer autrement…** propose deux autres façons de lancer un plan :
-
-- **Le répéter**, de 2 à 10 fois : pour savoir s’il passe toujours, ou seulement parfois.
-- **Le regarder dans une fenêtre de navigateur** : sur un navigateur et un appareil, au ralenti, pour voir ce qui se passe. Cochez **Pas à pas** pour qu’il s’arrête avant chaque étape jusqu’à ce que vous choisissiez **Continuer** (ou **Tout jouer**).
+Pour regarder un plan dans une fenêtre de navigateur, le répéter, ou prendre une capture à chaque étape, voir [Lancer autrement](/allgreen/fr/run/running/#lancer-autrement).
 
 ## Les résultats
 

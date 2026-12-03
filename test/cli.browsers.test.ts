@@ -76,6 +76,21 @@ test('run on the demo project prints the grid and exits 0', async () => {
   expect(r.stdout).toContain('3 passed')
 })
 
+test('report writes the latest run as a web page in --out; with no finished run it exits 1', async () => {
+  const dir = await demoCopy()
+  const none = await allgreen(dir, ['report'])
+  expect(none.status).toBe(1)
+  expect(none.stderr).toMatch(/no finished run/i)
+  expect((await allgreen(dir, ['run'])).status).toBe(0)
+  const out = join(dir, 'out')
+  const r = await allgreen(dir, ['report', '--out', out])
+  expect(r.status, r.stdout + r.stderr).toBe(0)
+  const file = r.stdout.trim()
+  expect(file.startsWith(out)).toBe(true)
+  expect(file).toMatch(/\.html$/)
+  expect(await readFile(file, 'utf8')).toContain('<html')
+})
+
 test('a failing run exits 1 with a readable failure in the chosen language', async () => {
   const r = await allgreen(await demoCopy({ baseUrl: 'http://127.0.0.1:1' }), [
     'run',

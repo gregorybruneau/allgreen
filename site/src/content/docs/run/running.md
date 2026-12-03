@@ -29,15 +29,19 @@ If the project has a sign-in plan, it always runs first, even when you run only 
 
 The report opens and updates by itself while the plans run. You can **Stop the run** at any time. Only one run goes at a time.
 
+While it runs, a bar shows how many results are in, and the **Log** below it shows the latest steps as they start, then each plan passing or failing on each browser and device. Each step shows how long it took once it has ended.
+
 ![A report where every plan passed](../../../assets/screens/en/report-pass.png)
 
-The report has one line per plan and one column per browser and device. Each result says **Passed**, **Failed**, **Passed, unstable**, **Not run** or **N/A**. Click a failed result to see the step that failed, a screenshot of the page at that moment, the video of the failed try and the trace (for a developer). From there you can **Run this plan again**, and from the report **Run the failed plans again**. See [Understand a failure](/allgreen/run/understand-a-failure/).
+To read it, see [Run and read the report](/allgreen/start/run-and-report/#the-results) and [Understand a failure](/allgreen/run/understand-a-failure/).
 
 From the command line, `allgreen run` does the same: see the [command line reference](/allgreen/reference/cli/).
 
+To send the result of a run to someone, see [Share a report](/allgreen/run/share-a-report/).
+
 ## Run differently…
 
-In the plan editor, **Run differently…** offers two other ways to run the open plan.
+In the plan editor, **Run differently…** offers three other ways to run the open plan.
 
 ### Watch it in a browser window
 
@@ -48,6 +52,10 @@ Turn on **Step by step** to stop before each step. The report shows the step abo
 ### Repeat it
 
 Choose **Repeat it** and **How many times** (from 2 to 10). The plan runs that many times on every browser and device, with no new try, so you see whether it always passes or only sometimes.
+
+### A screenshot at each step
+
+Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. For every plan at once, open the menu next to **Run all** on the **Plans** page. See [Share a report](/allgreen/run/share-a-report/).
 
 ## Running settings
 
@@ -87,6 +95,4 @@ The Plans page also shows, for each plan, when it last passed or failed.
 
 Each run is kept with its screenshots, videos and downloaded files. With the command line, runs are kept in `.allgreen/runs/` in your project folder: delete old run folders to free space. See [where files are kept](/allgreen/help/faq/#where-are-my-files-kept).
 
-:::note[Under the hood]
-A run is [`playwright test`](https://playwright.dev/docs/test-cli) on your computer. Each browser and device pair is a Playwright [project](https://playwright.dev/docs/test-projects#configure-projects-for-multiple-browsers), using Playwright's [browsers](https://playwright.dev/docs/browsers) and its [device emulation](https://playwright.dev/docs/emulation#devices). **New tries after a failure** is [`retries`](https://playwright.dev/docs/api/class-testconfig#test-config-retries) (see [Retries](https://playwright.dev/docs/test-retries)), **Patience** sets [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) and the [`expect` timeout](https://playwright.dev/docs/test-timeouts#expect-timeout), **Stop after this many failures** is [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures), and **Repeat it** is [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each). **Watch it in a browser window** turns off [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless).
-:::
+For the Playwright settings behind these, see [For developers](/allgreen/teams/for-developers/#settings-in-playwright).

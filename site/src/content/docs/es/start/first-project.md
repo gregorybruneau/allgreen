@@ -46,33 +46,15 @@ Abre **Ajustes del proyecto** en el menú. La dirección del sitio está en la p
 
 Elige **Guardar**, en la barra de la parte inferior de la página, cuando termines.
 
-:::note[Sobre los teléfonos y Safari]
-Aquí un teléfono está **emulado**: un navegador de escritorio adopta el tamaño de pantalla, el tacto y la identidad del teléfono. Se parece mucho a un teléfono real, pero no lo es. Del mismo modo, WebKit no es el Safari real. Firefox no puede emular teléfonos: sus resultados en teléfono muestran **N/A**.
+:::note
+Los teléfonos se emulan, y WebKit no es el Safari real: mira [Navegadores y dispositivos](/allgreen/es/run/running/#navegadores-y-dispositivos).
 :::
 
 La misma página tiene más ajustes: una contraseña que el sitio pide antes de mostrar nada, un plan de inicio de sesión que se ejecuta primero, cuántos nuevos intentos tiene un plan fallido, cuánto tiempo espera un paso, y avisos que cerrar en cuanto aparezcan (un aviso de cookies, una ventana de boletín).
 
 ## Qué se guarda dónde
 
-Tus planes son archivos, en la carpeta `allgreen` de tu proyecto:
-
-| Qué | Dónde |
-| --- | --- |
-| Los ajustes del proyecto | `allgreen/` en la carpeta del proyecto |
-| Tus planes, un archivo cada uno | `allgreen/plans/` |
-| Archivos que suben tus planes | `allgreen/files/` |
-| Referencias para las comprobaciones de apariencia | `allgreen/references/` |
-| Ejecuciones (informes, capturas, vídeos) | Solo en este ordenador |
-| Secretos (contraseñas…) | Solo en este ordenador |
-
-Así que puedes copiar, compartir o hacer una copia de seguridad de la carpeta del proyecto: tus planes van con ella, tus secretos no.
-
-- En la **aplicación de escritorio**, las ejecuciones se quedan en la carpeta propia de la aplicación, y los secretos en el llavero de tu ordenador.
-- Con la **línea de comandos**, las ejecuciones están en `.allgreen/runs/` junto a la carpeta `allgreen`, y los secretos en `allgreen/secrets.local.json`. No compartas ninguno de los dos. Si usas git, el archivo de secretos ya queda excluido; añade también `.allgreen/` a tu `.gitignore`.
-
-:::caution
-Las ejecuciones ocupan espacio: cada intento fallido guarda un vídeo. Con la línea de comandos, elimina las carpetas antiguas de `.allgreen/runs/` para liberar espacio.
-:::
+Tus planes, ajustes e imágenes de referencia están en la carpeta `allgreen`: cópiala, compártela o haz una copia de seguridad. Las ejecuciones y los secretos se quedan en este ordenador. Los lugares exactos: [¿Dónde se guardan mis archivos?](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos)
 
 ## Siguiente
 

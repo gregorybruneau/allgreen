@@ -71,15 +71,8 @@ export function captureToken(): void {
 
 const token = () => sessionStorage.getItem(KEY) ?? ''
 
-/** Calls the local API with the session token; resolves to the parsed answer (undefined if empty), throws {@link ApiError}. */
-export async function api<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-  /** Bytes to send as they are (a file) instead of a JSON body. */
-  raw?: Blob,
-): Promise<T> {
-  const res = await fetch(path, {
+function request(method: string, path: string, body?: unknown, raw?: Blob): Promise<Response> {
+  return fetch(path, {
     method,
     headers: {
       'x-allgreen-token': token(),
@@ -93,22 +86,52 @@ export async function api<T>(
   }).catch(() => {
     throw new NetworkError()
   })
+}
+
+async function parsed(res: Response): Promise<unknown> {
   const text = await res.text()
-  let data: unknown
   try {
-    data = text ? JSON.parse(text) : undefined
+    return text ? JSON.parse(text) : undefined
   } catch {
-    data = undefined // not an API answer (a proxy page, say)
+    return undefined // not an API answer (a proxy page, say)
   }
-  if (res.ok) return data as T
+}
+
+function refusal(res: Response, data: unknown): ApiError {
   const { error, message, ...details } = (data ?? {}) as Record<string, unknown>
   if (error === 'noProjectOpen' || error === 'projectChanged') gone?.()
-  throw new ApiError(
+  return new ApiError(
     res.status,
     typeof error === 'string' ? error : 'internal',
     typeof message === 'string' ? message : res.statusText,
     details,
   )
+}
+
+/** Calls the local API with the session token; resolves to the parsed answer (undefined if empty), throws {@link ApiError}. */
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  /** Bytes to send as they are (a file) instead of a JSON body. */
+  raw?: Blob,
+): Promise<T> {
+  const res = await request(method, path, body, raw)
+  const data = await parsed(res)
+  if (res.ok) return data as T
+  throw refusal(res, data)
+}
+
+/** POSTs `body` and saves the file the API answers with in the browser's downloads; resolves to its name. */
+export async function download(path: string, body: unknown): Promise<string> {
+  const res = await request('POST', path, body)
+  if (!res.ok) throw refusal(res, await parsed(res))
+  const named = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get('content-disposition') ?? '')
+  const name = named ? decodeURIComponent(named[1]!) : 'download'
+  const url = URL.createObjectURL(await res.blob())
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000) // the browser has started saving it by then
+  return name
 }
 
 /** Address of a run's file (screenshot, trace), with the token since `<img>` cannot send headers. */

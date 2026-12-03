@@ -5,6 +5,9 @@ import { lookFile, type Plan, type Project, type Step, type Target } from './sch
 import { secretRefName } from './refs.js'
 
 const J = JSON.stringify
+// captures as WebP: about five times lighter than PNG on a site with photos (looks stay PNG: they compare pixels)
+const SHOT_QUALITY = 80
+const SHOT = `path, type: "webp", quality: ${SHOT_QUALITY}`
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
@@ -264,11 +267,11 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
-        `const path = test.info().outputPath(${J(`capture-${i}.png`)})`,
+        `const path = test.info().outputPath(${J(`capture-${i}.webp`)})`,
         step.target
-          ? `await ${compileTarget(step.target)}.screenshot({ path })`
-          : `await page.screenshot({ path${step.full ? ', fullPage: true' : ''} })`,
-        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/png" })`,
+          ? `await ${compileTarget(step.target)}.screenshot({ ${SHOT} })`
+          : `await page.screenshot({ ${SHOT}${step.full ? ', fullPage: true' : ''} })`,
+        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/webp" })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]
   }
@@ -315,6 +318,8 @@ export function compilePlan(input: {
   banners?: Project['banners']
   /** The project fails a step in which the page had an error. */
   pageErrors?: true
+  /** A screenshot of the page after each step (screenshot steps aside), for the report. */
+  everyStep?: true
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -331,7 +336,7 @@ export function compilePlan(input: {
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
-    ...(plan.steps.some((s) => s.action === 'screenshot')
+    ...(input.everyStep || plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
@@ -389,6 +394,17 @@ export function compilePlan(input: {
         // a round trip to the page first: an error its last action raised has arrived by then
         '    await page.evaluate(() => 0).catch(() => {})',
         '    if (pageErrors.length) throw new Error("allgreen:pageError " + JSON.stringify(pageErrors[0]))',
+      )
+    if (input.everyStep && step.action !== 'screenshot')
+      lines.push(
+        // best effort: a page that cannot be shot (tab closed, dialog open) never fails a step
+        '    try {',
+        // named by step index only, like captures
+        `      const stepShot = test.info().outputPath(${J(`step-${i}.webp`)})`,
+        `      await page.screenshot({ path: stepShot, type: "webp", quality: ${SHOT_QUALITY} })`,
+        `      await test.info().attach(${J(`allgreen-step:${i}`)}, { path: stepShot, contentType: "image/webp" })`,
+        "      await rm(stepShot) // the report keeps Playwright's copy",
+        '    } catch {}',
       )
     lines.push('  }, { box: true })')
   })

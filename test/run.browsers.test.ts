@@ -25,6 +25,7 @@ import {
   newRunId,
   RunAbortedError,
   runProject,
+  type LiveUpdate,
 } from '../src/core/run.js'
 import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
@@ -124,8 +125,27 @@ test('ambiguous target yields readable failure', async () => {
       },
     },
   })
-  const r = await runProject(fileStore(dir), { plans: ['ambiguous'] })
+  const live: LiveUpdate[] = []
+  const r = await runProject(fileStore(dir), { plans: ['ambiguous'], onLive: (u) => live.push(u) })
   const c = cell(r, 'ambiguous')
+  // told as it went: each step started, then how it ended, every result counted
+  const all = live.flatMap((u) => (u.line?.plan === 'ambiguous' ? [u.line] : []))
+  // each step comes twice: when it starts, then with how long it took
+  expect(all.filter((l) => l.kind === 'step' && l.ms !== undefined)).toHaveLength(4) // two steps, tried twice: the failing one ends too
+  const mine = all.filter((l) => l.kind !== 'step' || l.ms === undefined)
+  // one more try after the first failure (the default), then the end
+  expect(mine.map((l) => (l.kind === 'step' ? l.step : l.kind))).toEqual([
+    0,
+    1,
+    'retry',
+    0,
+    1,
+    'failed',
+  ])
+  expect(mine[1]).toMatchObject({ kind: 'step', steps: 2, browser: 'chromium', device: 'Desktop' })
+  expect(mine.at(-1)?.kind).toBe('failed')
+  expect(mine.at(-1)).toMatchObject({ ms: expect.any(Number) })
+  expect(live.at(-1)?.progress).toEqual({ done: 2, total: 2 }) // the login plan, then this one
   expect(c?.status).toBe('failed')
   expect(c?.failure).toMatchObject({ code: 'ambiguous', params: { count: 3 }, stepIndex: 1 })
   expect(c?.failure?.screenshot).toBeDefined()
@@ -147,8 +167,23 @@ test('a screenshot step adds a capture to the passed cell', async () => {
   const c = cell(r, 'cart')
   expect(c?.status, JSON.stringify(c)).toBe('passed')
   expect(c?.captures).toEqual([{ stepIndex: 4, name: 'Cart', path: expect.any(String) }])
-  const png = await readFile(join(dir, '.allgreen', 'runs', r.id, c?.captures?.[0]?.path ?? ''))
-  expect(png.subarray(1, 4).toString()).toBe('PNG')
+  const shot = await readFile(join(dir, '.allgreen', 'runs', r.id, c?.captures?.[0]?.path ?? ''))
+  expect(shot.subarray(8, 12).toString()).toBe('WEBP')
+})
+
+test('everyStep keeps a screenshot after each step', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    plans: { cart: { steps: ADD_TO_CART.steps } },
+  })
+  const r = await runProject(fileStore(dir), { plans: ['cart'], everyStep: true })
+  const c = cell(r, 'cart')
+  expect(c?.status, JSON.stringify(c)).toBe('passed')
+  expect(c?.captures?.map((x) => [x.stepIndex, x.kind])).toEqual(
+    ADD_TO_CART.steps.map((_, i) => [i, 'step']),
+  )
+  for (const x of c?.captures ?? [])
+    expect(existsSync(join(dir, '.allgreen', 'runs', r.id, x.path))).toBe(true)
 })
 
 test('captures taken before a failure are kept', async () => {
@@ -204,7 +239,7 @@ test('capture names are data, not code or paths', async () => {
     expect(existsSync(file)).toBe(true)
   }
   const pngs = (await readdir(dir, { recursive: true, withFileTypes: true }))
-    .filter((e) => e.isFile() && e.name.endsWith('.png'))
+    .filter((e) => e.isFile() && /\.(png|webp)$/.test(e.name))
     .map((e) => join(e.parentPath, e.name))
   expect(
     pngs.every((f) => f.startsWith(artifacts)),
@@ -233,7 +268,7 @@ test('a capture name never reaches a file name, and its secrets are redacted', a
   expect(JSON.stringify(c)).not.toContain('s3cret')
   const runDir = join(dir, '.allgreen', 'runs', r.id)
   const pngs = (await readdir(runDir, { recursive: true, withFileTypes: true })).filter(
-    (e) => e.isFile() && e.name.endsWith('.png'),
+    (e) => e.isFile() && e.name.endsWith('.webp'),
   )
   expect(pngs.map((e) => e.name)).toEqual([basename(c?.captures?.[0]?.path ?? '')]) // one file per capture
 })
@@ -283,7 +318,12 @@ test('a step that passes on retry is flaky and keeps the run ok', async () => {
   const project = JSON.parse(await readFile(join(dir, 'allgreen', 'project.json'), 'utf8'))
   delete project.loginPlan
   await writeFile(join(dir, 'allgreen', 'project.json'), JSON.stringify(project))
-  const r = await runProject(fileStore(dir), { plans: ['flaky'] })
+  const kinds: string[] = []
+  const r = await runProject(fileStore(dir), {
+    plans: ['flaky'],
+    onLive: ({ line }) => line && line.kind !== 'step' && kinds.push(line.kind),
+  })
+  expect(kinds).toEqual(['retry', 'passed'])
   expect(cell(r, 'flaky')?.status).toBe('flaky')
   expect(r.summary).toMatchObject({ flaky: 1, ok: true })
 })
@@ -293,6 +333,30 @@ test('a missing secret throws before anything is generated', async () => {
   await expect(runProject(fileStore(dir))).rejects.toThrow(MissingSecretsError)
   await expect(runProject(fileStore(dir))).rejects.toMatchObject({ names: ['PASSWORD'] })
   expect(existsSync(join(dir, '.allgreen'))).toBe(false)
+})
+
+test('a run keeps the plans that ran, secrets hidden', async () => {
+  const dir = await demoCopy({
+    project: CHROMIUM_DESKTOP,
+    secrets: { PASSWORD, TOKEN: 's3cret' },
+    plans: {
+      kept: {
+        steps: [
+          { action: 'goto', path: '/' },
+          { action: 'screenshot', name: 'x s3cret {{PASSWORD}}' },
+        ],
+      },
+    },
+  })
+  const r = await runProject(fileStore(dir), { plans: ['kept'] })
+  expect(r.plans?.map((p) => p.slug)).toContain('kept')
+  expect(r.plans?.find((p) => p.slug === 'kept')?.steps).toEqual([
+    { action: 'goto', path: '/' },
+    { action: 'screenshot', name: 'x •••• {{PASSWORD}}' },
+  ])
+  const onDisk = await readFile(join(dir, '.allgreen', 'runs', r.id, 'result.json'), 'utf8')
+  expect(onDisk).not.toContain('s3cret')
+  expect(onDisk).not.toContain(PASSWORD)
 })
 
 test('a failed fill with a secret keeps the secret value out of result.json', async () => {

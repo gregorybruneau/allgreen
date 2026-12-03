@@ -29,15 +29,19 @@ Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, auch wenn Sie nur ein
 
 Der Bericht öffnet sich und aktualisiert sich von selbst, während die Pläne laufen. Sie können jederzeit **Durchlauf stoppen** wählen. Es läuft immer nur ein Durchlauf gleichzeitig.
 
+Während des Durchlaufs zeigt ein Balken, wie viele Ergebnisse fertig sind, und das **Protokoll** darunter zeigt die letzten Schritte, sobald sie beginnen, dann jeden Plan, der in jedem Browser und auf jedem Gerät besteht oder fehlschlägt. Jeder Schritt zeigt, wie lange er gedauert hat, sobald er beendet ist.
+
 ![Ein Bericht, in dem jeder Plan erfolgreich war](../../../../assets/screens/de/report-pass.png)
 
-Der Bericht hat eine Zeile pro Plan und eine Spalte pro Browser und Gerät. Jedes Ergebnis lautet **Erfolgreich**, **Fehlgeschlagen**, **Erfolgreich, instabil**, **Nicht ausgeführt** oder **Entfällt**. Klicken Sie auf ein fehlgeschlagenes Ergebnis, um den fehlgeschlagenen Schritt zu sehen, ein Bildschirmfoto der Seite in diesem Moment, das Video des fehlgeschlagenen Versuchs und den Trace (für Entwickler). Von dort aus können Sie **Diesen Plan erneut ausführen** wählen, und im Bericht **Fehlgeschlagene Pläne erneut ausführen**. Siehe [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).
+Zum Lesen siehe [Ausführen und den Bericht lesen](/allgreen/de/start/run-and-report/#die-ergebnisse) und [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).
 
 In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/).
 
+Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+
 ## Anders ausführen…
 
-Im Plan-Editor bietet **Anders ausführen…** zwei weitere Arten, den geöffneten Plan auszuführen.
+Im Plan-Editor bietet **Anders ausführen…** drei weitere Arten, den geöffneten Plan auszuführen.
 
 ### In einem Browserfenster zusehen
 
@@ -48,6 +52,10 @@ Schalten Sie **Schritt für Schritt** ein, um vor jedem Schritt anzuhalten. Der 
 ### Wiederholen
 
 Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so oft in jedem Browser auf jedem Gerät, ohne neuen Versuch, sodass Sie sehen, ob er immer erfolgreich ist oder nur manchmal.
+
+### Ein Screenshot bei jedem Schritt
+
+Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Für alle Pläne auf einmal öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen**. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
 ## Einstellungen zur Ausführung
 
@@ -87,6 +95,4 @@ Die Seite Pläne zeigt außerdem für jeden Plan, wann er zuletzt erfolgreich wa
 
 Jeder Durchlauf wird mit seinen Bildschirmfotos, Videos und heruntergeladenen Dateien aufbewahrt. Mit der Befehlszeile werden Durchläufe in `.allgreen/runs/` in Ihrem Projektordner aufbewahrt: Löschen Sie alte Durchlauf-Ordner, um Platz zu schaffen. Siehe [wo Dateien aufbewahrt werden](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt).
 
-:::note[Unter der Haube]
-Ein Durchlauf ist [`playwright test`](https://playwright.dev/docs/test-cli) auf Ihrem Computer. Jedes Paar aus Browser und Gerät ist ein Playwright-[Projekt](https://playwright.dev/docs/test-projects#configure-projects-for-multiple-browsers) und nutzt die [Browser](https://playwright.dev/docs/browsers) von Playwright und seine [Geräte-Emulation](https://playwright.dev/docs/emulation#devices). **Neue Versuche nach einem Fehlschlag** ist [`retries`](https://playwright.dev/docs/api/class-testconfig#test-config-retries) (siehe [Retries](https://playwright.dev/docs/test-retries)), **Geduld** setzt [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) und den [`expect`-Timeout](https://playwright.dev/docs/test-timeouts#expect-timeout), **Nach so vielen Fehlschlägen anhalten** ist [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures), und **Wiederholen** ist [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each). **In einem Browserfenster zusehen** schaltet [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless) aus.
-:::
+Für die Playwright-Einstellungen dahinter siehe [Für Entwickler](/allgreen/de/teams/for-developers/#einstellungen-in-playwright).

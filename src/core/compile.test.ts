@@ -101,6 +101,27 @@ describe('compilePlan', () => {
     expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
   })
 
+  it('everyStep attaches a screenshot after each step but screenshot steps', () => {
+    const p = plan([
+      { action: 'goto', path: '/' },
+      { action: 'click', target: { by: 'text', text: 'Go' } },
+      { action: 'screenshot', name: 'S' },
+    ])
+    const source = compilePlan({
+      isLoginPlan: false,
+      plan: p,
+      locale: 'en',
+      importFrom: '@playwright/test',
+      everyStep: true,
+    })
+    expect(source).toContain('allgreen-step:0')
+    expect(source).toContain('allgreen-step:1')
+    expect(source).not.toContain('allgreen-step:2')
+    expect(source).toMatch(/try \{\n\s+const stepShot[^]*?\} catch \{\}/) // best effort: never fails a step
+    expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+    expect(compile(p)).not.toContain('allgreen-step:')
+  })
+
   it('names capture files and attachments by step index only', () => {
     const name = 'He said "hi" / à l\'œil'
     const source = compile(
@@ -110,8 +131,8 @@ describe('compilePlan', () => {
         { action: 'screenshot', name },
       ]),
     )
-    expect(source).toContain('outputPath("capture-1.png")')
-    expect(source).toContain('outputPath("capture-2.png")')
+    expect(source).toContain('outputPath("capture-1.webp")')
+    expect(source).toContain('outputPath("capture-2.webp")')
     expect(source).toContain('attach("allgreen-capture:1", { path')
     expect(source).toContain('attach("allgreen-capture:2", { path')
     expect(source).toContain('import { rm } from "node:fs/promises"')
@@ -347,10 +368,10 @@ describe('looks', () => {
   })
   it('takes a screenshot of the whole page or of an element', () => {
     expect(compile(plan([{ action: 'screenshot', name: 'A', full: true }]))).toContain(
-      'await page.screenshot({ path, fullPage: true })',
+      'await page.screenshot({ path, type: "webp", quality: 80, fullPage: true })',
     )
     expect(compile(plan([{ action: 'screenshot', name: 'A', target: t }]))).toContain(
-      'await page.getByText("X").screenshot({ path })',
+      'await page.getByText("X").screenshot({ path, type: "webp", quality: 80 })',
     )
   })
 })

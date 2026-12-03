@@ -29,15 +29,19 @@ Si el proyecto tiene un plan de inicio de sesión, siempre se ejecuta primero, i
 
 El informe se abre y se actualiza solo mientras se ejecutan los planes. Puedes **Detener la ejecución** en cualquier momento. Solo hay una ejecución a la vez.
 
+Durante la ejecución, una barra muestra cuántos resultados han terminado, y el **Registro** de debajo muestra los últimos pasos en cuanto empiezan, y luego cada plan correcto o fallido en cada navegador y dispositivo. Cada paso muestra cuánto ha tardado una vez terminado.
+
 ![Un informe en el que todos los planes pasaron](../../../../assets/screens/es/report-pass.png)
 
-El informe tiene una línea por plan y una columna por navegador y dispositivo. Cada resultado dice **Correcto**, **Fallido**, **Correcto, inestable**, **No ejecutado** o **N/A**. Haz clic en un resultado fallido para ver el paso que falló, una captura de la página en ese momento, el vídeo del intento fallido y la traza (para un desarrollador). Desde ahí puedes **Volver a ejecutar este plan**, y desde el informe **Volver a ejecutar los planes con fallos**. Consulta [Entender un fallo](/allgreen/es/run/understand-a-failure/).
+Para leerlo, mira [Ejecutar y leer el informe](/allgreen/es/start/run-and-report/#los-resultados) y [Entender un fallo](/allgreen/es/run/understand-a-failure/).
 
 Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referencia de la línea de comandos](/allgreen/es/reference/cli/).
 
+Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe](/allgreen/es/run/share-a-report/).
+
 ## Ejecutar de otra forma…
 
-En el editor del plan, **Ejecutar de otra forma…** ofrece otras dos maneras de ejecutar el plan abierto.
+En el editor del plan, **Ejecutar de otra forma…** ofrece otras tres maneras de ejecutar el plan abierto.
 
 ### Verlo en una ventana del navegador
 
@@ -48,6 +52,10 @@ Activa **Paso a paso** para que se detenga antes de cada paso. El informe muestr
 ### Repetirlo
 
 Elige **Repetirlo** y **Cuántas veces** (de 2 a 10). El plan se ejecuta ese número de veces en cada navegador y dispositivo, sin nuevos intentos, para que veas si pasa siempre o solo a veces.
+
+### Una captura en cada paso
+
+Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes**. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
 ## Ajustes de ejecución
 
@@ -87,6 +95,4 @@ La página Planes también muestra, para cada plan, cuándo pasó o falló por �
 
 Cada ejecución se guarda con sus capturas, vídeos y archivos descargados. Con la línea de comandos, las ejecuciones se guardan en `.allgreen/runs/` dentro de la carpeta de tu proyecto: elimina las carpetas de ejecuciones antiguas para liberar espacio. Consulta [dónde se guardan los archivos](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos).
 
-:::note[Bajo el capó]
-Una ejecución es [`playwright test`](https://playwright.dev/docs/test-cli) en tu ordenador. Cada par de navegador y dispositivo es un [proyecto](https://playwright.dev/docs/test-projects#configure-projects-for-multiple-browsers) de Playwright, con los [navegadores](https://playwright.dev/docs/browsers) de Playwright y su [emulación de dispositivos](https://playwright.dev/docs/emulation#devices). **Nuevos intentos tras un fallo** es [`retries`](https://playwright.dev/docs/api/class-testconfig#test-config-retries) (consulta [Retries](https://playwright.dev/docs/test-retries)), **Paciencia** fija [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) y el [tiempo de espera de `expect`](https://playwright.dev/docs/test-timeouts#expect-timeout), **Detenerse tras este número de fallos** es [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures), y **Repetirlo** es [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each). **Verlo en una ventana del navegador** desactiva [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless).
-:::
+Para los ajustes de Playwright que hay detrás, mira [Para desarrolladores](/allgreen/es/teams/for-developers/#ajustes-en-playwright).

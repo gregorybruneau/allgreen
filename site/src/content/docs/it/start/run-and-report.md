@@ -18,12 +18,7 @@ Il report si apre subito e si aggiorna da solo mentre i piani vengono eseguiti. 
 Se il progetto ha un piano di accesso, viene sempre eseguito per primo, così gli altri piani partono con l’accesso già fatto.
 :::
 
-### Esegui in un altro modo
-
-Nell’editor, **Esegui in un altro modo…** offre altri due modi di eseguire un piano:
-
-- **Ripetilo**, da 2 a 10 volte: per vedere se riesce sempre, o solo a volte.
-- **Guardalo in una finestra del browser**: su un browser e un dispositivo, rallentato, così vedi cosa succede. Spunta **Passo dopo passo** perché si fermi prima di ogni passaggio finché non scegli **Continua** (o **Esegui tutto**).
+Per guardare un piano in una finestra del browser, ripeterlo o fare uno screenshot a ogni passaggio, vedi [Esegui in un altro modo](/allgreen/it/run/running/#esegui-in-un-altro-modo).
 
 ## I risultati
 

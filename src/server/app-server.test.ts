@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { fileKeyring } from '../core/file-keyring.js'
@@ -159,6 +160,78 @@ test('a run repeats 2 to 10 times, no more, no less', async () => {
         .error,
       String(repeat),
     ).toBe('badRequest')
+})
+
+test('a screenshot at each step is asked with true, and never with repeat or watch', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const start = (body: object) => api('POST', '/api/runs', { locale: 'en', ...body }, header)
+  const watch = { browser: 'chromium', device: 'Desktop' }
+  for (const everyStep of [false, 'yes', 1])
+    expect((await start({ plans: ['checkout'], everyStep })).body.error, String(everyStep)).toBe(
+      'badRequest',
+    )
+  expect((await start({ plans: ['checkout'], everyStep: true, repeat: 2 })).body.error).toBe(
+    'badRequest',
+  )
+  expect((await start({ plans: ['checkout'], everyStep: true, watch })).body.error).toBe(
+    'badRequest',
+  )
+})
+
+test('a report is of a run that is done, in a folder given in full, as a web page or a PDF', async () => {
+  const shown: string[] = []
+  const { api, dataDir, base, server } = await appServer({
+    reveal: (file) => void shown.push(file),
+  })
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const run = '2026-11-27T10-00-00-000Z'
+  const to = await mkdtemp(join(tmpdir(), 'report-'))
+  const report = (id: string, body: object) =>
+    api('POST', `/api/runs/${id}/report`, { locale: 'en', ...body }, header)
+  expect((await report(run, { format: 'html', to: 'relative' })).body.error).toBe('badRequest')
+  expect((await report(run, { format: 'docx', to })).body.error).toBe('badRequest')
+  // not there (running, interrupted or unknown): said, not a crash
+  const none = await report(run, { format: 'html', to })
+  expect([none.status, none.body.error]).toEqual([409, 'runNotDone'])
+  await mkdir(join(store.runsDir, run), { recursive: true })
+  await writeFile(
+    join(store.runsDir, run, 'result.json'),
+    JSON.stringify({
+      version: 1,
+      id: run,
+      startedAt: '2026-11-27T10:00:00.000Z',
+      finishedAt: '2026-11-27T10:00:05.000Z',
+      projectName: 'Demo shop',
+      cells: [],
+      summary: { passed: 0, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+    }),
+  )
+  const done = await report(run, { format: 'html', to })
+  expect(done.status).toBe(200)
+  expect(await readFile(done.body.file, 'utf8')).toContain('Demo shop')
+  // shown with the route that shows an export
+  await api('POST', '/api/export/reveal', {}, header)
+  expect(shown).toEqual([done.body.file]) // a browser downloads it instead: the file comes back, named, and no folder is left behind
+  const res = await fetch(`${base}/api/runs/${run}/report`, {
+    method: 'POST',
+    headers: { 'x-allgreen-token': server.token, 'content-type': 'application/json', ...header },
+    body: JSON.stringify({ locale: 'en', format: 'html', download: true }),
+  })
+  expect(res.status).toBe(200)
+  expect(res.headers.get('content-disposition')).toBe(
+    `attachment; filename*=UTF-8''Demo-shop-report-2026-11-27-100000.html`,
+  )
+  expect(await res.text()).toContain('Demo shop')
+  // removed just after the answer is sent
+  await expect
+    .poll(async () => (await readdir(tmpdir())).filter((f) => f.startsWith('allgreen-download-')))
+    .toEqual([])
 })
 
 test('watching runs one plan, on one browser and device of the project', async () => {

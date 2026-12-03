@@ -41,7 +41,7 @@ npx allgreen demo               # the editor on a demo project and a small demo 
   ![The plan editor: each step has a sentence, a "What to do" menu and the element it acts on](docs/media/editor.png)
 
 - **Run them on several browsers and devices.** Chromium, Firefox and WebKit, the real Chrome or Edge, on a computer and on emulated phones and tablets: every plan is a real Playwright test, run on your machine. Your site, your plans and your secrets stay there.
-- **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a computer or a phone.
+- **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a computer or a phone. Follow each step live while it runs, then send the report to a client as a PDF or a web page.
 
   ![An all-green report: three plans passed on Chromium and Firefox, on a computer and a Pixel 7 phone](docs/media/report.png)
 
@@ -50,7 +50,7 @@ npx allgreen demo               # the editor on a demo project and a small demo 
   ![The detail of a failure: step 2, verify that "Free delivery" is visible, did not pass, with the screenshot of the page](docs/media/failure.png)
 
 - **Test what visitors meet.** Their language, time zone, light or dark look, reduced motion and screen size; cookie banners closed whenever they show, dialogs answered, new tabs followed, downloaded files checked, embedded payment forms reached, the look of a page compared with a reference.
-- **Hand over to developers.** "Export to Playwright" saves your plans as a zip of a standard Playwright project, ready for CI.
+- **Hand over to developers.** "Export to Playwright" saves your plans as a zip of a standard Playwright project, ready for CI/CD.
 - **Let an AI assistant help.** Claude Desktop, Claude Code or any MCP app can write plans, run them and read the reports; the plans, not the AI, decide what passed. It never sees a secret.
 - **In five languages:** English, French, German, Spanish and Italian, for the app, the steps, the reports and the documentation. German, Spanish and Italian are machine-written and await a native review: corrections welcome.
 

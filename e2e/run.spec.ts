@@ -191,6 +191,32 @@ test.describe('with the demo secrets', () => {
   })
 })
 
+test.describe('exporting a report', () => {
+  test.use({ secrets: true })
+
+  test('a finished run is exported as a web page, in a folder', async ({ page, app }) => {
+    test.setTimeout(RUN + 60_000)
+    await narrow(app.dir, ['chromium'], ['Desktop'])
+    await page.goto(app.url)
+    await page.getByRole('button', { name: 'Run all' }).click()
+    await expect(heading(page)).toHaveText('All green', { timeout: RUN })
+    await page.getByRole('button', { name: 'Export the report' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Export the report' })
+    await dialog.getByRole('radio', { name: /Web page/ }).check()
+    await checkA11y(page)
+    const saving = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download', exact: true }).click()
+    const report = await saving
+    expect(report.suggestedFilename()).toMatch(/-report-.*\.html$/)
+    expect(await readFile(await report.path(), 'utf8')).toContain('<html')
+    const saved = dialog.getByRole('status')
+    await expect(saved).toHaveText(`${report.suggestedFilename()} is in your downloads`)
+    // another format is another file: the message about the last one goes
+    await dialog.getByRole('radio', { name: /PDF/ }).check()
+    await expect(saved).toHaveText('')
+  })
+})
+
 test('missing secret links to the secrets page', async ({ page, app }) => {
   await page.goto(app.url)
   await page.getByRole('button', { name: 'Run all' }).click()
@@ -203,6 +229,96 @@ test('missing secret links to the secrets page', async ({ page, app }) => {
 
 const RUN_ID = '2026-01-01T00-00-00-000Z'
 const runUrl = `**/api/runs/${RUN_ID}`
+
+test('the sidebar links to the documentation, in the language of the interface', async ({
+  page,
+  app,
+}) => {
+  await page.goto(app.url)
+  const docs = page.getByRole('link', { name: 'Documentation' })
+  await expect(docs).toHaveAttribute('href', 'https://gregorybruneau.github.io/allgreen/')
+  await expect(docs).toHaveAttribute('target', '_blank')
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  await expect(page.getByRole('link', { name: 'Documentation' })).toHaveAttribute(
+    'href',
+    'https://gregorybruneau.github.io/allgreen/fr/',
+  )
+  await checkA11y(page)
+})
+
+test('every plan can run with a screenshot at each step, for one report to send', async ({
+  page,
+  app,
+}) => {
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await checkA11y(page)
+  await page
+    .getByRole('menuitem', { name: 'For a report to send: a screenshot at each step' })
+    .click()
+  await expect(heading(page)).toHaveText('Running…')
+  expect(sent).toMatchObject({ everyStep: true })
+  expect(sent).not.toHaveProperty('plans')
+})
+
+test('in the desktop app, the report goes to a folder picked with its dialog, not typed', async ({
+  page,
+  app,
+}) => {
+  const folder = 'C:\\Users\\someone\\Downloads'
+  await page.addInitScript((dir) => {
+    Object.assign(window, { allgreenShell: { pickFolder: async () => dir } })
+  }, folder)
+  await page.route(runUrl, (route) =>
+    route.fulfill({
+      json: {
+        status: 'done',
+        version: 1,
+        id: RUN_ID,
+        startedAt: '2026-01-01T00:00:00.000Z',
+        finishedAt: '2026-01-01T00:00:05.000Z',
+        projectName: 'Demo shop',
+        cells: [
+          {
+            plan: 'checkout',
+            browser: 'chromium',
+            device: 'Desktop',
+            status: 'passed',
+            durationMs: 1,
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      },
+    }),
+  )
+  let sent: unknown
+  await page.route(`${runUrl}/report`, (route) => {
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { file: `${folder}\\Demo-shop-report.pdf` } })
+  })
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  await page.getByRole('button', { name: 'Export the report' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Export the report' })
+  await expect(dialog.getByRole('textbox')).toHaveCount(0)
+  await expect(dialog).toContainText('No folder chosen yet')
+  await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeDisabled()
+  await dialog.getByRole('button', { name: 'Choose a folder…' }).click()
+  await expect(dialog).toContainText(folder)
+  await checkA11y(page)
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('Report saved as')
+  expect(sent).toMatchObject({ to: folder, format: 'pdf', failuresOnly: false })
+})
 
 test('leaving a running report stops asking about it, even with an answer on its way', async ({
   page,
@@ -256,6 +372,13 @@ test('a run that could not start reads as an error with the fix', async ({ page,
   await expect(alert).toContainText('npx allgreen install-browsers')
 })
 
+const LINE = {
+  at: '2026-11-30T10:00:05Z',
+  plan: 'checkout',
+  browser: 'chromium',
+  device: 'Desktop',
+}
+
 test('a run in progress lists its plans and can be stopped from its report', async ({
   page,
   app,
@@ -263,7 +386,18 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   let stopped = false
   await page.route(/\/api\/runs\/[^/]+$/, (route) =>
     route.fulfill({
-      json: stopped ? { status: 'interrupted' } : { status: 'running', plans: ['checkout'] },
+      json: stopped
+        ? { status: 'interrupted' }
+        : {
+            status: 'running',
+            plans: ['checkout'],
+            progress: { done: 1, total: 3 },
+            log: [
+              { ...LINE, browser: 'firefox', kind: 'failed', ms: 3240 },
+              { ...LINE, kind: 'step', step: 1, steps: 5, text: 'Fill in the email', ms: 420 },
+              { ...LINE, kind: 'step', step: 2, steps: 5, text: 'Click the “Order” button' },
+            ],
+          },
     }),
   )
   await page.route(/\/api\/runs\/[^/]+\/stop$/, (route) => {
@@ -275,6 +409,17 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   await page.goto(new URL('/runs/2026-11-30T10-00-00-000Z', page.url()).href)
   await expect(heading(page)).toHaveText('Running…')
   await expect(page.getByRole('main')).toContainText('Place an order')
+  // where it is: how many results are in, and the latest steps
+  await expect(page.getByText('1 of 3 results in')).toBeVisible()
+  // a console: the oldest line first, each step with how long it took once it has ended
+  const lines = page.getByRole('list', { name: 'Log' }).getByRole('listitem')
+  await expect(lines.nth(0)).toHaveText(
+    /\[Firefox · Computer\]\s+Place an order\s+✖ Failed\s+\(3\.2s\)/,
+  )
+  await expect(lines.nth(1)).toHaveText(
+    /Place an order\s+›\s+Step 2 of 5: Fill in the email\s+\(0\.4s\)/,
+  )
+  await expect(lines.nth(2)).toHaveText(/Step 3 of 5: Click the “Order” button\s+…/)
   await checkA11y(page)
   await page.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('Interrupted')

@@ -1,10 +1,10 @@
 ---
-title: "Allgreen - eine grafische Oberfläche für Playwright"
-description: "Eine grafische Oberfläche für Playwright: Browsertests für Ihre Website in einfachen Worten schreiben, auf echten Browsern und Telefonen ausführen und verständliche Berichte lesen. Ohne Code."
+title: "Allgreen - Testen Sie Ihre Website vor jeder Abnahme"
+description: "Schreiben Sie Browsertests für Ihre Website in einfachen Worten, führen Sie sie mit Playwright in Chromium, Firefox und WebKit aus und schicken Sie Ihrem Kunden einen Bericht. Ohne Code, kostenlos und quelloffen."
 template: splash
 hero:
-  title: "Eine grafische Oberfläche für Playwright"
-  tagline: "Beschreiben Sie in einfachen Worten, was ein Besucher auf Ihrer Website tut. Allgreen spielt es mit Playwright in echten Browsern und auf Telefonen ab und sagt Ihnen in einfachen Worten, was funktioniert und was nicht mehr. Kein Code, nichts geht in eine Cloud."
+  title: "Testen Sie Ihre Website vor jeder Abnahme"
+  tagline: "Schreiben Sie in einfachen Worten, was ein Besucher tut. Allgreen führt es mit <a href='https://playwright.dev'>Playwright</a> in Chromium, Firefox und WebKit aus, auf einem Computer und auf emulierten Telefonen, und gibt Ihnen einen Bericht, den Sie Ihrem Kunden schicken können. Ohne Code, kostenlos und quelloffen, auf Ihrem Computer."
   image:
     file: ../../../assets/logo.svg
   actions:
@@ -28,9 +28,7 @@ import reportfail from '../../../assets/screens/de/report-fail.png'
 
 ## Playwright, ohne Code
 
-[Playwright](https://playwright.dev) ist das quelloffene Browser-Testwerkzeug von Microsoft, mit dem Tausende Teams ihre Websites in Chromium, Firefox und WebKit (Safari) prüfen. Es ist mächtig, aber es ist Code. Allgreen gibt ihm ein Fenster: Sie wählen Schritte aus einer Liste, benennen Schaltflächen und Felder so, wie Sie sie sehen, und lesen die Ergebnisse als Sätze.
-
-Darunter steckt echtes Playwright: dieselben Browser, dasselbe automatische Warten, dieselben Traces und Videos. Und Ihre Pläne lassen sich jederzeit als Standard-Playwright-Tests exportieren, wenn ein Entwickler sie braucht.
+[Playwright](https://playwright.dev) ist das quelloffene Browser-Testwerkzeug von Microsoft. Allgreen gibt ihm ein Fenster: Sie wählen Schritte aus einer Liste und lesen die Ergebnisse als Sätze. Darunter steckt echtes Playwright, und Ihre Pläne lassen sich als Standard-Playwright-Tests exportieren.
 
 ## So funktioniert es
 
@@ -38,8 +36,8 @@ Darunter steckt echtes Playwright: dieselben Browser, dasselbe automatische Wart
 
 1. **Ihre Website angeben.** Geben Sie ihre Adresse an und wählen Sie Browser und Geräte: Computer, Telefone, Tablets.
 2. **Einen Plan schreiben.** Fügen Sie Schritte hinzu wie „Eine Seite aufrufen“, „Klicken“, „Ein Feld ausfüllen“ oder „Ein Element prüfen“. Oder „Im Browser aufnehmen“, während Sie die Website benutzen, oder „Auf der Seite auswählen“, um auf eine Schaltfläche zu zeigen.
-3. **Ausführen.** Ein Klick führt jeden Plan in jedem Browser und auf jedem Gerät aus.
-4. **Den Bericht lesen.** Grün oder Rot für jedes Ergebnis und für jeden Fehler ein Satz, was erwartet wurde und was die Seite zeigte, mit Bildschirmfoto und Video.
+3. **Ausführen.** Ein Klick führt jeden Plan in jedem Browser und auf jedem Gerät aus. Ein Protokoll zeigt jeden Schritt, während er läuft.
+4. **Den Bericht lesen.** Grün oder Rot für jedes Ergebnis und für jeden Fehler ein Satz, was erwartet wurde und was die Seite zeigte, mit Bildschirmfoto und Video. Um ihn einem Kunden zu schicken, exportieren Sie ihn als PDF oder Webseite.
 
 </Steps>
 
@@ -47,34 +45,19 @@ Darunter steckt echtes Playwright: dieselben Browser, dasselbe automatische Wart
 
 <CardGrid>
   <Card title="Einfache Worte, kein Code" icon="pencil">
-    Schritte lesen sich wie Sätze: „Auf die Schaltfläche „In den Warenkorb“ im Bereich „Produkt B“ klicken“. Sie wählen sie aus einer Liste, mit einer Zeile, was jeder tut.
+    Schritte lesen sich wie Sätze: „Auf die Schaltfläche „In den Warenkorb“ klicken“. Sie wählen sie aus einer Liste, nehmen sie auf, während Sie die Website benutzen, oder zeigen auf ein Element in der Seite.
   </Card>
-  <Card title="Aufnehmen oder zeigen" icon="rocket">
-    Benutzen Sie Ihre Website in einem Browserfenster, und jeder Klick und jede Eingabe wird ein Schritt. Oder klicken Sie ein Element in der Seite an, um auszufüllen, wie es zu erkennen ist.
+  <Card title="Chromium, Firefox und WebKit" icon="laptop">
+    Auf einem Computer und auf emulierten Telefonen und Tablets, alles in einem Raster. Das Aussehen wird mit dem letzten Mal verglichen, Cookie-Banner werden geschlossen, Dialoge beantwortet.
   </Card>
-  <Card title="Echte Browser und Telefone" icon="laptop">
-    Chromium, Firefox und WebKit (Safari), auf dem Computer und auf Telefon- und Tablet-Bildschirmen, alles in einem Raster.
+  <Card title="Ein Bericht für Ihren Kunden" icon="document">
+    Die getestete Website, jeder Schritt in jedem Browser und auf jedem Gerät, jeder Fehler in einem Satz mit seinem Bildschirmfoto. Als PDF oder als Webseite.
   </Card>
-  <Card title="Berichte, die jeder versteht" icon="document">
-    Keine Stacktraces: „„Blue Top“ wird auf der Seite nicht angezeigt.“, mit Bildschirmfoto, Video und dem Playwright-Trace für die Entwickler.
+  <Card title="An Entwickler übergeben" icon="code-branch">
+    Pläne sind einfache Dateien für Git. Sie lassen sich als Standard-Playwright-Tests exportieren, bereit für die kontinuierliche Integration (CI/CD).
   </Card>
-  <Card title="Sieht aus wie vorher" icon="seti:image">
-    Vergleichen Sie eine Seite oder ein Element mit dem letzten Aussehen, ignorieren Sie Bereiche, die sich immer ändern, und übernehmen Sie ein neues Aussehen mit einem Klick.
-  </Card>
-  <Card title="Unvorhergesehenes im Griff" icon="puzzle">
-    Cookie-Banner werden geschlossen, sobald sie erscheinen, „Sind Sie sicher?“-Fenster beantwortet, neue Tabs verfolgt, Downloads geprüft, eingebettete Zahlungsformulare erreicht.
-  </Card>
-  <Card title="Zusehen, Schritt für Schritt" icon="setting">
-    Führen Sie einen Plan in einem sichtbaren Browser aus, Schritt für Schritt, oder wiederholen Sie ihn, um ein instabiles Ergebnis zu erwischen. Wiederholungen und Geduld stellen Sie selbst ein.
-  </Card>
-  <Card title="Eine KI fragen" icon="comment-alt">
-    Verbinden Sie Claude oder jede App, die MCP spricht: Sie kann Pläne schreiben, ausführen und die Ergebnisse für Sie lesen, in Ihrem Allgreen.
-  </Card>
-  <Card title="Fünf Sprachen" icon="translate">
-    Die App, die Schrittsätze und die Berichte auf Englisch, Französisch, Deutsch, Spanisch und Italienisch.
-  </Card>
-  <Card title="Ihres, auf Ihrem Computer" icon="approve-check">
-    Pläne sind einfache Dateien in Ihrem Projektordner. Durchläufe und Passwörter bleiben auf Ihrem Rechner. Exportieren Sie jederzeit Standard-Playwright-Tests.
+  <Card title="Kostenlos und auf Ihrem Computer" icon="approve-check">
+    Quelloffen (MIT). Durchläufe und Passwörter bleiben auf Ihrem Rechner. In fünf Sprachen. Eine KI kann helfen, wenn Sie eine verbinden.
   </Card>
 </CardGrid>
 
@@ -97,10 +80,9 @@ Darunter steckt echtes Playwright: dieselben Browser, dasselbe automatische Wart
 
 ## Für wen
 
-- **Tester und QA**, die eine breite Abdeckung ohne zu wartenden Code wollen.
-- **Produktteams und Designer**, die ihre Abläufe nach jeder Veröffentlichung selbst prüfen wollen.
-- **Agenturen und kleine Teams**, die niemanden haben, der Testcode schreibt.
-- **Entwickler**, die möchten, dass Kollegen Tests schreiben, die sie exportieren und in der kontinuierlichen Integration ausführen können.
+- **Agenturen und Projektleiter**, die eine Website vor der Abnahme prüfen: siehe [Abnahmetest für einen Kunden](/allgreen/de/teams/client-acceptance/).
+- **Tester und Produktteams**, die eine breite Abdeckung ohne zu wartenden Code wollen.
+- **Entwickler**, deren Kollegen die Tests schreiben: siehe [Für Entwickler](/allgreen/de/teams/for-developers/).
 
 ## Wie viel von Playwright
 
@@ -113,6 +95,7 @@ Allgreen deckt **73 %** dessen ab, was Playwright einem Test ermöglicht, Funkti
 <CardGrid>
   <LinkCard title="Allgreen installieren" description="Die Desktop-App oder die Befehlszeile." href="/allgreen/de/start/install/" />
   <LinkCard title="Ihr erster Plan" description="Von einem leeren Plan zu einem grünen Durchlauf." href="/allgreen/de/start/first-plan/" />
+  <LinkCard title="Abnahmetest für einen Kunden" description="Eine Website prüfen, dann den Nachweis schicken." href="/allgreen/de/teams/client-acceptance/" />
   <LinkCard title="Eine KI verbinden" description="Was sie für Sie tun kann und wie Sie sie verbinden." href="/allgreen/de/ai/overview/" />
   <LinkCard title="Sicherheit und Datenschutz" description="Was auf Ihrem Computer bleibt und wie Geheimwerte aufbewahrt werden." href="/allgreen/de/security/overview/" />
 </CardGrid>

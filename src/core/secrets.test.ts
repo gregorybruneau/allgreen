@@ -1,7 +1,14 @@
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import type { Plan, Project } from './schema.js'
-import { missingSecrets, redactSecrets, secretEnv, secretRefName, secretRefs } from './secrets.js'
+import type { Plan, Project, Step } from './schema.js'
+import {
+  missingSecrets,
+  redactSecrets,
+  redactStep,
+  secretEnv,
+  secretRefName,
+  secretRefs,
+} from './secrets.js'
 
 const project: Project = {
   version: 1,
@@ -67,5 +74,49 @@ describe('redactSecrets', () => {
 
   it('masks a value containing another value whole', () => {
     expect(redactSecrets('xabcx and abc', { A: 'abc', B: 'xabcx' })).toBe('•••• and ••••')
+  })
+})
+
+describe('redactStep', () => {
+  const fill = (value: string): Step => ({
+    action: 'fill',
+    target: { by: 'label', text: 'Password' },
+    value,
+  })
+
+  it('hides a secret typed in clear', () => {
+    expect(JSON.stringify(redactStep(fill('hunter2'), { PASS: 'hunter2' }))).not.toContain(
+      'hunter2',
+    )
+  })
+
+  it('hides a value next to a reference', () => {
+    const out = JSON.stringify(redactStep(fill('x hunter2 {{PASS}}'), { PASS: 'hunter2' }))
+    expect(out).not.toContain('hunter2')
+    expect(out).toContain('{{PASS}}')
+  })
+
+  it('never masks a fixed word of the step, only its texts', () => {
+    const step: Step = {
+      action: 'click',
+      target: { by: 'role', role: 'link', name: 'Back ck' },
+    }
+    expect(redactStep(step, { S: 'ck' })).toEqual({
+      action: 'click',
+      target: { by: 'role', role: 'link', name: 'Ba•••• ••••' },
+    })
+  })
+
+  it('masks a secret in a nested target text', () => {
+    const step: Step = {
+      action: 'click',
+      target: { by: 'text', text: 'Go', within: { by: 'text', text: 'Row hunter2' } },
+    }
+    expect(JSON.stringify(redactStep(step, { PASS: 'hunter2' }))).not.toContain('hunter2')
+  })
+
+  it('leaves a step without secrets unchanged', () => {
+    const step = fill('hello')
+    expect(redactStep(step, { PASS: 'hunter2' })).toEqual(step)
   })
 })

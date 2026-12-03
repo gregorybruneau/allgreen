@@ -7,7 +7,7 @@ sidebar:
 
 Un’IA collegata ad Allgreen lavora tramite degli **strumenti**: ognuno fa una sola cosa. Questa pagina li elenca tutti, così sai esattamente cosa l’IA può fare e cosa no.
 
-L’app desktop dà 12 strumenti; la riga di comando (`allgreen mcp`) ne dà 8.
+L’app desktop dà 13 strumenti; la riga di comando (`allgreen mcp`) ne dà 9.
 
 :::note
 Nessuno strumento elimina un piano o un progetto, cambia le impostazioni del progetto, legge o imposta il valore di un segreto, né installa i browser. Per queste cose, l’IA te lo chiede.
@@ -26,6 +26,7 @@ Nessuno strumento elimina un piano o un progetto, cambia le impostazioni del pro
 | [`get_run`](#get_run) | Sì | Sì |
 | [`list_runs`](#list_runs) | Sì | Sì |
 | [`get_image`](#get_image) | Sì | Sì |
+| [`export_report`](#export_report) | Sì | Sì |
 | [`show_in_app`](#show_in_app) | Sì | No |
 
 ## Scegliere il progetto
@@ -83,6 +84,7 @@ Il piano viene controllato come uno che scrivi nell’editor. Un segreto si scri
 Avvia un’esecuzione in sottofondo e risponde subito con l’id dell’esecuzione. L’IA poi la segue con `get_run`.
 
 - **Facoltativo:** i **piani** da eseguire, per slug. Senza, vengono eseguiti tutti i piani. Il piano di accesso del progetto viene sempre eseguito anche lui.
+- **Facoltativo:** **everyStep**, per fare uno screenshot dopo ogni passaggio, per un rapporto da inviare. Più lento.
 
 Ogni piano viene eseguito su ogni browser e dispositivo del progetto. Una sola esecuzione alla volta per progetto: mentre una è in corso, una nuova viene rifiutata. Un’esecuzione non parte quando un segreto non ha valore, manca un browser o manca un file da caricare; all’IA viene allora detto cosa chiederti, come impostare il segreto nella pagina **Segreti**.
 
@@ -106,11 +108,20 @@ Elenca le 20 esecuzioni più recenti, dalla più recente: il loro id, l’ora di
 
 ### `get_image`
 
-Dà all’IA uno screenshot di un’esecuzione finita, come un’immagine che può guardare: uno screenshot fatto da un passaggio «Fai uno screenshot», o lo screenshot di un errore.
+Dà all’IA uno screenshot di un’esecuzione finita, come un’immagine che può guardare: uno screenshot fatto da un passaggio «Fai uno screenshot» o dopo ogni passaggio, o lo screenshot di un errore.
 
 - **Ha bisogno di:** l’**id dell’esecuzione** e il **percorso** dello screenshot, come l’ha dato `get_run`.
 
 Si possono leggere solo gli screenshot indicati dal report. Video e tracce non vengono dati all’IA: ti dice dove sono, perché tu li apra.
+
+### `export_report`
+
+Scrive il rapporto di un’esecuzione terminata, come pagina web o come PDF, e dà il suo percorso. Il rapporto viene scritto nella cartella dell’esecuzione, e il suo contenuto non viene dato all’IA: sei tu ad aprire il file.
+
+- **Serve:** l’**id dell’esecuzione** e il **formato**: `html` o `pdf`. Un PDF richiede che Chromium sia installato.
+- **Facoltativo:** **failuresOnly**, per mostrare passaggio per passaggio solo i piani non riusciti. Gli altri restano nel riepilogo, con il loro risultato.
+
+I segreti non compaiono mai nel rapporto. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
 ## La finestra dell’app
 

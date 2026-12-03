@@ -38,6 +38,4 @@ Ogni versione viene pubblicata su npm dal workflow GitHub del progetto con la pr
 - **Windows:** il programma di installazione non è firmato. Windows potrebbe avvisarti che l’editore è sconosciuto.
 :::
 
-- **Da dove vengono le build:** l’app desktop viene costruita dal workflow GitHub del progetto, che conserva il programma di installazione per Windows come file di build per 14 giorni. Niente viene pubblicato come release.
-
 Scarica l’app solo dal repository GitHub del progetto.

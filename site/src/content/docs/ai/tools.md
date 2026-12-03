@@ -7,7 +7,7 @@ sidebar:
 
 An AI connected to Allgreen works through **tools**: each one does a single thing. This page lists them all, so you know exactly what the AI can and cannot do.
 
-The desktop app gives 12 tools; the command line (`allgreen mcp`) gives 8 of them.
+The desktop app gives 13 tools; the command line (`allgreen mcp`) gives 9 of them.
 
 :::note
 No tool deletes a plan or a project, changes the project settings, reads or sets a secret's value, or installs browsers. For these, the AI asks you.
@@ -26,6 +26,7 @@ No tool deletes a plan or a project, changes the project settings, reads or sets
 | [`get_run`](#get_run) | Yes | Yes |
 | [`list_runs`](#list_runs) | Yes | Yes |
 | [`get_image`](#get_image) | Yes | Yes |
+| [`export_report`](#export_report) | Yes | Yes |
 | [`show_in_app`](#show_in_app) | Yes | No |
 
 ## Choosing the project
@@ -83,6 +84,7 @@ The plan is checked like one you write in the editor. A secret is written as `{{
 Starts a run in the background and answers at once with the run's id. The AI then follows it with `get_run`.
 
 - **Optional:** the **plans** to run, by slug. Without it, all the plans run. The project's sign-in plan always runs too.
+- **Optional:** **everyStep**, to take a screenshot after each step, for a report to send. Slower.
 
 Each plan runs on every browser and device of the project. One run at a time per project: while one is going, a new one is refused. A run does not start when a secret has no value, a browser is missing or a file to upload is missing; the AI is then told what to ask you, such as setting the secret on the **Secrets** page.
 
@@ -106,11 +108,20 @@ Lists the 20 most recent runs, most recent first: their id, start time, state an
 
 ### `get_image`
 
-Gives the AI one screenshot of a finished run, as an image it can look at: a screenshot taken by a "Take a screenshot" step, or the screenshot of a failure.
+Gives the AI one screenshot of a finished run, as an image it can look at: a screenshot taken by a "Take a screenshot" step or after each step, or the screenshot of a failure.
 
 - **Needs:** the **run id** and the screenshot's **path**, as `get_run` gave it.
 
 Only the screenshots the report names can be read. Videos and traces are not given to the AI: it tells you where they are, for you to open.
+
+### `export_report`
+
+Writes the report of a finished run, as a web page or as a PDF, and gives its path. The report is written in the run's own folder, and its content is not given to the AI: you open the file.
+
+- **Needs:** the **run id** and the **format**: `html` or `pdf`. A PDF needs Chromium to be installed.
+- **Optional:** **failuresOnly**, to show step by step only the plans that failed. The others stay in the summary, with their result.
+
+Secrets never appear in the report. See [Share a report](/allgreen/run/share-a-report/).
 
 ## The app window
 

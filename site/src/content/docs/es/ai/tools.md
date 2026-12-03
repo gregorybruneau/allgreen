@@ -7,7 +7,7 @@ sidebar:
 
 Una IA conectada a Allgreen trabaja mediante **herramientas**: cada una hace una sola cosa. Esta página las enumera todas, para que sepas exactamente lo que la IA puede y no puede hacer.
 
-La aplicación de escritorio da 12 herramientas; la línea de comandos (`allgreen mcp`) da 8 de ellas.
+La aplicación de escritorio da 13 herramientas; la línea de comandos (`allgreen mcp`) da 9 de ellas.
 
 :::note
 Ninguna herramienta elimina un plan o un proyecto, cambia los ajustes del proyecto, lee o establece el valor de un secreto, ni instala navegadores. Para eso, la IA te lo pide.
@@ -26,6 +26,7 @@ Ninguna herramienta elimina un plan o un proyecto, cambia los ajustes del proyec
 | [`get_run`](#get_run) | Sí | Sí |
 | [`list_runs`](#list_runs) | Sí | Sí |
 | [`get_image`](#get_image) | Sí | Sí |
+| [`export_report`](#export_report) | Sí | Sí |
 | [`show_in_app`](#show_in_app) | Sí | No |
 
 ## Elegir el proyecto
@@ -83,6 +84,7 @@ El plan se revisa igual que uno que escribes en el editor. Un secreto se escribe
 Lanza una ejecución en segundo plano y responde al instante con el identificador de la ejecución. La IA la sigue luego con `get_run`.
 
 - **Opcional:** los **planes** que ejecutar, por slug. Sin esto, se ejecutan todos los planes. El plan de inicio de sesión del proyecto también se ejecuta siempre.
+- **Opcional:** **everyStep**, para hacer una captura después de cada paso, para un informe que enviar. Más lento.
 
 Cada plan se ejecuta en cada navegador y dispositivo del proyecto. Una sola ejecución a la vez por proyecto: mientras hay una en curso, se rechaza una nueva. Una ejecución no empieza cuando un secreto no tiene valor, falta un navegador o falta un archivo para subir; se le dice entonces a la IA qué pedirte, como introducir el secreto en la página **Secretos**.
 
@@ -106,11 +108,20 @@ Lista las 20 ejecuciones más recientes, la más reciente primero: su identifica
 
 ### `get_image`
 
-Da a la IA una captura de una ejecución terminada, como una imagen que puede mirar: una captura hecha por un paso «Hacer una captura de pantalla», o la captura de un fallo.
+Da a la IA una captura de una ejecución terminada, como una imagen que puede mirar: una captura hecha por un paso «Hacer una captura de pantalla» o después de cada paso, o la captura de un fallo.
 
 - **Necesita:** el **identificador de la ejecución** y la **ruta** de la captura, tal como la dio `get_run`.
 
 Solo se pueden leer las capturas que nombra el informe. Los vídeos y las trazas no se dan a la IA: te dice dónde están, para que los abras tú.
+
+### `export_report`
+
+Escribe el informe de una ejecución terminada, como página web o como PDF, y da su ruta. El informe se escribe en la carpeta de la ejecución, y su contenido no se da a la IA: tú abres el archivo.
+
+- **Necesita:** el **identificador de la ejecución** y el **formato**: `html` o `pdf`. Un PDF necesita que Chromium esté instalado.
+- **Opcional:** **failuresOnly**, para mostrar paso a paso solo los planes fallidos. Los demás siguen en el resumen, con su resultado.
+
+Los secretos nunca aparecen en el informe. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
 ## La ventana de la aplicación
 

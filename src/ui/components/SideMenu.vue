@@ -85,9 +85,21 @@ const switchTo = (dir: string) =>
     toast.add({ title, color: 'error', icon: 'i-lucide-circle-alert' }),
   )
 const appLinks = computed(() => [
-  { label: t('nav.browsers'), icon: 'i-lucide-app-window', to: '/browsers' },
-  { label: t('nav.assistant'), icon: 'i-lucide-bot', to: '/assistant' },
+  ...(appState.value
+    ? [
+        { label: t('nav.browsers'), icon: 'i-lucide-app-window', to: '/browsers' },
+        { label: t('nav.assistant'), icon: 'i-lucide-bot', to: '/assistant' },
+      ]
+    : []),
+  // the docs in the interface's language; the desktop app opens it in the system browser
+  {
+    label: t('nav.docs'),
+    icon: 'i-lucide-book-open',
+    to: `${DOCS}${locale.value === 'en' ? '' : `${locale.value}/`}`,
+    target: '_blank',
+  },
 ])
+const DOCS = 'https://gregorybruneau.github.io/allgreen/'
 
 const languages = LOCALES.map((value) => ({ label: LOCALE_NAMES[value], value: value as string }))
 </script>
@@ -130,12 +142,7 @@ const languages = LOCALES.map((value) => ({ label: LOCALE_NAMES[value], value: v
     :aria-label="t('nav.label')"
   />
   <div class="mt-auto grid gap-3">
-    <UNavigationMenu
-      v-if="appState"
-      orientation="vertical"
-      :items="appLinks"
-      :aria-label="t('nav.app')"
-    />
+    <UNavigationMenu orientation="vertical" :items="appLinks" :aria-label="t('nav.app')" />
     <UFormField :label="t('settings.language')" size="sm">
       <USelect v-model="locale" :items="languages" class="w-full" />
     </UFormField>

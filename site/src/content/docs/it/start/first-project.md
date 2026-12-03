@@ -46,33 +46,15 @@ Apri **Impostazioni del progetto** nel menu. L’indirizzo del sito è nella pri
 
 Scegli **Salva**, nella barra in fondo alla pagina, quando hai finito.
 
-:::note[Telefoni e Safari]
-Qui un telefono è **emulato**: un browser desktop prende le dimensioni dello schermo, il tocco e l’identità del telefono. È vicino a un telefono vero, ma non lo è. Allo stesso modo, WebKit non è il vero Safari. Firefox non può emulare i telefoni: i suoi risultati sui telefoni mostrano **N/D**.
+:::note
+I telefoni sono emulati, e WebKit non è il vero Safari: vedi [Browser e dispositivi](/allgreen/it/run/running/#browser-e-dispositivi).
 :::
 
 La stessa pagina ha altre impostazioni: una password che il sito chiede prima di mostrare qualcosa, un piano di accesso eseguito per primo, quanti nuovi tentativi ha un piano non riuscito, quanto aspetta un passaggio, e i banner da chiudere ogni volta che compaiono (un banner dei cookie, una finestra della newsletter).
 
 ## Cosa viene salvato e dove
 
-I tuoi piani sono file, nella cartella `allgreen` del tuo progetto:
-
-| Cosa | Dove |
-| --- | --- |
-| Le impostazioni del progetto | `allgreen/` nella cartella del progetto |
-| I tuoi piani, un file ciascuno | `allgreen/plans/` |
-| I file che i tuoi piani caricano | `allgreen/files/` |
-| I riferimenti per le verifiche dell’aspetto | `allgreen/references/` |
-| Le esecuzioni (report, screenshot, video) | Solo su questo computer |
-| I segreti (password…) | Solo su questo computer |
-
-Così puoi copiare, condividere o salvare la cartella del progetto: i tuoi piani vanno con lei, i tuoi segreti no.
-
-- Nell’**app desktop**, le esecuzioni restano nella cartella dell’app, e i segreti nel portachiavi del tuo computer.
-- Dalla **riga di comando**, le esecuzioni sono in `.allgreen/runs/` accanto alla cartella `allgreen`, e i segreti in `allgreen/secrets.local.json`. Non condividere né l’una né l’altro. Se usi git, il file dei segreti è già escluso; aggiungi anche `.allgreen/` al tuo `.gitignore`.
-
-:::caution
-Le esecuzioni occupano spazio: ogni tentativo non riuscito conserva un video. Dalla riga di comando, elimina le cartelle vecchie in `.allgreen/runs/` per liberare spazio.
-:::
+I tuoi piani, le impostazioni e le immagini di riferimento sono nella cartella `allgreen`: copiala, condividila o salvala. Esecuzioni e segreti restano su questo computer. Dove si trovano esattamente: [Dove sono conservati i miei file?](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file)
 
 ## Avanti
 

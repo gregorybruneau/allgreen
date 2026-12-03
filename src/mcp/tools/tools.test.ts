@@ -254,6 +254,28 @@ test('get_run reports a finished run without raw errors; list_runs lists it', as
   })
 })
 
+test('export_report writes the report in the run folder and returns its relative path', async () => {
+  await fakeRun()
+  const { body } = await call('export_report', { runId: RUN, format: 'html' })
+  expect(body).toEqual({
+    file: expect.stringMatching(new RegExp(`^\\.allgreen/runs/${RUN}/.+\\.html$`)),
+  })
+  expect(existsSync(join(dir, String(body?.file)))).toBe(true)
+  // the AI cannot pick the place: no such input
+  const { body: noTo } = await call('export_report', { runId: RUN, format: 'html', to: '/tmp' })
+  expect(noTo?.file).toEqual(body?.file)
+  expect(await call('export_report', { runId: 'nope', format: 'html' })).toMatchObject({
+    isError: true,
+    body: { error: 'notFound' },
+  })
+  expect(
+    await call('export_report', { runId: '2026-11-28T10-00-00-000Z', format: 'html' }),
+  ).toMatchObject({
+    isError: true,
+    body: { error: 'runNotDone' },
+  })
+})
+
 test('get_run gives the first lines of an unexpected error, without the project path', async () => {
   await fakeRun()
   const file = join(dir, '.allgreen', 'runs', RUN, 'result.json')

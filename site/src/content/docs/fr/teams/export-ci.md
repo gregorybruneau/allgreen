@@ -2,16 +2,16 @@
 title: Exporter pour l’intégration continue
 description: Transformer vos plans en un projet Playwright standard qu’un développeur peut lancer à chaque changement du site.
 sidebar:
-  order: 1
+  order: 3
 ---
 
-Votre équipe peut vouloir que vos plans se lancent tout seuls à chaque changement du site, sur un serveur, dans le cadre de l’« intégration continue » (CI). Allgreen ne tourne pas lui-même là-bas. À la place, il **exporte** vos plans sous forme de projet Playwright standard, que tout développeur et tout service de CI sait lancer.
+Pour lancer vos plans sur un serveur à chaque changement du site (intégration continue, CI), **exportez**-les sous forme de projet Playwright standard. Tout développeur et tout service de CI sait le lancer. Pour lancer plutôt les plans eux-mêmes en CI, voir [Pour les développeurs](/allgreen/fr/teams/for-developers/#comment-une-équipe-sen-sert).
 
 ## Exporter vos plans
 
-Sur la page **Plans**, choisissez **Exporter vers Playwright**. Dans **Enregistrer le zip dans**, indiquez un dossier (Téléchargements, par exemple), ou utilisez **Choisir un dossier…** dans l’app de bureau, puis **Exporter**. Allgreen y enregistre un zip au nom de votre projet (`demo-shop-playwright.zip`), jamais par-dessus un autre fichier. Dans l’app de bureau, **Afficher dans son dossier** l’ouvre.
+Sur la page **Plans**, choisissez **Exporter vers Playwright**. Dans un navigateur, cliquez sur **Télécharger** : le zip, au nom de votre projet (`demo-shop-playwright.zip`), arrive dans les téléchargements de votre navigateur. Dans l’app de bureau, cliquez sur **Choisir un dossier…**, puis sur **Exporter** : Allgreen y enregistre le zip, jamais par-dessus un autre fichier, et **Afficher dans son dossier** l’ouvre.
 
-Vous pouvez aussi exporter en ligne de commande. Dans le dossier de votre projet (celui qui contient `allgreen/`), lancez :
+En ligne de commande, dans le dossier du projet :
 
 ```sh
 npx allgreen export playwright-tests
@@ -50,7 +50,7 @@ npx playwright install
 npx playwright test
 ```
 
-En CI, il définit les variables `ALLGREEN_…` comme secrets du service, et ajoute ces commandes au pipeline.
+En CI, il définit les variables `ALLGREEN_…` comme secrets du service, et ajoute ces commandes au pipeline. Pour un rapport JUnit ou HTML, il ajoute un rapporteur Playwright : `npx playwright test --reporter=junit`.
 
 :::note
 Les vérifications « a la même apparence » comparent avec des images de référence faites sur un type de système. Sur un système qui n’en a pas encore (un serveur de CI sous Linux, par exemple), le développeur les crée une fois avec `npx playwright test --update-snapshots`, puis les garde.
@@ -60,14 +60,6 @@ Les vérifications « a la même apparence » comparent avec des images de ré
 Playwright garde une trace quand un test échoue, et elle peut enregistrer les valeurs saisies, secrets compris. Traitez les résultats de la CI comme les secrets eux-mêmes.
 :::
 
-## Pourquoi les rapports JUnit et HTML sont laissés à l’export
-
-Le rapport d’Allgreen est écrit pour des personnes : des mots simples, une ligne par plan, des captures. Les outils de CI veulent d’autres formats, comme des fichiers JUnit ou le rapport HTML de Playwright. Playwright les produit déjà très bien, et le projet exporté est du Playwright tout simple : le développeur choisit le format qu’il lui faut, par exemple `npx playwright test --reporter=junit`. Allgreen garde son propre rapport simple au lieu de les copier.
-
 ## Après l’export
 
-L’export est une copie. Si vous changez un plan dans Allgreen, exportez de nouveau dans un nouveau dossier et remplacez les anciens tests. Les changements qu’un développeur fait dans les fichiers exportés ne reviennent pas dans Allgreen.
-
-:::note[Sous le capot]
-L’export est un projet Playwright Test standard : une [configuration](https://playwright.dev/docs/test-configuration) avec un [projet](https://playwright.dev/docs/test-projects) par navigateur et appareil, un test par plan, un [`test.step`](https://playwright.dev/docs/api/class-test#test-step) par étape. Le guide de Playwright sur l’[intégration continue](https://playwright.dev/docs/ci) explique comment le lancer sur un service de CI, et ses [reporters](https://playwright.dev/docs/test-reporters) donnent des résultats JUnit ou HTML.
-:::
+L’export est une copie à sens unique : après avoir changé un plan, exportez de nouveau. Voir [Pour les développeurs](/allgreen/fr/teams/for-developers/) pour le côté Playwright.

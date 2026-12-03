@@ -5,11 +5,14 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { stepPhrase, type Locale } from '../../core/phrases.js'
 import type { Cell, CellStatus, RunResult } from '../../core/results.js'
+import type { LiveLine, LiveProgress } from '../../core/run.js'
 import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
+import ReportExportDialog from '../components/ReportExportDialog.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
+import RunLog from '../components/RunLog.vue'
 import { errorText } from '../errors.js'
 import { groupCaptures } from '../lib/captures.js'
 import { useLaunch } from '../lib/launch.js'
@@ -22,6 +25,8 @@ type Status =
       plans?: string[]
       /** A step-by-step run's step waiting for the user. */
       waiting?: { plan: string; index: number; total: number; phrase: string }
+      progress?: LiveProgress
+      log?: LiveLine[]
     }
   | { status: 'failedToStart'; error: { error?: string; message?: string } }
   | { status: 'interrupted' }
@@ -185,6 +190,13 @@ const grid = computed(() =>
       )
     : undefined,
 )
+// the step as the run had it (its own copy of the plans), else the plan as it is now
+function phraseOf(slug: string, index: number) {
+  const s =
+    done.value?.plans?.find((p) => p.slug === slug)?.steps[index] ?? plans.value[slug]?.steps[index]
+  return s && stepPhrase(s, locale.value as Locale)
+}
+const exporting = ref(false)
 const captures = computed(() => (grid.value ? groupCaptures(grid.value) : []))
 const counts = computed(() => grid.value && planCounts(grid.value))
 const headline = computed(() => {
@@ -358,6 +370,15 @@ const step = computed(() => {
       >
       <LaunchAlert v-if="launchFailure" class="mt-4" :failure="launchFailure" />
       <UButton
+        class="mt-4 ml-2"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-file-output"
+        @click="exporting = true"
+        >{{ t('report.export') }}</UButton
+      >
+      <ReportExportDialog v-model:open="exporting" :run-id="id" />
+      <UButton
         v-if="changedLooks"
         class="mt-4 ml-2"
         color="neutral"
@@ -377,9 +398,12 @@ const step = computed(() => {
       </p>
     </template>
   </div>
-  <p v-if="run?.status === 'running'" class="mt-4 font-medium tabular-nums">
-    {{ t('report.elapsed', { time: elapsed }) }}
-  </p>
+  <template v-if="run?.status === 'running'">
+    <p class="mt-4 font-medium tabular-nums">
+      {{ t('report.elapsed', { time: elapsed }) }}
+    </p>
+    <RunLog :progress="run.progress" :log="run.log" :plan-name="planName" />
+  </template>
   <p v-else-if="run" class="mt-2 text-sm text-muted">
     {{ t('report.started', { date: date(startedAt) }) }}
   </p>
@@ -402,7 +426,13 @@ const step = computed(() => {
         {{ t('report.limitsPhones') }}
       </li>
     </ul>
-    <RunCaptures v-if="captures.length" class="mt-10" :run-id="id" :groups="captures" />
+    <RunCaptures
+      v-if="captures.length"
+      class="mt-10"
+      :run-id="id"
+      :groups="captures"
+      :phrase="phraseOf"
+    />
     <!-- one per cell: an accepted look in one cell says nothing of another -->
     <FailureDetail
       v-if="picked"

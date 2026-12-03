@@ -34,7 +34,7 @@ Se un piano usa un segreto senza valore, l’esecuzione non parte. Allgreen indi
 
 ### Dove sono conservati i segreti
 
-I segreti non lasciano mai il tuo computer, e Allgreen non li invia mai da nessuna parte.
+I segreti restano sul tuo computer.
 
 - **Nell’app desktop**, sono conservati nel portachiavi del tuo computer (l’archivio delle password del sistema).
 - **Con la riga di comando**, sono conservati in `allgreen/secrets.local.json`, nella cartella del progetto. Allgreen segna quel file in modo che Git lo lasci fuori. Non condividerlo.

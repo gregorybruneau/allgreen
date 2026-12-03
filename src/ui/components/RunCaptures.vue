@@ -10,7 +10,12 @@ import type { groupCaptures } from '../lib/captures.js'
 import { columnLabel } from '../lib/grid.js'
 import ImageViewer from './ImageViewer.vue'
 
-const props = defineProps<{ runId: string; groups: ReturnType<typeof groupCaptures> }>()
+const props = defineProps<{
+  runId: string
+  groups: ReturnType<typeof groupCaptures>
+  /** The words of a plan's step, as it ran. */
+  phrase: (slug: string, stepIndex: number) => string | undefined
+}>()
 const i18n = useI18n()
 const { t } = i18n
 const toast = useToast()
@@ -28,6 +33,14 @@ async function reveal(file: string) {
     })
   }
 }
+/** A shot's title: its own name, or for one taken after a step, that step. */
+const title = (slug: string, shot: { name: string; stepIndex: number; kind?: 'step' }) =>
+  shot.kind
+    ? t('report.afterStep', {
+        n: shot.stepIndex + 1,
+        phrase: props.phrase(slug, shot.stepIndex) ?? '',
+      })
+    : shot.name
 const label = (name: string, column: Parameters<typeof columnLabel>[0]) =>
   `${name} (${columnLabel(column, t('devices.desktop'))})`
 /** The screenshot shown whole, if any. */
@@ -42,7 +55,7 @@ const viewing = ref<{ file: string; title: string }>()
     <div v-for="group in groups" :key="group.slug" class="grid gap-4">
       <h3 class="text-lg font-medium text-highlighted">{{ group.plan }}</h3>
       <div v-for="shot in group.shots" :key="shot.stepIndex" class="grid gap-2">
-        <h4 class="font-medium">{{ shot.name }}</h4>
+        <h4 class="font-medium">{{ title(group.slug, shot) }}</h4>
         <ul v-if="shot.file" class="grid gap-2">
           <li
             v-for="image in shot.images"
@@ -59,7 +72,7 @@ const viewing = ref<{ file: string; title: string }>()
               variant="outline"
               size="sm"
               icon="i-lucide-folder-open"
-              :aria-label="`${t('viewer.reveal')}: ${label(shot.name, image.column)}`"
+              :aria-label="`${t('viewer.reveal')}: ${label(title(group.slug, shot), image.column)}`"
               @click="reveal(image.path)"
               >{{ t('viewer.reveal') }}</UButton
             >
@@ -71,12 +84,19 @@ const viewing = ref<{ file: string; title: string }>()
               <button
                 type="button"
                 class="block cursor-zoom-in rounded-md focus-visible:outline-2 focus-visible:outline-primary"
-                :aria-label="t('viewer.view', { name: label(shot.name, image.column) })"
-                @click="viewing = { file: image.path, title: label(shot.name, image.column) }"
+                :aria-label="
+                  t('viewer.view', { name: label(title(group.slug, shot), image.column) })
+                "
+                @click="
+                  viewing = {
+                    file: image.path,
+                    title: label(title(group.slug, shot), image.column),
+                  }
+                "
               >
                 <img
                   :src="fileUrl(runId, image.path)"
-                  :alt="label(shot.name, image.column)"
+                  :alt="label(title(group.slug, shot), image.column)"
                   class="aspect-4/3 w-full rounded-md border border-default object-cover object-left-top"
                 />
               </button>

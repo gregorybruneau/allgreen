@@ -46,33 +46,15 @@ Eine Kollegin oder ein Kollege kann dieselben Pläne verwenden: Teilen Sie den P
 
 Wählen Sie **Speichern** in der Leiste unten auf der Seite, wenn Sie fertig sind.
 
-:::note[Zu Telefonen und Safari]
-Ein Telefon wird hier **emuliert**: Ein Desktop-Browser übernimmt Bildschirmgröße, Touch-Bedienung und Kennung des Telefons. Das kommt einem echten Telefon nahe, ist aber keines. Ebenso ist WebKit nicht das echte Safari. Firefox kann keine Telefone emulieren: Seine Ergebnisse für Telefone zeigen **Entfällt**.
+:::note
+Telefone werden emuliert, und WebKit ist nicht das echte Safari: siehe [Browser und Geräte](/allgreen/de/run/running/#browser-und-geräte).
 :::
 
 Dieselbe Seite hat weitere Einstellungen: ein Passwort, das die Website verlangt, bevor sie etwas anzeigt, einen Anmeldeplan, der zuerst läuft, wie viele neue Versuche ein fehlgeschlagener Plan bekommt, wie lange ein Schritt wartet, und Banner, die geschlossen werden, sobald sie erscheinen (ein Cookie-Banner, ein Newsletter-Fenster).
 
 ## Was wo gespeichert wird
 
-Ihre Pläne sind Dateien im Ordner `allgreen` Ihres Projekts:
-
-| Was | Wo |
-| --- | --- |
-| Die Projekteinstellungen | `allgreen/` im Projektordner |
-| Ihre Pläne, je eine Datei | `allgreen/plans/` |
-| Dateien, die Ihre Pläne hochladen | `allgreen/files/` |
-| Referenzen für Prüfungen des Aussehens | `allgreen/references/` |
-| Durchläufe (Berichte, Bildschirmfotos, Videos) | Nur auf diesem Computer |
-| Geheimwerte (Passwörter…) | Nur auf diesem Computer |
-
-Sie können den Projektordner also kopieren, teilen oder sichern: Ihre Pläne gehen mit, Ihre Geheimwerte nicht.
-
-- In der **Desktop-App** bleiben Durchläufe im eigenen Ordner der App und Geheimwerte im Schlüsselbund Ihres Computers.
-- Über die **Kommandozeile** liegen Durchläufe in `.allgreen/runs/` neben dem Ordner `allgreen` und Geheimwerte in `allgreen/secrets.local.json`. Teilen Sie keines von beiden. Wenn Sie git verwenden, ist die Geheimwerte-Datei bereits ausgeschlossen; fügen Sie auch `.allgreen/` zu Ihrer `.gitignore` hinzu.
-
-:::caution
-Durchläufe brauchen Platz: Jeder fehlgeschlagene Versuch behält ein Video. Über die Kommandozeile löschen Sie alte Ordner in `.allgreen/runs/`, um Platz freizugeben.
-:::
+Ihre Pläne, Einstellungen und Referenzbilder liegen im Ordner `allgreen`: Sie können ihn kopieren, teilen oder sichern. Durchläufe und Geheimwerte bleiben auf diesem Computer. Genaue Orte: [Wo werden meine Dateien aufbewahrt?](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt)
 
 ## Weiter
 
