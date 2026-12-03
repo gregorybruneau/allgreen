@@ -1,8 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { isAbsolute, join } from 'node:path'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
+import { basename, isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
 import { z } from 'zod'
 import { BrowserInstallError, type BrowserTools } from '../core/browsers.js'
@@ -35,7 +35,7 @@ import {
 import type { Keyring, ProjectStore } from '../core/store.js'
 import type { SyncEnv } from '../core/synced.js'
 import { exportZip } from '../core/export.js'
-import { exportReport } from '../core/report.js'
+import { exportReport, type ReportFormat } from '../core/report.js'
 import { isLocale, LOCALES, type Locale } from '../core/locales.js'
 import type { appEvents } from './app-events.js'
 import { appTools } from './app-mcp.js'
@@ -377,13 +377,13 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/export$/,
-    async (ctx, _, body) => {
+    async (ctx, _, body, res) => {
       const b = await body()
+      const opts = { ...(isLocale(b.locale) && { locale: b.locale }) }
+      if (b.download === true) return download(res, (to) => exportZip(ctx.dir, to, opts))
       const to = str(b, 'to')
       if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
-      const done = await exportZip(ctx.dir, to, {
-        ...(isLocale(b.locale) && { locale: b.locale }),
-      })
+      const done = await exportZip(ctx.dir, to, opts)
       ctx.exportedTo = done.file
       return { body: done }
     },
@@ -391,22 +391,24 @@ const routes: Route<Ctx>[] = [
   [
     'POST',
     /^\/api\/runs\/([^/]+)\/report$/,
-    async (ctx, [id], body) => {
+    async (ctx, [id], body, res) => {
       if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
       const b = await body()
-      const to = str(b, 'to')
-      if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
       const format = b.format
       if (format !== 'html' && format !== 'pdf')
         throw new HttpError(400, 'badRequest', '"format" must be html or pdf')
       if (!isLocale(b.locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
-      const done = await exportReport(ctx.store, id ?? '', {
-        format,
+      const opts = {
+        format: format as ReportFormat,
         locale: b.locale,
-        to,
         failuresOnly: b.failuresOnly === true,
-      })
+      }
+      if (b.download === true)
+        return download(res, (to) => exportReport(ctx.store, id ?? '', { ...opts, to }))
+      const to = str(b, 'to')
+      if (!isAbsolute(to)) throw new HttpError(400, 'badRequest', '"to" must be a full folder path')
+      const done = await exportReport(ctx.store, id ?? '', { ...opts, to })
       ctx.exportedTo = done.file
       return { body: done }
     },
@@ -595,6 +597,31 @@ const routes: Route<Ctx>[] = [
     },
   ],
 ]
+
+/**
+ * Makes a file in a fresh temporary folder and sends it as a download (a browser saves it in its own downloads
+ * folder); the temporary folder goes once it is sent.
+ */
+async function download(
+  res: ServerResponse,
+  make: (folder: string) => Promise<{ file: string }>,
+): Promise<'sent'> {
+  const folder = await mkdtemp(join(tmpdir(), 'allgreen-download-'))
+  try {
+    const { file } = await make(folder)
+    const data = await readFile(file)
+    res
+      .writeHead(200, {
+        'content-type': 'application/octet-stream',
+        'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(basename(file))}`,
+        'cache-control': 'no-store',
+      })
+      .end(data)
+    return 'sent'
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
+}
 
 /** A watched run: one plan, on one browser and one device of the project, not repeated. */
 async function checkWatch(dir: string, plans: unknown, watch: unknown, repeat: unknown) {

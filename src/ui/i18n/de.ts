@@ -255,9 +255,10 @@ export default {
       'Ihre Pläne als Standard-Playwright-Projekt: die Tests, ihre Einstellungen und eine Anleitung, für Entwickler oder eine kontinuierliche Integration.',
     exportHow: 'Ein Entwickler entpackt es und führt die Tests aus mit',
     exportFolder: 'Zip speichern in',
-    exportFolderHelp: 'Ein Ordner, zum Beispiel Downloads: sein vollständiger Pfad',
     exportChoose: 'Ordner wählen…',
     exportNoFolder: 'Noch kein Ordner gewählt',
+    download: 'Herunterladen',
+    downloaded: '{file} ist in Ihren Downloads',
     exportGo: 'Exportieren',
     exported:
       'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',

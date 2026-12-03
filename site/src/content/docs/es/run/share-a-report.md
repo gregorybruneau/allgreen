@@ -12,7 +12,7 @@ Una ejecución terminada puede convertirse en un documento que envías por corre
 1. Abre la ejecución en la página **Ejecuciones**.
 2. Haz clic en **Exportar el informe**.
 3. Elige el **Formato**: **PDF** (para imprimir o enviar por correo) o **Página web** (un solo archivo que se abre en cualquier navegador).
-4. Elige la carpeta donde **Guardar el informe en** y exporta.
+4. En la aplicación de escritorio, haz clic en **Elegir una carpeta…** para elegir dónde guardarlo y luego en **Exportar**. En un navegador, haz clic en **Descargar**: el archivo llega a las descargas de tu navegador.
 
 Marca **Detallar solo los planes fallidos** para un informe más corto: cada plan sigue en el resumen con su resultado, y solo los planes fallidos se muestran paso a paso.
 

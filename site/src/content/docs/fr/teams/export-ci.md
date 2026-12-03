@@ -9,7 +9,7 @@ Votre équipe peut vouloir que vos plans se lancent tout seuls à chaque changem
 
 ## Exporter vos plans
 
-Sur la page **Plans**, choisissez **Exporter vers Playwright**. Dans **Enregistrer le zip dans**, indiquez un dossier (Téléchargements, par exemple), ou utilisez **Choisir un dossier…** dans l’app de bureau, puis **Exporter**. Allgreen y enregistre un zip au nom de votre projet (`demo-shop-playwright.zip`), jamais par-dessus un autre fichier. Dans l’app de bureau, **Afficher dans son dossier** l’ouvre.
+Sur la page **Plans**, choisissez **Exporter vers Playwright**. Dans un navigateur, cliquez sur **Télécharger** : le zip, au nom de votre projet (`demo-shop-playwright.zip`), arrive dans les téléchargements de votre navigateur. Dans l’app de bureau, cliquez sur **Choisir un dossier…**, puis sur **Exporter** : Allgreen y enregistre le zip, jamais par-dessus un autre fichier, et **Afficher dans son dossier** l’ouvre.
 
 Vous pouvez aussi exporter en ligne de commande. Dans le dossier de votre projet (celui qui contient `allgreen/`), lancez :
 

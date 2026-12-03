@@ -1,6 +1,5 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { checkA11y, expect, test } from './fixtures.js'
 
@@ -204,15 +203,14 @@ test.describe('exporting a report', () => {
     await page.getByRole('button', { name: 'Export the report' }).click()
     const dialog = page.getByRole('dialog', { name: 'Export the report' })
     await dialog.getByRole('radio', { name: /Web page/ }).check()
-    const to = await mkdtemp(join(tmpdir(), 'allgreen-report-'))
-    await dialog.getByRole('textbox', { name: 'Save the report in' }).fill(to)
     await checkA11y(page)
-    await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+    const saving = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Download', exact: true }).click()
+    const report = await saving
+    expect(report.suggestedFilename()).toMatch(/-report-.*\.html$/)
+    expect(await readFile(await report.path(), 'utf8')).toContain('<html')
     const saved = dialog.getByRole('status')
-    await expect(saved).toContainText('Report saved as')
-    const file = (await saved.innerText()).replace('Report saved as ', '').trim()
-    expect(basename(file)).toMatch(/-report-.*\.html$/)
-    expect(await readFile(file, 'utf8')).toContain('<html')
+    await expect(saved).toHaveText(`${report.suggestedFilename()} is in your downloads`)
     // another format is another file: the message about the last one goes
     await dialog.getByRole('radio', { name: /PDF/ }).check()
     await expect(saved).toHaveText('')

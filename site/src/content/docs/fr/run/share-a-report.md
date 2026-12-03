@@ -12,7 +12,7 @@ Une exécution terminée peut devenir un document à envoyer par e-mail : un PDF
 1. Ouvrez l’exécution dans la page **Exécutions**.
 2. Cliquez sur **Exporter le rapport**.
 3. Choisissez le **Format** : **PDF** (pour imprimer ou envoyer par e-mail) ou **Page web** (un seul fichier qui s’ouvre dans n’importe quel navigateur).
-4. Choisissez le dossier où **Enregistrer le rapport dans**, puis exportez.
+4. Dans l’app de bureau, cliquez sur **Choisir un dossier…** pour choisir où l’enregistrer, puis sur **Exporter**. Dans un navigateur, cliquez sur **Télécharger** : le fichier arrive dans les téléchargements de votre navigateur.
 
 Cochez **Détailler uniquement les échecs** pour un rapport plus court : chaque plan reste dans le récapitulatif avec son résultat, et seuls les plans en échec sont montrés étape par étape.
 

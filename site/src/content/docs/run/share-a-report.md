@@ -12,7 +12,7 @@ A finished run can become a document you send by email: a PDF to print or read, 
 1. Open the run on the **Runs** page.
 2. Click **Export the report**.
 3. Choose the **Format**: **PDF** (to print or send by email) or **Web page** (one file that opens in any browser).
-4. Choose the folder to **Save the report in**, then export.
+4. In the desktop app, click **Choose a folder…** and pick where to save it, then **Export**. In a browser, click **Download**: the file goes to your browser's downloads.
 
 Tick **Detail only the plans that failed** for a shorter report: every plan stays in the summary with its result, and only the plans that failed are shown step by step.
 

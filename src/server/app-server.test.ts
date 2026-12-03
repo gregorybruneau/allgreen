@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -183,7 +183,9 @@ test('a screenshot at each step is asked with true, and never with repeat or wat
 
 test('a report is of a run that is done, in a folder given in full, as a web page or a PDF', async () => {
   const shown: string[] = []
-  const { api, dataDir } = await appServer({ reveal: (file) => void shown.push(file) })
+  const { api, dataDir, base, server } = await appServer({
+    reveal: (file) => void shown.push(file),
+  })
   const dir = await demo()
   await api('POST', '/api/app/open', { dir })
   const store = appStore(dir, dataDir, fileKeyring(dataDir))
@@ -215,7 +217,21 @@ test('a report is of a run that is done, in a folder given in full, as a web pag
   expect(await readFile(done.body.file, 'utf8')).toContain('Demo shop')
   // shown with the route that shows an export
   await api('POST', '/api/export/reveal', {}, header)
-  expect(shown).toEqual([done.body.file])
+  expect(shown).toEqual([done.body.file]) // a browser downloads it instead: the file comes back, named, and no folder is left behind
+  const res = await fetch(`${base}/api/runs/${run}/report`, {
+    method: 'POST',
+    headers: { 'x-allgreen-token': server.token, 'content-type': 'application/json', ...header },
+    body: JSON.stringify({ locale: 'en', format: 'html', download: true }),
+  })
+  expect(res.status).toBe(200)
+  expect(res.headers.get('content-disposition')).toBe(
+    `attachment; filename*=UTF-8''Demo-shop-report-2026-11-27-100000.html`,
+  )
+  expect(await res.text()).toContain('Demo shop')
+  // removed just after the answer is sent
+  await expect
+    .poll(async () => (await readdir(tmpdir())).filter((f) => f.startsWith('allgreen-download-')))
+    .toEqual([])
 })
 
 test('watching runs one plan, on one browser and device of the project', async () => {

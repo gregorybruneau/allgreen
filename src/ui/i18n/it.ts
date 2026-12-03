@@ -248,9 +248,10 @@ export default {
       'I tuoi piani come progetto Playwright standard: i test, le loro impostazioni e una guida, per uno sviluppatore o un’integrazione continua.',
     exportHow: 'Uno sviluppatore lo estrae ed esegue i test con',
     exportFolder: 'Salva lo zip in',
-    exportFolderHelp: 'Una cartella, Download per esempio: il suo percorso completo',
     exportChoose: 'Scegli una cartella…',
     exportNoFolder: 'Nessuna cartella scelta',
+    download: 'Scarica',
+    downloaded: '{file} è nei tuoi download',
     exportGo: 'Esporta',
     exported:
       'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',

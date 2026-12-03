@@ -2,7 +2,7 @@
 // "Export the report": a finished run's report as a PDF or a web page, saved in a folder.
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api, ApiError } from '../api.js'
+import { api, ApiError, download } from '../api.js'
 import { appState } from '../app-mode.js'
 import { errorText } from '../errors.js'
 
@@ -38,17 +38,12 @@ async function exportReport() {
   busy.value = true
   failure.value = ''
   done.value = undefined
+  const path = `/api/runs/${encodeURIComponent(props.runId)}/report`
+  const what = { format: format.value, locale: locale.value, failuresOnly: failuresOnly.value }
   try {
-    done.value = await api<{ file: string }>(
-      'POST',
-      `/api/runs/${encodeURIComponent(props.runId)}/report`,
-      {
-        format: format.value,
-        to: dir.value.trim(),
-        locale: locale.value,
-        failuresOnly: failuresOnly.value,
-      },
-    )
+    done.value = shell
+      ? await api<{ file: string }>('POST', path, { ...what, to: dir.value })
+      : { file: await download(path, { ...what, download: true }) }
   } catch (e) {
     failure.value =
       e instanceof ApiError && e.code === 'browsersMissing' && format.value === 'pdf'
@@ -89,12 +84,9 @@ const reveal = () => api('POST', '/api/export/reveal', {}).catch(() => undefined
           :label="t('report.exportFailuresOnly')"
           :description="t('report.exportFailuresOnlyHelp')"
         />
-        <UFormField
-          :label="t('report.exportFolder')"
-          :help="shell ? undefined : t('plans.exportFolderHelp')"
-        >
-          <!-- the desktop app picks a folder; a browser cannot, so there the path is typed -->
-          <div v-if="shell" class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <!-- the desktop app saves in a folder picked with its dialog; a browser downloads the file -->
+        <UFormField v-if="shell" :label="t('report.exportFolder')">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <UButton
               color="neutral"
               variant="outline"
@@ -108,19 +100,20 @@ const reveal = () => api('POST', '/api/export/reveal', {}).catch(() => undefined
               >{{ dir || t('plans.exportNoFolder') }}</span
             >
           </div>
-          <UInput v-else v-model="dir" class="w-full" autocomplete="off" />
         </UFormField>
         <p v-if="failure" role="alert" class="text-sm text-error">{{ failure }}</p>
         <p role="status" class="text-sm">
-          <template v-if="done">{{ t('report.exported', { file: done.file }) }}</template>
+          <template v-if="done">{{
+            t(shell ? 'report.exported' : 'plans.downloaded', { file: done.file })
+          }}</template>
         </p>
         <div class="flex flex-wrap gap-2">
           <UButton
             type="submit"
-            icon="i-lucide-file-output"
+            :icon="shell ? 'i-lucide-file-output' : 'i-lucide-download'"
             :loading="busy"
-            :disabled="!dir.trim()"
-            >{{ t('plans.exportGo') }}</UButton
+            :disabled="!!shell && !dir"
+            >{{ shell ? t('plans.exportGo') : t('plans.download') }}</UButton
           >
           <UButton
             v-if="done && appState"

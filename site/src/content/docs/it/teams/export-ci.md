@@ -9,7 +9,7 @@ Il tuo team potrebbe volere che i tuoi piani girino da soli ogni volta che il si
 
 ## Esporta i tuoi piani
 
-Nella pagina **Piani**, scegli **Esporta in Playwright**. In **Salva lo zip in**, indica una cartella (Download, per esempio), oppure usa **Scegli una cartella…** nell’app desktop, poi **Esporta**. Allgreen vi salva uno zip con il nome del tuo progetto (`demo-shop-playwright.zip`), mai sopra un altro file. Nell’app desktop, **Mostra nella sua cartella** lo apre.
+Nella pagina **Piani**, scegli **Esporta in Playwright**. In un browser, fai clic su **Scarica**: lo zip, con il nome del tuo progetto (`demo-shop-playwright.zip`), arriva nei download del tuo browser. Nell’app desktop, fai clic su **Scegli una cartella…**, poi su **Esporta**: Allgreen vi salva lo zip, mai sopra un altro file, e **Mostra nella sua cartella** lo apre.
 
 Puoi anche esportare dalla riga di comando. Nella cartella del tuo progetto (quella che contiene `allgreen/`), esegui:
 
