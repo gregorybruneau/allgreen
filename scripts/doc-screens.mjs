@@ -154,7 +154,16 @@ for (const locale of LOCALES) {
   await go(`/runs/${fail.id}`)
   // a failed cell opened: what went wrong, in plain words
   await page.locator('table button').first().click()
-  await page.waitForTimeout(500)
+  // the player loaded, with its full controls: one still loading would look broken
+  await page.locator('video').evaluate(async (v) => {
+    v.preload = 'auto'
+    if (v.readyState < 4)
+      await new Promise((r) => v.addEventListener('canplaythrough', r, { once: true }))
+  })
+  // the controls were laid out while the panel slid in: a resize lays them out again, full width
+  await page.setViewportSize({ width: 1281, height: 820 })
+  await page.setViewportSize({ width: 1280, height: 820 })
+  await page.waitForTimeout(1500) // the loading circle fades out
   await shot('report-fail')
   await go('/project')
   await shot('project-settings')

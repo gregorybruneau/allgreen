@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+### Fixed
+
+- The video of a failed try no longer shows a blank page before it plays: it shows the page that failed, like the screenshot above it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -78,7 +84,8 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gregorybruneau/allgreen/releases/tag/v0.1.0
