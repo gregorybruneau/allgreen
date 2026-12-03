@@ -89,18 +89,26 @@ const reveal = () => api('POST', '/api/export/reveal', {}).catch(() => undefined
           :label="t('report.exportFailuresOnly')"
           :description="t('report.exportFailuresOnlyHelp')"
         />
-        <UFormField :label="t('report.exportFolder')" :help="t('plans.exportFolderHelp')">
-          <div class="flex flex-wrap gap-2">
-            <UInput v-model="dir" class="min-w-0 flex-1" autocomplete="off" />
+        <UFormField
+          :label="t('report.exportFolder')"
+          :help="shell ? undefined : t('plans.exportFolderHelp')"
+        >
+          <!-- the desktop app picks a folder; a browser cannot, so there the path is typed -->
+          <div v-if="shell" class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <UButton
-              v-if="shell"
               color="neutral"
               variant="outline"
               icon="i-lucide-folder-open"
               @click="choose"
               >{{ t('plans.exportChoose') }}</UButton
             >
+            <span
+              class="min-w-0 text-sm break-all"
+              :class="dir ? 'text-highlighted' : 'text-muted'"
+              >{{ dir || t('plans.exportNoFolder') }}</span
+            >
           </div>
+          <UInput v-else v-model="dir" class="w-full" autocomplete="off" />
         </UFormField>
         <p v-if="failure" role="alert" class="text-sm text-error">{{ failure }}</p>
         <p role="status" class="text-sm">

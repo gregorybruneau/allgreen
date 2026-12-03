@@ -257,6 +257,7 @@ export default {
     exportFolder: 'Zip speichern in',
     exportFolderHelp: 'Ein Ordner, zum Beispiel Downloads: sein vollständiger Pfad',
     exportChoose: 'Ordner wählen…',
+    exportNoFolder: 'Noch kein Ordner gewählt',
     exportGo: 'Exportieren',
     exported:
       'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',

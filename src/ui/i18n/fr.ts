@@ -255,6 +255,7 @@ export default {
     exportFolder: 'Enregistrer le zip dans',
     exportFolderHelp: 'Un dossier, Téléchargements par exemple\u00a0: son chemin complet',
     exportChoose: 'Choisir un dossier…',
+    exportNoFolder: 'Aucun dossier choisi',
     exportGo: 'Exporter',
     exported: 'Aucun plan exporté | 1 plan exporté dans {file} | {n} plans exportés dans {file}',
     runAll: 'Lancer tout',

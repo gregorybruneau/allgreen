@@ -232,6 +232,57 @@ test('missing secret links to the secrets page', async ({ page, app }) => {
 const RUN_ID = '2026-01-01T00-00-00-000Z'
 const runUrl = `**/api/runs/${RUN_ID}`
 
+test('in the desktop app, the report goes to a folder picked with its dialog, not typed', async ({
+  page,
+  app,
+}) => {
+  const folder = 'C:\\Users\\someone\\Downloads'
+  await page.addInitScript((dir) => {
+    Object.assign(window, { allgreenShell: { pickFolder: async () => dir } })
+  }, folder)
+  await page.route(runUrl, (route) =>
+    route.fulfill({
+      json: {
+        status: 'done',
+        version: 1,
+        id: RUN_ID,
+        startedAt: '2026-01-01T00:00:00.000Z',
+        finishedAt: '2026-01-01T00:00:05.000Z',
+        projectName: 'Demo shop',
+        cells: [
+          {
+            plan: 'checkout',
+            browser: 'chromium',
+            device: 'Desktop',
+            status: 'passed',
+            durationMs: 1,
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      },
+    }),
+  )
+  let sent: unknown
+  await page.route(`${runUrl}/report`, (route) => {
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { file: `${folder}\\Demo-shop-report.pdf` } })
+  })
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  await page.getByRole('button', { name: 'Export the report' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Export the report' })
+  await expect(dialog.getByRole('textbox')).toHaveCount(0)
+  await expect(dialog).toContainText('No folder chosen yet')
+  await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeDisabled()
+  await dialog.getByRole('button', { name: 'Choose a folder…' }).click()
+  await expect(dialog).toContainText(folder)
+  await checkA11y(page)
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('Report saved as')
+  expect(sent).toMatchObject({ to: folder, format: 'pdf', failuresOnly: false })
+})
+
 test('leaving a running report stops asking about it, even with an answer on its way', async ({
   page,
   app,

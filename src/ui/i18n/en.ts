@@ -241,6 +241,7 @@ export default {
     exportFolder: 'Save the zip in',
     exportFolderHelp: 'A folder, Downloads for example: its full path',
     exportChoose: 'Choose a folder…',
+    exportNoFolder: 'No folder chosen yet',
     exportGo: 'Export',
     exported: 'No plan exported | 1 plan exported to {file} | {n} plans exported to {file}',
     runAll: 'Run all',

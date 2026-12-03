@@ -250,6 +250,7 @@ export default {
     exportFolder: 'Guardar el zip en',
     exportFolderHelp: 'Una carpeta, Descargas por ejemplo: su ruta completa',
     exportChoose: 'Elegir una carpeta…',
+    exportNoFolder: 'Ninguna carpeta elegida',
     exportGo: 'Exportar',
     exported: 'Ningún plan exportado | 1 plan exportado a {file} | {n} planes exportados a {file}',
     runAll: 'Ejecutar todo',

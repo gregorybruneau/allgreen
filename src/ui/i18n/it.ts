@@ -250,6 +250,7 @@ export default {
     exportFolder: 'Salva lo zip in',
     exportFolderHelp: 'Una cartella, Download per esempio: il suo percorso completo',
     exportChoose: 'Scegli una cartella…',
+    exportNoFolder: 'Nessuna cartella scelta',
     exportGo: 'Esporta',
     exported:
       'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',
