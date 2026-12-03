@@ -11,7 +11,7 @@ Um Ihre Pläne bei jeder Änderung der Website auf einem Server auszuführen (ko
 
 Wählen Sie auf der Seite **Pläne** die Schaltfläche **Nach Playwright exportieren**. Klicken Sie im Browser auf **Herunterladen**: Das Zip mit dem Namen Ihres Projekts (`demo-shop-playwright.zip`) landet in den Downloads Ihres Browsers. Klicken Sie in der Desktop-App auf **Ordner wählen…**, dann auf **Exportieren**: Allgreen speichert das Zip dort, nie über eine andere Datei, und **Im Ordner anzeigen** öffnet es.
 
-Sie können auch über die Befehlszeile exportieren. Führen Sie in Ihrem Projektordner (dem, der `allgreen/` enthält) aus:
+Über die Befehlszeile, im Projektordner:
 
 ```sh
 npx allgreen export playwright-tests
@@ -62,8 +62,4 @@ Playwright bewahrt einen Trace auf, wenn ein Test fehlschlägt, und dieser kann 
 
 ## Nach dem Export
 
-Der Export ist eine Kopie. Ändern Sie einen Plan in Allgreen, exportieren Sie erneut in einen neuen Ordner und ersetzen Sie die alten Tests. Änderungen, die ein Entwickler an den exportierten Dateien vornimmt, kommen nicht zurück in Allgreen.
-
-:::note[Unter der Haube]
-Der Export ist ein gewöhnliches Playwright-Test-Projekt: eine [Konfiguration](https://playwright.dev/docs/test-configuration) mit einem [Projekt](https://playwright.dev/docs/test-projects) pro Browser und Gerät, einem Test pro Plan und einem [`test.step`](https://playwright.dev/docs/api/class-test#test-step) pro Schritt. Die Anleitung von Playwright zur [kontinuierlichen Integration](https://playwright.dev/docs/ci) erklärt, wie man es auf einem CI-Dienst ausführt, und seine [Reporter](https://playwright.dev/docs/test-reporters) liefern JUnit- oder HTML-Ergebnisse.
-:::
+Der Export ist eine Einbahn-Kopie: Exportieren Sie nach jeder Änderung eines Plans erneut. Für die Playwright-Seite siehe [Für Entwickler](/allgreen/de/teams/for-developers/).

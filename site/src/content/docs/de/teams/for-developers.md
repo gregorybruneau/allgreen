@@ -48,6 +48,8 @@ Ein Plan ist eine JSON-Datei in `allgreen/plans/`, lesbar in einem Git-Diff:
 Der Export schreibt ihn so:
 
 ```ts
+import { test, expect } from "@playwright/test"
+
 test("Add a product to the cart", async ({ page }) => {
   await test.step("[0] Go to /", async () => {
     await page.goto("/")
@@ -69,8 +71,20 @@ test("Add a product to the cart", async ({ page }) => {
 - **Die Pläne sind die Quelle.** Halten Sie den Projektordner (mit `allgreen/`) in Git. Nicht-Entwickler bearbeiten Pläne in Allgreen; Änderungen an exportierten Dateien kommen nicht zurück.
 - **In der CI, zwei Wege:**
   - **Exportieren** und das exportierte Projekt mit `npx playwright test` ausführen, es neu erzeugen, wenn sich Pläne ändern. Sie erhalten jeden Playwright-Reporter (JUnit, HTML…). Siehe [Für die kontinuierliche Integration exportieren](/allgreen/de/teams/export-ci/).
-  - **Oder die Pläne direkt ausführen** mit `npx allgreen run`: Es endet mit Exit-Code 1, wenn ein Plan fehlgeschlagen ist. Geheimwerte kommen aus `allgreen/secrets.local.json`, die die Pipeline aus ihren eigenen Geheimwerten schreibt. Siehe die [Befehlszeile](/allgreen/de/reference/cli/#allgreen-run).
-- **Eine andere Umgebung:** Ändern Sie die **Adresse der Website** in den **Projekteinstellungen** (oder `baseUrl` in `allgreen/project.json`). Im Export ist es `baseURL` in `playwright.config.ts`.
+  - **Oder die Pläne direkt ausführen** mit `npx allgreen run`: Es endet mit Exit-Code 1, wenn ein Plan fehlgeschlagen ist. Davor `npx allgreen install-browsers` (und unter Linux `npx playwright install-deps`). Geheimwerte kommen aus `allgreen/secrets.local.json`, die die Pipeline aus ihren eigenen Geheimwerten schreibt, zum Beispiel `{ "PASSWORD": "…" }`. Siehe die [Befehlszeile](/allgreen/de/reference/cli/#allgreen-run).
+- **Eine andere Umgebung:** Die Adresse der Website steht im Projekt: `baseUrl` in `allgreen/project.json` (**Adresse der Website** in der App), `baseURL` in der exportierten `playwright.config.ts`. Um eine andere Umgebung zu testen, ändern Sie sie dort, zum Beispiel in der Pipeline vor dem Durchlauf.
+
+## Einstellungen in Playwright
+
+| In Allgreen | In Playwright |
+| --- | --- |
+| **Neue Versuche nach einem Fehlschlag** | [`retries`](https://playwright.dev/docs/test-retries) |
+| **Geduld** | [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) und der [`expect`-Timeout](https://playwright.dev/docs/test-timeouts#expect-timeout) |
+| **Nach so vielen Fehlschlägen anhalten** | [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures) |
+| **Wiederholen** | [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each) |
+| **In einem Browserfenster zusehen** | [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless) aus |
+
+Pläne laufen parallel, mit der Standardzahl an Workern von Playwright (die Hälfte der CPU-Kerne). Für CI-Dienste siehe die Anleitung von Playwright zur [kontinuierlichen Integration](https://playwright.dev/docs/ci).
 
 ## Grenzen, die Sie kennen sollten
 

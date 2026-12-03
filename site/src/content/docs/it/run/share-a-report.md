@@ -5,18 +5,16 @@ sidebar:
   order: 4
 ---
 
-Un’esecuzione terminata può diventare un documento da inviare per e-mail: un PDF da stampare o leggere, o una pagina web che si apre in qualsiasi browser. Funziona anche per un’esecuzione fallita.
+Un’esecuzione terminata, anche non riuscita, si esporta come PDF o pagina web da inviare.
 
 ## Ottenere il rapporto
 
 1. Apri l’esecuzione nella pagina **Esecuzioni**.
 2. Fai clic su **Esporta il rapporto**.
 3. Scegli il **Formato**: **PDF** (per stampare o inviare per e-mail) o **Pagina web** (un solo file che si apre in qualsiasi browser).
-4. Nell’app desktop, fai clic su **Scegli una cartella…** per scegliere dove salvarlo, poi su **Esporta**. In un browser, fai clic su **Scarica**: il file arriva nei download del tuo browser.
+4. Nell’app desktop, fai clic su **Scegli una cartella…**, poi su **Esporta**, poi su **Mostra nella sua cartella** per trovare il file. In un browser, fai clic su **Scarica**: il file arriva nei download del tuo browser.
 
 Spunta **Dettagliare solo i piani non riusciti** per un rapporto più breve: ogni piano resta nel riepilogo con il suo risultato, e solo i piani non riusciti sono mostrati passaggio per passaggio.
-
-Nell’app per il desktop, **Mostra nella sua cartella** apre poi la cartella con il tuo file.
 
 :::note
 Un PDF richiede Chromium. Se non è ancora installato, installalo dalla pagina **Browser**. Nel frattempo, esporta come pagina web.

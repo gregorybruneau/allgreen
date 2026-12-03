@@ -48,6 +48,8 @@ Un plan es un archivo JSON en `allgreen/plans/`, legible en un diff de Git:
 La exportación lo escribe así:
 
 ```ts
+import { test, expect } from "@playwright/test"
+
 test("Add a product to the cart", async ({ page }) => {
   await test.step("[0] Go to /", async () => {
     await page.goto("/")
@@ -69,8 +71,20 @@ test("Add a product to the cart", async ({ page }) => {
 - **Los planes son la fuente.** Guarda la carpeta del proyecto (con `allgreen/`) en Git. Quienes no son desarrolladores editan los planes en Allgreen; los cambios en los archivos exportados no vuelven.
 - **En la IC, de dos maneras:**
   - **Exportar** y ejecutar el proyecto exportado con `npx playwright test`, regenerándolo cuando cambian los planes. Tienes todos los reporters de Playwright (JUnit, HTML…). Mira [Exportar para la integración continua](/allgreen/es/teams/export-ci/).
-  - **O ejecutar los planes directamente** con `npx allgreen run`: termina con código 1 si un plan falló. Los secretos vienen de `allgreen/secrets.local.json`, que el flujo de trabajo escribe a partir de sus propios secretos. Mira la [línea de comandos](/allgreen/es/reference/cli/#allgreen-run).
-- **Otro entorno:** cambia **Dirección del sitio** en **Ajustes del proyecto** (o `baseUrl` en `allgreen/project.json`). En la exportación, es `baseURL` en `playwright.config.ts`.
+  - **O ejecutar los planes directamente** con `npx allgreen run`: termina con código 1 si un plan falló. Antes, `npx allgreen install-browsers` (y `npx playwright install-deps` en Linux). Los secretos vienen de `allgreen/secrets.local.json`, que el flujo de trabajo escribe a partir de sus propios secretos, por ejemplo `{ "PASSWORD": "…" }`. Mira la [línea de comandos](/allgreen/es/reference/cli/#allgreen-run).
+- **Otro entorno:** la dirección del sitio está escrita en el proyecto: `baseUrl` en `allgreen/project.json` (**Dirección del sitio** en la aplicación), `baseURL` en el `playwright.config.ts` exportado. Para probar otro entorno, cámbiala ahí, por ejemplo en el flujo de trabajo antes de la ejecución.
+
+## Ajustes en Playwright
+
+| En Allgreen | En Playwright |
+| --- | --- |
+| **Nuevos intentos tras un fallo** | [`retries`](https://playwright.dev/docs/test-retries) |
+| **Paciencia** | [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) y el [tiempo de espera de `expect`](https://playwright.dev/docs/test-timeouts#expect-timeout) |
+| **Detenerse tras este número de fallos** | [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures) |
+| **Repetirlo** | [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each) |
+| **Verlo en una ventana del navegador** | [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless) desactivado |
+
+Los planes se ejecutan en paralelo, con el número de workers por defecto de Playwright (la mitad de los núcleos de la CPU). Para los servicios de IC, mira la guía de Playwright sobre la [integración continua](https://playwright.dev/docs/ci).
 
 ## Límites que conviene conocer
 

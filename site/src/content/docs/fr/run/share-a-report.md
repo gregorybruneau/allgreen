@@ -5,18 +5,16 @@ sidebar:
   order: 4
 ---
 
-Une exécution terminée peut devenir un document à envoyer par e-mail : un PDF à imprimer ou à lire, ou une page web qui s’ouvre dans n’importe quel navigateur. Cela marche aussi pour une exécution en échec.
+Une exécution terminée, même en échec, s’exporte en PDF ou en page web à envoyer.
 
 ## Obtenir le rapport
 
 1. Ouvrez l’exécution dans la page **Exécutions**.
 2. Cliquez sur **Exporter le rapport**.
 3. Choisissez le **Format** : **PDF** (pour imprimer ou envoyer par e-mail) ou **Page web** (un seul fichier qui s’ouvre dans n’importe quel navigateur).
-4. Dans l’app de bureau, cliquez sur **Choisir un dossier…** pour choisir où l’enregistrer, puis sur **Exporter**. Dans un navigateur, cliquez sur **Télécharger** : le fichier arrive dans les téléchargements de votre navigateur.
+4. Dans l’app de bureau, cliquez sur **Choisir un dossier…**, puis sur **Exporter**, puis sur **Afficher dans son dossier** pour trouver le fichier. Dans un navigateur, cliquez sur **Télécharger** : le fichier arrive dans les téléchargements de votre navigateur.
 
 Cochez **Détailler uniquement les échecs** pour un rapport plus court : chaque plan reste dans le récapitulatif avec son résultat, et seuls les plans en échec sont montrés étape par étape.
-
-Dans l’application de bureau, **Afficher dans son dossier** ouvre ensuite le dossier qui contient votre fichier.
 
 :::note
 Un PDF demande Chromium. S’il n’est pas encore installé, installez-le depuis la page **Navigateurs**. D’ici là, exportez en page web.

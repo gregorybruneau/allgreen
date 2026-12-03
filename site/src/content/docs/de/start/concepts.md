@@ -5,68 +5,20 @@ sidebar:
   order: 1
 ---
 
-Allgreen ist eine Oberfläche für Playwright: eine App, mit der Sie Ihre Website testen, ohne Code zu schreiben. Sie beschreiben in einfachen Worten, was ein Besucher tut; Allgreen führt es in echten Browsern aus und sagt Ihnen in einfachen Worten, was funktioniert hat und was nicht.
+Allgreen ist eine Oberfläche für Playwright: eine App, mit der Sie Ihre Website testen, ohne Code zu schreiben. Sie beschreiben, was ein Besucher tut; Allgreen führt es in echten Browsern aus und sagt Ihnen, was funktioniert hat.
 
 Unter der Haube ist alles, was Sie erstellen, ein gewöhnlicher [Playwright](https://playwright.dev/)-Test. Sie müssen Playwright nicht kennen. Für Entwickler nennt [Für Entwickler](/allgreen/de/teams/for-developers/) das Playwright-Wort für jeden dieser Begriffe.
 
 ## Die Begriffe auf einen Blick
 
-- **Projekt**: Ihre Website, ihre Adresse und die Browser und Geräte, auf denen getestet wird.
-  - **Plan**: ein Ablauf auf der Website, zum Beispiel „Eine Tasse kaufen“ oder „Anmelden“.
-    - **Schritt**: etwas, das ein Besucher tut, zum Beispiel Auf die Schaltfläche „In den Warenkorb“ klicken.
-    - **Prüfung**: etwas, das zutreffen muss, zum Beispiel Prüfen, dass „1 Artikel“ sichtbar ist.
-  - **Anmeldeplan**: der Plan, der sich anmeldet; er läuft vor den anderen.
-  - **Geheimwerte**: Passwörter und andere Werte, die getrennt von den Plänen aufbewahrt werden.
-- **Durchlauf**: jeder Plan, in jedem Browser und auf jedem Gerät des Projekts.
-  - **Bericht**: das Ergebnis eines Durchlaufs, eine Zeile pro Plan, eine Spalte pro Browser und Gerät.
-
-## Projekt
-
-Ein **Projekt** ist die Website, die Sie testen: ihre **Adresse der Website**, die Browser (Chromium, Firefox, WebKit) und die Geräte (ein Computer, Telefone, Tablets), auf denen Sie sie testen, sowie einige Einstellungen zur Ausführung. Es liegt zusammen mit Ihren Plänen in einem Ordner `allgreen`, sodass Sie es kopieren, teilen oder in git aufbewahren können.
-
-Siehe [Ihr erstes Projekt](/allgreen/de/start/first-project/) und [Projekteinstellungen](/allgreen/de/reference/project-settings/).
-
-## Plan
-
-Ein **Plan** ist ein Ablauf auf Ihrer Website, vom Anfang bis zum Ende: den Shop aufrufen, eine Tasse in den Warenkorb legen, prüfen, dass im Warenkorb „1 Artikel“ steht. Jeder Plan ist eine Datei in `allgreen/plans/`.
-
-Siehe [Ihr erster Plan](/allgreen/de/start/first-plan/).
-
-## Schritt
-
-Ein **Schritt** ist etwas, das ein Besucher tut: eine Seite aufrufen, auf eine Schaltfläche klicken, ein Feld ausfüllen, in einer Liste auswählen. Sie wählen ihn aus Menüs aus, und Allgreen zeigt ihn als Satz an. Die meisten Schritte wirken auf ein **Element** der Seite, das Sie so beschreiben, wie Sie es einer Kollegin beschreiben würden: „die Schaltfläche **Anmelden**“.
-
-Siehe [Schritte schreiben](/allgreen/de/write/steps/) und [Das richtige Element finden](/allgreen/de/write/elements/).
-
-## Prüfung
-
-Eine **Prüfung** ist ein Schritt, der erfolgreich ist oder fehlschlägt: „die Bestätigungsmeldung wird angezeigt“, „die Adresse endet mit /danke“, „die Seite sieht genauso aus wie beim letzten Mal“. Erst Prüfungen machen einen Plan nützlich: Ohne sie beweist ein Plan nur, dass die Klicks funktioniert haben.
-
-Siehe [Prüfungen](/allgreen/de/write/checks/) und [Aussehen prüfen](/allgreen/de/write/looks/).
-
-## Durchlauf
-
-Ein **Durchlauf** spielt Ihre Pläne in echten Browsern ab, auf Ihrem Computer, in **jedem Browser mit jedem Gerät** des Projekts.
-
-Siehe [Ihre Pläne ausführen](/allgreen/de/run/running/).
-
-## Bericht
-
-Der **Bericht** zeigt das Ergebnis eines Durchlaufs in einfachen Worten: eine Zeile pro Plan, eine Spalte pro Browser und Gerät, und in jedem Feld **Erfolgreich** oder **Fehlgeschlagen**. Ein fehlgeschlagenes Feld nennt den Schritt, der fehlgeschlagen ist, sagt in einem Satz, warum, und zeigt ein Bildschirmfoto, ein Video und den Trace.
-
-Siehe [Ausführen und den Bericht lesen](/allgreen/de/start/run-and-report/) und [Einen Fehlschlag verstehen](/allgreen/de/run/understand-a-failure/).
-
-## Geheimwert
-
-Ein **Geheimwert** ist ein Wert, den ein Plan verwendet, der aber nicht darin stehen darf: ein Passwort, eine Kartennummer für eine Testzahlung. Pläne verwenden ihn über seinen Namen (zum Beispiel `PASSWORD`); sein Wert bleibt auf Ihrem Computer und wird nie angezeigt oder exportiert.
-
-Siehe [Geheimwerte und Anmeldung](/allgreen/de/write/sign-in-and-secrets/).
-
-## Anmeldeplan
-
-Der **Anmeldeplan** ist der Plan, der sich anmeldet. Er läuft zuerst, und jeder andere Plan beginnt angemeldet mit der Sitzung, die er geöffnet hat. So schreiben Sie die Schritte zur Anmeldung nur einmal.
-
-Siehe [Der Anmeldeplan](/allgreen/de/write/sign-in-and-secrets/#der-anmeldeplan).
+- **[Projekt](/allgreen/de/start/first-project/)**: Ihre Website, ihre Adresse und die Browser und Geräte, auf denen getestet wird. Es liegt mit Ihren Plänen in einem Ordner `allgreen`.
+  - **[Plan](/allgreen/de/start/first-plan/)**: ein Ablauf auf der Website, zum Beispiel „Eine Tasse kaufen“ oder „Anmelden“. Eine Datei pro Plan.
+    - **[Schritt](/allgreen/de/write/steps/)**: etwas, das ein Besucher tut, zum Beispiel Auf die Schaltfläche „In den Warenkorb“ klicken. Er wirkt auf ein [Element](/allgreen/de/write/elements/) der Seite, benannt so, wie Sie es einer Kollegin gegenüber tun würden.
+    - **[Prüfung](/allgreen/de/write/checks/)**: etwas, das zutreffen muss, zum Beispiel Prüfen, dass „1 Artikel“ sichtbar ist. Ohne Prüfungen beweist ein Plan nur, dass die Klicks funktioniert haben.
+  - **[Anmeldeplan](/allgreen/de/write/sign-in-and-secrets/#der-anmeldeplan)**: der Plan, der sich anmeldet. Er läuft zuerst, und die anderen beginnen angemeldet.
+  - **[Geheimwerte](/allgreen/de/write/sign-in-and-secrets/)**: Passwörter und andere Werte, die Pläne über ihren Namen verwenden. Ihr Wert bleibt auf Ihrem Computer.
+- **[Durchlauf](/allgreen/de/run/running/)**: jeder Plan, in jedem Browser und auf jedem Gerät des Projekts, in echten Browsern auf Ihrem Computer.
+  - **[Bericht](/allgreen/de/start/run-and-report/)**: das Ergebnis eines Durchlaufs, eine Zeile pro Plan, eine Spalte pro Browser und Gerät, jeder Fehlschlag in einem Satz erklärt.
 
 ## Weiter
 

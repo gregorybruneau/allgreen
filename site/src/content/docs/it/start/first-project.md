@@ -54,20 +54,7 @@ La stessa pagina ha altre impostazioni: una password che il sito chiede prima di
 
 ## Cosa viene salvato e dove
 
-I tuoi piani sono file, nella cartella `allgreen` del tuo progetto:
-
-| Cosa | Dove |
-| --- | --- |
-| Le impostazioni del progetto | `allgreen/` nella cartella del progetto |
-| I tuoi piani, un file ciascuno | `allgreen/plans/` |
-| I file che i tuoi piani caricano | `allgreen/files/` |
-| I riferimenti per le verifiche dell’aspetto | `allgreen/references/` |
-| Le esecuzioni (report, screenshot, video) | Solo su questo computer |
-| I segreti (password…) | Solo su questo computer |
-
-Così puoi copiare, condividere o salvare la cartella del progetto: i tuoi piani vanno con lei, i tuoi segreti no.
-
-Dove si trovano esattamente: [Dove sono conservati i miei file?](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file)
+I tuoi piani, le impostazioni e le immagini di riferimento sono nella cartella `allgreen`: copiala, condividila o salvala. Esecuzioni e segreti restano su questo computer. Dove si trovano esattamente: [Dove sono conservati i miei file?](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file)
 
 ## Avanti
 

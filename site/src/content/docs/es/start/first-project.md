@@ -54,18 +54,7 @@ La misma página tiene más ajustes: una contraseña que el sitio pide antes de 
 
 ## Qué se guarda dónde
 
-Tus planes son archivos, en la carpeta `allgreen` de tu proyecto:
-
-| Qué | Dónde |
-| --- | --- |
-| Los ajustes del proyecto | `allgreen/` en la carpeta del proyecto |
-| Tus planes, un archivo cada uno | `allgreen/plans/` |
-| Archivos que suben tus planes | `allgreen/files/` |
-| Referencias para las comprobaciones de apariencia | `allgreen/references/` |
-| Ejecuciones (informes, capturas, vídeos) | Solo en este ordenador |
-| Secretos (contraseñas…) | Solo en este ordenador |
-
-Así que puedes copiar, compartir o hacer una copia de seguridad de la carpeta del proyecto: tus planes van con ella, tus secretos no. Los lugares exactos: [¿Dónde se guardan mis archivos?](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos)
+Tus planes, ajustes e imágenes de referencia están en la carpeta `allgreen`: cópiala, compártela o haz una copia de seguridad. Las ejecuciones y los secretos se quedan en este ordenador. Los lugares exactos: [¿Dónde se guardan mis archivos?](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos)
 
 ## Siguiente
 

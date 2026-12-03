@@ -5,18 +5,16 @@ sidebar:
   order: 4
 ---
 
-Ein beendeter Durchlauf kann zu einem Dokument werden, das Sie per E-Mail verschicken: ein PDF zum Drucken oder Lesen oder eine Webseite, die sich in jedem Browser öffnet. Das geht auch bei einem fehlgeschlagenen Durchlauf.
+Ein beendeter Durchlauf, auch ein fehlgeschlagener, lässt sich als PDF oder Webseite zum Versenden exportieren.
 
 ## Den Bericht holen
 
 1. Öffnen Sie den Durchlauf auf der Seite **Durchläufe**.
 2. Klicken Sie auf **Bericht exportieren**.
 3. Wählen Sie das **Format**: **PDF** (zum Drucken oder Versenden per E-Mail) oder **Webseite** (eine einzige Datei, die sich in jedem Browser öffnet).
-4. Klicken Sie in der Desktop-App auf **Ordner wählen…**, um den Speicherort auszuwählen, dann auf **Exportieren**. Klicken Sie im Browser auf **Herunterladen**: Die Datei landet in den Downloads Ihres Browsers.
+4. Klicken Sie in der Desktop-App auf **Ordner wählen…**, dann auf **Exportieren** und auf **Im Ordner anzeigen**, um die Datei zu finden. Klicken Sie im Browser auf **Herunterladen**: Die Datei landet in den Downloads Ihres Browsers.
 
 Setzen Sie ein Häkchen bei **Nur fehlgeschlagene Pläne im Detail** für einen kürzeren Bericht: Jeder Plan bleibt mit seinem Ergebnis in der Übersicht, und nur die fehlgeschlagenen Pläne werden Schritt für Schritt gezeigt.
-
-In der Desktop-App öffnet **Im Ordner anzeigen** danach den Ordner mit Ihrer Datei.
 
 :::note
 Ein PDF braucht Chromium. Ist es noch nicht installiert, installieren Sie es auf der Seite **Browser**. Bis dahin exportieren Sie als Webseite.

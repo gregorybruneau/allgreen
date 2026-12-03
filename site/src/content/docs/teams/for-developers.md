@@ -48,6 +48,8 @@ A plan is a JSON file in `allgreen/plans/`, readable in a Git diff:
 The export writes it as:
 
 ```ts
+import { test, expect } from "@playwright/test"
+
 test("Add a product to the cart", async ({ page }) => {
   await test.step("[0] Go to /", async () => {
     await page.goto("/")
@@ -69,8 +71,20 @@ test("Add a product to the cart", async ({ page }) => {
 - **The plans are the source.** Keep the project folder (with `allgreen/`) in Git. Non-developers edit plans in Allgreen; changes to exported files do not come back.
 - **In CI, two ways:**
   - **Export** and run the exported project with `npx playwright test`, regenerating it when plans change. You get every Playwright reporter (JUnit, HTML…). See [Export for continuous integration](/allgreen/teams/export-ci/).
-  - **Or run the plans directly** with `npx allgreen run`: it exits 1 if a plan failed. Secrets come from `allgreen/secrets.local.json`, which the pipeline writes from its own secrets. See the [command line](/allgreen/reference/cli/#allgreen-run).
-- **Another environment:** change **Site address** in **Project settings** (or `baseUrl` in `allgreen/project.json`). In the export, it is `baseURL` in `playwright.config.ts`.
+  - **Or run the plans directly** with `npx allgreen run`: it exits 1 if a plan failed. Before it, `npx allgreen install-browsers` (and `npx playwright install-deps` on Linux). Secrets come from `allgreen/secrets.local.json`, which the pipeline writes from its own secrets, for example `{ "PASSWORD": "…" }`. See the [command line](/allgreen/reference/cli/#allgreen-run).
+- **Another environment:** the site address is written in the project: `baseUrl` in `allgreen/project.json` (**Site address** in the app), `baseURL` in the exported `playwright.config.ts`. To test another environment, change it there, for example in the pipeline before the run.
+
+## Settings in Playwright
+
+| In Allgreen | In Playwright |
+| --- | --- |
+| **New tries after a failure** | [`retries`](https://playwright.dev/docs/test-retries) |
+| **Patience** | [`actionTimeout`](https://playwright.dev/docs/api/class-testoptions#test-options-action-timeout) and the [`expect` timeout](https://playwright.dev/docs/test-timeouts#expect-timeout) |
+| **Stop after this many failures** | [`maxFailures`](https://playwright.dev/docs/api/class-testconfig#test-config-max-failures) |
+| **Repeat it** | [`repeatEach`](https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each) |
+| **Watch it in a browser window** | [`headless`](https://playwright.dev/docs/api/class-testoptions#test-options-headless) off |
+
+Plans run in parallel, with Playwright's default number of workers (half the CPU cores). For CI services, see Playwright's guide to [continuous integration](https://playwright.dev/docs/ci).
 
 ## Limits to know
 

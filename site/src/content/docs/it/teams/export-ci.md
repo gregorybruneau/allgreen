@@ -11,7 +11,7 @@ Per eseguire i tuoi piani su un server a ogni modifica del sito (integrazione co
 
 Nella pagina **Piani**, scegli **Esporta in Playwright**. In un browser, fai clic su **Scarica**: lo zip, con il nome del tuo progetto (`demo-shop-playwright.zip`), arriva nei download del tuo browser. Nell’app desktop, fai clic su **Scegli una cartella…**, poi su **Esporta**: Allgreen vi salva lo zip, mai sopra un altro file, e **Mostra nella sua cartella** lo apre.
 
-Puoi anche esportare dalla riga di comando. Nella cartella del tuo progetto (quella che contiene `allgreen/`), esegui:
+Dalla riga di comando, nella cartella del progetto:
 
 ```sh
 npx allgreen export playwright-tests
@@ -62,8 +62,4 @@ Playwright conserva una traccia quando un test non riesce, e può registrare i v
 
 ## Dopo l’esportazione
 
-L’esportazione è una copia. Se modifichi un piano in Allgreen, esporta di nuovo in una nuova cartella e sostituisci i vecchi test. Le modifiche che uno sviluppatore fa ai file esportati non tornano in Allgreen.
-
-:::note[Dietro le quinte]
-L’esportazione è un progetto Playwright Test standard: una [configurazione](https://playwright.dev/docs/test-configuration) con un [project](https://playwright.dev/docs/test-projects) per browser e dispositivo, un test per piano, un [`test.step`](https://playwright.dev/docs/api/class-test#test-step) per passaggio. La guida di Playwright all’[integrazione continua](https://playwright.dev/docs/ci) spiega come eseguirlo su un servizio di CI, e i suoi [reporter](https://playwright.dev/docs/test-reporters) danno risultati JUnit o HTML.
-:::
+L’esportazione è una copia a senso unico: dopo aver cambiato un piano, esporta di nuovo. Vedi [Per gli sviluppatori](/allgreen/it/teams/for-developers/) per il lato Playwright.

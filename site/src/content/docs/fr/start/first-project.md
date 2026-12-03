@@ -54,18 +54,7 @@ La même page a d’autres réglages : un mot de passe que le site demande avan
 
 ## Ce qui est enregistré, et où
 
-Vos plans sont des fichiers, dans le dossier `allgreen` de votre projet :
-
-| Quoi | Où |
-| --- | --- |
-| Les réglages du projet | `allgreen/` dans le dossier du projet |
-| Vos plans, un fichier chacun | `allgreen/plans/` |
-| Les fichiers que vos plans envoient | `allgreen/files/` |
-| Les références des vérifications d’apparence | `allgreen/references/` |
-| Les exécutions (rapports, captures, vidéos) | Sur cet ordinateur uniquement |
-| Les secrets (mots de passe…) | Sur cet ordinateur uniquement |
-
-Vous pouvez donc copier, partager ou sauvegarder le dossier du projet : vos plans le suivent, vos secrets non. Les emplacements exacts : [Où sont gardés mes fichiers ?](/allgreen/fr/help/faq/#où-sont-gardés-mes-fichiers)
+Vos plans, réglages et images de référence sont dans le dossier `allgreen` : copiez-le, partagez-le ou sauvegardez-le. Les exécutions et les secrets restent sur cet ordinateur. Les emplacements exacts : [Où sont gardés mes fichiers ?](/allgreen/fr/help/faq/#où-sont-gardés-mes-fichiers)
 
 ## Ensuite
 

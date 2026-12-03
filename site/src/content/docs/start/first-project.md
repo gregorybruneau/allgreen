@@ -54,18 +54,7 @@ The same page has more settings: a password the site asks for before showing any
 
 ## What is saved where
 
-Your plans are files, in the `allgreen` folder of your project:
-
-| What | Where |
-| --- | --- |
-| The project settings | `allgreen/` in the project folder |
-| Your plans, one file each | `allgreen/plans/` |
-| Files your plans upload | `allgreen/files/` |
-| References for look checks | `allgreen/references/` |
-| Runs (reports, screenshots, videos) | On this computer only |
-| Secrets (passwords…) | On this computer only |
-
-So you can copy, share or back up the project folder: your plans go with it, your secrets do not. Exact places: [Where are my files kept?](/allgreen/help/faq/#where-are-my-files-kept)
+Your plans, settings and reference images are in the `allgreen` folder: copy, share or back it up. Runs and secrets stay on this computer. Exact places: [Where are my files kept?](/allgreen/help/faq/#where-are-my-files-kept)
 
 ## Next
 

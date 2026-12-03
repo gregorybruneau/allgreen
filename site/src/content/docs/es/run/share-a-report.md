@@ -5,18 +5,16 @@ sidebar:
   order: 4
 ---
 
-Una ejecución terminada puede convertirse en un documento que envías por correo: un PDF para imprimir o leer, o una página web que se abre en cualquier navegador. Funciona también con una ejecución que ha fallado.
+Una ejecución terminada, incluso una fallida, se exporta como PDF o como página web para enviar.
 
 ## Obtener el informe
 
 1. Abre la ejecución en la página **Ejecuciones**.
 2. Haz clic en **Exportar el informe**.
 3. Elige el **Formato**: **PDF** (para imprimir o enviar por correo) o **Página web** (un solo archivo que se abre en cualquier navegador).
-4. En la aplicación de escritorio, haz clic en **Elegir una carpeta…** para elegir dónde guardarlo y luego en **Exportar**. En un navegador, haz clic en **Descargar**: el archivo llega a las descargas de tu navegador.
+4. En la aplicación de escritorio, haz clic en **Elegir una carpeta…**, luego en **Exportar** y después en **Mostrar en su carpeta** para encontrar el archivo. En un navegador, haz clic en **Descargar**: el archivo llega a las descargas de tu navegador.
 
 Marca **Detallar solo los planes fallidos** para un informe más corto: cada plan sigue en el resumen con su resultado, y solo los planes fallidos se muestran paso a paso.
-
-En la aplicación de escritorio, **Mostrar en su carpeta** abre después la carpeta con tu archivo.
 
 :::note
 Un PDF necesita Chromium. Si aún no está instalado, instálalo desde la página **Navegadores**. Mientras tanto, exporta como página web.

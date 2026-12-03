@@ -54,19 +54,7 @@ Dieselbe Seite hat weitere Einstellungen: ein Passwort, das die Website verlangt
 
 ## Was wo gespeichert wird
 
-Ihre Pläne sind Dateien im Ordner `allgreen` Ihres Projekts:
-
-| Was | Wo |
-| --- | --- |
-| Die Projekteinstellungen | `allgreen/` im Projektordner |
-| Ihre Pläne, je eine Datei | `allgreen/plans/` |
-| Dateien, die Ihre Pläne hochladen | `allgreen/files/` |
-| Referenzen für Prüfungen des Aussehens | `allgreen/references/` |
-| Durchläufe (Berichte, Bildschirmfotos, Videos) | Nur auf diesem Computer |
-| Geheimwerte (Passwörter…) | Nur auf diesem Computer |
-
-Sie können den Projektordner also kopieren, teilen oder sichern: Ihre Pläne gehen mit, Ihre Geheimwerte nicht. Genaue Orte: [Wo werden meine Dateien aufbewahrt?](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt)
-
+Ihre Pläne, Einstellungen und Referenzbilder liegen im Ordner `allgreen`: Sie können ihn kopieren, teilen oder sichern. Durchläufe und Geheimwerte bleiben auf diesem Computer. Genaue Orte: [Wo werden meine Dateien aufbewahrt?](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt)
 
 ## Weiter
 

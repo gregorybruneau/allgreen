@@ -11,7 +11,7 @@ To run your plans on a server at each change of the site (continuous integration
 
 On the **Plans** page, choose **Export to Playwright**. In a browser, click **Download**: the zip, named after your project (`demo-shop-playwright.zip`), goes to your browser's downloads. In the desktop app, click **Choose a folder…**, then **Export**: Allgreen saves the zip there, never over another file, and **Show in its folder** opens it.
 
-You can also export from the command line. In your project folder (the one that holds `allgreen/`), run:
+From the command line, in the project folder:
 
 ```sh
 npx allgreen export playwright-tests
@@ -62,8 +62,4 @@ Playwright keeps a trace when a test fails, and it may record typed values, secr
 
 ## After the export
 
-The export is a copy. If you change a plan in Allgreen, export again into a new folder and replace the old tests. Changes a developer makes to the exported files do not come back into Allgreen.
-
-:::note[Under the hood]
-The export is a standard Playwright Test project: a [configuration](https://playwright.dev/docs/test-configuration) with one [project](https://playwright.dev/docs/test-projects) per browser and device, one test per plan, one [`test.step`](https://playwright.dev/docs/api/class-test#test-step) per step. Playwright's guide to [continuous integration](https://playwright.dev/docs/ci) explains how to run it on a CI service, and its [reporters](https://playwright.dev/docs/test-reporters) give JUnit or HTML results.
-:::
+The export is a one-way copy: after you change a plan, export again. See [For developers](/allgreen/teams/for-developers/) for the Playwright side.
