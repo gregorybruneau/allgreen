@@ -35,8 +35,8 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: corepack enable
@@ -210,7 +210,7 @@ jobs:
             echo "| tauri build | ${BUILD_SECONDS} s |"
             echo "| Launch to smoke verdict | ${SMOKE_SECONDS} s |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
         with:
           name: allgreen-windows-installer
@@ -224,7 +224,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           ditto -c -k --keepParent "$INSTALLER" "$RUNNER_TEMP/Allgreen_${version}_macos-arm64.zip"
           echo "MAC_ZIP=$RUNNER_TEMP/Allgreen_${version}_macos-arm64.zip" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
         with:
           name: allgreen-macos-app
