@@ -29,7 +29,7 @@ Si le projet a un plan de connexion, il s’exécute toujours en premier, même 
 
 Le rapport s’ouvre et se met à jour tout seul pendant que les plans tournent. Vous pouvez **Arrêter l’exécution** à tout moment. Une seule exécution a lieu à la fois.
 
-Pendant l’exécution, une barre montre combien de résultats sont terminés, et le **Journal** en dessous affiche les dernières étapes dès qu’elles commencent, puis chaque plan réussi ou en échec sur chaque navigateur et appareil.
+Pendant l’exécution, une barre montre combien de résultats sont terminés, et le **Journal** en dessous affiche les dernières étapes dès qu’elles commencent, puis chaque plan réussi ou en échec sur chaque navigateur et appareil. Chaque étape affiche sa durée une fois terminée.
 
 ![Un rapport où chaque plan a réussi](../../../../assets/screens/fr/report-pass.png)
 

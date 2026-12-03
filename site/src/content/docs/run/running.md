@@ -29,7 +29,7 @@ If the project has a sign-in plan, it always runs first, even when you run only 
 
 The report opens and updates by itself while the plans run. You can **Stop the run** at any time. Only one run goes at a time.
 
-While it runs, a bar shows how many results are in, and the **Log** below it shows the latest steps as they start, then each plan passing or failing on each browser and device.
+While it runs, a bar shows how many results are in, and the **Log** below it shows the latest steps as they start, then each plan passing or failing on each browser and device. Each step shows how long it took once it has ended.
 
 ![A report where every plan passed](../../../assets/screens/en/report-pass.png)
 

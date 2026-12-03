@@ -41,7 +41,7 @@ npx allgreen demo               # the editor on a demo project and a small demo 
   ![The plan editor: each step has a sentence, a "What to do" menu and the element it acts on](docs/media/editor.png)
 
 - **Run them on several browsers and devices.** Chromium, Firefox and WebKit, the real Chrome or Edge, on a computer and on emulated phones and tablets: every plan is a real Playwright test, run on your machine. Your site, your plans and your secrets stay there.
-- **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a computer or a phone.
+- **Read a clear report.** One line per plan, one column per browser and device, "Passed" or "Failed", in light or dark, on a computer or a phone. Follow each step live while it runs, then send the report to a client as a PDF or a web page.
 
   ![An all-green report: three plans passed on Chromium and Firefox, on a computer and a Pixel 7 phone](docs/media/report.png)
 

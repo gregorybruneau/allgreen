@@ -108,7 +108,7 @@ Elenca le 20 esecuzioni più recenti, dalla più recente: il loro id, l’ora di
 
 ### `get_image`
 
-Dà all’IA uno screenshot di un’esecuzione finita, come un’immagine che può guardare: uno screenshot fatto da un passaggio «Fai uno screenshot», o lo screenshot di un errore.
+Dà all’IA uno screenshot di un’esecuzione finita, come un’immagine che può guardare: uno screenshot fatto da un passaggio «Fai uno screenshot» o dopo ogni passaggio, o lo screenshot di un errore.
 
 - **Ha bisogno di:** l’**id dell’esecuzione** e il **percorso** dello screenshot, come l’ha dato `get_run`.
 

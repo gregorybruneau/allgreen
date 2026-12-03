@@ -29,7 +29,7 @@ Si el proyecto tiene un plan de inicio de sesión, siempre se ejecuta primero, i
 
 El informe se abre y se actualiza solo mientras se ejecutan los planes. Puedes **Detener la ejecución** en cualquier momento. Solo hay una ejecución a la vez.
 
-Durante la ejecución, una barra muestra cuántos resultados han terminado, y el **Registro** de debajo muestra los últimos pasos en cuanto empiezan, y luego cada plan correcto o fallido en cada navegador y dispositivo.
+Durante la ejecución, una barra muestra cuántos resultados han terminado, y el **Registro** de debajo muestra los últimos pasos en cuanto empiezan, y luego cada plan correcto o fallido en cada navegador y dispositivo. Cada paso muestra cuánto ha tardado una vez terminado.
 
 ![Un informe en el que todos los planes pasaron](../../../../assets/screens/es/report-pass.png)
 

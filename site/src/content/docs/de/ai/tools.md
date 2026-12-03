@@ -108,7 +108,7 @@ Listet die 20 neuesten Durchläufe auf, die neuesten zuerst: ihre ID, Startzeit,
 
 ### `get_image`
 
-Gibt der KI ein Bildschirmfoto eines beendeten Durchlaufs, als Bild, das sie ansehen kann: ein Bildschirmfoto, das ein Schritt „Bildschirmfoto aufnehmen“ gemacht hat, oder das Bildschirmfoto eines Fehlschlags.
+Gibt der KI ein Bildschirmfoto eines beendeten Durchlaufs, als Bild, das sie ansehen kann: ein Bildschirmfoto, das ein Schritt „Bildschirmfoto aufnehmen“ gemacht hat oder das nach jedem Schritt aufgenommen wurde, oder das Bildschirmfoto eines Fehlschlags.
 
 - **Braucht:** die **ID des Durchlaufs** und den **Pfad** des Bildschirmfotos, wie `get_run` ihn geliefert hat.
 

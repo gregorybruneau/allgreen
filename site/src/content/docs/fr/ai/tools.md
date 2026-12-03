@@ -108,7 +108,7 @@ Liste les 20 exécutions les plus récentes, la plus récente en premier : leur
 
 ### `get_image`
 
-Donne à l’IA une capture d’une exécution terminée, sous forme d’image qu’elle peut regarder : une capture prise par une étape « Prendre une capture d’écran », ou la capture d’un échec.
+Donne à l’IA une capture d’une exécution terminée, sous forme d’image qu’elle peut regarder : une capture prise par une étape « Prendre une capture d’écran » ou après chaque étape, ou la capture d’un échec.
 
 - **Besoin :** l’**identifiant de l’exécution** et le **chemin** de la capture, tel que `get_run` l’a donné.
 

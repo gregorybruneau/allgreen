@@ -108,7 +108,7 @@ Lists the 20 most recent runs, most recent first: their id, start time, state an
 
 ### `get_image`
 
-Gives the AI one screenshot of a finished run, as an image it can look at: a screenshot taken by a "Take a screenshot" step, or the screenshot of a failure.
+Gives the AI one screenshot of a finished run, as an image it can look at: a screenshot taken by a "Take a screenshot" step or after each step, or the screenshot of a failure.
 
 - **Needs:** the **run id** and the screenshot's **path**, as `get_run` gave it.
 

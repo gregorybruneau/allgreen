@@ -29,7 +29,7 @@ Se il progetto ha un piano di accesso, viene sempre eseguito per primo, anche qu
 
 Il report si apre e si aggiorna da solo mentre i piani sono in esecuzione. Puoi fare clic su **Ferma l’esecuzione** in qualsiasi momento. Si fa una sola esecuzione alla volta.
 
-Durante l’esecuzione, una barra mostra quanti risultati sono terminati, e il **Registro** sotto mostra gli ultimi passaggi appena iniziano, poi ogni piano riuscito o non riuscito su ogni browser e dispositivo.
+Durante l’esecuzione, una barra mostra quanti risultati sono terminati, e il **Registro** sotto mostra gli ultimi passaggi appena iniziano, poi ogni piano riuscito o non riuscito su ogni browser e dispositivo. Ogni passaggio mostra quanto è durato una volta terminato.
 
 ![Un report in cui ogni piano è riuscito](../../../../assets/screens/it/report-pass.png)
 

@@ -29,7 +29,7 @@ Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, auch wenn Sie nur ein
 
 Der Bericht öffnet sich und aktualisiert sich von selbst, während die Pläne laufen. Sie können jederzeit **Durchlauf stoppen** wählen. Es läuft immer nur ein Durchlauf gleichzeitig.
 
-Während des Durchlaufs zeigt ein Balken, wie viele Ergebnisse fertig sind, und das **Protokoll** darunter zeigt die letzten Schritte, sobald sie beginnen, dann jeden Plan, der in jedem Browser und auf jedem Gerät besteht oder fehlschlägt.
+Während des Durchlaufs zeigt ein Balken, wie viele Ergebnisse fertig sind, und das **Protokoll** darunter zeigt die letzten Schritte, sobald sie beginnen, dann jeden Plan, der in jedem Browser und auf jedem Gerät besteht oder fehlschlägt. Jeder Schritt zeigt, wie lange er gedauert hat, sobald er beendet ist.
 
 ![Ein Bericht, in dem jeder Plan erfolgreich war](../../../../assets/screens/de/report-pass.png)
 

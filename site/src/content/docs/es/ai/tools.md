@@ -108,7 +108,7 @@ Lista las 20 ejecuciones más recientes, la más reciente primero: su identifica
 
 ### `get_image`
 
-Da a la IA una captura de una ejecución terminada, como una imagen que puede mirar: una captura hecha por un paso «Hacer una captura de pantalla», o la captura de un fallo.
+Da a la IA una captura de una ejecución terminada, como una imagen que puede mirar: una captura hecha por un paso «Hacer una captura de pantalla» o después de cada paso, o la captura de un fallo.
 
 - **Necesita:** el **identificador de la ejecución** y la **ruta** de la captura, tal como la dio `get_run`.
 
