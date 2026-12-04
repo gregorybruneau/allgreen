@@ -11,11 +11,17 @@ export async function descendants(root = process.pid): Promise<{ pid: number; cm
           '-NoProfile',
           '-Command',
           'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) ' +
-            '$(if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() } else { 0 }) $($_.CommandLine)" }',
+            // a busy system may not give a command line: the program's name, then
+            '$(if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() } else { 0 }) ' +
+            '$(if ($_.CommandLine) { $_.CommandLine } else { $_.Name })" }',
         ],
       ]
     : ['ps', ['-A', '-o', 'pid=,ppid=,args=']]
-  const { stdout } = await promisify(execFile)(file, args, { maxBuffer: 16 * 1024 * 1024 })
+  // a process table that hangs (WMI on a busy Windows runner) fails here, with its name, not as a test timeout
+  const { stdout } = await promisify(execFile)(file, args, {
+    maxBuffer: 16 * 1024 * 1024,
+    timeout: 30_000,
+  })
   const all = stdout.split(/\r?\n/).flatMap((line) => {
     const m = (win ? /^\s*(\d+)\s+(\d+)\s+(\d+)\s?(.*)$/ : /^\s*(\d+)\s+(\d+)()\s?(.*)$/).exec(line)
     return m
@@ -42,5 +48,55 @@ export const alive = (pid: number) => {
     return true
   } catch {
     return false
+  }
+}
+
+type Proc = { pid: number; cmd: string }
+const listed = (tree: Proc[]) => tree.map((p) => `  ${p.pid} ${p.cmd.slice(0, 120)}`).join('\n')
+
+/**
+ * Waits until a browser runs under `root`, and returns its process tree. Fails with what it saw, rather than as a
+ * bare test timeout, if `ended()` says the run is over first or after `ms`.
+ */
+export async function untilBrowser(
+  root: number,
+  ended: () => boolean,
+  ms = 60_000,
+): Promise<Proc[]> {
+  const deadline = Date.now() + ms
+  for (;;) {
+    const tree = await descendants(root)
+    if (tree.some((p) => /chrom|headless_shell/i.test(p.cmd))) return tree
+    if (ended())
+      throw new Error(`The run ended before a browser was seen. Processes:\n${listed(tree)}`)
+    if (Date.now() > deadline)
+      throw new Error(`No browser after ${ms / 1000} s. Processes:\n${listed(tree)}`)
+    await new Promise((r) => setTimeout(r, 100))
+  }
+}
+
+/** `promise`, or a failure naming `what` and the processes of `tree` still alive, after `ms`. */
+export async function within<T>(
+  what: string,
+  promise: Promise<T>,
+  tree: Proc[],
+  ms = 30_000,
+): Promise<T> {
+  let timer: NodeJS.Timeout | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Error(
+            `${what}: not done after ${ms / 1000} s. Still alive:\n${listed(tree.filter((p) => alive(p.pid)))}`,
+          ),
+        ),
+      ms,
+    )
+  })
+  try {
+    return await Promise.race([promise, late])
+  } finally {
+    clearTimeout(timer)
   }
 }

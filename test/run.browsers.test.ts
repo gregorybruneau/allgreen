@@ -30,7 +30,7 @@ import {
 import { runRegistry } from '../src/core/run-registry.js'
 import type { Project } from '../src/core/schema.js'
 import { appStore, fileStore, projectKey, type Keyring } from '../src/core/store.js'
-import { alive, descendants } from './helpers/processes.js'
+import { alive, untilBrowser, within } from './helpers/processes.js'
 import { FLAKY_PATH, serveDemo } from './helpers/serve-demo.js'
 
 const DEMO = fileURLToPath(new URL('../demo/allgreen/', import.meta.url))
@@ -467,16 +467,15 @@ test('runProject stops Playwright on abort', async () => {
   const dir = await demoCopy({ project: CHROMIUM_DESKTOP })
   const id = newRunId()
   const abort = new AbortController()
+  let ended = false
   const run = runProject(fileStore(dir), { id, signal: abort.signal })
-  run.catch(() => {}) // awaited below; not an unhandled rejection meanwhile
-  let tree: { pid: number; cmd: string }[] = []
+  run.catch(() => {}).finally(() => (ended = true)) // awaited below; not an unhandled rejection meanwhile
   // aborted once a browser is up: Playwright, its workers and the browser all exist
-  while (!tree.some((p) => /chrom|headless_shell/i.test(p.cmd))) {
-    await new Promise((r) => setTimeout(r, 100))
-    tree = await descendants()
-  }
+  const tree = await untilBrowser(process.pid, () => ended)
   abort.abort()
-  await expect(run).rejects.toBeInstanceOf(RunAbortedError)
+  await expect(within('Ending the run after the abort', run, tree)).rejects.toBeInstanceOf(
+    RunAbortedError,
+  )
   const deadline = Date.now() + 5000
   while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)
     await new Promise((r) => setTimeout(r, 100))
