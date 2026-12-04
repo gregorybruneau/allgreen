@@ -114,6 +114,7 @@ export default {
     interrupted: 'Interrupted',
     green: 'All green',
     notGreen: 'Failed',
+    openFolder: 'Open the folder',
     total: 'Space they take: {size}',
     delete: 'Delete the run of {when}',
     deleteTitle: 'Delete this run?',

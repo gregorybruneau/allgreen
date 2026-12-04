@@ -124,6 +124,7 @@ export default {
     interrupted: 'Interrompue',
     green: 'Tout est vert',
     notGreen: 'En échec',
+    openFolder: 'Ouvrir le dossier',
     total: 'Place occupée\u00a0: {size}',
     delete: 'Supprimer l’exécution du {when}',
     deleteTitle: 'Supprimer cette exécution\u00a0?',

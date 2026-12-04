@@ -471,6 +471,8 @@ test('a run going cannot be deleted, and a refused deletion says why', async ({ 
   await expect(runs).toHaveCount(2)
   await expect(runs.nth(0).getByRole('button')).toHaveCount(0)
   await expect(runs.nth(1)).toContainText('1.2 MB')
+  // outside the desktop app there is no file manager to open
+  await expect(page.getByRole('button', { name: 'Open the folder' })).toHaveCount(0)
   await runs
     .nth(1)
     .getByRole('button', { name: /^Delete the run of / })

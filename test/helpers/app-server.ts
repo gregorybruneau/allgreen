@@ -47,7 +47,7 @@ export async function demo(site?: string): Promise<string> {
 export async function appServer(
   opts: {
     showWaitMs?: number
-    reveal?: (file: string) => void
+    reveal?: (file: string, folder?: boolean) => void
     latest?: () => Promise<{ version: string; url: string } | undefined>
   } = {},
 ) {

@@ -127,6 +127,7 @@ export default {
     interrupted: 'Unterbrochen',
     green: 'Alles grün',
     notGreen: 'Fehlgeschlagen',
+    openFolder: 'Ordner öffnen',
     total: 'Belegter Speicherplatz: {size}',
     delete: 'Den Durchlauf vom {when} löschen',
     deleteTitle: 'Diesen Durchlauf löschen?',

@@ -137,7 +137,7 @@ export type Ctx = {
   /** Opened by the desktop app: its secrets live in the keychain, never in a file of the folder. */
   app?: true
   /** Opens the file manager on a file (the desktop app only). */
-  reveal?: (file: string) => void
+  reveal?: (file: string, folder?: boolean) => void
   /** The trace viewers opened from this server (shared by its projects): closed with it. */
   viewers: Set<ChildProcess>
   dir: string
@@ -521,6 +521,17 @@ const routes: Route<Ctx>[] = [
       viewers.add(child)
       child.on('error', () => {}) // no viewer is no reason to fail the server
       child.on('close', () => viewers.delete(child))
+      return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/reveal$/,
+    async ({ store, reveal }) => {
+      // the desktop app has a file manager to open: the folder of every run, made if no run has been yet
+      if (!reveal) throw new HttpError(404, 'notFound', 'No file manager')
+      await mkdir(store.runsDir, { recursive: true })
+      reveal(store.runsDir, true)
       return { status: 202, body: {} }
     },
   ],

@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- The **Runs** page shows what each run takes on disk, and in all, and a run can be deleted with its screenshots, videos and report, after a question. A run going cannot be.
+- The **Runs** page shows what each run takes on disk, and in all, and a run can be deleted with its screenshots, videos and report, after a question. A run going cannot be. In the desktop app, **Open the folder** shows the runs in the file manager.
 - The desktop app says when a newer version of Allgreen is out, with a link to download it: when it opens, it asks GitHub for the latest version, and sends nothing else.
 
 ## [0.2.1] - 2026-12-03

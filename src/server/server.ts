@@ -55,7 +55,7 @@ export async function startServer(
           /** How long the assistant waits for the window to show a page (tests shorten it). */
           showWaitMs?: number
           /** Opens the file manager on a run's file (tests stand in another). */
-          reveal?: (file: string) => void
+          reveal?: (file: string, folder?: boolean) => void
           /** The latest published version (tests stand in another: they never ask GitHub). */
           latest?: () => Promise<Release | undefined>
         }

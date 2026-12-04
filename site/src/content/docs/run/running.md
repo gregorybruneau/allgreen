@@ -93,6 +93,6 @@ The **Runs** page lists every run, the most recent first: **All green**, **Faile
 
 The Plans page also shows, for each plan, when it last passed or failed.
 
-Each run is kept with its screenshots, videos and downloaded files. The **Runs** page shows what each one takes on disk: delete the ones you no longer need with the bin next to them. With the command line, runs are kept in `.allgreen/runs/` in your project folder: delete old run folders to free space. See [where files are kept](/allgreen/help/faq/#where-are-my-files-kept).
+Each run is kept with its screenshots, videos and downloaded files. The **Runs** page shows what each one takes on disk: delete the ones you no longer need with the bin next to them. In the desktop app, **Open the folder** shows them in your file manager, one folder per run. With the command line, runs are kept in `.allgreen/runs/` in your project folder: delete old run folders to free space. See [where files are kept](/allgreen/help/faq/#where-are-my-files-kept).
 
 For the Playwright settings behind these, see [For developers](/allgreen/teams/for-developers/#settings-in-playwright).

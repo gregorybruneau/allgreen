@@ -121,6 +121,7 @@ export default {
     interrupted: 'Interrumpida',
     green: 'Todo en verde',
     notGreen: 'Con fallos',
+    openFolder: 'Abrir la carpeta',
     total: 'Espacio ocupado: {size}',
     delete: 'Eliminar la ejecución del {when}',
     deleteTitle: '¿Eliminar esta ejecución?',

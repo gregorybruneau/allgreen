@@ -5,7 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RunResult } from '../../core/results.js'
 import { api } from '../api.js'
-import { projectChanged } from '../app-mode.js'
+import { appState, projectChanged } from '../app-mode.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import { errorText } from '../errors.js'
 
@@ -71,6 +71,17 @@ async function remove(ok: boolean) {
   }
 }
 
+/** The folder of every run, in the system's file manager (the desktop app's). */
+const openFolder = () =>
+  api('POST', '/api/runs/reveal', {}).catch((e: unknown) =>
+    toast.add({
+      title: t('viewer.revealFailed'),
+      description: errorText(e, i18n),
+      color: 'error',
+      icon: 'i-lucide-circle-alert',
+    }),
+  )
+
 // the report's own result counts, those with at least one result
 const counts = (s: RunResult['summary']) =>
   (['passed', 'failed', 'flaky', 'notRun', 'notApplicable'] as const)
@@ -104,7 +115,18 @@ const badge = (r: Summary) =>
   <p v-if="!runs && !failure" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="runs && !runs.length" class="mt-8 text-muted">{{ t('runs.empty') }}</p>
   <template v-else-if="runs">
-    <p class="mt-6 text-sm text-muted">{{ t('runs.total', { size: size(total) }) }}</p>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm text-muted">{{ t('runs.total', { size: size(total) }) }}</p>
+      <UButton
+        v-if="appState"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        icon="i-lucide-folder-open"
+        @click="openFolder"
+        >{{ t('runs.openFolder') }}</UButton
+      >
+    </div>
     <ul class="mt-3 divide-y divide-default rounded-lg border border-default">
       <li v-for="r in runs" :key="r.id" class="flex items-center gap-2 pe-3">
         <ULink :to="`/runs/${r.id}`" class="grid min-w-0 flex-1 gap-1 p-4 hover:bg-elevated/50">

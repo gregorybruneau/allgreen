@@ -546,3 +546,32 @@ test('the same version as published: nothing said', async ({ page, desktop }) =>
   await expect(heading(page)).toHaveText('My projects')
   await expect(page.getByText('A new version of Allgreen is out')).toHaveCount(0)
 })
+
+test('in the desktop app, the runs page opens the folder of every run', async ({
+  page,
+  desktop,
+}) => {
+  const asked: string[] = []
+  await page.route('**/api/runs/reveal', (route) => {
+    asked.push(route.request().method())
+    return route.fulfill({ status: 202, json: {} })
+  })
+  await page.goto(desktop.url)
+  await openByPath(page, await desktop.demo(join(desktop.home, 'Sites', 'shop')))
+  await page.route(/\/api\/runs$/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: '2026-11-29T10-00-00-000Z',
+          startedAt: '2026-11-29T10:00:00.000Z',
+          status: 'interrupted',
+          bytes: 2048,
+        },
+      ],
+    }),
+  )
+  await nav(page).getByRole('link', { name: 'Runs', exact: true }).click()
+  await page.getByRole('button', { name: 'Open the folder' }).click()
+  await expect.poll(() => asked).toEqual(['POST'])
+  await checkA11y(page)
+})
