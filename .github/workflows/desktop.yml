@@ -21,7 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # a label other than full-ci gets its own group, so it never cancels the run in progress
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -162,6 +163,7 @@ jobs:
           $err = Join-Path $env:RUNNER_TEMP 'smoke-stderr.txt'
           # a release build is a GUI-subsystem exe. Wait for the shell process only: -Wait would also wait for its children.
           $watch = [Diagnostics.Stopwatch]::StartNew()
+          $started = Get-Date
           $p = Start-Process -FilePath (Resolve-Path $env:EXE) -PassThru -NoNewWindow -RedirectStandardError $err
           $null = $p.Handle # keeps ExitCode readable after the process ends
           if (-not $p.WaitForExit(150000)) { $p.Kill(); throw 'the shell did not exit within 150 s' }
@@ -173,9 +175,10 @@ jobs:
           # a Node (or any child) left running after the shell exits is a bug: report it by name
           Start-Sleep -Seconds 5
           $node = (Resolve-Path $env:BUNDLED_NODE).Path
-          $left = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $node -or ($_.ParentProcessId -eq $p.Id -and $_.Name -ne 'msedgewebview2.exe') }
+          # Windows reuses pids: a process older than the shell whose long-gone parent had its pid is not its child
+          $left = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $node -or ($_.ParentProcessId -eq $p.Id -and $_.CreationDate -ge $started -and $_.Name -ne 'msedgewebview2.exe') }
           if ($left) {
-            $left | ForEach-Object { Write-Output "left running: pid $($_.ProcessId) $($_.ExecutablePath) $($_.CommandLine)" }
+            $left | ForEach-Object { Write-Output "left running: pid $($_.ProcessId) $($_.Name) $($_.ExecutablePath) $($_.CommandLine)" }
             $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Ignore }
             throw 'processes of the shell still running after it exited'
           }
