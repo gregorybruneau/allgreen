@@ -11,7 +11,7 @@ import {
 } from './run.js'
 import type { GateAddress, Watch } from './run.js'
 import { stepGate, type WaitingStep } from './step-gate.js'
-import { listRuns, readRun, type RunSummary } from './runs-history.js'
+import { deleteRun, listRuns, readRun, type RunSummary } from './runs-history.js'
 import type { ProjectStore } from './store.js'
 
 /** A run is already going in this registry. */
@@ -142,8 +142,19 @@ export function runRegistry(
     > {
       const runs = await listRuns(store)
       if (!running) return runs
-      const current = { id: running, startedAt: runStartedAt(running), status: 'running' as const }
+      const current = {
+        id: running,
+        startedAt: runStartedAt(running),
+        status: 'running' as const,
+        bytes: runs.find((r) => r.id === running)?.bytes ?? 0,
+      }
       return [current, ...runs.filter((r) => r.id !== running)]
+    },
+    /** Deletes a past run, its screenshots, videos and report; refuses the one running. */
+    async remove(id: string): Promise<void> {
+      if (id === running) throw new RunInProgressError(id)
+      failed.delete(id)
+      await deleteRun(store, id)
     },
     /** One run's status (`interrupted` when `listRuns` says so); rejects (ENOENT or invalid id) for an unknown run. */
     async status(id: string): Promise<RunStatus> {

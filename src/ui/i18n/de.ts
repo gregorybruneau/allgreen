@@ -122,6 +122,15 @@ export default {
     interrupted: 'Unterbrochen',
     green: 'Alles grün',
     notGreen: 'Fehlgeschlagen',
+    total: 'Belegter Speicherplatz: {size}',
+    delete: 'Den Durchlauf vom {when} löschen',
+    deleteTitle: 'Diesen Durchlauf löschen?',
+    deleteText:
+      'Der Durchlauf vom {when} wird mit seinen Screenshots, Videos und seinem Bericht ({size}) endgültig gelöscht.',
+    deleted: 'Durchlauf gelöscht',
+    deleteFailed: 'Der Durchlauf konnte nicht gelöscht werden',
+    cancel: 'Abbrechen',
+    confirmDelete: 'Löschen',
   },
   report: {
     exportFolder: 'Bericht speichern in',

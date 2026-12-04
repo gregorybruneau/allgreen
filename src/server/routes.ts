@@ -490,6 +490,15 @@ const routes: Route<Ctx>[] = [
     },
   ],
   [
+    'DELETE',
+    /^\/api\/runs\/([^/]+)$/,
+    async ({ runs }, [id]) => {
+      if (!RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      await runs.remove(id ?? '')
+      return { status: 204 }
+    },
+  ],
+  [
     'POST',
     /^\/api\/runs\/([^/]+)\/trace$/,
     async ({ app, store, viewers }, [id], body) => {

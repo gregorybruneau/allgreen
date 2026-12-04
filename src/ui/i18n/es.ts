@@ -116,6 +116,15 @@ export default {
     interrupted: 'Interrumpida',
     green: 'Todo en verde',
     notGreen: 'Con fallos',
+    total: 'Espacio ocupado: {size}',
+    delete: 'Eliminar la ejecución del {when}',
+    deleteTitle: '¿Eliminar esta ejecución?',
+    deleteText:
+      'La ejecución del {when}, sus capturas, sus vídeos y su informe ({size}) se eliminarán para siempre.',
+    deleted: 'Ejecución eliminada',
+    deleteFailed: 'No se pudo eliminar la ejecución',
+    cancel: 'Cancelar',
+    confirmDelete: 'Eliminar',
   },
   report: {
     exportFolder: 'Guardar el informe en',

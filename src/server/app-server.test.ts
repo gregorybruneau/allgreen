@@ -273,3 +273,23 @@ test('a step asking for a run that is not going is let go at once', async () => 
     (await api('POST', '/api/runs/2026-11-27T10-00-00-000Z/go', { all: true }, header)).status,
   ).toBe(204)
 })
+
+test('a past run is listed with its weight, and can be deleted with its files', async () => {
+  const { api, dataDir } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const run = '2026-11-28T10-00-00-000Z'
+  await mkdir(join(store.runsDir, run, 'artifacts'), { recursive: true })
+  await writeFile(join(store.runsDir, run, 'artifacts', 'video.webm'), Buffer.alloc(5000))
+  const listed = await api('GET', '/api/runs', undefined, header)
+  expect(listed.body).toEqual([expect.objectContaining({ id: run, bytes: 5000 })])
+  expect((await api('DELETE', `/api/runs/${run}`, undefined, header)).status).toBe(204)
+  expect(await readdir(store.runsDir)).toEqual([])
+  // gone, or never a run: said, not a crash
+  const again = await api('DELETE', `/api/runs/${run}`, undefined, header)
+  expect([again.status, again.body.error]).toEqual([404, 'notFound'])
+  const odd = await api('DELETE', '/api/runs/..%2Fplans', undefined, header)
+  expect(odd.status).toBe(404)
+})

@@ -1,10 +1,10 @@
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { newRunId, RUN_ID } from './run.js'
 import type { RunResult } from './results.js'
-import { listRuns, readRun, runFiles } from './runs-history.js'
+import { deleteRun, listRuns, readRun, runFiles } from './runs-history.js'
 import { fileStore } from './store.js'
 
 describe('runs history', () => {
@@ -70,6 +70,27 @@ describe('runs history', () => {
     expect(run?.plans).toEqual({ a: true, b: false })
   })
 
+  it('gives each run its weight on disk, every file of its folder counted', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const id = '2026-01-04T10-00-00-000Z'
+    await mkdir(join(dir, '.allgreen/runs', id, 'artifacts/a'), { recursive: true })
+    await writeFile(join(dir, '.allgreen/runs', id, 'artifacts/a/video.webm'), Buffer.alloc(3000))
+    await writeFile(join(dir, '.allgreen/runs', id, 'notes.txt'), Buffer.alloc(200))
+    expect((await listRuns(fileStore(dir)))[0]?.bytes).toBe(3200)
+  })
+  it('deletes a run folder whole, and nothing else; refuses an id that is not a run', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const runs = join(dir, '.allgreen/runs')
+    const [a, b] = ['2026-01-05T10-00-00-000Z', '2026-01-06T10-00-00-000Z']
+    for (const id of [a, b]) {
+      await mkdir(join(runs, id, 'auth'), { recursive: true })
+      await writeFile(join(runs, id, 'auth', 'login.json'), '{}')
+    }
+    await deleteRun(fileStore(dir), a)
+    expect(await readdir(runs)).toEqual([b])
+    await expect(deleteRun(fileStore(dir), '..')).rejects.toThrow(/Invalid run id/)
+    await expect(deleteRun(fileStore(dir), a)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
   it('treats a truncated result as interrupted', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     const id = '2026-01-01T10-00-00-000Z'

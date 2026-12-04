@@ -93,6 +93,6 @@ La pagina **Esecuzioni** elenca ogni esecuzione, dalla più recente: **Tutto ver
 
 Anche la pagina Piani mostra, per ogni piano, quando è riuscito o non è riuscito l’ultima volta.
 
-Ogni esecuzione viene conservata con i suoi screenshot, video e file scaricati. Con la riga di comando, le esecuzioni sono conservate in `.allgreen/runs/` nella cartella del tuo progetto: elimina le cartelle delle vecchie esecuzioni per liberare spazio. Vedi [dove sono conservati i file](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file).
+Ogni esecuzione viene conservata con i suoi screenshot, video e file scaricati. La pagina **Esecuzioni** mostra lo spazio occupato da ciascuna: elimina quelle che non ti servono più con il cestino accanto. Con la riga di comando, le esecuzioni sono conservate in `.allgreen/runs/` nella cartella del tuo progetto: elimina le cartelle delle vecchie esecuzioni per liberare spazio. Vedi [dove sono conservati i file](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file).
 
 Per le impostazioni di Playwright dietro a queste, vedi [Per gli sviluppatori](/allgreen/it/teams/for-developers/#impostazioni-in-playwright).

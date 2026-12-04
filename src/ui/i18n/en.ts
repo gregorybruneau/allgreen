@@ -109,6 +109,15 @@ export default {
     interrupted: 'Interrupted',
     green: 'All green',
     notGreen: 'Failed',
+    total: 'Space they take: {size}',
+    delete: 'Delete the run of {when}',
+    deleteTitle: 'Delete this run?',
+    deleteText:
+      'The run of {when}, its screenshots, videos and report ({size}) will be deleted for good.',
+    deleted: 'Run deleted',
+    deleteFailed: 'The run could not be deleted',
+    cancel: 'Cancel',
+    confirmDelete: 'Delete',
   },
   report: {
     exportFolder: 'Save the report in',

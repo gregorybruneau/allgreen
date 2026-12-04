@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The **Runs** page shows what each run takes on disk, and in all, and a run can be deleted with its screenshots, videos and report, after a question. A run going cannot be.
+
 ## [0.2.1] - 2026-12-03
 
 ### Fixed

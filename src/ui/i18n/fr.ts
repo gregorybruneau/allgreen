@@ -119,6 +119,15 @@ export default {
     interrupted: 'Interrompue',
     green: 'Tout est vert',
     notGreen: 'En échec',
+    total: 'Place occupée\u00a0: {size}',
+    delete: 'Supprimer l’exécution du {when}',
+    deleteTitle: 'Supprimer cette exécution\u00a0?',
+    deleteText:
+      'L’exécution du {when}, ses captures, ses vidéos et son rapport ({size}) seront supprimés définitivement.',
+    deleted: 'Exécution supprimée',
+    deleteFailed: 'L’exécution n’a pas pu être supprimée',
+    cancel: 'Annuler',
+    confirmDelete: 'Supprimer',
   },
   report: {
     exportFolder: 'Enregistrer le rapport dans',

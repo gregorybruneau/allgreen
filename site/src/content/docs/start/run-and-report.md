@@ -43,7 +43,7 @@ Below, the grid has one row per plan and one column per browser and device (for 
 "Passed, unstable" often means the site was slow, or a step points at an element too loosely. Run the plan with **Repeat it** to see how often it fails.
 :::
 
-Every run is kept. Open **Runs** in the menu to see past runs, the most recent first.
+Every run is kept. Open **Runs** in the menu to see past runs, the most recent first, with the space each one takes.
 
 ## Understand a failure
 

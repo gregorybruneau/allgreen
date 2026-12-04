@@ -115,6 +115,15 @@ export default {
     interrupted: 'Interrotta',
     green: 'Tutto verde',
     notGreen: 'Non riuscita',
+    total: 'Spazio occupato: {size}',
+    delete: 'Elimina l’esecuzione del {when}',
+    deleteTitle: 'Eliminare questa esecuzione?',
+    deleteText:
+      'L’esecuzione del {when}, con i suoi screenshot, i video e il report ({size}), verrà eliminata definitivamente.',
+    deleted: 'Esecuzione eliminata',
+    deleteFailed: 'Non è stato possibile eliminare l’esecuzione',
+    cancel: 'Annulla',
+    confirmDelete: 'Elimina',
   },
   report: {
     exportFolder: 'Salva il rapporto in',

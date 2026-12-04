@@ -43,7 +43,7 @@ En dessous, la grille a une ligne par plan et une colonne par navigateur et appa
 « Réussi, instable » veut souvent dire que le site était lent, ou qu’une étape désigne un élément de façon trop vague. Lancez le plan avec **Le répéter** pour voir à quelle fréquence il échoue.
 :::
 
-Chaque exécution est gardée. Ouvrez **Exécutions** dans le menu pour voir les exécutions passées, la plus récente en premier.
+Chaque exécution est gardée. Ouvrez **Exécutions** dans le menu pour voir les exécutions passées, la plus récente en premier, avec la place que prend chacune.
 
 ## Comprendre un échec
 
