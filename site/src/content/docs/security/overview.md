@@ -16,18 +16,19 @@ Allgreen works on your computer. There is no Allgreen account, no Allgreen serve
 
 ## What leaves your computer, and when
 
-Only three things reach the internet, and only when you use them:
+Only four things reach the internet, and only when you use them:
 
 1. **The site you test.** When a plan runs, or when you record in the browser, a real browser visits your site, as you would. It also loads whatever your site loads from elsewhere (fonts, maps, payment forms…).
 2. **Browser downloads.** When you install the browsers (the **Browsers** page in the app, or `allgreen install-browsers`), Playwright downloads Chromium, Firefox, WebKit and the tool that records videos. With the command line, `npx allgreen` also downloads Allgreen from npm.
 3. **The AI, if you connect one.** What the AI reads (plans, results, screenshots) goes to its provider. Nothing goes there unless you connect an AI. See [What the AI sees](/allgreen/ai/what-the-ai-sees/).
+4. **A check for a new version, in the desktop app.** When you open it, the app asks GitHub which version of Allgreen is the latest, and says so if it is newer than yours. It sends nothing about you or your projects.
 
 A link you click in Allgreen, such as one to this documentation, opens in your usual browser.
 
 ## No tracking
 
 :::note
-Allgreen has no telemetry, no analytics and no crash reporting. It does not check for updates in the background. The app's icons and interface are part of the app: nothing is fetched to show a page.
+Allgreen has no telemetry, no analytics and no crash reporting. Apart from the desktop app's check for a new version when you open it, it asks nothing of anyone. The app's icons and interface are part of the app: nothing is fetched to show a page.
 :::
 
 ## The trust boundaries

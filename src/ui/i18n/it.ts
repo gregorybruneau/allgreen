@@ -107,6 +107,11 @@ export default {
     text: 'È stato modificato sul disco da quando l’hai aperto. Ricarica per vedere la nuova versione; le modifiche non salvate andranno perse.',
     reload: 'Ricarica',
   },
+  update: {
+    title: 'È uscita una nuova versione di Allgreen',
+    text: 'La versione {latest} è disponibile; hai la {current}.',
+    download: 'Scaricala',
+  },
   runs: {
     title: 'Esecuzioni',
     intro: 'Ogni esecuzione dei tuoi piani, dalla più recente.',

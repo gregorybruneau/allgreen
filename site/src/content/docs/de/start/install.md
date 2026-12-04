@@ -39,6 +39,10 @@ Beim ersten Öffnen lädt die App die Browser herunter, in denen Ihre Pläne lau
 
 Sie sehen sie jederzeit auf der Seite **Browser** im Menü der App. Schlägt ein Download fehl, sagt diese Seite, warum (keine Verbindung, eine volle Festplatte…), und bietet **Erneut versuchen** an.
 
+### Eine neue Version
+
+Beim Öffnen sagt die App Bescheid, wenn eine neuere Version von Allgreen erschienen ist, mit einem Link zum Herunterladen. Installieren Sie sie wie oben: Ihre Projekte, Pläne und Durchläufe bleiben erhalten.
+
 ## Die Kommandozeile
 
 Sie brauchen [Node](https://nodejs.org/) 22.18 oder neuer.

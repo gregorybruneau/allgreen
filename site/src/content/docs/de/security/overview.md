@@ -16,18 +16,19 @@ Allgreen arbeitet auf Ihrem Computer. Es gibt kein Allgreen-Konto, keinen Allgre
 
 ## Was Ihren Computer verlässt, und wann
 
-Nur drei Dinge gehen ins Internet, und nur, wenn Sie sie nutzen:
+Nur vier Dinge gehen ins Internet, und nur, wenn Sie sie nutzen:
 
 1. **Die Website, die Sie testen.** Wenn ein Plan läuft oder Sie im Browser aufnehmen, besucht ein echter Browser Ihre Website, so wie Sie es tun würden. Er lädt auch alles, was Ihre Website von anderswo lädt (Schriften, Karten, Zahlungsformulare…).
 2. **Browser-Downloads.** Wenn Sie die Browser installieren (die Seite **Browser** in der App oder `allgreen install-browsers`), lädt Playwright Chromium, Firefox, WebKit und das Werkzeug für die Videoaufnahme herunter. Mit der Kommandozeile lädt `npx allgreen` außerdem Allgreen von npm herunter.
 3. **Die KI, wenn Sie eine verbinden.** Was die KI liest (Pläne, Ergebnisse, Bildschirmfotos), geht an ihren Anbieter. Ohne verbundene KI geht nichts dorthin. Siehe [Was die KI sieht](/allgreen/de/ai/what-the-ai-sees/).
+4. **Die Suche nach einer neuen Version, in der Desktop-App.** Beim Öffnen fragt die App bei GitHub nach der neuesten Version von Allgreen und sagt Bescheid, wenn sie neuer ist als Ihre. Sie sendet nichts über Sie oder Ihre Projekte.
 
 Ein Link, den Sie in Allgreen anklicken, etwa zu dieser Dokumentation, öffnet sich in Ihrem gewohnten Browser.
 
 ## Keine Nachverfolgung
 
 :::note
-Allgreen hat keine Telemetrie, keine Nutzungsstatistik und keine Absturzberichte. Es sucht nicht im Hintergrund nach Updates. Die Symbole und die Oberfläche der App gehören zur App: Um eine Seite anzuzeigen, wird nichts aus dem Internet geladen.
+Allgreen hat keine Telemetrie, keine Nutzungsstatistik und keine Absturzberichte. Außer der Suche nach einer neuen Version beim Öffnen der Desktop-App fragt es niemanden etwas. Die Symbole und die Oberfläche der App gehören zur App: Um eine Seite anzuzeigen, wird nichts aus dem Internet geladen.
 :::
 
 ## Die Vertrauensgrenzen

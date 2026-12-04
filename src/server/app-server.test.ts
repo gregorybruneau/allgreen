@@ -293,3 +293,20 @@ test('a past run is listed with its weight, and can be deleted with its files', 
   const odd = await api('DELETE', '/api/runs/..%2Fplans', undefined, header)
   expect(odd.status).toBe(404)
 })
+
+test('the window hears of a newer published version, asked once, and of nothing else', async () => {
+  let asked = 0
+  const page = 'https://github.com/gregorybruneau/allgreen/releases/tag/v99.0.0'
+  const { api } = await appServer({
+    latest: async () => (asked++, { version: '99.0.0', url: page }),
+  })
+  const first = await api('GET', '/api/app/update')
+  expect(first.body).toEqual({
+    current: expect.stringMatching(/^\d+\.\d+\.\d+$/),
+    latest: { version: '99.0.0', url: page },
+  })
+  await api('GET', '/api/app/update')
+  expect(asked).toBe(1)
+  const same = await appServer({ latest: async () => ({ version: '0.0.1', url: page }) })
+  expect((await same.api('GET', '/api/app/update')).body).not.toHaveProperty('latest')
+})

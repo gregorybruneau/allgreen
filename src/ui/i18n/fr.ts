@@ -110,6 +110,11 @@ export default {
     text: 'Ceci a été modifié sur le disque depuis son ouverture. Rechargez pour voir la nouvelle version ; vos modifications non enregistrées seront perdues.',
     reload: 'Recharger',
   },
+  update: {
+    title: 'Une nouvelle version d’Allgreen est sortie',
+    text: 'La version {latest} est disponible ; vous avez la {current}.',
+    download: 'La télécharger',
+  },
   runs: {
     title: 'Exécutions',
     intro: 'Chaque exécution de vos plans, la plus récente en premier.',

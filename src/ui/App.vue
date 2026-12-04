@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import type { Locale } from '../core/locales.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { api } from './api.js'
 import { errorText } from './errors.js'
 import { useToast } from '@nuxt/ui/composables'
 import { followApp } from './app-events.js'
@@ -26,16 +27,24 @@ const toast = useToast()
 onMounted(() =>
   loadApp()
     .then(() => {
-      // in the desktop app, the window follows what the assistant does
-      if (appState.value)
+      // in the desktop app, the window follows what the assistant does, and hears of a new version
+      if (appState.value) {
         followApp(router, i18n, (title) =>
           toast.add({ title, color: 'error', icon: 'i-lucide-circle-alert' }),
         )
+        api<Update>('GET', '/api/app/update').then(
+          (u) => (update.value = u),
+          () => undefined, // not known: nothing to say
+        )
+      }
       // with nothing open there is no project to read
       return appState.value?.open === null ? undefined : reloadProject()
     })
     .catch((e: unknown) => (failure.value = errorText(e, i18n))),
 )
+type Update = { current: string; latest?: { version: string; url: string } }
+const update = ref<Update>()
+const updateSeen = ref(false)
 const synced = computed(() => appState.value?.open?.synced)
 const syncSeen = ref('')
 
@@ -83,6 +92,29 @@ router.afterEach(() => (menuOpen.value = false))
       <main class="flex-1 px-5 py-8 md:px-12 md:py-12">
         <!-- a report's grid needs the room -->
         <div class="mx-auto" :class="route.path.startsWith('/runs/') ? 'max-w-5xl' : 'max-w-2xl'">
+          <UAlert
+            v-if="update?.latest && !updateSeen"
+            class="mb-8"
+            color="info"
+            variant="subtle"
+            icon="i-lucide-download"
+            :title="t('update.title')"
+            :description="
+              t('update.text', { latest: update.latest.version, current: update.current })
+            "
+            :actions="[
+              {
+                label: t('update.download'),
+                to: update.latest.url,
+                target: '_blank',
+                color: 'info',
+                trailingIcon: 'i-lucide-external-link',
+              },
+            ]"
+            close
+            role="status"
+            @update:open="updateSeen = true"
+          />
           <UAlert
             v-if="failure"
             color="error"

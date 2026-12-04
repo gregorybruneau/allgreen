@@ -108,6 +108,11 @@ export default {
     text: 'Esto se modificó en el disco después de abrirlo. Recarga para ver la nueva versión; se perderán tus cambios sin guardar.',
     reload: 'Recargar',
   },
+  update: {
+    title: 'Hay una nueva versión de Allgreen',
+    text: 'La versión {latest} está disponible; tienes la {current}.',
+    download: 'Descargarla',
+  },
   runs: {
     title: 'Ejecuciones',
     intro: 'Cada ejecución de tus planes, la más reciente primero.',

@@ -39,6 +39,10 @@ La primera vez que abres la aplicación, descarga los navegadores en los que se 
 
 Puedes verlos en cualquier momento en la página **Navegadores**, en el menú de la aplicación. Si una descarga falla, esa página dice por qué (sin conexión, un disco lleno…) y ofrece **Volver a intentarlo**.
 
+### Una nueva versión
+
+Al abrirse, la aplicación te avisa si ha salido una versión más reciente de Allgreen, con un enlace para descargarla. Instálala como arriba: tus proyectos, planes y ejecuciones se conservan.
+
 ## La línea de comandos
 
 Necesitas [Node](https://nodejs.org/) 22.18 o posterior.

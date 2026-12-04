@@ -519,3 +519,30 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
   expect(revealed[1]).toEqual({ file: 'artifacts/cell/order.dat' })
   await checkA11y(page)
 })
+
+test.describe('a newer version published', () => {
+  test.use({ published: '9.9.9' })
+
+  test('the desktop app says so, links to its download page, and the message can be closed', async ({
+    page,
+    desktop,
+  }) => {
+    await page.goto(desktop.url)
+    await expect(heading(page)).toHaveText('My projects')
+    const news = page.getByRole('status').filter({ hasText: 'A new version of Allgreen is out' })
+    await expect(news).toContainText(/Version 9\.9\.9 is available; you have \d+\.\d+\.\d+\./)
+    await expect(news.getByRole('link', { name: /Download it/ })).toHaveAttribute(
+      'href',
+      'https://github.com/gregorybruneau/allgreen/releases/tag/v9.9.9',
+    )
+    await checkA11y(page)
+    await news.getByRole('button', { name: /close/i }).click()
+    await expect(news).toBeHidden()
+  })
+})
+
+test('the same version as published: nothing said', async ({ page, desktop }) => {
+  await page.goto(desktop.url)
+  await expect(heading(page)).toHaveText('My projects')
+  await expect(page.getByText('A new version of Allgreen is out')).toHaveCount(0)
+})

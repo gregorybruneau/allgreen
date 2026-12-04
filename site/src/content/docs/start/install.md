@@ -39,6 +39,10 @@ The first time you open the app, it downloads the browsers your plans run in: Ch
 
 You can see them at any time on the **Browsers** page, in the app's menu. If a download fails, that page says why (no connection, a full disk…) and offers **Try again**.
 
+### A new version
+
+When you open the app, it says if a newer version of Allgreen is out, with a link to download it. Install it as above: your projects, plans and runs stay.
+
 ## The command line
 
 You need [Node](https://nodejs.org/) 22.18 or later.

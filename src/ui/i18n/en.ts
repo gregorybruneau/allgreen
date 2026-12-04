@@ -101,6 +101,11 @@ export default {
     text: 'This was changed on disk since you opened it. Reload to see the new version; your unsaved edits will be lost.',
     reload: 'Reload',
   },
+  update: {
+    title: 'A new version of Allgreen is out',
+    text: 'Version {latest} is available; you have {current}.',
+    download: 'Download it',
+  },
   runs: {
     title: 'Runs',
     intro: 'Every run of your plans, the most recent first.',

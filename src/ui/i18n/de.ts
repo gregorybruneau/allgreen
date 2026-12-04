@@ -114,6 +114,11 @@ export default {
     text: 'Dies wurde auf der Festplatte geändert, seit Sie es geöffnet haben. Laden Sie neu, um die neue Version zu sehen; Ihre nicht gespeicherten Änderungen gehen verloren.',
     reload: 'Neu laden',
   },
+  update: {
+    title: 'Eine neue Version von Allgreen ist erschienen',
+    text: 'Version {latest} ist verfügbar; Sie haben {current}.',
+    download: 'Herunterladen',
+  },
   runs: {
     title: 'Durchläufe',
     intro: 'Jeder Durchlauf Ihrer Pläne, der neueste zuerst.',

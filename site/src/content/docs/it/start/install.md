@@ -39,6 +39,10 @@ La prima volta che apri l’app, scarica i browser in cui vengono eseguiti i tuo
 
 Puoi vederli in qualsiasi momento nella pagina **Browser**, nel menu dell’app. Se un download non riesce, quella pagina dice perché (niente connessione, disco pieno…) e propone **Riprova**.
 
+### Una nuova versione
+
+All’apertura, l’app ti avvisa se è uscita una versione più recente di Allgreen, con un link per scaricarla. Installala come sopra: i tuoi progetti, piani ed esecuzioni restano.
+
 ## La riga di comando
 
 Ti serve [Node](https://nodejs.org/) 22.18 o successivo.
