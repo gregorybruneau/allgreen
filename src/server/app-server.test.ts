@@ -273,3 +273,52 @@ test('a step asking for a run that is not going is let go at once', async () => 
     (await api('POST', '/api/runs/2026-11-27T10-00-00-000Z/go', { all: true }, header)).status,
   ).toBe(204)
 })
+
+test('a past run is listed with its weight, and can be deleted with its files', async () => {
+  const { api, dataDir } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const run = '2026-11-28T10-00-00-000Z'
+  await mkdir(join(store.runsDir, run, 'artifacts'), { recursive: true })
+  await writeFile(join(store.runsDir, run, 'artifacts', 'video.webm'), Buffer.alloc(5000))
+  const listed = await api('GET', '/api/runs', undefined, header)
+  expect(listed.body).toEqual([expect.objectContaining({ id: run, bytes: 5000 })])
+  expect((await api('DELETE', `/api/runs/${run}`, undefined, header)).status).toBe(204)
+  expect(await readdir(store.runsDir)).toEqual([])
+  // gone, or never a run: said, not a crash
+  const again = await api('DELETE', `/api/runs/${run}`, undefined, header)
+  expect([again.status, again.body.error]).toEqual([404, 'notFound'])
+  const odd = await api('DELETE', '/api/runs/..%2Fplans', undefined, header)
+  expect(odd.status).toBe(404)
+})
+
+test('the window hears of a newer published version, asked once, and of nothing else', async () => {
+  let asked = 0
+  const page = 'https://github.com/gregorybruneau/allgreen/releases/tag/v99.0.0'
+  const { api } = await appServer({
+    latest: async () => (asked++, { version: '99.0.0', url: page }),
+  })
+  const first = await api('GET', '/api/app/update')
+  expect(first.body).toEqual({
+    current: expect.stringMatching(/^\d+\.\d+\.\d+$/),
+    latest: { version: '99.0.0', url: page },
+  })
+  await api('GET', '/api/app/update')
+  expect(asked).toBe(1)
+  const same = await appServer({ latest: async () => ({ version: '0.0.1', url: page }) })
+  expect((await same.api('GET', '/api/app/update')).body).not.toHaveProperty('latest')
+})
+
+test('the folder of every run opens in the file manager, made if there is none yet', async () => {
+  const shown: [string, boolean | undefined][] = []
+  const { api, dataDir } = await appServer({ reveal: (f, folder) => void shown.push([f, folder]) })
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const store = appStore(dir, dataDir, fileKeyring(dataDir))
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  expect((await api('POST', '/api/runs/reveal', {}, header)).status).toBe(202)
+  expect(shown).toEqual([[store.runsDir, true]])
+  expect(await readdir(store.runsDir)).toEqual([])
+})

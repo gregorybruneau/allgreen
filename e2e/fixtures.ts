@@ -63,7 +63,15 @@ async function copyDemo(dir: string, site: string, secrets = false) {
  * with `test.use({ demo: false })`; `test.use({ secrets: true })` gives the demo's secrets their values. `page` fails the test on any request off this machine and on any page error.
  */
 export const test = base.extend<
-  { demo: boolean; secrets: boolean; browsers: BrowserTools; app: App; desktop: Desktop },
+  {
+    demo: boolean
+    secrets: boolean
+    browsers: BrowserTools
+    /** The version the desktop app hears is the latest published (none: it hears nothing). */
+    published: string | undefined
+    app: App
+    desktop: Desktop
+  },
   { site: Awaited<ReturnType<typeof serveDemo>> }
 >({
   site: [
@@ -77,6 +85,7 @@ export const test = base.extend<
   demo: [true, { option: true }],
   secrets: [false, { option: true }],
   browsers: [INSTALLED, { option: true }],
+  published: [undefined, { option: true }],
   app: async ({ site, demo, secrets }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-e2e-'))
     if (demo) await copyDemo(dir, site.url, secrets)
@@ -85,7 +94,7 @@ export const test = base.extend<
     await server.close()
     await rm(dir, { recursive: true, force: true })
   },
-  desktop: async ({ site, browsers }, use) => {
+  desktop: async ({ site, browsers, published }, use) => {
     // a real path: the list keeps real paths, and a symlinked temp folder (macOS /var) would not match
     const home = await realpath(await mkdtemp(join(tmpdir(), 'allgreen-e2e-home-')))
     const dataDir = join(home, 'data')
@@ -102,6 +111,14 @@ export const test = base.extend<
         syncEnv: { home, platform: 'darwin', vars: {} },
         browsers,
         launch: { node: '/opt/allgreen/node/node', main: '/opt/allgreen/app/cli/main.js' },
+        // never GitHub from a test
+        latest: async () =>
+          published === undefined
+            ? undefined
+            : {
+                version: published,
+                url: `https://github.com/gregorybruneau/allgreen/releases/tag/v${published}`,
+              },
       },
       port: 0,
       uiDir: UI_DIR,

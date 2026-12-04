@@ -43,7 +43,7 @@ Sotto, la griglia ha una riga per piano e una colonna per browser e dispositivo 
 «Riuscito, instabile» spesso significa che il sito era lento, o che un passaggio indica un elemento in modo troppo vago. Esegui il piano con **Ripetilo** per vedere quanto spesso non riesce.
 :::
 
-Ogni esecuzione viene conservata. Apri **Esecuzioni** nel menu per vedere le esecuzioni passate, dalla più recente.
+Ogni esecuzione viene conservata. Apri **Esecuzioni** nel menu per vedere le esecuzioni passate, dalla più recente, con lo spazio occupato da ciascuna.
 
 ## Capire un errore
 

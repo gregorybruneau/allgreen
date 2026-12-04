@@ -45,7 +45,11 @@ export async function demo(site?: string): Promise<string> {
 
 /** The desktop app's server on a fresh data folder, and a JSON client for its API. */
 export async function appServer(
-  opts: { showWaitMs?: number; reveal?: (file: string) => void } = {},
+  opts: {
+    showWaitMs?: number
+    reveal?: (file: string, folder?: boolean) => void
+    latest?: () => Promise<{ version: string; url: string } | undefined>
+  } = {},
 ) {
   const dataDir = await tmp('allgreen-data-')
   const server = await startServer({
@@ -56,6 +60,7 @@ export async function appServer(
       browsers: INSTALLED,
       // the temp folder as the user's home: the test projects are in it, as a user's would be
       syncEnv: { home: await realpath(tmpdir()), platform: process.platform, vars: {} },
+      latest: async () => undefined, // never GitHub from a test
       ...opts,
     },
   })

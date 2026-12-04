@@ -11,3 +11,12 @@ it('selects the file in Explorer, or opens its folder when the path is too long 
   expect(revealCommand('/r/shot.png', 'darwin')).toEqual(['open', ['-R', '/r/shot.png']])
   expect(revealCommand('/r/shot.png', 'linux')).toEqual(['xdg-open', ['/r']])
 })
+
+it('opens a folder itself, inside it, on every system', () => {
+  expect(revealCommand('C:\\data\\runs', 'win32', true)).toEqual([
+    'explorer.exe',
+    ['"C:\\data\\runs"'],
+  ])
+  expect(revealCommand('/data/runs', 'darwin', true)).toEqual(['open', ['/data/runs']])
+  expect(revealCommand('/data/runs', 'linux', true)).toEqual(['xdg-open', ['/data/runs']])
+})

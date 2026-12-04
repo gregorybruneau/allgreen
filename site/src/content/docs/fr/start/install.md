@@ -39,6 +39,10 @@ La première fois que vous ouvrez l’application, elle télécharge les navigat
 
 Vous les retrouvez à tout moment sur la page **Navigateurs**, dans le menu de l’application. Si un téléchargement échoue, cette page dit pourquoi (pas de connexion, un disque plein…) et propose **Réessayer**.
 
+### Une nouvelle version
+
+À son ouverture, l’application vous prévient si une version plus récente d’Allgreen est sortie, avec un lien pour la télécharger. Installez-la comme ci-dessus : vos projets, vos plans et vos exécutions sont gardés.
+
 ## La ligne de commande
 
 Il vous faut [Node](https://nodejs.org/) 22.18 ou plus récent.

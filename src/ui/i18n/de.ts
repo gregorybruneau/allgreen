@@ -114,6 +114,11 @@ export default {
     text: 'Dies wurde auf der Festplatte geändert, seit Sie es geöffnet haben. Laden Sie neu, um die neue Version zu sehen; Ihre nicht gespeicherten Änderungen gehen verloren.',
     reload: 'Neu laden',
   },
+  update: {
+    title: 'Eine neue Version von Allgreen ist erschienen',
+    text: 'Version {latest} ist verfügbar; Sie haben {current}.',
+    download: 'Herunterladen',
+  },
   runs: {
     title: 'Durchläufe',
     intro: 'Jeder Durchlauf Ihrer Pläne, der neueste zuerst.',
@@ -122,6 +127,16 @@ export default {
     interrupted: 'Unterbrochen',
     green: 'Alles grün',
     notGreen: 'Fehlgeschlagen',
+    openFolder: 'Ordner öffnen',
+    total: 'Belegter Speicherplatz: {size}',
+    delete: 'Den Durchlauf vom {when} löschen',
+    deleteTitle: 'Diesen Durchlauf löschen?',
+    deleteText:
+      'Der Durchlauf vom {when} wird mit seinen Screenshots, Videos und seinem Bericht ({size}) endgültig gelöscht.',
+    deleted: 'Durchlauf gelöscht',
+    deleteFailed: 'Der Durchlauf konnte nicht gelöscht werden',
+    cancel: 'Abbrechen',
+    confirmDelete: 'Löschen',
   },
   report: {
     exportFolder: 'Bericht speichern in',

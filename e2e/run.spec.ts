@@ -187,8 +187,22 @@ test.describe('with the demo secrets', () => {
     await expect(runs.nth(0)).toContainText('1 résultat en échec')
     await expect(runs.nth(1)).toContainText('Tout est vert')
     await expect(runs.nth(1)).toContainText('3 résultats réussis')
+    // what each run weighs, and in all; one can go, after a question
+    await expect(page.getByRole('main')).toContainText(/Place occupée\s:\s\d/)
+    await expect(runs.nth(0)).toContainText(/\d+(,\d)?\s(ko|Mo)/)
     await checkA11y(page)
-    await runs.nth(1).getByRole('link').click()
+    await runs
+      .nth(0)
+      .getByRole('button', { name: /^Supprimer l’exécution du / })
+      .click()
+    const ask = page.getByRole('dialog', { name: /^Supprimer cette exécution/ })
+    await expect(ask).toContainText('ses captures, ses vidéos et son rapport')
+    await checkA11y(page)
+    await ask.getByRole('button', { name: 'Supprimer', exact: true }).click()
+    await expect(ask).toBeHidden()
+    await expect(runs).toHaveCount(1)
+    await expect(runs.nth(0)).toContainText('Tout est vert')
+    await runs.nth(0).getByRole('link').click()
     await expect(heading(page)).toHaveText('Tout est vert')
   })
 })
@@ -425,6 +439,48 @@ test('a run in progress lists its plans and can be stopped from its report', asy
   await checkA11y(page)
   await page.getByRole('button', { name: 'Stop the run' }).click()
   await expect(heading(page)).toHaveText('Interrupted')
+})
+
+test('a run going cannot be deleted, and a refused deletion says why', async ({ page, app }) => {
+  const done = '2026-11-29T10-00-00-000Z'
+  await page.route(/\/api\/runs$/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: '2026-11-30T10-00-00-000Z',
+          startedAt: '2026-11-30T10:00:00.000Z',
+          status: 'running',
+          bytes: 0,
+        },
+        {
+          id: done,
+          startedAt: '2026-11-29T10:00:00.000Z',
+          status: 'interrupted',
+          bytes: 1_234_567,
+        },
+      ],
+    }),
+  )
+  await page.route(new RegExp(`/api/runs/${done}$`), (route) =>
+    route.fulfill({ status: 409, json: { error: 'runInProgress', message: 'A run is going' } }),
+  )
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.getByRole('link', { name: 'Runs', exact: true }).click()
+  const runs = page.getByRole('main').getByRole('listitem')
+  await expect(runs).toHaveCount(2)
+  await expect(runs.nth(0).getByRole('button')).toHaveCount(0)
+  await expect(runs.nth(1)).toContainText('1.2 MB')
+  // outside the desktop app there is no file manager to open
+  await expect(page.getByRole('button', { name: 'Open the folder' })).toHaveCount(0)
+  await runs
+    .nth(1)
+    .getByRole('button', { name: /^Delete the run of / })
+    .click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByText('The run could not be deleted').first()).toBeVisible()
+  await expect(runs).toHaveCount(2)
+  await checkA11y(page)
 })
 
 test('a stop that fails says so next to the run, which keeps going', async ({ page, app }) => {

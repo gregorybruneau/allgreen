@@ -43,7 +43,7 @@ Debajo, la cuadrícula tiene una fila por plan y una columna por navegador y dis
 «Correcto, inestable» suele significar que el sitio iba lento, o que un paso designa un elemento de forma demasiado vaga. Ejecuta el plan con **Repetirlo** para ver con qué frecuencia falla.
 :::
 
-Todas las ejecuciones se guardan. Abre **Ejecuciones** en el menú para ver las ejecuciones anteriores, la más reciente primero.
+Todas las ejecuciones se guardan. Abre **Ejecuciones** en el menú para ver las ejecuciones anteriores, la más reciente primero, con el espacio que ocupa cada una.
 
 ## Entender un fallo
 

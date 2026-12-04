@@ -93,6 +93,6 @@ Die Seite **Durchläufe** listet jeden Durchlauf auf, den neuesten zuerst: **All
 
 Die Seite Pläne zeigt außerdem für jeden Plan, wann er zuletzt erfolgreich war oder fehlgeschlagen ist.
 
-Jeder Durchlauf wird mit seinen Bildschirmfotos, Videos und heruntergeladenen Dateien aufbewahrt. Mit der Befehlszeile werden Durchläufe in `.allgreen/runs/` in Ihrem Projektordner aufbewahrt: Löschen Sie alte Durchlauf-Ordner, um Platz zu schaffen. Siehe [wo Dateien aufbewahrt werden](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt).
+Jeder Durchlauf wird mit seinen Bildschirmfotos, Videos und heruntergeladenen Dateien aufbewahrt. Die Seite **Durchläufe** zeigt, wie viel Platz jeder belegt: Löschen Sie die nicht mehr benötigten mit dem Papierkorb daneben. In der Desktop-App zeigt **Ordner öffnen** sie in Ihrem Dateimanager, ein Ordner pro Durchlauf. Mit der Befehlszeile werden Durchläufe in `.allgreen/runs/` in Ihrem Projektordner aufbewahrt: Löschen Sie alte Durchlauf-Ordner, um Platz zu schaffen. Siehe [wo Dateien aufbewahrt werden](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt).
 
 Für die Playwright-Einstellungen dahinter siehe [Für Entwickler](/allgreen/de/teams/for-developers/#einstellungen-in-playwright).
