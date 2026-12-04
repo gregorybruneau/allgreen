@@ -108,6 +108,11 @@ export default {
     text: 'Esto se modificó en el disco después de abrirlo. Recarga para ver la nueva versión; se perderán tus cambios sin guardar.',
     reload: 'Recargar',
   },
+  update: {
+    title: 'Hay una nueva versión de Allgreen',
+    text: 'La versión {latest} está disponible; tienes la {current}.',
+    download: 'Descargarla',
+  },
   runs: {
     title: 'Ejecuciones',
     intro: 'Cada ejecución de tus planes, la más reciente primero.',
@@ -116,6 +121,16 @@ export default {
     interrupted: 'Interrumpida',
     green: 'Todo en verde',
     notGreen: 'Con fallos',
+    openFolder: 'Abrir la carpeta',
+    total: 'Espacio ocupado: {size}',
+    delete: 'Eliminar la ejecución del {when}',
+    deleteTitle: '¿Eliminar esta ejecución?',
+    deleteText:
+      'La ejecución del {when}, sus capturas, sus vídeos y su informe ({size}) se eliminarán para siempre.',
+    deleted: 'Ejecución eliminada',
+    deleteFailed: 'No se pudo eliminar la ejecución',
+    cancel: 'Cancelar',
+    confirmDelete: 'Eliminar',
   },
   report: {
     exportFolder: 'Guardar el informe en',

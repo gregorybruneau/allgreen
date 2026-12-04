@@ -93,6 +93,6 @@ La página **Ejecuciones** lista cada ejecución, la más reciente primero: **To
 
 La página Planes también muestra, para cada plan, cuándo pasó o falló por última vez.
 
-Cada ejecución se guarda con sus capturas, vídeos y archivos descargados. Con la línea de comandos, las ejecuciones se guardan en `.allgreen/runs/` dentro de la carpeta de tu proyecto: elimina las carpetas de ejecuciones antiguas para liberar espacio. Consulta [dónde se guardan los archivos](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos).
+Cada ejecución se guarda con sus capturas, vídeos y archivos descargados. La página **Ejecuciones** muestra el espacio que ocupa cada una: elimina las que ya no necesites con la papelera de al lado. En la aplicación de escritorio, **Abrir la carpeta** las muestra en tu explorador de archivos, una carpeta por ejecución. Con la línea de comandos, las ejecuciones se guardan en `.allgreen/runs/` dentro de la carpeta de tu proyecto: elimina las carpetas de ejecuciones antiguas para liberar espacio. Consulta [dónde se guardan los archivos](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos).
 
 Para los ajustes de Playwright que hay detrás, mira [Para desarrolladores](/allgreen/es/teams/for-developers/#ajustes-en-playwright).

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- The **Runs** page shows what each run takes on disk, and in all, and a run can be deleted with its screenshots, videos and report, after a question. A run going cannot be. In the desktop app, **Open the folder** shows the runs in the file manager.
+- The desktop app says when a newer version of Allgreen is out, with a link to download it: when it opens, it asks GitHub for the latest version, and sends nothing else.
+
 ## [0.2.1] - 2026-12-03
 
 ### Fixed
@@ -84,7 +91,8 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/gregorybruneau/allgreen/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/gregorybruneau/allgreen/compare/v0.1.0...v0.1.1

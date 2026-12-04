@@ -16,18 +16,19 @@ Allgreen lavora sul tuo computer. Non c’è nessun account Allgreen, nessun ser
 
 ## Cosa esce dal tuo computer, e quando
 
-Solo tre cose raggiungono internet, e solo quando le usi:
+Solo quattro cose raggiungono internet, e solo quando le usi:
 
 1. **Il sito che testi.** Quando un piano viene eseguito, o quando registri nel browser, un browser vero visita il tuo sito, come faresti tu. Carica anche tutto ciò che il tuo sito carica da altrove (caratteri, mappe, moduli di pagamento…).
 2. **I download dei browser.** Quando installi i browser (la pagina **Browser** nell’app, o `allgreen install-browsers`), Playwright scarica Chromium, Firefox, WebKit e lo strumento che registra i video. Con la riga di comando, `npx allgreen` scarica anche Allgreen da npm.
 3. **L’IA, se ne colleghi una.** Ciò che l’IA legge (piani, risultati, screenshot) va al suo fornitore. Non ci va niente se non colleghi un’IA. Vedi [Cosa vede l’IA](/allgreen/it/ai/what-the-ai-sees/).
+4. **La ricerca di una nuova versione, nell’app desktop.** All’apertura, l’app chiede a GitHub qual è l’ultima versione di Allgreen, e ti avvisa se è più recente della tua. Non invia niente su di te né sui tuoi progetti.
 
 Un link su cui fai clic in Allgreen, per esempio verso questa documentazione, si apre nel tuo browser abituale.
 
 ## Nessun tracciamento
 
 :::note
-Allgreen non ha telemetria, né statistiche, né segnalazione automatica dei crash. Non cerca aggiornamenti in background. Le icone e l’interfaccia dell’app fanno parte dell’app: non si scarica niente per mostrare una pagina.
+Allgreen non ha telemetria, né statistiche, né segnalazione automatica dei crash. A parte la ricerca di una nuova versione da parte dell’app desktop all’apertura, non chiede niente a nessuno. Le icone e l’interfaccia dell’app fanno parte dell’app: non si scarica niente per mostrare una pagina.
 :::
 
 ## I confini di fiducia

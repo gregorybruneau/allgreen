@@ -8,7 +8,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { listRuns } from '../src/core/runs-history.js'
-import { alive, descendants } from './helpers/processes.js'
+import { alive, untilBrowser, within } from './helpers/processes.js'
 import { serveDemo } from './helpers/serve-demo.js'
 import { fileStore } from '../src/core/store.js'
 
@@ -195,15 +195,16 @@ test('closing stdin stops a running run', async () => {
   const { client, child, exited, pid } = await connect(dir)
   const { runId } = json(await call(client, 'run_plans'))
   expect(json(await call(client, 'run_plans'))).toMatchObject({ error: 'runInProgress', runId })
-  let tree: { pid: number; cmd: string }[] = []
+  let ended = false
+  void exited.then(() => (ended = true))
   // closed once a browser is up: Playwright, its workers and the browser all exist
-  while (!tree.some((p) => /chrom|headless_shell/i.test(p.cmd))) {
-    await new Promise((r) => setTimeout(r, 100))
-    tree = await descendants(pid)
-  }
+  const tree = await untilBrowser(pid, () => ended)
   // stdin alone: the transport's close() would send SIGTERM after 2 s, which the server also handles
   child?.stdin?.end()
-  expect(await exited).toEqual({ code: 0, signal: null })
+  expect(await within('The server exiting after stdin closed', exited, tree)).toEqual({
+    code: 0,
+    signal: null,
+  })
   await client.close()
   const deadline = Date.now() + 5000
   while (tree.some((p) => alive(p.pid)) && Date.now() < deadline)

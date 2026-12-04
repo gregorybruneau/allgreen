@@ -101,6 +101,11 @@ export default {
     text: 'This was changed on disk since you opened it. Reload to see the new version; your unsaved edits will be lost.',
     reload: 'Reload',
   },
+  update: {
+    title: 'A new version of Allgreen is out',
+    text: 'Version {latest} is available; you have {current}.',
+    download: 'Download it',
+  },
   runs: {
     title: 'Runs',
     intro: 'Every run of your plans, the most recent first.',
@@ -109,6 +114,16 @@ export default {
     interrupted: 'Interrupted',
     green: 'All green',
     notGreen: 'Failed',
+    openFolder: 'Open the folder',
+    total: 'Space they take: {size}',
+    delete: 'Delete the run of {when}',
+    deleteTitle: 'Delete this run?',
+    deleteText:
+      'The run of {when}, its screenshots, videos and report ({size}) will be deleted for good.',
+    deleted: 'Run deleted',
+    deleteFailed: 'The run could not be deleted',
+    cancel: 'Cancel',
+    confirmDelete: 'Delete',
   },
   report: {
     exportFolder: 'Save the report in',

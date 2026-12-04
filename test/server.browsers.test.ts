@@ -68,7 +68,7 @@ async function serve(
   port = 0,
 ) {
   const s = await startServer({
-    ...(typeof dir === 'string' ? { dir } : dir),
+    ...(typeof dir === 'string' ? { dir } : { app: { ...dir.app, latest: async () => undefined } }),
     port,
     uiDir,
     recorder: { headless: true },

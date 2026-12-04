@@ -43,7 +43,7 @@ Darunter hat das Raster eine Zeile pro Plan und eine Spalte pro Browser und Ger�
 „Erfolgreich, instabil“ bedeutet oft, dass die Website langsam war oder ein Schritt ein Element zu ungenau bezeichnet. Führen Sie den Plan mit **Wiederholen** aus, um zu sehen, wie oft er fehlschlägt.
 :::
 
-Jeder Durchlauf wird aufbewahrt. Öffnen Sie **Durchläufe** im Menü, um frühere Durchläufe zu sehen, den neuesten zuerst.
+Jeder Durchlauf wird aufbewahrt. Öffnen Sie **Durchläufe** im Menü, um frühere Durchläufe zu sehen, den neuesten zuerst, mit dem Platz, den jeder belegt.
 
 ## Einen Fehlschlag verstehen
 

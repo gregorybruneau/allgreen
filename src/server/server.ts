@@ -12,6 +12,7 @@ import { appStore, fileStore, type Keyring, type ProjectStore } from '../core/st
 import type { SyncEnv } from '../core/synced.js'
 import { appEvents, type AppEvent } from './app-events.js'
 import { revealInFolder } from './reveal.js'
+import { latestRelease, type Release } from '../core/updates.js'
 import { describeHttp, handleApi, type Ctx, type State } from './routes.js'
 import { isAllowed, newToken } from './security.js'
 import { serveUi } from './static.js'
@@ -54,7 +55,9 @@ export async function startServer(
           /** How long the assistant waits for the window to show a page (tests shorten it). */
           showWaitMs?: number
           /** Opens the file manager on a run's file (tests stand in another). */
-          reveal?: (file: string) => void
+          reveal?: (file: string, folder?: boolean) => void
+          /** The latest published version (tests stand in another: they never ask GitHub). */
+          latest?: () => Promise<Release | undefined>
         }
       }
   ),
@@ -96,6 +99,7 @@ export async function startServer(
       browsers = { status: browserStatus, install: installBrowsers },
       launch,
       showWaitMs,
+      latest = latestRelease,
     } = opts.app
     state = {
       app: {
@@ -114,6 +118,7 @@ export async function startServer(
         queue: Promise.resolve(),
         events,
         locale: 'en',
+        latest,
         ...(launch && { launch }),
         ...(showWaitMs !== undefined && { showWaitMs }),
       },

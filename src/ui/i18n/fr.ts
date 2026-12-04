@@ -110,6 +110,11 @@ export default {
     text: 'Ceci a été modifié sur le disque depuis son ouverture. Rechargez pour voir la nouvelle version ; vos modifications non enregistrées seront perdues.',
     reload: 'Recharger',
   },
+  update: {
+    title: 'Une nouvelle version d’Allgreen est sortie',
+    text: 'La version {latest} est disponible ; vous avez la {current}.',
+    download: 'La télécharger',
+  },
   runs: {
     title: 'Exécutions',
     intro: 'Chaque exécution de vos plans, la plus récente en premier.',
@@ -119,6 +124,16 @@ export default {
     interrupted: 'Interrompue',
     green: 'Tout est vert',
     notGreen: 'En échec',
+    openFolder: 'Ouvrir le dossier',
+    total: 'Place occupée\u00a0: {size}',
+    delete: 'Supprimer l’exécution du {when}',
+    deleteTitle: 'Supprimer cette exécution\u00a0?',
+    deleteText:
+      'L’exécution du {when}, ses captures, ses vidéos et son rapport ({size}) seront supprimés définitivement.',
+    deleted: 'Exécution supprimée',
+    deleteFailed: 'L’exécution n’a pas pu être supprimée',
+    cancel: 'Annuler',
+    confirmDelete: 'Supprimer',
   },
   report: {
     exportFolder: 'Enregistrer le rapport dans',
