@@ -56,6 +56,8 @@ Si una comprobación de apariencia falla con «La página no dejó de moverse»,
 
 Cuando la página ya no se parece a su referencia, la comprobación falla. Abre el fallo en el informe: muestra tres imágenes una al lado de otra.
 
+![Una apariencia que cambió: la referencia, la imagen obtenida, las diferencias y Aceptar la nueva apariencia](../../../../assets/screens/es/look-changed.png)
+
 - **Referencia**: la imagen guardada.
 - **Obtenida**: cómo se veía la página en esta ejecución.
 - **Diferencias**: dónde difieren, resaltado.

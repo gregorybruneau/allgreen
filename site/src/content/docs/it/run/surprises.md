@@ -29,6 +29,8 @@ Scegli un pulsante di chiusura che c’è sempre nel banner, come «Accetta tutt
 Non aggiungere anche nei tuoi piani un passaggio che fa clic sullo stesso banner: una volta che Allgreen l’ha chiuso, quel passaggio non lo troverebbe più.
 :::
 
+![La scheda Banner e imprevisti: un banner dei cookie da chiudere, descritto dal suo testo e dal pulsante Consent](../../../../assets/screens/it/settings-surprises.png)
+
 ## Passaggio non riuscito se la pagina ha un errore
 
 Una pagina può avere errori nel suo stesso codice: un pulsante che non fa niente, una parte della pagina che non si carica mai. I visitatori non vedono l’errore in sé, solo che qualcosa non va.

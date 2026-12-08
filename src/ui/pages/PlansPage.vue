@@ -110,7 +110,7 @@ const exporting = ref(false)
         @click="exporting = true"
         >{{ t('plans.export') }}</UButton
       >
-      <UFieldGroup v-if="plans.length">
+      <UFieldGroup v-if="plans.length" data-run-all>
         <UButton icon="i-lucide-play" :loading="launching" @click="launch()">{{
           t('plans.runAll')
         }}</UButton>

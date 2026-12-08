@@ -7,9 +7,9 @@ sidebar:
 
 Öffnen Sie **Projekteinstellungen** in der Seitenleiste. Die Einstellungen stehen in fünf Karten, jede mit einer Zeile, die sagt, wofür sie da ist. Ändern Sie, was Sie brauchen, und klicken Sie dann auf **Speichern** in der Leiste unten auf der Seite, die immer sichtbar ist. Solange Änderungen nicht gespeichert sind, zeigt die Leiste **Nicht gespeicherte Änderungen**, und **Änderungen verwerfen** stellt die gespeicherten Einstellungen wieder her. Die Einstellungen gelten für jeden Plan des Projekts.
 
-![Projekteinstellungen](../../../../assets/screens/de/project-settings.png)
-
 ## Die Website
+
+![Die Karte Die Website: Projektname, Adresse der Website, Anmeldeplan und geschützter Zugang](../../../../assets/screens/de/settings-site.png)
 
 | Einstellung | Was sie bedeutet | Standard |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ Siehe [Geheimwerte und Anmeldung](/allgreen/de/write/sign-in-and-secrets/).
 
 ## Browser und Geräte
 
+![Die Karte Browser und Geräte](../../../../assets/screens/de/settings-browsers.png)
+
 | Einstellung | Was sie bedeutet | Standard | Playwright |
 | --- | --- | --- | --- |
 | **Browser** | Chromium, Firefox und WebKit (die Engine, auf der Safari aufbaut). Mindestens einer. | | |
@@ -38,6 +40,8 @@ Siehe [Geheimwerte und Anmeldung](/allgreen/de/write/sign-in-and-secrets/).
 Jeder Plan läuft in jedem Browser auf jedem Gerät. Firefox kann keine Telefone emulieren: Diese Ergebnisse zeigen **Entfällt**. Siehe [Pläne ausführen](/allgreen/de/run/running/).
 
 ## Was die Website vom Besucher sieht
+
+![Die Karte dessen, was die Website vom Besucher sieht: Sprache, Zeitzone, Erscheinungsbild, reduzierte Bewegung](../../../../assets/screens/de/settings-visitor.png)
 
 Wie sich der Browser Ihrer Website zeigt, in jedem Plan: bei den Durchläufen und im exportierten Playwright-Code.
 
@@ -50,6 +54,8 @@ Wie sich der Browser Ihrer Website zeigt, in jedem Plan: bei den Durchläufen un
 
 ## Banner und Unvorhergesehenes
 
+![Die Karte Banner und Unvorhergesehenes: ein Cookie-Banner zum Schließen, beschrieben durch seinen Text und seine Schaltfläche Consent](../../../../assets/screens/de/settings-surprises.png)
+
 | Einstellung | Was sie bedeutet |
 | --- | --- |
 | **Banner 1**, **Banner 2**… | Jedes Banner ist eine Karte mit **Wenn dies erscheint (ein Cookie-Banner, ein Newsletter-Fenster…)** und **Hierauf klicken, um es zu schließen**: etwas, das auf jeder Seite erscheinen kann, und das Element, das es schließt. Allgreen schließt es, sobald es im Weg ist, in jedem Plan. **Etwas hinzufügen, das geschlossen wird, sobald es erscheint** fügt eines hinzu, bis zu 10; die Schaltfläche zum Löschen auf einer Karte entfernt es. |
@@ -58,6 +64,8 @@ Wie sich der Browser Ihrer Website zeigt, in jedem Plan: bei den Durchläufen un
 Siehe [Banner und Unvorhergesehenes](/allgreen/de/run/surprises/).
 
 ## Ausführung
+
+![Die Karte Ausführung: neue Versuche nach einem Fehlschlag, Geduld, Stopp nach so vielen Fehlschlägen](../../../../assets/screens/de/settings-running.png)
 
 | Einstellung | Was sie bedeutet | Standard |
 | --- | --- | --- |

@@ -7,9 +7,9 @@ sidebar:
 
 Abre **Ajustes del proyecto** en la barra lateral. Los ajustes están en cinco tarjetas, cada una con una línea que dice para qué sirve. Cambia lo que necesites y haz clic en **Guardar** en la barra de la parte inferior de la página, siempre a la vista. Mientras haya cambios sin guardar, la barra dice **Cambios sin guardar**, y **Deshacer los cambios** vuelve a los ajustes guardados. Los ajustes se aplican a todos los planes del proyecto.
 
-![Ajustes del proyecto](../../../../assets/screens/es/project-settings.png)
-
 ## El sitio
+
+![La tarjeta El sitio: nombre del proyecto, dirección del sitio, plan de inicio de sesión y acceso protegido](../../../../assets/screens/es/settings-site.png)
 
 | Ajuste | Qué es | Por defecto |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ Consulta [Secretos e inicio de sesión](/allgreen/es/write/sign-in-and-secrets/)
 
 ## Navegadores y dispositivos
 
+![La tarjeta Navegadores y dispositivos](../../../../assets/screens/es/settings-browsers.png)
+
 | Ajuste | Qué es | Por defecto | Playwright |
 | --- | --- | --- | --- |
 | **Navegadores** | Chromium, Firefox y WebKit (el motor sobre el que está construido Safari). Al menos uno. | | |
@@ -38,6 +40,8 @@ Consulta [Secretos e inicio de sesión](/allgreen/es/write/sign-in-and-secrets/)
 Cada plan se ejecuta en cada navegador con cada dispositivo. Firefox no puede emular teléfonos: esos resultados muestran **N/A**. Consulta [Ejecutar tus planes](/allgreen/es/run/running/).
 
 ## Lo que el sitio ve del visitante
+
+![La tarjeta de lo que el sitio ve del visitante: idioma, zona horaria, aspecto, movimiento reducido](../../../../assets/screens/es/settings-visitor.png)
 
 Cómo se presenta el navegador a tu sitio, en todos los planes: en las ejecuciones y en el código Playwright que exportas.
 
@@ -50,6 +54,8 @@ Cómo se presenta el navegador a tu sitio, en todos los planes: en las ejecucion
 
 ## Avisos e imprevistos
 
+![La tarjeta Avisos e imprevistos: un banner de cookies que cerrar, descrito por su texto y su botón Consent](../../../../assets/screens/es/settings-surprises.png)
+
 | Ajuste | Qué es |
 | --- | --- |
 | **Aviso 1**, **Aviso 2**… | Cada aviso es una tarjeta con **Cuando aparece esto (un aviso de cookies, una ventana de boletín…)** y **Hacer clic aquí para cerrarlo**: algo que puede aparecer en cualquier página, y el elemento que lo cierra. Allgreen lo cierra cada vez que estorba, en todos los planes. **Añadir algo que cerrar en cuanto aparezca** añade uno, hasta 10; el botón de eliminar de una tarjeta lo quita. |
@@ -58,6 +64,8 @@ Cómo se presenta el navegador a tu sitio, en todos los planes: en las ejecucion
 Consulta [Avisos e imprevistos](/allgreen/es/run/surprises/).
 
 ## Ejecución
+
+![La tarjeta Ejecución: nuevos intentos tras un fallo, paciencia, parar tras tantos fallos](../../../../assets/screens/es/settings-running.png)
 
 | Ajuste | Qué es | Por defecto |
 | --- | --- | --- |

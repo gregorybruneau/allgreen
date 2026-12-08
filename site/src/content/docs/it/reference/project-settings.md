@@ -7,9 +7,9 @@ sidebar:
 
 Apri **Impostazioni del progetto** nella barra laterale. Le impostazioni sono in cinque schede, ognuna con una riga che dice a cosa serve. Cambia ciò che ti serve, poi fai clic su **Salva** nella barra in fondo alla pagina, sempre visibile. Finché le modifiche non sono salvate, la barra dice **Modifiche non salvate**, e **Annulla le modifiche** rimette le impostazioni salvate. Le impostazioni valgono per ogni piano del progetto.
 
-![Impostazioni del progetto](../../../../assets/screens/it/project-settings.png)
-
 ## Il sito
+
+![La scheda Il sito: nome del progetto, indirizzo del sito, piano di accesso e accesso protetto](../../../../assets/screens/it/settings-site.png)
 
 | Impostazione | Cos’è | Predefinito |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ Vedi [Segreti e accesso](/allgreen/it/write/sign-in-and-secrets/).
 
 ## Browser e dispositivi
 
+![La scheda Browser e dispositivi](../../../../assets/screens/it/settings-browsers.png)
+
 | Impostazione | Cos’è | Predefinito | Playwright |
 | --- | --- | --- | --- |
 | **Browser** | Chromium, Firefox e WebKit (il motore su cui è costruito Safari). Almeno uno. | | |
@@ -38,6 +40,8 @@ Vedi [Segreti e accesso](/allgreen/it/write/sign-in-and-secrets/).
 Ogni piano viene eseguito su ogni browser con ogni dispositivo. Firefox non sa emulare i telefoni: quei risultati mostrano **N/D**. Vedi [Eseguire i tuoi piani](/allgreen/it/run/running/).
 
 ## Cosa vede il sito del visitatore
+
+![La scheda di ciò che il sito vede del visitatore: lingua, fuso orario, aspetto, animazioni ridotte](../../../../assets/screens/it/settings-visitor.png)
 
 Come il browser si presenta al tuo sito, in tutti i piani: nelle esecuzioni e nel codice Playwright che esporti.
 
@@ -50,6 +54,8 @@ Come il browser si presenta al tuo sito, in tutti i piani: nelle esecuzioni e ne
 
 ## Banner e imprevisti
 
+![La scheda Banner e imprevisti: un banner dei cookie da chiudere, descritto dal suo testo e dal pulsante Consent](../../../../assets/screens/it/settings-surprises.png)
+
 | Impostazione | Cos’è |
 | --- | --- |
 | **Banner 1**, **Banner 2**… | Ogni banner è una scheda con **Quando compare questo (un banner dei cookie, una finestra della newsletter…)** e **Fai clic qui per chiuderlo**: qualcosa che può comparire su qualsiasi pagina, e l’elemento che lo chiude. Allgreen lo chiude ogni volta che è d’intralcio, in ogni piano. **Aggiungi qualcosa da chiudere ogni volta che compare** ne aggiunge uno, fino a 10; il pulsante di eliminazione su una scheda lo rimuove. |
@@ -58,6 +64,8 @@ Come il browser si presenta al tuo sito, in tutti i piani: nelle esecuzioni e ne
 Vedi [Banner e imprevisti](/allgreen/it/run/surprises/).
 
 ## Esecuzione
+
+![La scheda Esecuzione: nuovi tentativi dopo un fallimento, pazienza, stop dopo tanti fallimenti](../../../../assets/screens/it/settings-running.png)
 
 | Impostazione | Cos’è | Predefinito |
 | --- | --- | --- |

@@ -29,6 +29,8 @@ Choisissez un bouton de fermeture toujours présent dans la bannière, comme «�
 N’ajoutez pas en plus dans vos plans une étape qui clique sur la même bannière : une fois qu’Allgreen l’a fermée, cette étape ne la trouverait plus.
 :::
 
+![La carte Bannières et imprévus : une bannière de cookies à fermer, décrite par son texte et son bouton Consent](../../../../assets/screens/fr/settings-surprises.png)
+
 ## Échouer quand la page a une erreur
 
 Une page peut avoir des erreurs dans son propre code : un bouton qui ne fait rien, une partie de la page qui ne se charge jamais. Les visiteurs ne voient pas l’erreur elle-même, seulement que quelque chose ne va pas.

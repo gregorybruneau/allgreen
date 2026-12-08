@@ -29,6 +29,8 @@ Pick a close button that is always there in the banner, such as "Accept all" or 
 Do not also add a step that clicks the same banner in your plans: once Allgreen has closed it, that step would no longer find it.
 :::
 
+![The Banners and surprises card: a cookie banner to close, described by its text and its Consent button](../../../assets/screens/en/settings-surprises.png)
+
 ## Fail when the page has an error
 
 A page can have errors in its own code: a button that does nothing, a part of the page that never loads. Visitors do not see the error itself, only that something is wrong.

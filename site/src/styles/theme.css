@@ -45,8 +45,14 @@ site-search button,
 figure img {
   border-radius: 0.5rem;
 }
-figure img {
+figure img,
+.sl-markdown-content p > img {
   border: 1px solid var(--sl-color-gray-5);
+}
+/* a screenshot in a page: framed, so a cropped part of the app never reads as a real button */
+.sl-markdown-content p > img {
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
 
 /* the app's side menu: a light stone panel */

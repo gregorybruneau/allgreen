@@ -367,6 +367,7 @@ const { asking, answer } = useLeaveGuard(dirty)
           color="neutral"
           variant="ghost"
           icon="i-lucide-sliders-horizontal"
+          data-run-options
           :disabled="busy || launching"
           @click="runningDifferently = true"
           >{{ t('runOptions.open') }}</UButton

@@ -56,6 +56,8 @@ If a look check fails with "The page kept changing", add the parts that move to 
 
 When the page no longer looks like its reference, the check fails. Open the failure in the report: it shows three pictures side by side.
 
+![A look that changed: the reference, the image obtained, the differences, and Accept the new look](../../../assets/screens/en/look-changed.png)
+
 - **Reference**: the saved picture.
 - **Obtained**: what the page looked like in this run.
 - **Differences**: where they differ, highlighted.

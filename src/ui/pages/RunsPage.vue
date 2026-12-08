@@ -115,7 +115,7 @@ const badge = (r: Summary) =>
   <p v-if="!runs && !failure" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="runs && !runs.length" class="mt-8 text-muted">{{ t('runs.empty') }}</p>
   <template v-else-if="runs">
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
+    <div data-runs class="mt-6 flex flex-wrap items-center justify-between gap-2">
       <p class="text-sm text-muted">{{ t('runs.total', { size: size(total) }) }}</p>
       <UButton
         v-if="appState"

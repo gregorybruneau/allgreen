@@ -39,9 +39,13 @@ In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befeh
 
 Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
+![Das Menü neben Alle ausführen: ein Screenshot bei jedem Schritt oder jeden Plan filmen](../../../../assets/screens/de/run-all-menu.png)
+
 ## Ausführungsoptionen…
 
 Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen.
+
+![Das Fenster Ausführungsoptionen, Filmen gewählt, Mauszeiger zeigen angehakt](../../../../assets/screens/de/run-options.png)
 
 ### In einem Browserfenster zusehen
 
@@ -70,6 +74,8 @@ Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Ger�
 Was getippt wird, sieht man in den Videos Buchstabe für Buchstabe: Ein Passwortfeld zeigt Punkte, aber ein Geheimnis in einem normalen Feld ist lesbar. Siehe [Wie Geheimwerte aufbewahrt werden](/allgreen/de/security/secrets/).
 
 Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es beim Start.
+
+![Der Teil Videos eines Berichts: ein Player pro Browser und Gerät](../../../../assets/screens/de/videos.png)
 
 ## Einstellungen zur Ausführung
 
@@ -104,6 +110,8 @@ Um eine Korrektur zu prüfen, wählen Sie **Ausführungsoptionen…**, dann **Wi
 ## Verlauf der Durchläufe
 
 Die Seite **Durchläufe** listet jeden Durchlauf auf, den neuesten zuerst: **Alles grün**, **Fehlgeschlagen**, **Läuft** oder **Unterbrochen** (ein Durchlauf, der vor dem Ende angehalten wurde, zum Beispiel weil Allgreen geschlossen wurde). Klicken Sie auf einen Durchlauf, um seinen Bericht zu öffnen.
+
+![Die Seite Durchläufe: der belegte Platz, dann jeder Durchlauf mit seiner Größe und seinem Papierkorb](../../../../assets/screens/de/runs-list.png)
 
 Die Seite Pläne zeigt außerdem für jeden Plan, wann er zuletzt erfolgreich war oder fehlgeschlagen ist.
 

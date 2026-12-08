@@ -56,6 +56,8 @@ Se una verifica dell’aspetto non riesce con «La pagina continuava a cambiare�
 
 Quando la pagina non somiglia più al suo riferimento, la verifica non riesce. Apri l’errore nel report: mostra tre immagini una accanto all’altra.
 
+![Un aspetto cambiato: il riferimento, l’immagine ottenuta, le differenze e Accetta il nuovo aspetto](../../../../assets/screens/it/look-changed.png)
+
 - **Riferimento**: l’immagine salvata.
 - **Ottenuto**: l’aspetto della pagina in questa esecuzione.
 - **Differenze**: dove sono diverse, evidenziato.
