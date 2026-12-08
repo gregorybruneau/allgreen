@@ -26,12 +26,21 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async ({ runs }, { plans, everyStep, film }) =>
-      jsonResult({
-        runId: await runs.start({
-          plans,
-          locale: locale(),
-          // one way to run at a time, as the app asks
-          ...(film ? { film } : everyStep && { everyStep }),
-        }),
-      }),
+      // one way to run at a time, as the app asks
+      film && everyStep
+        ? jsonResult(
+            {
+              error: 'badRequest',
+              message:
+                'A run is filmed (film) or takes a screenshot at each step (everyStep), not both: ask the user which, then run again with one.',
+            },
+            true,
+          )
+        : jsonResult({
+            runId: await runs.start({
+              plans,
+              locale: locale(),
+              ...(film ? { film } : everyStep && { everyStep }),
+            }),
+          }),
   })

@@ -306,6 +306,13 @@ test('get_run refuses an unknown run like a malformed id, naming no file', async
   expect(await call('get_run', { runId: 'nope' })).toMatchObject(noRun)
 })
 
+test('run_plans films or takes a screenshot at each step, not both', async () => {
+  expect(await call('run_plans', { everyStep: true, film: { pointer: true } })).toMatchObject({
+    isError: true,
+    body: { error: 'badRequest', message: expect.stringContaining('not both') },
+  })
+})
+
 test('run_plans refuses a missing secret by name', async () => {
   await writeFile(join(dir, 'allgreen', 'secrets.local.json'), '{}')
   expect(await call('run_plans', {})).toMatchObject({
