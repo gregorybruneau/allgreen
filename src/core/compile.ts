@@ -12,6 +12,7 @@ const SHOT_QUALITY = 80
 export type Film = { pointer: boolean }
 const FILM_PAUSE_MS = 1000
 const FILM_KEY_DELAY_MS = 80
+const FILM_HOLD_MS = 350
 /** What a filmed step may add to the test's time limit: reaching its element (up to 5 s), the pause, a margin. */
 const FILM_STEP_MS = 8000
 const POINTER_ID = 'allgreen-pointer'
@@ -44,7 +45,11 @@ const REACH = [
   '        top = now',
   '      }',
   '      const box = pointer && (await target.boundingBox({ timeout: 1000 }))',
-  '      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 })',
+  '      if (box) {',
+  '        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 })',
+  '        // a moment on the element before acting, as a person does: the video shows the pointer there',
+  `        await new Promise((r) => setTimeout(r, ${FILM_HOLD_MS}))`,
+  '      }',
   '    } catch {}',
   '  }',
   '  // letters typed one by one only where they make sense: a date, a colour or a range would read something else',

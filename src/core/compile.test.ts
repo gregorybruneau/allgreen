@@ -138,6 +138,10 @@ describe('compilePlan', () => {
     // where Playwright leaves the page: a pointer action centres an element out of view, typing scrolls the least
     expect(source).toContain('block: pointer ? "center" : "nearest"')
     expect(source).toContain('steps: 15')
+    // the pointer rests on the element before the click, so the video shows it there
+    expect(source).toMatch(
+      /steps: 15 \}\)\n\s+\/\/[^\n]*\n\s+await new Promise\(\(r\) => setTimeout\(r, 350\)\)/,
+    )
     expect(source).toMatch(
       /await reach\(page\.getByText\("Go"\), true\)\n\s+await page\.getByText\("Go"\)\.click\(\)/,
     )
