@@ -90,6 +90,8 @@ async function fakeRun() {
           video: 'artifacts/cell/video.webm',
         },
         captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
+        // a filmed run: every cell keeps its videos
+        videos: ['artifacts/cell/video.webm'],
       },
     ],
     summary: { passed: 0, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
@@ -235,6 +237,7 @@ test('get_run reports a finished run without raw errors; list_runs lists it', as
         plan: 'login',
         status: 'failed',
         captures: [{ name: 'Home', path: 'artifacts/cell/shot.png' }],
+        videos: ['artifacts/cell/video.webm'],
         failure: {
           stepIndex: 1,
           step: 'Click the button "Sign in"',

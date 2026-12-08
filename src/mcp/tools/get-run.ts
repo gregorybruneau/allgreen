@@ -12,8 +12,9 @@ export const getRun = ({ onProject }: McpContext): Tool =>
     name: 'get_run',
     description:
       'A run: running (elapsed seconds), failedToStart (why), interrupted, or done with its summary and, for ' +
-      'each plan x browser x device cell, its status, captures and failure (step, reason). Paths are relative to ' +
-      'runDir in the project: open captures with get_image; videos and traces are for the user to open.',
+      'each plan x browser x device cell, its status, captures, videos (a filmed run, passed cells too) and ' +
+      'failure (step, reason). Paths are relative to runDir in the project: open captures with get_image; videos ' +
+      'and traces are for the user to open (you cannot watch a video: for the look of each step, run with everyStep).',
     input: z.object({ runId: runIdArg }),
     annotations: { readOnlyHint: true },
     run: async ({ dir, store, runs }, { runId: id }) => {
@@ -44,6 +45,7 @@ export const getRun = ({ onProject }: McpContext): Tool =>
           device: c.device,
           status: c.status,
           captures: (c.captures ?? []).map(({ name, path }) => ({ name, path })),
+          ...(c.videos && { videos: c.videos }),
           ...(c.failure && {
             failure: {
               stepIndex: c.failure.stepIndex,
