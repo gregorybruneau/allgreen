@@ -28,13 +28,13 @@ const groups = computed(() =>
     <p class="text-muted">{{ t('report.videosHelp') }}</p>
     <div v-for="group in groups" :key="group.slug" class="grid gap-3">
       <h3 class="text-lg font-medium text-highlighted">{{ group.name }}</h3>
-      <div class="grid gap-4 lg:grid-cols-2">
+      <div class="grid items-start gap-4 lg:grid-cols-2">
         <figure v-for="video in group.videos" :key="video.path" class="grid gap-2">
           <video
             :src="fileUrl(runId, video.path)"
             controls
             preload="metadata"
-            class="w-full rounded-md border border-default bg-black"
+            class="max-h-[28rem] w-full rounded-md border border-default bg-black object-contain"
             :aria-label="video.label"
           ></video>
           <figcaption class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">

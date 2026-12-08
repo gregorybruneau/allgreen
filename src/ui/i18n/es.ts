@@ -869,7 +869,8 @@ export default {
   runOptions: {
     open: 'Ejecutar de otra forma…',
     title: 'Ejecutar de otra forma',
-    intro: 'Ejecutar este plan varias veces, o verlo mientras se ejecuta.',
+    intro:
+      'Ejecutar este plan varias veces, verlo mientras se ejecuta, hacer una captura en cada paso o grabarlo.',
     how: 'Cómo',
     repeat: 'Repetirlo',
     repeatHelp: 'Para saber si pasa siempre, o solo a veces',

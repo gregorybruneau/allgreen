@@ -886,7 +886,8 @@ export default {
   runOptions: {
     open: 'Anders ausführen…',
     title: 'Anders ausführen',
-    intro: 'Diesen Plan mehrmals ausführen oder beim Ablauf zusehen.',
+    intro:
+      'Diesen Plan mehrmals ausführen, beim Ablauf zusehen, bei jedem Schritt einen Screenshot machen oder ihn filmen.',
     how: 'Wie',
     repeat: 'Wiederholen',
     repeatHelp: 'Um zu sehen, ob er immer erfolgreich ist oder nur manchmal',

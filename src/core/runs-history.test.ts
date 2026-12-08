@@ -121,7 +121,7 @@ describe('runs history', () => {
     expect(await listRuns(fileStore(dir))).toEqual([])
     await expect(readRun(fileStore(dir), '../x')).rejects.toThrow('Invalid run id')
   })
-  it('runFiles lists the failure files and captures a result links to', () => {
+  it('runFiles lists the failure files, captures and videos a result links to', () => {
     const base = { browser: 'chromium', device: 'Desktop', durationMs: 1 } as const
     const result = {
       cells: [
@@ -149,6 +149,8 @@ describe('runs history', () => {
           ],
         },
         { ...base, plan: 'c', status: 'passed' },
+        // a filmed run: every cell's videos, passed ones too
+        { ...base, plan: 'd', status: 'passed', videos: ['d/video.webm', 'd/video-1.webm'] },
       ],
     } as Partial<RunResult> as RunResult
     expect(runFiles(result)).toEqual([
@@ -157,6 +159,8 @@ describe('runs history', () => {
       'a/video.webm',
       'b/one.png',
       'b/two.png',
+      'd/video.webm',
+      'd/video-1.webm',
     ])
   })
   it('newRunId matches the run id shape', () => {

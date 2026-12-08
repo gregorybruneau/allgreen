@@ -849,7 +849,7 @@ export default {
   runOptions: {
     open: 'Run differently…',
     title: 'Run differently',
-    intro: 'Run this plan more than once, or watch it go.',
+    intro: 'Run this plan more than once, watch it go, take a screenshot at each step, or film it.',
     how: 'How',
     repeat: 'Repeat it',
     repeatHelp: 'To see whether it always passes, or only sometimes',

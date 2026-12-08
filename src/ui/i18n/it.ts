@@ -873,7 +873,8 @@ export default {
   runOptions: {
     open: 'Esegui in un altro modo…',
     title: 'Esegui in un altro modo',
-    intro: 'Esegui questo piano più di una volta, o guardalo mentre va.',
+    intro:
+      'Esegui questo piano più di una volta, guardalo mentre va, fai uno screenshot a ogni passaggio o filmalo.',
     how: 'Come',
     repeat: 'Ripetilo',
     repeatHelp: 'Per vedere se riesce sempre, o solo a volte',

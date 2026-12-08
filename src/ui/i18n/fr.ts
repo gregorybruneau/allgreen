@@ -883,7 +883,8 @@ export default {
   runOptions: {
     open: 'Lancer autrement…',
     title: 'Lancer autrement',
-    intro: 'Lancer ce plan plusieurs fois, ou le regarder se dérouler.',
+    intro:
+      'Lancer ce plan plusieurs fois, le regarder se dérouler, prendre une capture à chaque étape, ou le filmer.',
     how: 'Comment',
     repeat: 'Le répéter',
     repeatHelp: 'Pour savoir s’il passe toujours, ou seulement parfois',
