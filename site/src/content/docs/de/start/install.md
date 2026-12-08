@@ -82,7 +82,7 @@ Laden Sie die Browser einmalig herunter mit:
 npx allgreen install-browsers
 ```
 
-Das installiert Chromium, Firefox, WebKit und das, was Allgreen braucht, um Videos fehlgeschlagener Versuche aufzunehmen.
+Das installiert Chromium, Firefox, WebKit und das, was Allgreen braucht, um Videos aufzunehmen (von fehlgeschlagenen Versuchen und von jedem Plan eines gefilmten Durchlaufs).
 
 Unter Linux brauchen die Browser außerdem einige Systembibliotheken. Startet ein Browser nicht, führen Sie `npx playwright install-deps` aus (es fragt vielleicht nach Ihrem Passwort).
 

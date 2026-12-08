@@ -49,7 +49,7 @@ If one step waits for something specific (a spinner that goes away, results that
 
 ## A plan passes only sometimes
 
-The report shows **Passed, unstable** when a plan failed, then passed on a new try. See [flaky results](/allgreen/run/running/#flaky-results). To test a fix, open the plan, click **Run differently…**, choose **Repeat it** and run it 10 times.
+The report shows **Passed, unstable** when a plan failed, then passed on a new try. See [flaky results](/allgreen/run/running/#flaky-results). To test a fix, open the plan, click **Run options…**, choose **Repeat it** and run it 10 times.
 
 ## Windows: file paths and long folders
 

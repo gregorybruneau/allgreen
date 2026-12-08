@@ -22,7 +22,7 @@ Ein PDF braucht Chromium. Ist es noch nicht installiert, installieren Sie es auf
 
 ## Bei jedem Schritt einen Screenshot machen
 
-Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Für einen einzelnen Plan nutzen Sie **Anders ausführen…** im Plan-Editor. Es ist etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
+Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Für einen einzelnen Plan nutzen Sie **Ausführungsoptionen…** im Plan-Editor. Es ist etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
 
 Auf der Befehlszeile fügen Sie `--every-step` zu `allgreen run` hinzu. Eine KI kann dasselbe verlangen.
 
@@ -41,6 +41,8 @@ Geheimwerte werden nie darin geschrieben. Ein Bildschirmfoto zeigt aber, was die
 :::note
 Ein Durchlauf, der mit einer älteren Version von Allgreen gemacht wurde, lässt sich auch exportieren, aber ohne die Einzelheiten jedes Schritts. Der Bericht sagt das.
 :::
+
+Die Videos eines gefilmten Durchlaufs stehen nicht im exportierten Bericht: Er sagt, dass man sie in Allgreen sieht, auf der Seite des Durchlaufs.
 
 ## Auf der Befehlszeile und per KI
 

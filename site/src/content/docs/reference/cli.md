@@ -52,7 +52,7 @@ Creates `allgreen/` in the current folder, with the project settings, an example
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
 ```
 
 Runs all the plans, or only the ones you name, on every browser and device of the project, then prints a summary. Name plans by their file name without `.json`, for example `allgreen run checkout add-to-cart`. The sign-in plan always runs too, first.
@@ -63,6 +63,8 @@ While it runs, each step and each result is printed as it comes, on the error ou
 | --- | --- | --- |
 | `--lang <language>` | The language of the step sentences and failure messages: `en`, `fr`, `de`, `es` or `it`. | `en` |
 | `--every-step` | Takes a screenshot after each step, kept in the run and its report. Slower. | Off |
+| `--film` | Films each plan on every browser and device, played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step). The videos are in the run and its report in the app. Slower. Not with `--every-step`. | Off |
+| `--no-pointer` | With `--film`: no pointer drawn on the videos. | Pointer shown |
 
 Exit codes:
 
@@ -109,7 +111,7 @@ Writes the plans as a standard Playwright project in the folder `<outDir>`, whic
 allgreen install-browsers
 ```
 
-Downloads Chromium, Firefox and WebKit for Allgreen, and the ffmpeg program that records the videos of failed tries. Run it once before your first run.
+Downloads Chromium, Firefox and WebKit for Allgreen, and the ffmpeg program that records the videos (of failed tries, and of every plan in a filmed run). Run it once before your first run.
 
 On Linux, it does not install the system libraries the browsers need. Run `npx playwright install-deps` for that (it may ask for your administrator password).
 

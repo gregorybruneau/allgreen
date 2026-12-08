@@ -52,7 +52,7 @@ Erstellt `allgreen/` im aktuellen Ordner, mit den Projekteinstellungen, einem Be
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
 ```
 
 Führt alle Pläne aus, oder nur die genannten, in jedem Browser und auf jedem Gerät des Projekts, und gibt dann eine Zusammenfassung aus. Nennen Sie Pläne mit ihrem Dateinamen ohne `.json`, zum Beispiel `allgreen run checkout add-to-cart`. Der Anmeldeplan läuft immer mit, und zwar zuerst.
@@ -63,6 +63,8 @@ Während des Durchlaufs wird jeder Schritt und jedes Ergebnis sofort ausgegeben,
 | --- | --- | --- |
 | `--lang <language>` | Die Sprache der Schrittsätze und Fehlermeldungen: `en`, `fr`, `de`, `es` oder `it`. | `en` |
 | `--every-step` | Macht nach jedem Schritt einen Screenshot, der im Durchlauf und in seinem Bericht bleibt. Langsamer. | Aus |
+| `--film` | Filmt jeden Plan auf jedem Browser und Gerät, gespielt wie von einer Person (sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt). Die Videos sind im Durchlauf und in seinem Bericht in der App. Langsamer. Nicht mit `--every-step`. | Aus |
+| `--no-pointer` | Mit `--film`: kein Mauszeiger in den Videos. | Mauszeiger gezeigt |
 
 Exit-Codes:
 
@@ -109,7 +111,7 @@ Schreibt die Pläne als normales Playwright-Projekt in den Ordner `<outDir>`, de
 allgreen install-browsers
 ```
 
-Lädt Chromium, Firefox und WebKit für Allgreen herunter, dazu das Programm ffmpeg, das die Videos fehlgeschlagener Versuche aufnimmt. Führen Sie den Befehl einmal vor Ihrem ersten Durchlauf aus.
+Lädt Chromium, Firefox und WebKit für Allgreen herunter, dazu das Programm ffmpeg, das die Videos aufnimmt (von fehlgeschlagenen Versuchen und von jedem Plan eines gefilmten Durchlaufs). Führen Sie den Befehl einmal vor Ihrem ersten Durchlauf aus.
 
 Unter Linux installiert er nicht die Systembibliotheken, die die Browser brauchen. Führen Sie dafür `npx playwright install-deps` aus (der Befehl fragt vielleicht nach Ihrem Administratorpasswort).
 

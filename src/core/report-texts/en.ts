@@ -35,5 +35,6 @@ export const texts: ReportTexts = {
   reference: 'Reference',
   obtained: 'Obtained',
   differences: 'Differences',
+  filmed: 'This run was filmed: its videos are watched in Allgreen, on the page of this run.',
   failuresOnly: 'Only failed, unstable or not run plans are detailed below.',
 }

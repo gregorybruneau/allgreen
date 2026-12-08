@@ -284,6 +284,7 @@ ${model.siteUrl ? `<dl class="facts site"><div><dt>${esc(t.site)}</dt><dd>${esc(
 ${contents}
 </ol>
 ${opts.failuresOnly ? `<p class="na only">${esc(t.failuresOnly)}</p>` : ''}
+${model.filmed ? `<p class="na only">${esc(t.filmed)}</p>` : ''}
 </nav>
 </header>
 ${model.plans.map((p, i) => (detailed(p) ? section(p, i + 1) : '')).join('\n')}

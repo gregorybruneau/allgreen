@@ -1,3 +1,4 @@
+import type { Film } from './compile.js'
 import type { Locale } from './phrases.js'
 import {
   newRunId,
@@ -82,6 +83,8 @@ export function runRegistry(
       gate?: GateAddress
       /** A screenshot after each step, kept in the report. */
       everyStep?: true
+      /** Each plan filmed, played like a person. */
+      film?: Film
     }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()

@@ -197,6 +197,10 @@ export default {
     grid: 'Risultati per piano, browser e dispositivo',
     capturesAndFiles: 'Screenshot e file scaricati',
     downloaded: 'Scaricato su {where}, conservato nella cartella dell’esecuzione',
+    videos: 'Video',
+    videosHelp:
+      'Ogni piano così come è stato eseguito, su ogni browser e dispositivo, per controllare a occhio che tutto si mostri e si muova come deve.',
+    downloadVideo: 'Scaricare il video',
     captures: 'Screenshot',
     plan: 'Piano',
     naHelp: 'Firefox non emula i dispositivi mobili',
@@ -272,7 +276,7 @@ export default {
     exported:
       'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',
     runAll: 'Esegui tutti',
-    runAllOther: 'Altri modi di eseguire',
+    runAllOther: 'Altre opzioni di esecuzione',
   },
   plan: {
     clickThen: 'Cosa fa il clic',
@@ -867,9 +871,10 @@ export default {
     accepted: 'Accettato: le prossime esecuzioni lo useranno per il confronto.',
   },
   runOptions: {
-    open: 'Esegui in un altro modo…',
-    title: 'Esegui in un altro modo',
-    intro: 'Esegui questo piano più di una volta, o guardalo mentre va.',
+    open: 'Opzioni di esecuzione…',
+    title: 'Opzioni di esecuzione',
+    intro:
+      'Esegui questo piano più di una volta, guardalo mentre va, fai uno screenshot a ogni passaggio o filmalo.',
     how: 'Come',
     repeat: 'Ripetilo',
     repeatHelp: 'Per vedere se riesce sempre, o solo a volte',
@@ -884,6 +889,15 @@ export default {
     everyStep: 'Per un rapporto da inviare: uno screenshot a ogni passaggio',
     everyStepHelp:
       'Più lento, perché dopo ogni passaggio viene fatto uno screenshot. Un’esecuzione lunga dà un rapporto grande',
+    film: 'Filmare ogni piano, eseguito come da una persona',
+    filmOne: 'Filmarlo, eseguito come da una persona',
+    filmHelp:
+      'Eseguito come da una persona: scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passo perché le animazioni finiscano. Più lento',
+    pointer: 'Mostrare il puntatore',
+    pointerHelp:
+      'Un punto segue il mouse nei video e si ingrandisce a ogni clic; su un telefono o un tablet, un dito. Screenshot e confronti dell’aspetto non lo mostrano mai',
+    reducedMotion:
+      'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',
     cancel: 'Annulla',
   },
@@ -892,6 +906,10 @@ export default {
     reveal: 'Mostra nella sua cartella',
     revealFailed: 'Impossibile aprire la cartella',
     newTab: 'Apri in una nuova scheda',
+    zoomOut: 'Rimpicciolisci',
+    zoomIn: 'Ingrandisci',
+    whole: 'Vedi tutto',
+    size: '{n} % della dimensione reale',
   },
   browsers: {
     title: 'Preparazione dei browser',

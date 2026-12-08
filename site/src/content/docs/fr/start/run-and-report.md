@@ -18,7 +18,7 @@ Le rapport s’ouvre tout de suite et se met à jour tout seul pendant que les p
 Si le projet a un plan de connexion, il s’exécute toujours en premier, pour que les autres plans démarrent connectés.
 :::
 
-Pour regarder un plan dans une fenêtre de navigateur, le répéter, ou prendre une capture à chaque étape, voir [Lancer autrement](/allgreen/fr/run/running/#lancer-autrement).
+Pour regarder un plan dans une fenêtre de navigateur, le répéter, prendre une capture à chaque étape, ou filmer chaque plan joué comme par une personne, voir [Options de lancement](/allgreen/fr/run/running/#options-de-lancement).
 
 ## Les résultats
 
@@ -58,6 +58,8 @@ Il nomme **l’étape en échec**, sous forme de phrase, et dit **pourquoi**, en
 ## Les captures dans le rapport
 
 Une étape **Prendre une capture d’écran** photographie la page à ce moment du plan. Le rapport les affiche sous **Captures et fichiers téléchargés**, regroupées par plan, avec une image pour chaque navigateur et appareil. Côte à côte, elles permettent de repérer facilement une page qui s’affiche mal sur l’un d’eux.
+
+Cliquez sur une capture pour la voir en entier, même une capture de téléphone tout en hauteur ; **Zoomer** et **Dézoomer** permettent de regarder de plus près, **Tout voir** revient à l’image entière.
 
 Les fichiers qu’un plan télécharge (avec un clic qui **Télécharge un fichier**) y sont aussi listés, et gardés dans le dossier de l’exécution.
 

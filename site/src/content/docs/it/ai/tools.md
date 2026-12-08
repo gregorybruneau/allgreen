@@ -85,6 +85,7 @@ Avvia un’esecuzione in sottofondo e risponde subito con l’id dell’esecuzio
 
 - **Facoltativo:** i **piani** da eseguire, per slug. Senza, vengono eseguiti tutti i piani. Il piano di accesso del progetto viene sempre eseguito anche lui.
 - **Facoltativo:** **everyStep**, per fare uno screenshot dopo ogni passaggio, per un rapporto da inviare. Più lento.
+- **Facoltativo:** **film**, con **pointer** vero o falso, per filmare ogni piano eseguito come da una persona (scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passaggio), anche quelli superati. Più lento. Non con **everyStep**.
 
 Ogni piano viene eseguito su ogni browser e dispositivo del progetto. Una sola esecuzione alla volta per progetto: mentre una è in corso, una nuova viene rifiutata. Un’esecuzione non parte quando un segreto non ha valore, manca un browser o manca un file da caricare; all’IA viene allora detto cosa chiederti, come impostare il segreto nella pagina **Segreti**.
 

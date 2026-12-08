@@ -39,9 +39,9 @@ From the command line, `allgreen run` does the same: see the [command line refer
 
 To send the result of a run to someone, see [Share a report](/allgreen/run/share-a-report/).
 
-## Run differently…
+## Run options…
 
-In the plan editor, **Run differently…** offers three other ways to run the open plan.
+In the plan editor, **Run options…** offers four other ways to run the open plan.
 
 ### Watch it in a browser window
 
@@ -56,6 +56,20 @@ Choose **Repeat it** and **How many times** (from 2 to 10). The plan runs that m
 ### A screenshot at each step
 
 Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. For every plan at once, open the menu next to **Run all** on the **Plans** page. See [Share a report](/allgreen/run/share-a-report/).
+
+### Film each plan, played like a person
+
+For movement (animations, hover effects, scrolling), film. For the detail of a still page, prefer a screenshot at each step: a video is compressed, a screenshot stays sharper.
+
+Choose **Film it, played like a person** to watch, afterwards, that everything shows and moves as it should. The plan runs on every browser and device, played like a person: the page scrolls smoothly to each element, the mouse moves to it, text is typed letter by letter, and each step ends with a pause so animations can finish. It is slower, and makes no new try. For every plan at once, open the menu next to **Run all** on the **Plans** page and choose **Film each plan, played like a person** (the pointer is then shown).
+
+**Show the pointer**, ticked by default, draws a dot that follows the mouse and swells at each click. On a phone or tablet, it is a finger. It never appears in screenshots or look checks.
+
+The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen. Videos are smoother with Chromium; with Firefox and WebKit, a quick movement may look jerky. They are watched in Allgreen, on the page of the run: the exported report does not contain them. **Download the video** keeps a copy to send.
+
+What is typed shows on the videos, letter by letter: a password field shows dots, but a secret typed into an ordinary field is readable. See [How secrets are kept](/allgreen/security/secrets/).
+
+If the project has **Reduce motion** on, the videos will not show the animations; Allgreen says so when the run starts.
 
 ## Running settings
 
@@ -85,7 +99,7 @@ Common causes:
 - A step acts too early, before the page is ready. Add **Wait until…** an element appears, before that step.
 - A step names an element too loosely, and sometimes catches another one. Make it more precise.
 
-To check a fix, use **Run differently…**, then **Repeat it**, 10 times.
+To check a fix, use **Run options…**, then **Repeat it**, 10 times.
 
 ## History of runs
 

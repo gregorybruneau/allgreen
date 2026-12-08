@@ -10,6 +10,7 @@ import { api, ApiError, NetworkError } from '../api.js'
 import FailureDetail from '../components/FailureDetail.vue'
 import LaunchAlert from '../components/LaunchAlert.vue'
 import ReportExportDialog from '../components/ReportExportDialog.vue'
+import RunVideos from '../components/RunVideos.vue'
 import RunCaptures from '../components/RunCaptures.vue'
 import RunGrid from '../components/RunGrid.vue'
 import RunLog from '../components/RunLog.vue'
@@ -433,6 +434,7 @@ const step = computed(() => {
       :groups="captures"
       :phrase="phraseOf"
     />
+    <RunVideos class="mt-10" :run-id="id" :grid="grid" />
     <!-- one per cell: an accepted look in one cell says nothing of another -->
     <FailureDetail
       v-if="picked"

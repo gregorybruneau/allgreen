@@ -50,6 +50,16 @@ const leftovers = computed(() =>
   (inspection.value?.plans ?? []).flatMap((p) => ('leftover' in p ? [p] : [])),
 )
 const loginPlan = computed(() => inspection.value?.project?.loginPlan)
+/** Every plan filmed, pointer drawn; a project that reduces motion is told its videos will not show animations. */
+function filmAll() {
+  if (inspection.value?.project?.conditions?.reducedMotion)
+    toast.add({
+      title: t('runOptions.reducedMotion'),
+      color: 'warning',
+      icon: 'i-lucide-triangle-alert',
+    })
+  void launch(undefined, { film: { pointer: true } })
+}
 
 async function create() {
   busy.value = true
@@ -112,6 +122,12 @@ const exporting = ref(false)
               label: t('runOptions.everyStep'),
               icon: 'i-lucide-camera',
               onSelect: () => launch(undefined, { everyStep: true }),
+            },
+            {
+              // the pointer drawn: a plan's own options let it be left out
+              label: t('runOptions.film'),
+              icon: 'i-lucide-video',
+              onSelect: filmAll,
             },
           ]"
         >

@@ -20,6 +20,44 @@ const cfg = (project: Project): string =>
   })
 
 describe('config', () => {
+  it('films every test at the screen size when a run is filmed', () => {
+    const src = compileConfig({
+      project: {
+        ...base,
+        loginPlan: 'login',
+        conditions: { desktopSize: { width: 1600, height: 1000 } },
+      },
+      testDir: '/t/tests',
+      outputDir: '/t/out',
+      importFrom: '@playwright/test',
+      film: true,
+      hidePointer: '/t/out/generated/pointer.css',
+    })
+    const line = (name: string) =>
+      src
+        .split('\n')
+        .slice(src.split('\n').findIndex((l) => l.includes(`name: "${name}"`)))
+        .find((l) => l.includes('use:'))
+    expect(line('chromium__desktop')).toContain(
+      'video: { mode: "on", size: {"width":1600,"height":1000}, fps: 60 }',
+    )
+    const phone = line('chromium__iphone-15')
+    expect(phone).toMatch(/video: \{ mode: "on", size: \{"width":\d+,"height":\d+\}, fps: 60 \}/)
+    expect(phone).not.toContain('1600')
+    // the sign-in plan's cell comes from its setup project
+    expect(line('setup__chromium__desktop')).toContain(
+      'video: { mode: "on", size: {"width":1600,"height":1000}, fps: 60 }',
+    )
+    // look checks take a style file only: the drawn pointer kept out of them
+    expect(src).toContain('toHaveScreenshot: { stylePath: "/t/out/generated/pointer.css" }')
+    expect(src).not.toContain('retain-on-failure",\n    video') // no global video line fights it
+    expect(src).not.toContain('video: "retain-on-failure"')
+  })
+  it('keeps videos of failures only otherwise', () => {
+    const src = cfg({ ...base, loginPlan: 'login' })
+    expect(src).toContain('video: "retain-on-failure"')
+    expect(src).not.toContain('mode: "on"')
+  })
   it('slugs device names', () => {
     expect(deviceSlug('iPhone 15')).toBe('iphone-15')
     expect(deviceSlug('Desktop')).toBe('desktop')

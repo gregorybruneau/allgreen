@@ -122,6 +122,77 @@ describe('compilePlan', () => {
     expect(compile(p)).not.toContain('allgreen-step:')
   })
 
+  const filmed = (p: Plan, pointer: boolean): string =>
+    compilePlan({ isLoginPlan: false, plan: p, locale: 'en', importFrom: FROM, film: { pointer } })
+  const human = plan([
+    { action: 'goto', path: '/' },
+    { action: 'click', target: { by: 'text', text: 'Go' } },
+    { action: 'fill', target: { by: 'label', text: 'Name' }, value: 'hello' },
+    { action: 'expectPageLook', name: 'home' },
+    { action: 'screenshot', name: 'S' },
+  ])
+
+  it('plays a filmed plan like a person', () => {
+    const source = filmed(human, false)
+    // the element reached before the click and the fill: smooth scroll, then the mouse travels
+    // where Playwright leaves the page: a pointer action centres an element out of view, typing scrolls the least
+    expect(source).toContain('block: pointer ? "center" : "nearest"')
+    expect(source).toContain('steps: 15')
+    // the pointer rests on the element before the click, so the video shows it there
+    expect(source).toMatch(
+      /steps: 15 \}\)\n\s+\/\/[^\n]*\n\s+await new Promise\(\(r\) => setTimeout\(r, 350\)\)/,
+    )
+    expect(source).toMatch(
+      /await reach\(page\.getByText\("Go"\), true\)\n\s+await page\.getByText\("Go"\)\.click\(\)/,
+    )
+    expect(source).not.toMatch(/reach\(page\)/) // a page step has no element to reach
+    // typed only where letters make sense (a date field would read another date), with no action limit
+    expect(source).toContain('.pressSequentially("hello", { delay: 80, timeout: 0 })')
+    expect(source).toMatch(/if \(await typeable\(page\.getByLabel\("Name"\)\)\) \{/)
+    expect(source).toContain('else await page.getByLabel("Name").fill("hello")')
+    // the mouse goes only where a normal run's pointer action would take it
+    expect(source).toMatch(/await reach\(page\.getByText\("Go"\), true\)/)
+    expect(source).toMatch(/await reach\(page\.getByLabel\("Name"\), false\)/)
+    // each step ends with time for animations, and grows the time limit by what it adds
+    expect(source.match(/await new Promise\(\(r\) => setTimeout\(r, 1000\)\)/g)).toHaveLength(5)
+    expect(
+      source.match(
+        /if \(test\.info\(\)\.timeout\) test\.setTimeout\(test\.info\(\)\.timeout \+ 8000\)/g,
+      ),
+    ).toHaveLength(5)
+    expect(source).toContain('("hello").length * 80')
+    expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+  })
+
+  it('draws the pointer only when asked', () => {
+    expect(filmed(human, true)).toContain('await page.context().addInitScript(')
+    expect(filmed(human, true)).toContain('allgreen-pointer')
+    // a finger on a touch screen
+    expect(filmed(human, true)).toContain('navigator.maxTouchPoints > 0')
+    expect(filmed(human, true)).toContain('<svg')
+    expect(filmed(human, false)).not.toContain('allgreen-pointer')
+    expect(compile(human)).not.toContain('allgreen-pointer')
+    expect(
+      ts.transpileModule(filmed(human, true), { reportDiagnostics: true }).diagnostics,
+    ).toEqual([])
+  })
+
+  it('hides the pointer from screenshot steps (look checks: by the config)', () => {
+    const source = filmed(human, true)
+    const hide = 'style: "#allgreen-pointer { display: none !important }"'
+    expect(source).toMatch(
+      new RegExp(`page\\.screenshot\\(\\{[^\\n]*${hide.replace(/[{}()!]/g, '\\$&')}`),
+    )
+  })
+
+  it('compiles plans as before when not filmed', () => {
+    const source = compile(human)
+    expect(source).not.toContain('pressSequentially')
+    expect(source).not.toContain('setTimeout(r, 1000)')
+    expect(source).not.toContain('mouse.move')
+    expect(source).not.toContain('reach')
+  })
+
   it('names capture files and attachments by step index only', () => {
     const name = 'He said "hi" / à l\'œil'
     const source = compile(

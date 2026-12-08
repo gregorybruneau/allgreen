@@ -207,3 +207,13 @@ describe('renderReportHtml', () => {
     expect(html(run([cell({ status: 'notRun' })]))).not.toMatch(/[—–]/)
   })
 })
+
+describe('a filmed run', () => {
+  it('says its videos are watched in the app', () => {
+    const r = run([cell({ videos: ['artifacts/a.webm'] } as never)])
+    expect(renderReportHtml(reportModel(r, 'en'), (p) => p)).toContain(
+      'This run was filmed: its videos are watched in Allgreen, on the page of this run.',
+    )
+    expect(renderReportHtml(reportModel(run([cell()]), 'en'), (p) => p)).not.toContain('was filmed')
+  })
+})

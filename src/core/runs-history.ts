@@ -110,6 +110,7 @@ export function runFiles(result: RunResult): string[] {
       c.failure?.look?.actual,
       c.failure?.look?.diff,
       c.failure?.look?.previous,
+      ...(c.videos ?? []),
     ].filter((f) => f !== undefined),
   )
 }

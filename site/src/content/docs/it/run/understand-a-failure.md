@@ -59,7 +59,7 @@ Un piano può riuscire su Chromium e non riuscire su WebKit, o riuscire sul comp
 - Su un telefono, un menu è spesso nascosto dietro un pulsante «☰», e un pulsante può trovarsi più in basso nella pagina.
 - Una differenza tra browser può essere un bug vero per chi usa quel browser.
 
-Per vederlo succedere, usa **Esegui in un altro modo…**, poi **Guardalo in una finestra del browser** su quel browser e dispositivo, con **Passo dopo passo** (vedi [Eseguire i tuoi piani](/allgreen/it/run/running/#guardalo-in-una-finestra-del-browser)).
+Per vederlo succedere, usa **Opzioni di esecuzione…**, poi **Guardalo in una finestra del browser** su quel browser e dispositivo, con **Passo dopo passo** (vedi [Eseguire i tuoi piani](/allgreen/it/run/running/#guardalo-in-una-finestra-del-browser)).
 
 :::note[Dietro le quinte]
 Ogni tentativo non riuscito conserva lo [screenshot](https://playwright.dev/docs/api/class-testoptions#test-options-screenshot), il [video](https://playwright.dev/docs/api/class-testoptions#test-options-video) e la [traccia](https://playwright.dev/docs/api/class-testoptions#test-options-trace) dell’errore fatti da Playwright (vedi [Screenshots](https://playwright.dev/docs/screenshots), [Videos](https://playwright.dev/docs/videos)). **Apri la traccia** apre il [Trace Viewer](https://playwright.dev/docs/trace-viewer) di Playwright. Il passaggio non riuscito si trova dal [`test.step`](https://playwright.dev/docs/api/class-test#test-step) in cui è avvenuto, e «Riuscito, instabile» è lo stato flaky di Playwright dopo i [retries](https://playwright.dev/docs/test-retries).

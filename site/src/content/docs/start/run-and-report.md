@@ -18,7 +18,7 @@ The report opens at once and updates by itself while the plans run. To stop earl
 If the project has a sign-in plan, it always runs first, so the other plans start signed in.
 :::
 
-To watch a plan in a browser window, repeat it, or take a screenshot at each step, see [Run differently](/allgreen/run/running/#run-differently).
+To watch a plan in a browser window, repeat it, take a screenshot at each step, or film each plan played like a person, see [Run options](/allgreen/run/running/#run-options).
 
 ## The results
 
@@ -58,6 +58,8 @@ It names **the step that failed**, as a sentence, and says **why**, in one sente
 ## Screenshots in the report
 
 A **Take a screenshot** step takes a picture of the page at that point of the plan. The report shows them under **Screenshots and files downloaded**, grouped by plan, with one picture for each browser and device. Side by side, they make it easy to spot a page that looks wrong on one of them.
+
+Click a screenshot to see it whole, even a tall phone one; **Zoom in** and **Zoom out** look closer, **Show it all** goes back to the whole picture.
 
 Files that a plan downloads (with a click that **Downloads a file**) are listed there too, and kept in the run's folder.
 

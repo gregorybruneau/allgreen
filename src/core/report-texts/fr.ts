@@ -35,5 +35,7 @@ export const texts: ReportTexts = {
   reference: 'Référence',
   obtained: 'Obtenu',
   differences: 'Différences',
+  filmed:
+    'Cette exécution a été filmée\u00a0: ses vidéos se regardent dans Allgreen, sur la page de cette exécution.',
   failuresOnly: 'Seuls les plans en échec, instables ou non lancés sont détaillés ci-dessous.',
 }

@@ -35,6 +35,8 @@ export const texts: ReportTexts = {
   reference: 'Referenz',
   obtained: 'Erhalten',
   differences: 'Unterschiede',
+  filmed:
+    'Dieser Durchlauf wurde gefilmt: Seine Videos sieht man in Allgreen, auf der Seite dieses Durchlaufs.',
   failuresOnly:
     'Unten werden nur fehlgeschlagene, instabile oder nicht gestartete Pläne im Detail gezeigt.',
 }

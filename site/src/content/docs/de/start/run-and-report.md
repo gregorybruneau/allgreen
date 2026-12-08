@@ -18,7 +18,7 @@ Der Bericht öffnet sich sofort und aktualisiert sich von selbst, während die P
 Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, damit die anderen Pläne angemeldet beginnen.
 :::
 
-Um einen Plan in einem Browserfenster zu beobachten, ihn zu wiederholen oder bei jedem Schritt einen Screenshot zu machen, siehe [Anders ausführen](/allgreen/de/run/running/#anders-ausführen).
+Um einen Plan in einem Browserfenster zu beobachten, ihn zu wiederholen, bei jedem Schritt einen Screenshot zu machen oder jeden Plan gespielt wie von einer Person zu filmen, siehe [Ausführungsoptionen](/allgreen/de/run/running/#ausführungsoptionen).
 
 ## Die Ergebnisse
 
@@ -58,6 +58,8 @@ Sie nennen **den fehlgeschlagenen Schritt** als Satz und sagen in einem Satz, **
 ## Bildschirmfotos im Bericht
 
 Ein Schritt **Bildschirmfoto aufnehmen** nimmt an dieser Stelle des Plans ein Bild der Seite auf. Der Bericht zeigt sie unter **Bildschirmfotos und heruntergeladene Dateien**, nach Plan gruppiert, mit einem Bild für jeden Browser und jedes Gerät. Nebeneinander sieht man leicht, wenn eine Seite auf einem davon falsch aussieht.
+
+Klicken Sie auf einen Screenshot, um ihn ganz zu sehen, auch einen hohen Telefon-Screenshot; **Vergrößern** und **Verkleinern** zeigen ihn näher, **Alles zeigen** kehrt zum ganzen Bild zurück.
 
 Dateien, die ein Plan herunterlädt (mit einem Klick, der **Lädt eine Datei herunter**), werden dort ebenfalls aufgeführt und im Ordner des Durchlaufs aufbewahrt.
 

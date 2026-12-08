@@ -82,7 +82,7 @@ Download the browsers once with:
 npx allgreen install-browsers
 ```
 
-It installs Chromium, Firefox, WebKit, and what Allgreen needs to record videos of failed tries.
+It installs Chromium, Firefox, WebKit, and what Allgreen needs to record videos (of failed tries, and of every plan in a filmed run).
 
 On Linux, the browsers also need some system libraries. If a browser does not start, run `npx playwright install-deps` (it may ask for your password).
 

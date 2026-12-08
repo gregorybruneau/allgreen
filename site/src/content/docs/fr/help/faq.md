@@ -49,7 +49,7 @@ Si une étape attend quelque chose de précis (un indicateur de chargement qui d
 
 ## Un plan ne réussit que parfois
 
-Le rapport affiche **Réussi, instable** quand un plan a échoué, puis réussi à une nouvelle tentative. Voir [les résultats instables](/allgreen/fr/run/running/#résultats-instables). Pour tester une correction, ouvrez le plan, cliquez sur **Lancer autrement…**, choisissez **Le répéter** et lancez-le 10 fois.
+Le rapport affiche **Réussi, instable** quand un plan a échoué, puis réussi à une nouvelle tentative. Voir [les résultats instables](/allgreen/fr/run/running/#résultats-instables). Pour tester une correction, ouvrez le plan, cliquez sur **Options de lancement…**, choisissez **Le répéter** et lancez-le 10 fois.
 
 ## Windows : chemins de fichiers et dossiers longs
 

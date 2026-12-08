@@ -155,6 +155,27 @@ test('init creates the project, then refuses to overwrite it; export writes Play
   expect((await allgreen(dir, ['export', out])).status).toBe(2)
 })
 
+test('run --film films every plan; never with --every-step', async () => {
+  const dir = await demoCopy()
+  expect((await allgreen(dir, ['run', '--film', '--every-step'])).status).toBe(2)
+  const r = await allgreen(dir, ['run', '--film', '--no-pointer', 'login'])
+  expect(r.status, r.stdout + r.stderr).toBe(0)
+  const runs = join(dir, '.allgreen', 'runs')
+  const [id] = await readdir(runs)
+  const result = JSON.parse(await readFile(join(runs, id!, 'result.json'), 'utf8')) as {
+    cells: { videos?: string[] }[]
+  }
+  expect(result.cells.every((c) => c.videos?.length === 1)).toBe(true)
+  expect(r.stderr).not.toContain('will not show the animations')
+
+  // a project that reduces animations: said first
+  const file = join(dir, 'allgreen', 'project.json')
+  const project = JSON.parse(await readFile(file, 'utf8')) as object
+  await writeFile(file, JSON.stringify({ ...project, conditions: { reducedMotion: true } }))
+  const reduced = await allgreen(dir, ['run', '--film', 'login'])
+  expect(reduced.stderr).toContain('will not show the animations')
+})
+
 test('usage errors exit 2, help exits 0', async () => {
   const dir = await tmp()
   expect((await allgreen(dir, ['run', '--lang', 'de'])).status).toBe(2)

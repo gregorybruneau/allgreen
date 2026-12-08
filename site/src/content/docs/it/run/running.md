@@ -39,9 +39,9 @@ Dalla riga di comando, `allgreen run` fa la stessa cosa: vedi il [riferimento de
 
 Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
-## Esegui in un altro modo…
+## Opzioni di esecuzione…
 
-Nell’editor del piano, **Esegui in un altro modo…** offre altri tre modi di eseguire il piano aperto.
+Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto.
 
 ### Guardalo in una finestra del browser
 
@@ -56,6 +56,20 @@ Scegli **Ripetilo** e **Quante volte** (da 2 a 10). Il piano viene eseguito quel
 ### Uno screenshot a ogni passaggio
 
 Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani**. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
+
+### Filmare ogni piano, eseguito come da una persona
+
+Per il movimento (animazioni, effetti al passaggio del mouse, scorrimento), filma. Per il dettaglio di una pagina ferma, meglio uno screenshot a ogni passaggio: un video è compresso, uno screenshot resta più nitido.
+
+Scegli **Filmarlo, eseguito come da una persona** per guardare poi che tutto si mostri e si muova come deve. Il piano viene eseguito su ogni browser e dispositivo, come da una persona: la pagina scorre morbida fino a ogni elemento, il mouse ci si sposta, il testo è digitato lettera per lettera e ogni passaggio finisce con una pausa perché le animazioni si concludano. È più lento e senza nuovo tentativo. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** e scegli **Filmare ogni piano, eseguito come da una persona** (il puntatore viene allora mostrato).
+
+**Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Su un telefono o un tablet, è un dito. Non appare mai negli screenshot né nei confronti dell’aspetto.
+
+Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo. I video sono più fluidi con Chromium; con Firefox e WebKit, un movimento rapido può sembrare a scatti. Si guardano in Allgreen, nella pagina dell’esecuzione: il report esportato non li contiene. **Scaricare il video** ne tiene una copia da inviare.
+
+Ciò che viene digitato si vede nei video, lettera per lettera: un campo password mostra dei punti, ma un segreto digitato in un campo normale è leggibile. Vedi [Come vengono custoditi i segreti](/allgreen/it/security/secrets/).
+
+Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice all’avvio.
 
 ## Impostazioni di esecuzione
 
@@ -85,7 +99,7 @@ Cause frequenti:
 - Un passaggio agisce troppo presto, prima che la pagina sia pronta. Aggiungi prima di quel passaggio un **Attendi che…** un elemento compaia.
 - Un passaggio indica un elemento in modo troppo vago, e a volte ne prende un altro. Rendilo più preciso.
 
-Per verificare una correzione, usa **Esegui in un altro modo…**, poi **Ripetilo**, 10 volte.
+Per verificare una correzione, usa **Opzioni di esecuzione…**, poi **Ripetilo**, 10 volte.
 
 ## Cronologia delle esecuzioni
 

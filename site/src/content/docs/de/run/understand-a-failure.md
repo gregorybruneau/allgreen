@@ -59,7 +59,7 @@ Ein Plan kann in Chromium erfolgreich sein und in WebKit fehlschlagen, oder auf 
 - Auf einem Telefon ist ein Menü oft hinter einer Schaltfläche „☰“ versteckt, und eine Schaltfläche liegt vielleicht weiter unten auf der Seite.
 - Ein Unterschied zwischen Browsern kann ein echter Fehler für die Menschen sein, die diesen Browser verwenden.
 
-Um es geschehen zu sehen, wählen Sie **Anders ausführen…**, dann **In einem Browserfenster zusehen** mit diesem Browser und Gerät, mit **Schritt für Schritt** (siehe [Pläne ausführen](/allgreen/de/run/running/#in-einem-browserfenster-zusehen)).
+Um es geschehen zu sehen, wählen Sie **Ausführungsoptionen…**, dann **In einem Browserfenster zusehen** mit diesem Browser und Gerät, mit **Schritt für Schritt** (siehe [Pläne ausführen](/allgreen/de/run/running/#in-einem-browserfenster-zusehen)).
 
 :::note[Unter der Haube]
 Jeder fehlgeschlagene Versuch behält das [Bildschirmfoto](https://playwright.dev/docs/api/class-testoptions#test-options-screenshot), das [Video](https://playwright.dev/docs/api/class-testoptions#test-options-video) und den [Trace](https://playwright.dev/docs/api/class-testoptions#test-options-trace) von Playwright zum Fehlschlag (siehe [Screenshots](https://playwright.dev/docs/screenshots), [Videos](https://playwright.dev/docs/videos)). **Trace öffnen** öffnet den [Trace Viewer](https://playwright.dev/docs/trace-viewer) von Playwright. Der fehlgeschlagene Schritt wird über den [`test.step`](https://playwright.dev/docs/api/class-test#test-step) ermittelt, in dem er geschah, und „Erfolgreich, instabil“ ist der Status „flaky“ von Playwright nach [Retries](https://playwright.dev/docs/test-retries).

@@ -39,9 +39,9 @@ Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referenc
 
 Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
-## Ejecutar de otra forma…
+## Opciones de ejecución…
 
-En el editor del plan, **Ejecutar de otra forma…** ofrece otras tres maneras de ejecutar el plan abierto.
+En el editor del plan, **Opciones de ejecución…** ofrece otras cuatro maneras de ejecutar el plan abierto.
 
 ### Verlo en una ventana del navegador
 
@@ -56,6 +56,20 @@ Elige **Repetirlo** y **Cuántas veces** (de 2 a 10). El plan se ejecuta ese nú
 ### Una captura en cada paso
 
 Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes**. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
+
+### Grabar cada plan, jugado como por una persona
+
+Para el movimiento (animaciones, efectos al pasar el ratón, desplazamiento), graba. Para el detalle de una página inmóvil, mejor una captura en cada paso: un vídeo está comprimido, una captura sigue siendo más nítida.
+
+Elige **Grabarlo, jugado como por una persona** para ver después que todo se muestra y se mueve como debe. El plan se ejecuta en cada navegador y dispositivo, jugado como por una persona: la página se desplaza suavemente hasta cada elemento, el ratón se mueve hasta él, el texto se escribe letra a letra y cada paso termina con una pausa para que las animaciones acaben. Es más lento y no hay nuevo intento. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes** y elige **Grabar cada plan, jugado como por una persona** (el puntero se muestra entonces).
+
+**Mostrar el puntero**, marcado por defecto, dibuja un punto que sigue al ratón y crece en cada clic. En un teléfono o una tableta, es un dedo. Nunca aparece en las capturas ni en las comparaciones de aspecto.
+
+El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla. Los vídeos son más fluidos con Chromium; con Firefox y WebKit, un movimiento rápido puede verse a saltos. Se ven en Allgreen, en la página de la ejecución: el informe exportado no los contiene. **Descargar el vídeo** guarda una copia para enviar.
+
+Lo que se escribe se ve en los vídeos, letra a letra: un campo de contraseña muestra puntos, pero un secreto escrito en un campo normal es legible. Mira [Cómo se guardan los secretos](/allgreen/es/security/secrets/).
+
+Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrarán las animaciones; Allgreen lo dice al empezar.
 
 ## Ajustes de ejecución
 
@@ -85,7 +99,7 @@ Causas habituales:
 - Un paso actúa demasiado pronto, antes de que la página esté lista. Añade, antes de ese paso, **Esperar a que…** aparezca un elemento.
 - Un paso designa un elemento de forma demasiado vaga y a veces atrapa otro. Hazlo más preciso.
 
-Para comprobar un arreglo, usa **Ejecutar de otra forma…** y luego **Repetirlo**, 10 veces.
+Para comprobar un arreglo, usa **Opciones de ejecución…** y luego **Repetirlo**, 10 veces.
 
 ## Historial de ejecuciones
 

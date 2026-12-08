@@ -22,7 +22,7 @@ Un PDF richiede Chromium. Se non è ancora installato, installalo dalla pagina *
 
 ## Aggiungere uno screenshot a ogni passaggio
 
-Per un rapporto da inviare, esegui i piani con uno screenshot a ogni passaggio. Nella pagina **Piani**, apri il menu accanto a **Esegui tutti** e scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Per un solo piano, usa **Esegui in un altro modo…** nell’editor dei piani. È un po’ più lento, perché dopo ogni passaggio viene fatto uno screenshot.
+Per un rapporto da inviare, esegui i piani con uno screenshot a ogni passaggio. Nella pagina **Piani**, apri il menu accanto a **Esegui tutti** e scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Per un solo piano, usa **Opzioni di esecuzione…** nell’editor dei piani. È un po’ più lento, perché dopo ogni passaggio viene fatto uno screenshot.
 
 Dalla riga di comando, aggiungi `--every-step` a `allgreen run`. Anche un’IA può chiedere lo stesso.
 
@@ -41,6 +41,8 @@ I segreti non vengono mai scritti nel rapporto. Ma uno screenshot mostra ciò ch
 :::note
 Anche un’esecuzione fatta con una versione precedente di Allgreen si può esportare, ma senza il dettaglio di ogni passaggio. Il rapporto lo dice.
 :::
+
+I video di un’esecuzione filmata non sono nel rapporto esportato: dice che si guardano in Allgreen, nella pagina dell’esecuzione.
 
 ## Dalla riga di comando e con un’IA
 
