@@ -42,6 +42,8 @@ Les secrets n’y sont jamais écrits. Une capture montre pourtant ce que la pag
 Une exécution faite avec une ancienne version d’Allgreen peut aussi être exportée, mais sans le détail de chaque étape. Le rapport le dit.
 :::
 
+Les vidéos d’une exécution filmée ne sont pas dans le rapport exporté : il indique qu’elles se regardent dans Allgreen, sur la page de l’exécution.
+
 ## En ligne de commande et par une IA
 
 - `allgreen report` écrit le rapport de la dernière exécution terminée dans le dossier courant. Ajoutez `--pdf` pour un PDF, `--failures-only` pour ne détailler que les plans en échec. Voir la [référence de la ligne de commande](/allgreen/fr/reference/cli/#allgreen-report).

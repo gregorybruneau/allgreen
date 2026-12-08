@@ -528,6 +528,10 @@
       "capability": "Video di un errore",
       "note": ""
     },
+    "Video of every test": {
+      "capability": "Video di ogni test",
+      "note": "«Filmare ogni piano» all’avvio"
+    },
     "Trace of a failure": {
       "capability": "Traccia di un errore",
       "note": "Aperta dall’app"

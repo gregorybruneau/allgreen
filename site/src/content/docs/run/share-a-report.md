@@ -42,6 +42,8 @@ Secrets are never written in it. A screenshot shows what the page showed, though
 A run made with an older version of Allgreen can be exported too, but without the detail of each step. The report says so.
 :::
 
+A filmed run's videos are not in the exported report: it says they are watched in Allgreen, on the page of the run.
+
 ## From the command line and from an AI
 
 - `allgreen report` writes the report of the latest finished run in the current folder. Add `--pdf` for a PDF, `--failures-only` to detail only the plans that failed. See the [command line reference](/allgreen/reference/cli/#allgreen-report).

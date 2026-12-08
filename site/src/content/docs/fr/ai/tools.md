@@ -85,6 +85,7 @@ Lance une exécution en arrière-plan et répond aussitôt avec l’identifiant 
 
 - **Facultatif :** les **plans** à lancer, par slug. Sans cela, tous les plans sont lancés. Le plan de connexion du projet est toujours lancé aussi.
 - **Facultatif :** **everyStep**, pour prendre une capture après chaque étape, pour un rapport à envoyer. Plus lent.
+- **Facultatif :** **film**, avec **pointer** à vrai ou faux, pour filmer chaque plan joué comme par une personne (défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape), réussi ou non. Plus lent. Pas avec **everyStep**.
 
 Chaque plan s’exécute sur chaque navigateur et appareil du projet. Une seule exécution à la fois par projet : tant qu’une exécution est en cours, une nouvelle est refusée. Une exécution ne démarre pas quand un secret n’a pas de valeur, qu’un navigateur manque ou qu’un fichier à envoyer manque ; l’IA est alors informée de ce qu’elle doit vous demander, par exemple de définir le secret dans la page **Secrets**.
 

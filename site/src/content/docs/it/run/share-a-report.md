@@ -42,6 +42,8 @@ I segreti non vengono mai scritti nel rapporto. Ma uno screenshot mostra ciò ch
 Anche un’esecuzione fatta con una versione precedente di Allgreen si può esportare, ma senza il dettaglio di ogni passaggio. Il rapporto lo dice.
 :::
 
+I video di un’esecuzione filmata non sono nel rapporto esportato: dice che si guardano in Allgreen, nella pagina dell’esecuzione.
+
 ## Dalla riga di comando e con un’IA
 
 - `allgreen report` scrive il rapporto dell’ultima esecuzione terminata nella cartella corrente. Aggiungi `--pdf` per un PDF, `--failures-only` per dettagliare solo i piani non riusciti. Vedi il [riferimento della riga di comando](/allgreen/it/reference/cli/#allgreen-report).

@@ -28,9 +28,9 @@ the rows.
 | Network and APIs             | 0      | 0     | 5      | 1      | 0 %      |
 | Test data and reuse          | 1      | 2     | 3      | 0      | 33 %     |
 | Running                      | 7      | 0     | 1      | 2      | 88 %     |
-| Reports and debugging        | 7      | 0     | 0      | 2      | 100 %    |
+| Reports and debugging        | 8      | 0     | 0      | 2      | 100 %    |
 | Writing tests                | 3      | 1     | 1      | 1      | 70 %     |
-| **Total**                    | **83** | **8** | **29** | **20** | **73 %** |
+| **Total**                    | **84** | **8** | **29** | **20** | **73 %** |
 
 <!-- coverage-summary:end -->
 
@@ -226,6 +226,7 @@ the rows.
 | A report of every result              | reporters                                  | ✅     | Per plan × browser × device, in plain words                   |
 | Screenshot of a failure               | `screenshot: 'only-on-failure'`            | ✅     |                                                               |
 | Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                                               |
+| Video of every test                   | `video: 'on'`                              | ✅     | “Film each plan” when launching a run                         |
 | Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                                           |
 | Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                                             |
 | Whole-page screenshot                 | `screenshot({ fullPage })`                 | ✅     | “Take a screenshot”: the whole page                           |

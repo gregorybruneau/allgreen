@@ -41,7 +41,7 @@ Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un r
 
 ## Lancer autrement…
 
-Dans l’éditeur de plan, **Lancer autrement…** propose trois autres façons de lancer le plan ouvert.
+Dans l’éditeur de plan, **Lancer autrement…** propose quatre autres façons de lancer le plan ouvert.
 
 ### Le regarder dans une fenêtre de navigateur
 
@@ -56,6 +56,16 @@ Choisissez **Le répéter** et **Combien de fois** (de 2 à 10). Le plan s’ex�
 ### Une capture à chaque étape
 
 Choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Le plan est lancé sur chaque navigateur et appareil, un peu plus lentement, avec une capture après chaque étape. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans**. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
+
+### Filmer chaque plan, en mode humain
+
+Choisissez **Filmer chaque plan, en mode humain** pour regarder ensuite que tout s’affiche et bouge comme il faut : mise en page, effets au survol, animations. Le plan s’exécute sur chaque navigateur et appareil, joué comme par une personne : la page défile en douceur jusqu’à chaque élément, la souris s’y déplace, le texte est tapé lettre par lettre, et chaque étape finit par une pause pour laisser les animations se terminer. C’est plus lent, et il n’y a pas de nouvelle tentative.
+
+**Montrer le pointeur**, coché par défaut, dessine un point qui suit la souris et grossit à chaque clic. Il n’apparaît jamais dans les captures ni dans les comparaisons d’apparence.
+
+Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et appareil, réussi ou non, à la taille de l’écran. Les vidéos restent dans le dossier de l’exécution. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** (le pointeur est alors montré).
+
+Une vidéo est compressée : pour juger une page au pixel près, une capture à chaque étape reste plus nette. Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit avant de lancer.
 
 ## Réglages d’exécution
 

@@ -41,7 +41,7 @@ Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rap
 
 ## Esegui in un altro modo…
 
-Nell’editor del piano, **Esegui in un altro modo…** offre altri tre modi di eseguire il piano aperto.
+Nell’editor del piano, **Esegui in un altro modo…** offre altri quattro modi di eseguire il piano aperto.
 
 ### Guardalo in una finestra del browser
 
@@ -56,6 +56,16 @@ Scegli **Ripetilo** e **Quante volte** (da 2 a 10). Il piano viene eseguito quel
 ### Uno screenshot a ogni passaggio
 
 Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani**. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
+
+### Filmare ogni piano, come una persona
+
+Scegli **Filmare ogni piano, come una persona** per guardare poi che tutto si mostri e si muova come deve: impaginazione, effetti al passaggio del mouse, animazioni. Il piano viene eseguito su ogni browser e dispositivo, come da una persona: la pagina scorre morbida fino a ogni elemento, il mouse ci si sposta, il testo è digitato lettera per lettera e ogni passaggio finisce con una pausa perché le animazioni si concludano. È più lento e senza nuovo tentativo.
+
+**Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Non appare mai negli screenshot né nei confronti dell’aspetto.
+
+Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo. I video restano nella cartella dell’esecuzione. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** (il puntatore viene allora mostrato).
+
+Un video è compresso: per giudicare una pagina al pixel, uno screenshot a ogni passaggio resta più nitido. Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice prima di eseguire.
 
 ## Impostazioni di esecuzione
 

@@ -41,7 +41,7 @@ Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teil
 
 ## Anders ausführen…
 
-Im Plan-Editor bietet **Anders ausführen…** drei weitere Arten, den geöffneten Plan auszuführen.
+Im Plan-Editor bietet **Anders ausführen…** vier weitere Arten, den geöffneten Plan auszuführen.
 
 ### In einem Browserfenster zusehen
 
@@ -56,6 +56,16 @@ Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so o
 ### Ein Screenshot bei jedem Schritt
 
 Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Für alle Pläne auf einmal öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen**. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+
+### Jeden Plan filmen, wie ein Mensch
+
+Wählen Sie **Jeden Plan filmen, wie ein Mensch**, um danach anzusehen, dass alles richtig erscheint und sich richtig bewegt: Layout, Hover-Effekte, Animationen. Der Plan läuft auf jedem Browser und Gerät, gespielt wie von einer Person: Die Seite scrollt sanft zu jedem Element, die Maus bewegt sich dorthin, Text wird Buchstabe für Buchstabe getippt, und jeder Schritt endet mit einer Pause, damit Animationen enden können. Das ist langsamer und ohne neuen Versuch.
+
+**Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Er erscheint nie in Screenshots oder Aussehensprüfungen.
+
+Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms. Die Videos bleiben im Ordner des Durchlaufs. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** (der Mauszeiger wird dann gezeigt).
+
+Ein Video ist komprimiert: Um eine Seite pixelgenau zu beurteilen, bleibt ein Screenshot bei jedem Schritt schärfer. Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es vor dem Start.
 
 ## Einstellungen zur Ausführung
 

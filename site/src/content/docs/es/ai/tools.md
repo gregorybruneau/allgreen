@@ -85,6 +85,7 @@ Lanza una ejecución en segundo plano y responde al instante con el identificado
 
 - **Opcional:** los **planes** que ejecutar, por slug. Sin esto, se ejecutan todos los planes. El plan de inicio de sesión del proyecto también se ejecuta siempre.
 - **Opcional:** **everyStep**, para hacer una captura después de cada paso, para un informe que enviar. Más lento.
+- **Opcional:** **film**, con **pointer** verdadero o falso, para grabar cada plan jugado como por una persona (desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso), también los que pasan. Más lento. No con **everyStep**.
 
 Cada plan se ejecuta en cada navegador y dispositivo del proyecto. Una sola ejecución a la vez por proyecto: mientras hay una en curso, se rechaza una nueva. Una ejecución no empieza cuando un secreto no tiene valor, falta un navegador o falta un archivo para subir; se le dice entonces a la IA qué pedirte, como introducir el secreto en la página **Secretos**.
 

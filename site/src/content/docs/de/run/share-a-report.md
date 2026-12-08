@@ -42,6 +42,8 @@ Geheimwerte werden nie darin geschrieben. Ein Bildschirmfoto zeigt aber, was die
 Ein Durchlauf, der mit einer älteren Version von Allgreen gemacht wurde, lässt sich auch exportieren, aber ohne die Einzelheiten jedes Schritts. Der Bericht sagt das.
 :::
 
+Die Videos eines gefilmten Durchlaufs stehen nicht im exportierten Bericht: Er sagt, dass man sie in Allgreen sieht, auf der Seite des Durchlaufs.
+
 ## Auf der Befehlszeile und per KI
 
 - `allgreen report` schreibt den Bericht des letzten beendeten Durchlaufs in den aktuellen Ordner. Mit `--pdf` entsteht ein PDF, mit `--failures-only` werden nur die fehlgeschlagenen Pläne im Detail gezeigt. Siehe die [Referenz der Befehlszeile](/allgreen/de/reference/cli/#allgreen-report).

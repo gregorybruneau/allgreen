@@ -528,6 +528,10 @@
       "capability": "Video eines Fehlschlags",
       "note": ""
     },
+    "Video of every test": {
+      "capability": "Video jedes Tests",
+      "note": "„Jeden Plan filmen“ beim Start"
+    },
     "Trace of a failure": {
       "capability": "Trace eines Fehlschlags",
       "note": "In der App geöffnet"

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Film each plan, in a human way**, in **Run differently…** and next to **Run all**: every plan is filmed on every browser and device, passed ones too, played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step for animations). **Show the pointer** draws the mouse on the videos. The report shows them in a **Videos** part.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
