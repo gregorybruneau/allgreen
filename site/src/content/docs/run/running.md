@@ -39,9 +39,13 @@ From the command line, `allgreen run` does the same: see the [command line refer
 
 To send the result of a run to someone, see [Share a report](/allgreen/run/share-a-report/).
 
+![The menu next to Run all: a screenshot at each step, or film each plan](../../../assets/screens/en/run-all-menu.png)
+
 ## Run options…
 
 In the plan editor, **Run options…** offers four other ways to run the open plan.
+
+![The Run options window, filming chosen, Show the pointer ticked](../../../assets/screens/en/run-options.png)
 
 ### Watch it in a browser window
 
@@ -70,6 +74,8 @@ The report gets a **Videos** part: each plan on each browser and device, passed 
 What is typed shows on the videos, letter by letter: a password field shows dots, but a secret typed into an ordinary field is readable. See [How secrets are kept](/allgreen/security/secrets/).
 
 If the project has **Reduce motion** on, the videos will not show the animations; Allgreen says so when the run starts.
+
+![The Videos part of a report: one player per browser and device](../../../assets/screens/en/videos.png)
 
 ## Running settings
 
@@ -104,6 +110,8 @@ To check a fix, use **Run options…**, then **Repeat it**, 10 times.
 ## History of runs
 
 The **Runs** page lists every run, the most recent first: **All green**, **Failed**, **Running** or **Interrupted** (a run stopped before the end, for example because Allgreen was closed). Click a run to open its report.
+
+![The Runs page: the space used, then each run with what it takes on disk and its bin](../../../assets/screens/en/runs-list.png)
 
 The Plans page also shows, for each plan, when it last passed or failed.
 

@@ -39,9 +39,13 @@ Dalla riga di comando, `allgreen run` fa la stessa cosa: vedi il [riferimento de
 
 Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
+![Il menu accanto a Esegui tutti: uno screenshot a ogni passaggio, o filmare ogni piano](../../../../assets/screens/it/run-all-menu.png)
+
 ## Opzioni di esecuzione…
 
 Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto.
+
+![La finestra Opzioni di esecuzione, con filmare scelto e Mostrare il puntatore spuntato](../../../../assets/screens/it/run-options.png)
 
 ### Guardalo in una finestra del browser
 
@@ -70,6 +74,8 @@ Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo,
 Ciò che viene digitato si vede nei video, lettera per lettera: un campo password mostra dei punti, ma un segreto digitato in un campo normale è leggibile. Vedi [Come vengono custoditi i segreti](/allgreen/it/security/secrets/).
 
 Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice all’avvio.
+
+![La parte Video di un report: un lettore per browser e dispositivo](../../../../assets/screens/it/videos.png)
 
 ## Impostazioni di esecuzione
 
@@ -104,6 +110,8 @@ Per verificare una correzione, usa **Opzioni di esecuzione…**, poi **Ripetilo*
 ## Cronologia delle esecuzioni
 
 La pagina **Esecuzioni** elenca ogni esecuzione, dalla più recente: **Tutto verde**, **Non riuscita**, **In corso** o **Interrotta** (un’esecuzione fermata prima della fine, per esempio perché Allgreen è stato chiuso). Fai clic su un’esecuzione per aprire il suo report.
+
+![La pagina Esecuzioni: lo spazio occupato, poi ogni esecuzione con il suo peso e il cestino](../../../../assets/screens/it/runs-list.png)
 
 Anche la pagina Piani mostra, per ogni piano, quando è riuscito o non è riuscito l’ultima volta.
 

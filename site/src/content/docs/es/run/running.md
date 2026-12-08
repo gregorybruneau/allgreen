@@ -39,9 +39,13 @@ Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referenc
 
 Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
+![El menú junto a Ejecutar todo: una captura en cada paso, o grabar cada plan](../../../../assets/screens/es/run-all-menu.png)
+
 ## Opciones de ejecución…
 
 En el editor del plan, **Opciones de ejecución…** ofrece otras cuatro maneras de ejecutar el plan abierto.
+
+![La ventana Opciones de ejecución, con grabar elegido y Mostrar el puntero marcado](../../../../assets/screens/es/run-options.png)
 
 ### Verlo en una ventana del navegador
 
@@ -70,6 +74,8 @@ El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo
 Lo que se escribe se ve en los vídeos, letra a letra: un campo de contraseña muestra puntos, pero un secreto escrito en un campo normal es legible. Mira [Cómo se guardan los secretos](/allgreen/es/security/secrets/).
 
 Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrarán las animaciones; Allgreen lo dice al empezar.
+
+![La parte Vídeos de un informe: un reproductor por navegador y dispositivo](../../../../assets/screens/es/videos.png)
 
 ## Ajustes de ejecución
 
@@ -104,6 +110,8 @@ Para comprobar un arreglo, usa **Opciones de ejecución…** y luego **Repetirlo
 ## Historial de ejecuciones
 
 La página **Ejecuciones** lista cada ejecución, la más reciente primero: **Todo en verde**, **Con fallos**, **En curso** o **Interrumpida** (una ejecución que se detuvo antes del final, por ejemplo porque se cerró Allgreen). Haz clic en una ejecución para abrir su informe.
+
+![La página Ejecuciones: el espacio ocupado, y cada ejecución con su tamaño y su papelera](../../../../assets/screens/es/runs-list.png)
 
 La página Planes también muestra, para cada plan, cuándo pasó o falló por última vez.
 

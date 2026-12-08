@@ -29,6 +29,8 @@ Elige un botón de cierre que esté siempre en el aviso, como «Aceptar todo» o
 No añadas además en tus planes un paso que haga clic en ese mismo aviso: una vez que Allgreen lo ha cerrado, ese paso ya no lo encontraría.
 :::
 
+![La tarjeta Avisos e imprevistos: un banner de cookies que cerrar, descrito por su texto y su botón Consent](../../../../assets/screens/es/settings-surprises.png)
+
 ## Fallar cuando la página tiene un error
 
 Una página puede tener errores en su propio código: un botón que no hace nada, una parte de la página que nunca se carga. Los visitantes no ven el error en sí, solo que algo va mal.

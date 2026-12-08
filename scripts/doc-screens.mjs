@@ -31,6 +31,8 @@ const WORDS = {
   ],
   it: ['La ricerca trova magliette', 'La ricerca mostra il Blue Top', 'Risultati della ricerca'],
 }
+/** The look check's name, in each language. */
+const LOOK = { en: 'Title', fr: 'Titre', de: 'Titel', es: 'Título', it: 'Titolo' }
 
 const dir = await mkdtemp(join(tmpdir(), 'allgreen-screens-'))
 const folder = join(dir, 'allgreen')
@@ -111,6 +113,29 @@ for (const locale of LOCALES) {
     await page.waitForTimeout(300) // transitions
   }
   const shot = (name) => page.screenshot({ path: join(out(locale), `${name}.png`) })
+  /** Only the area the docs talk about: the box around these elements, with a margin. */
+  const crop = async (name, ...locators) => {
+    // a bar stuck to the bottom of the window (Save) back in its place, not over the area
+    await page.addStyleTag({ content: '.sticky { position: static !important }' })
+    await locators[0].first().scrollIntoViewIfNeeded()
+    const boxes = await Promise.all(
+      locators.map((l) =>
+        l.first().evaluate((e) => {
+          const r = e.getBoundingClientRect()
+          return { x: r.x + scrollX, y: r.y + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }
+        }),
+      ),
+    )
+    const x = Math.max(0, Math.min(...boxes.map((b) => b.x)) - 12)
+    const y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - 12)
+    const width = Math.max(...boxes.map((b) => b.r)) + 12 - x
+    const height = Math.max(...boxes.map((b) => b.b)) + 12 - y
+    await page.screenshot({
+      path: join(out(locale), `${name}.png`),
+      fullPage: true,
+      clip: { x, y, width, height },
+    })
+  }
   // run in the window's language, as the app does: plan names and failed steps read in it
   await writePlans(locale)
   const pass = await runProject(store, { plans: ['search'], locale })
@@ -167,10 +192,85 @@ for (const locale of LOCALES) {
   await shot('report-fail')
   await go('/project')
   await shot('project-settings')
+  // each part of the settings on its own, for the page that describes it
+  for (const part of ['site', 'browsers', 'visitor', 'surprises', 'running'])
+    await crop(`settings-${part}`, page.locator(`section[aria-labelledby="settings-${part}"]`))
   await go('/secrets')
   await shot('secrets')
+
+  // the run options of a plan, filming chosen
+  await go('/plans/search')
+  await page.locator('[data-run-options]').click()
+  const options = page.getByRole('dialog')
+  await options.getByRole('radio').last().check()
+  await page.waitForTimeout(300)
+  await options.screenshot({ path: join(out(locale), 'run-options.png') })
+  await page.keyboard.press('Escape')
+  // the menu next to Run all
+  await go('/')
+  await page.locator('[data-run-all] button').last().click()
+  await page.getByRole('menu').waitFor()
+  await page.waitForTimeout(300)
+  await crop('run-all-menu', page.locator('[data-run-all]'), page.getByRole('menu'))
+  await page.keyboard.press('Escape')
+
+  // a filmed run: its videos, each a few seconds in
+  const filmed = await runProject(store, { plans: ['search'], locale, film: { pointer: true } })
+  await go(`/runs/${filmed.id}`)
+  const videos = page.locator('section[aria-labelledby="run-videos"]')
+  await videos.scrollIntoViewIfNeeded()
+  await page.locator('video').evaluateAll((vs) =>
+    Promise.all(
+      vs.map(
+        (v) =>
+          new Promise((r) => {
+            v.addEventListener('seeked', r, { once: true })
+            v.currentTime = 4
+          }),
+      ),
+    ),
+  )
+  await page.waitForTimeout(500)
+  await crop('videos', videos)
+
+  // the runs, with what each takes on disk
+  await go('/runs')
+  // the first rows are enough
+  await crop(
+    'runs-list',
+    page.locator('[data-runs]'),
+    page.locator('[data-runs] + ul > li:nth-child(3)'),
+  )
+
+  // a look that changed: its reference, the image obtained and the differences
+  const look = (path) => ({
+    version: 1,
+    name: LOOK[locale],
+    steps: [
+      { action: 'goto', path },
+      { action: 'expectPageLook', name: LOOK[locale] },
+    ],
+  })
+  await writeFile(join(folder, 'plans', 'look.json'), JSON.stringify(look('/products')))
+  await runProject(store, { plans: ['look'], locale }) // saves the reference
+  await writeFile(
+    join(folder, 'plans', 'look.json'),
+    JSON.stringify(look('/products?search=Tshirt')),
+  )
+  const changed = await runProject(store, { plans: ['look'], locale })
+  await rm(join(folder, 'plans', 'look.json'))
+  await go(`/runs/${changed.id}`)
+  await page.locator('table button').first().click()
+  const looks = page.locator('[data-looks]')
+  await looks.waitFor()
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-looks] img')].every((i) => i.complete && i.naturalWidth),
+  )
+  await page.waitForTimeout(300)
+  // with the sentence that says what changed, above the images
+  await crop('look-changed', looks.locator('xpath=../p[1]'), looks)
   await context.close()
-  console.log(`${locale}: 8 screenshots`)
+  console.log(`${locale}: 18 screenshots`)
 }
 
 await browser.close()

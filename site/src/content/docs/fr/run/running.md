@@ -39,9 +39,13 @@ En ligne de commande, `allgreen run` fait la même chose : voir la [référence
 
 Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
+![Le menu à côté de Lancer tout : une capture à chaque étape, ou filmer chaque plan](../../../../assets/screens/fr/run-all-menu.png)
+
 ## Options de lancement…
 
 Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert.
+
+![La fenêtre Options de lancement, le filmage choisi, Montrer le pointeur coché](../../../../assets/screens/fr/run-options.png)
 
 ### Le regarder dans une fenêtre de navigateur
 
@@ -70,6 +74,8 @@ Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et 
 Ce qui est tapé se voit sur les vidéos, lettre par lettre : un champ de mot de passe montre des points, mais un secret tapé dans un champ ordinaire est lisible. Voir [Comment les secrets sont gardés](/allgreen/fr/security/secrets/).
 
 Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit au lancement.
+
+![La partie Vidéos d’un rapport : un lecteur par navigateur et appareil](../../../../assets/screens/fr/videos.png)
 
 ## Réglages d’exécution
 
@@ -104,6 +110,8 @@ Pour vérifier une correction, utilisez **Options de lancement…**, puis **Le r
 ## Historique des exécutions
 
 La page **Exécutions** liste chaque exécution, la plus récente en premier : **Tout est vert**, **En échec**, **En cours** ou **Interrompue** (une exécution arrêtée avant la fin, par exemple parce qu’Allgreen a été fermé). Cliquez sur une exécution pour ouvrir son rapport.
+
+![La page Exécutions : la place occupée, puis chaque exécution avec son poids et sa corbeille](../../../../assets/screens/fr/runs-list.png)
 
 La page Plans montre aussi, pour chaque plan, quand il a réussi ou échoué pour la dernière fois.
 

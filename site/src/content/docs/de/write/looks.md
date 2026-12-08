@@ -56,6 +56,8 @@ Wenn eine Aussehen-Prüfung mit „Die Seite hat sich ständig verändert“ feh
 
 Wenn die Seite nicht mehr wie ihre Referenz aussieht, schlägt die Prüfung fehl. Öffnen Sie den Fehlschlag im Bericht: Er zeigt drei Bilder nebeneinander.
 
+![Ein geändertes Aussehen: die Referenz, das erhaltene Bild, die Unterschiede und Neues Aussehen übernehmen](../../../../assets/screens/de/look-changed.png)
+
 - **Referenz**: das gespeicherte Bild.
 - **Erhalten**: wie die Seite in diesem Durchlauf aussah.
 - **Unterschiede**: wo sie voneinander abweichen, hervorgehoben.

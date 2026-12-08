@@ -56,6 +56,8 @@ Si une vérification d’apparence échoue avec « La page n’a pas cessé de 
 
 Quand la page ne ressemble plus à sa référence, la vérification échoue. Ouvrez l’échec dans le rapport : il montre trois images côte à côte.
 
+![Une apparence qui a changé : la référence, l’image obtenue, les différences, et Accepter la nouvelle apparence](../../../../assets/screens/fr/look-changed.png)
+
 - **Référence** : l’image enregistrée.
 - **Obtenu** : l’apparence de la page lors de cette exécution.
 - **Différences** : là où elles diffèrent, mis en évidence.

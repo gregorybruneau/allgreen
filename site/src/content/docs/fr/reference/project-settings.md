@@ -7,9 +7,9 @@ sidebar:
 
 Ouvrez **Réglages du projet** dans la barre latérale. Les réglages sont rangés en cinq cartes, chacune avec une ligne qui dit à quoi elle sert. Changez ce qu’il faut, puis cliquez sur **Enregistrer** dans la barre en bas de la page, toujours visible. Tant que des modifications ne sont pas enregistrées, la barre affiche **Modifications non enregistrées**, et **Annuler les modifications** remet les réglages enregistrés. Les réglages s’appliquent à chaque plan du projet.
 
-![Réglages du projet](../../../../assets/screens/fr/project-settings.png)
-
 ## Le site
+
+![La carte Le site : nom du projet, adresse du site, plan de connexion et accès protégé](../../../../assets/screens/fr/settings-site.png)
 
 | Réglage | Ce que c’est | Par défaut |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ Voir [Secrets et connexion](/allgreen/fr/write/sign-in-and-secrets/).
 
 ## Navigateurs et appareils
 
+![La carte Navigateurs et appareils](../../../../assets/screens/fr/settings-browsers.png)
+
 | Réglage | Ce que c’est | Par défaut | Playwright |
 | --- | --- | --- | --- |
 | **Navigateurs** | Chromium, Firefox et WebKit (le moteur sur lequel Safari est construit). Au moins un. | | |
@@ -38,6 +40,8 @@ Voir [Secrets et connexion](/allgreen/fr/write/sign-in-and-secrets/).
 Chaque plan tourne sur chaque navigateur avec chaque appareil. Firefox ne sait pas émuler les téléphones : ces résultats affichent **N/A**. Voir [Lancer vos plans](/allgreen/fr/run/running/).
 
 ## Ce que le site voit du visiteur
+
+![La carte de ce que le site voit du visiteur : langue, fuseau horaire, apparence, animations réduites](../../../../assets/screens/fr/settings-visitor.png)
 
 Comment le navigateur se présente à votre site, dans tous les plans : pendant les exécutions, et dans le code Playwright que vous exportez.
 
@@ -50,6 +54,8 @@ Comment le navigateur se présente à votre site, dans tous les plans : pendant
 
 ## Bannières et imprévus
 
+![La carte Bannières et imprévus : une bannière de cookies à fermer, décrite par son texte et son bouton Consent](../../../../assets/screens/fr/settings-surprises.png)
+
 | Réglage | Ce que c’est |
 | --- | --- |
 | **Bannière 1**, **Bannière 2**… | Chaque bannière est une carte avec **Quand ceci apparaît (une bannière de cookies, une fenêtre de newsletter…)** et **Cliquer sur ceci pour la fermer** : quelque chose qui peut apparaître sur n’importe quelle page, et l’élément qui la ferme. Allgreen la ferme chaque fois qu’elle gêne, dans tous les plans. **Ajouter quelque chose à fermer dès que ça apparaît** en ajoute une, jusqu’à 10 ; le bouton de suppression d’une carte la retire. |
@@ -58,6 +64,8 @@ Comment le navigateur se présente à votre site, dans tous les plans : pendant
 Voir [Bannières et imprévus](/allgreen/fr/run/surprises/).
 
 ## Exécution
+
+![La carte Exécution : nouvelles tentatives après un échec, patience, arrêt après un nombre d’échecs](../../../../assets/screens/fr/settings-running.png)
 
 | Réglage | Ce que c’est | Par défaut |
 | --- | --- | --- |

@@ -99,7 +99,7 @@ async function accept() {
           <UIcon name="i-lucide-circle-x" class="mt-0.5 size-5 shrink-0 text-error" />
           {{ failureText(failure, locale as Locale) }}
         </p>
-        <div v-if="looks.length" class="grid gap-3">
+        <div v-if="looks.length" data-looks class="grid gap-3">
           <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <li v-for="l in looks" :key="l.file">
               <figure class="grid gap-1">
