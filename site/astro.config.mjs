@@ -11,6 +11,8 @@ const group = (labels, directory) => ({
 })
 
 export default defineConfig({
+  // the docs' images as AVIF rather than WebP: lighter, as sharp
+  image: { service: { entrypoint: './src/avif-image-service.mjs' } },
   site: 'https://gregorybruneau.github.io',
   base: '/allgreen',
   integrations: [
