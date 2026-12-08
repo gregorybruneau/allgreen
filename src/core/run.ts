@@ -14,6 +14,7 @@ import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
+import { forgetOldSessions } from './runs-history.js'
 import { missingSecrets, redactSecrets, redactStep, secretEnv, secretRefs } from './secrets.js'
 import { ignoreRuns, type ProjectStore } from './store.js'
 
@@ -398,5 +399,6 @@ export async function runProject(
     summary: summarize(cells),
   }
   await writeFileAtomic(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
+  await forgetOldSessions(store, id).catch(() => {}) // tidying: never fails a run that ended
   return result
 }

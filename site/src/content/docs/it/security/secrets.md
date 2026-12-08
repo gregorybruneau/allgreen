@@ -34,7 +34,7 @@ Il mascheramento funziona sul testo che scrive Allgreen. Alcuni file registrano 
 
 - **Le tracce.** Una traccia registra tutto ciò che il browser ha fatto, compreso ciò che è stato digitato. Condividi una traccia solo con una persona di fiducia.
 - **Screenshot e video.** Mostrano ciò che mostrava la pagina. Un campo password mostra dei puntini, ma un segreto digitato in un campo normale si può leggere.
-- **Le sessioni di accesso salvate.** Dopo il piano di accesso, l’esecuzione conserva la sessione con l’accesso fatto, così gli altri piani partono con l’accesso già fatto. Chi ha quel file può agire come l’account di prova finché la sessione non scade.
+- **Le sessioni di accesso salvate.** Dopo il piano di accesso, l’esecuzione conserva la sessione con l’accesso fatto, così gli altri piani partono con l’accesso già fatto. Chi ha quel file può agire come l’account di prova finché la sessione non scade. Si tiene solo la più recente: quando un’esecuzione fa l’accesso, le sessioni delle esecuzioni precedenti vengono cancellate (i loro report restano).
 - **I file di Playwright**, come le note di errore che scrive accanto a un errore, e il suo report grezzo se un’esecuzione viene interrotta.
 
 Questi file restano nella cartella delle esecuzioni, sul tuo computer.
