@@ -52,26 +52,39 @@ program
   .description('run the plans (all, or the named ones) and print a summary; exit 1 if any failed')
   .addOption(lang())
   .option('--every-step', 'take a screenshot after each step, kept in the run and its report')
-  .action(async (names: string[], o: { lang: Locale; everyStep?: true }) => {
-    const result = await runProject(fileStore(dir), {
-      plans: names.length ? names : undefined,
-      locale: o.lang,
-      ...(o.everyStep && { everyStep: true as const }),
-      // where the run is, on the error output: the summary below stays alone on the standard one
-      onLive: ({ line }) => {
-        if (line && !(line.kind === 'step' && line.ms !== undefined))
-          // a step that ended was printed when it started
-          process.stderr.write(
-            `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
-          )
-      },
-    })
-    const { plans } = await loadProject(dir)
-    console.log(
-      formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
-    )
-    process.exitCode = result.summary.ok ? 0 : 1
-  })
+  .addOption(
+    new Option(
+      '--film',
+      'film each plan, played like a person (smooth scrolling, a mouse that moves, typing letter by letter)',
+    ).conflicts('everyStep'),
+  )
+  .option('--no-pointer', 'with --film: do not draw the mouse pointer on the videos')
+  .action(
+    async (
+      names: string[],
+      o: { lang: Locale; everyStep?: true; film?: true; pointer: boolean },
+    ) => {
+      const result = await runProject(fileStore(dir), {
+        plans: names.length ? names : undefined,
+        locale: o.lang,
+        ...(o.everyStep && { everyStep: true as const }),
+        ...(o.film && { film: { pointer: o.pointer } }),
+        // where the run is, on the error output: the summary below stays alone on the standard one
+        onLive: ({ line }) => {
+          if (line && !(line.kind === 'step' && line.ms !== undefined))
+            // a step that ended was printed when it started
+            process.stderr.write(
+              `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
+            )
+        },
+      })
+      const { plans } = await loadProject(dir)
+      console.log(
+        formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
+      )
+      process.exitCode = result.summary.ok ? 0 : 1
+    },
+  )
 
 program
   .command('report [run-id]')
