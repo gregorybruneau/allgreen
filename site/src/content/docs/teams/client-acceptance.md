@@ -19,6 +19,8 @@ A plan proves something only with **checks**: "the confirmation message is shown
 
 On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. Every plan runs on every browser and device, a little slower, and you get one report for all of them.
 
+To check by eye, before sending, that the pages show and move as they should (animations, hover effects), you can also run with **Film each plan, in a human way** from the same menu. The videos stay in the app: the report sent does not contain them. See [Film each plan](/allgreen/run/running/#film-each-plan-in-a-human-way).
+
 ## 4. Send the report
 
 On the run's page, choose **Export the report**, then **PDF**. Tick **Detail only the plans that failed** for a short report. See [Share a report](/allgreen/run/share-a-report/).

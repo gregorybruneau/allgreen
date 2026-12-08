@@ -19,6 +19,8 @@ Ein Plan beweist nur dann etwas, wenn er **Prüfungen** enthält: „die Bestät
 
 Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Jeder Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, und Sie erhalten einen Bericht für alle.
 
+Um vor dem Versenden mit dem Auge zu prüfen, dass die Seiten richtig erscheinen und sich richtig bewegen (Animationen, Hover-Effekte), können Sie auch mit **Jeden Plan filmen, wie ein Mensch** aus demselben Menü ausführen. Die Videos bleiben in der App: Der versandte Bericht enthält sie nicht. Siehe [Jeden Plan filmen](/allgreen/de/run/running/#jeden-plan-filmen-wie-ein-mensch).
+
 ## 4. Den Bericht schicken
 
 Wählen Sie auf der Seite des Durchlaufs **Bericht exportieren**, dann **PDF**. Setzen Sie ein Häkchen bei **Nur fehlgeschlagene Pläne im Detail** für einen kurzen Bericht. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).

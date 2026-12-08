@@ -45,6 +45,7 @@ npx allgreen demo               # the editor on a demo project and a small demo 
 
   ![An all-green report: three plans passed on Chromium and Firefox, on a computer and a Pixel 7 phone](docs/media/report.png)
 
+- **Watch every plan as a visitor would.** Film each plan on every browser and device, played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause for animations. Check by eye that every page shows and moves as it should, passed plans too.
 - **See why a plan failed.** The step that failed, said in plain words, with a screenshot of the page at that moment, a video of the failed try and the Playwright trace.
 
   ![The detail of a failure: step 2, verify that "Free delivery" is visible, did not pass, with the screenshot of the page](docs/media/failure.png)

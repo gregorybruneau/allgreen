@@ -18,7 +18,7 @@ El informe se abre al instante y se actualiza solo mientras se ejecutan los plan
 Si el proyecto tiene un plan de inicio de sesión, siempre se ejecuta primero, para que los demás planes empiecen con la sesión iniciada.
 :::
 
-Para ver un plan en una ventana del navegador, repetirlo o hacer una captura en cada paso, mira [Ejecutar de otra forma](/allgreen/es/run/running/#ejecutar-de-otra-forma).
+Para ver un plan en una ventana del navegador, repetirlo, hacer una captura en cada paso o grabar cada plan como una persona, mira [Ejecutar de otra forma](/allgreen/es/run/running/#ejecutar-de-otra-forma).
 
 ## Los resultados
 

@@ -18,7 +18,7 @@ Il report si apre subito e si aggiorna da solo mentre i piani vengono eseguiti. 
 Se il progetto ha un piano di accesso, viene sempre eseguito per primo, così gli altri piani partono con l’accesso già fatto.
 :::
 
-Per guardare un piano in una finestra del browser, ripeterlo o fare uno screenshot a ogni passaggio, vedi [Esegui in un altro modo](/allgreen/it/run/running/#esegui-in-un-altro-modo).
+Per guardare un piano in una finestra del browser, ripeterlo, fare uno screenshot a ogni passaggio o filmare ogni piano come una persona, vedi [Esegui in un altro modo](/allgreen/it/run/running/#esegui-in-un-altro-modo).
 
 ## I risultati
 

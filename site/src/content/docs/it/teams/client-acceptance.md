@@ -19,6 +19,8 @@ Un piano dimostra qualcosa solo con le **verifiche**: «il messaggio di conferma
 
 Nella pagina **Piani**, apri il menu accanto a **Esegui tutti** e scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Ogni piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, e ottieni un solo report per tutti.
 
+Per controllare a occhio, prima di inviare, che le pagine si mostrino e si muovano come devono (animazioni, effetti al passaggio del mouse), puoi anche eseguire con **Filmare ogni piano, come una persona** dallo stesso menu. I video restano nell’app: il report inviato non li contiene. Vedi [Filmare ogni piano](/allgreen/it/run/running/#filmare-ogni-piano-come-una-persona).
+
 ## 4. Invia il report
 
 Nella pagina dell’esecuzione, scegli **Esporta il rapporto**, poi **PDF**. Spunta **Dettagliare solo i piani non riusciti** per un rapporto breve. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
