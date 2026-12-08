@@ -34,7 +34,7 @@ Das Verdecken wirkt auf Text, den Allgreen schreibt. Manche Dateien zeichnen auf
 
 - **Traces.** Ein Trace zeichnet alles auf, was der Browser getan hat, auch die Eingaben. Teilen Sie einen Trace nur mit Personen, denen Sie vertrauen.
 - **Bildschirmfotos und Videos.** Sie zeigen, was die Seite gezeigt hat. Ein Passwortfeld zeigt Punkte, aber ein Geheimwert, der in ein gewöhnliches Feld eingegeben wurde, ist lesbar.
-- **Gespeicherte Anmeldesitzungen.** Nach dem Anmeldeplan behält der Durchlauf die angemeldete Sitzung, damit die anderen Pläne angemeldet beginnen. Wer diese Datei hat, kann als Testkonto handeln, bis die Sitzung abläuft.
+- **Gespeicherte Anmeldesitzungen.** Nach dem Anmeldeplan behält der Durchlauf die angemeldete Sitzung, damit die anderen Pläne angemeldet beginnen. Wer diese Datei hat, kann als Testkonto handeln, bis die Sitzung abläuft. Nur die neueste Sitzung bleibt: Meldet sich ein Durchlauf an, werden die Sitzungen der früheren Durchläufe gelöscht (ihre Berichte bleiben).
 - **Die eigenen Dateien von Playwright**, etwa die Fehlernotizen, die es neben einen Fehlschlag schreibt, und sein Rohbericht, wenn ein Durchlauf unterbrochen wird.
 
 Diese Dateien bleiben im Ordner der Durchläufe, auf Ihrem Computer.
