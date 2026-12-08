@@ -7,6 +7,8 @@ sidebar:
 
 Una **comprobación de apariencia** compara una imagen de la página, o de un elemento, con una imagen guardada antes: la **referencia**. Detecta lo que otras comprobaciones no ven: una maquetación rota, una imagen que falta, un botón que cambió de color.
 
+Una comprobación de apariencia compara imágenes fijas. Para el movimiento (animaciones, efectos al pasar el ratón), [graba cada plan](/allgreen/es/run/running/#grabar-cada-plan-jugado-como-por-una-persona) y mira el vídeo.
+
 ## Añadir una comprobación de apariencia
 
 - **Toda la página, o lo que está en pantalla**: elige **Añadir un paso**, luego **Comprobar la página**, y en **Qué se comprueba**, elige **tiene la misma apariencia**.

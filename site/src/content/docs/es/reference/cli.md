@@ -111,7 +111,7 @@ Escribe los planes como un proyecto estándar de Playwright en la carpeta `<outD
 allgreen install-browsers
 ```
 
-Descarga Chromium, Firefox y WebKit para Allgreen, y el programa ffmpeg que graba los vídeos de los intentos fallidos. Ejecútalo una vez antes de tu primera ejecución.
+Descarga Chromium, Firefox y WebKit para Allgreen, y el programa ffmpeg que graba los vídeos (de los intentos fallidos, y de cada plan de una ejecución grabada). Ejecútalo una vez antes de tu primera ejecución.
 
 En Linux, no instala las bibliotecas del sistema que necesitan los navegadores. Para eso, ejecuta `npx playwright install-deps` (puede pedirte tu contraseña de administrador).
 

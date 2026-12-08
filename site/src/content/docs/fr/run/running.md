@@ -57,15 +57,19 @@ Choisissez **Le répéter** et **Combien de fois** (de 2 à 10). Le plan s’ex�
 
 Choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Le plan est lancé sur chaque navigateur et appareil, un peu plus lentement, avec une capture après chaque étape. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans**. Voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
-### Filmer chaque plan, en mode humain
+### Filmer chaque plan, joué comme par une personne
 
-Choisissez **Filmer chaque plan, en mode humain** pour regarder ensuite que tout s’affiche et bouge comme il faut : mise en page, effets au survol, animations. Le plan s’exécute sur chaque navigateur et appareil, joué comme par une personne : la page défile en douceur jusqu’à chaque élément, la souris s’y déplace, le texte est tapé lettre par lettre, et chaque étape finit par une pause pour laisser les animations se terminer. C’est plus lent, et il n’y a pas de nouvelle tentative.
+Pour le mouvement (animations, effets au survol, défilement), filmez. Pour le détail d’une page immobile, préférez une capture à chaque étape : une vidéo est compressée, une capture reste plus nette.
+
+Choisissez **Le filmer, joué comme par une personne** pour regarder ensuite que tout s’affiche et bouge comme il faut. Le plan s’exécute sur chaque navigateur et appareil, joué comme par une personne : la page défile en douceur jusqu’à chaque élément, la souris s’y déplace, le texte est tapé lettre par lettre, et chaque étape finit par une pause pour laisser les animations se terminer. C’est plus lent, et il n’y a pas de nouvelle tentative. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** et choisissez **Filmer chaque plan, joué comme par une personne** (le pointeur est alors montré).
 
 **Montrer le pointeur**, coché par défaut, dessine un point qui suit la souris et grossit à chaque clic. Sur un téléphone ou une tablette, c’est un doigt. Il n’apparaît jamais dans les captures ni dans les comparaisons d’apparence.
 
-Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et appareil, réussi ou non, à la taille de l’écran, à 60 images par seconde avec Chromium pour que les animations restent fluides (25 avec Firefox et WebKit, une limite de Playwright). Les vidéos restent dans le dossier de l’exécution. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** (le pointeur est alors montré).
+Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et appareil, réussi ou non, à la taille de l’écran. Les vidéos sont plus fluides avec Chromium ; avec Firefox et WebKit, un mouvement rapide peut paraître saccadé. Elles se regardent dans Allgreen, sur la page de l’exécution : le rapport exporté ne les contient pas. **Télécharger la vidéo** en garde une copie à envoyer.
 
-Une vidéo est compressée : pour juger une page au pixel près, une capture à chaque étape reste plus nette. Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit avant de lancer.
+Ce qui est tapé se voit sur les vidéos, lettre par lettre : un champ de mot de passe montre des points, mais un secret tapé dans un champ ordinaire est lisible. Voir [Comment les secrets sont gardés](/allgreen/fr/security/secrets/).
+
+Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit au lancement.
 
 ## Réglages d’exécution
 

@@ -57,15 +57,19 @@ Choose **Repeat it** and **How many times** (from 2 to 10). The plan runs that m
 
 Choose **For a report to send: a screenshot at each step**. The plan runs on every browser and device, a little slower, with a screenshot after every step. For every plan at once, open the menu next to **Run all** on the **Plans** page. See [Share a report](/allgreen/run/share-a-report/).
 
-### Film each plan, in a human way
+### Film each plan, played like a person
 
-Choose **Film each plan, in a human way** to watch, afterwards, that everything shows and moves as it should: layout, hover effects, animations. The plan runs on every browser and device, played like a person: the page scrolls smoothly to each element, the mouse moves to it, text is typed letter by letter, and each step ends with a pause so animations can finish. It is slower, and makes no new try.
+For movement (animations, hover effects, scrolling), film. For the detail of a still page, prefer a screenshot at each step: a video is compressed, a screenshot stays sharper.
+
+Choose **Film it, played like a person** to watch, afterwards, that everything shows and moves as it should. The plan runs on every browser and device, played like a person: the page scrolls smoothly to each element, the mouse moves to it, text is typed letter by letter, and each step ends with a pause so animations can finish. It is slower, and makes no new try. For every plan at once, open the menu next to **Run all** on the **Plans** page and choose **Film each plan, played like a person** (the pointer is then shown).
 
 **Show the pointer**, ticked by default, draws a dot that follows the mouse and swells at each click. On a phone or tablet, it is a finger. It never appears in screenshots or look checks.
 
-The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen, 60 images a second with Chromium so animations stay smooth (25 with Firefox and WebKit, a limit of Playwright). The videos stay in the run's folder. For every plan at once, open the menu next to **Run all** on the **Plans** page (the pointer is then shown).
+The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen. Videos are smoother with Chromium; with Firefox and WebKit, a quick movement may look jerky. They are watched in Allgreen, on the page of the run: the exported report does not contain them. **Download the video** keeps a copy to send.
 
-A video is compressed: to judge a page to the pixel, a screenshot at each step stays sharper. If the project has **Reduce motion** on, the videos will not show the animations; Allgreen says so before running.
+What is typed shows on the videos, letter by letter: a password field shows dots, but a secret typed into an ordinary field is readable. See [How secrets are kept](/allgreen/security/secrets/).
+
+If the project has **Reduce motion** on, the videos will not show the animations; Allgreen says so when the run starts.
 
 ## Running settings
 

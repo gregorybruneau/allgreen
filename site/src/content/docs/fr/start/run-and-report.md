@@ -18,7 +18,7 @@ Le rapport s’ouvre tout de suite et se met à jour tout seul pendant que les p
 Si le projet a un plan de connexion, il s’exécute toujours en premier, pour que les autres plans démarrent connectés.
 :::
 
-Pour regarder un plan dans une fenêtre de navigateur, le répéter, prendre une capture à chaque étape, ou filmer chaque plan en mode humain, voir [Options de lancement](/allgreen/fr/run/running/#options-de-lancement).
+Pour regarder un plan dans une fenêtre de navigateur, le répéter, prendre une capture à chaque étape, ou filmer chaque plan joué comme par une personne, voir [Options de lancement](/allgreen/fr/run/running/#options-de-lancement).
 
 ## Les résultats
 

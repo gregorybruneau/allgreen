@@ -57,15 +57,19 @@ Elige **Repetirlo** y **Cuántas veces** (de 2 a 10). El plan se ejecuta ese nú
 
 Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecuta en cada navegador y dispositivo, un poco más lento, con una captura después de cada paso. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes**. Mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
-### Grabar cada plan, como una persona
+### Grabar cada plan, jugado como por una persona
 
-Elija **Grabar cada plan, como una persona** para ver después que todo se muestra y se mueve como debe: diseño, efectos al pasar el ratón, animaciones. El plan se ejecuta en cada navegador y dispositivo, jugado como por una persona: la página se desplaza suavemente hasta cada elemento, el ratón se mueve hasta él, el texto se escribe letra a letra y cada paso termina con una pausa para que las animaciones acaben. Es más lento y no hay nuevo intento.
+Para el movimiento (animaciones, efectos al pasar el ratón, desplazamiento), graba. Para el detalle de una página inmóvil, mejor una captura en cada paso: un vídeo está comprimido, una captura sigue siendo más nítida.
+
+Elige **Grabarlo, jugado como por una persona** para ver después que todo se muestra y se mueve como debe. El plan se ejecuta en cada navegador y dispositivo, jugado como por una persona: la página se desplaza suavemente hasta cada elemento, el ratón se mueve hasta él, el texto se escribe letra a letra y cada paso termina con una pausa para que las animaciones acaben. Es más lento y no hay nuevo intento. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes** y elige **Grabar cada plan, jugado como por una persona** (el puntero se muestra entonces).
 
 **Mostrar el puntero**, marcado por defecto, dibuja un punto que sigue al ratón y crece en cada clic. En un teléfono o una tableta, es un dedo. Nunca aparece en las capturas ni en las comparaciones de aspecto.
 
-El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla, a 60 imágenes por segundo con Chromium para que las animaciones sean fluidas (25 con Firefox y WebKit, un límite de Playwright). Los vídeos se quedan en la carpeta de la ejecución. Para todos los planes a la vez, abra el menú junto a **Ejecutar todo** en la página **Planes** (el puntero se muestra entonces).
+El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla. Los vídeos son más fluidos con Chromium; con Firefox y WebKit, un movimiento rápido puede verse a saltos. Se ven en Allgreen, en la página de la ejecución: el informe exportado no los contiene. **Descargar el vídeo** guarda una copia para enviar.
 
-Un vídeo está comprimido: para juzgar una página al píxel, una captura en cada paso sigue siendo más nítida. Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrarán las animaciones; Allgreen lo dice antes de ejecutar.
+Lo que se escribe se ve en los vídeos, letra a letra: un campo de contraseña muestra puntos, pero un secreto escrito en un campo normal es legible. Mira [Cómo se guardan los secretos](/allgreen/es/security/secrets/).
+
+Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrarán las animaciones; Allgreen lo dice al empezar.
 
 ## Ajustes de ejecución
 

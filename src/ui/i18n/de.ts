@@ -902,9 +902,10 @@ export default {
     everyStep: 'Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt',
     everyStepHelp:
       'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird. Ein langer Durchlauf ergibt einen großen Bericht',
-    film: 'Jeden Plan filmen, wie ein Mensch',
+    film: 'Jeden Plan filmen, gespielt wie von einer Person',
+    filmOne: 'Filmen, gespielt wie von einer Person',
     filmHelp:
-      'Auf jedem Browser und Gerät, gespielt wie von einer Person: sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt, damit Animationen enden. Langsamer. Für eine pixelgenaue Prüfung bleibt ein Bildschirmfoto bei jedem Schritt schärfer',
+      'Gespielt wie von einer Person: sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt, damit Animationen enden. Langsamer',
     pointer: 'Mauszeiger zeigen',
     pointerHelp:
       'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',

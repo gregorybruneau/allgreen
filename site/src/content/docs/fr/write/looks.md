@@ -7,6 +7,8 @@ sidebar:
 
 Une **vérification d’apparence** compare une image de la page, ou d’un élément, avec une image enregistrée auparavant : la **référence**. Elle repère ce que les autres vérifications manquent : une mise en page cassée, une image manquante, un bouton qui a changé de couleur.
 
+Une vérification d’apparence compare des images fixes. Pour le mouvement (animations, effets au survol), [filmez chaque plan](/allgreen/fr/run/running/#filmer-chaque-plan-joué-comme-par-une-personne) et regardez la vidéo.
+
 ## Ajouter une vérification d’apparence
 
 - **Toute la page, ou ce qui est à l’écran** : choisissez **Ajouter une étape**, puis **Vérifier la page**, et dans **Ce qu’on vérifie**, choisissez **a la même apparence**.

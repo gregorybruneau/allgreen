@@ -166,6 +166,14 @@ test('run --film films every plan; never with --every-step', async () => {
     cells: { videos?: string[] }[]
   }
   expect(result.cells.every((c) => c.videos?.length === 1)).toBe(true)
+  expect(r.stderr).not.toContain('will not show the animations')
+
+  // a project that reduces animations: said first
+  const file = join(dir, 'allgreen', 'project.json')
+  const project = JSON.parse(await readFile(file, 'utf8')) as object
+  await writeFile(file, JSON.stringify({ ...project, conditions: { reducedMotion: true } }))
+  const reduced = await allgreen(dir, ['run', '--film', 'login'])
+  expect(reduced.stderr).toContain('will not show the animations')
 })
 
 test('usage errors exit 2, help exits 0', async () => {

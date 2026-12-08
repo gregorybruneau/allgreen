@@ -19,7 +19,7 @@ Un plan ne prouve quelque chose qu’avec des **vérifications** : « le messa
 
 Dans la page **Plans**, ouvrez le menu à côté de **Lancer tout** et choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Chaque plan est lancé sur chaque navigateur et appareil, un peu plus lentement, et vous obtenez un seul rapport pour tous.
 
-Pour vérifier à l’œil, avant d’envoyer, que les pages s’affichent et bougent comme il faut (animations, effets au survol), vous pouvez aussi lancer avec **Filmer chaque plan, en mode humain** depuis le même menu. Les vidéos restent dans l’app : le rapport envoyé ne les contient pas. Voir [Filmer chaque plan](/allgreen/fr/run/running/#filmer-chaque-plan-en-mode-humain).
+Pour vérifier à l’œil, avant d’envoyer, que les pages s’affichent et bougent comme il faut (animations, effets au survol), vous pouvez aussi lancer avec **Filmer chaque plan, joué comme par une personne** depuis le même menu. Les vidéos se regardent dans Allgreen : le rapport envoyé ne les contient pas, mais **Télécharger la vidéo** en garde une copie à envoyer. Voir [Filmer chaque plan](/allgreen/fr/run/running/#filmer-chaque-plan-joué-comme-par-une-personne).
 
 ## 4. Envoyez le rapport
 

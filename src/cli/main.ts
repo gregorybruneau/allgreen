@@ -34,6 +34,14 @@ const program = new Command('allgreen')
   .description('No-code browser test plans, run with Playwright.')
   .version(version)
 const dir = process.cwd()
+/** Said before a filmed run of a project that reduces motion. */
+const REDUCED_MOTION: Record<Locale, string> = {
+  en: 'This project has "Reduce motion" on, in its settings: the videos will not show the animations.',
+  fr: 'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
+  de: 'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
+  es: 'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
+  it: 'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
+}
 // Commander would exit 1 on usage errors; throw instead so the catch below maps them to 2.
 program.exitOverride().configureOutput({ writeErr: (t) => process.stderr.write(t) })
 
@@ -64,6 +72,8 @@ program
       names: string[],
       o: { lang: Locale; everyStep?: true; film?: true; pointer: boolean },
     ) => {
+      if (o.film && (await loadProject(dir)).project.conditions?.reducedMotion)
+        process.stderr.write(`${REDUCED_MOTION[o.lang]}\n`)
       const result = await runProject(fileStore(dir), {
         plans: names.length ? names : undefined,
         locale: o.lang,

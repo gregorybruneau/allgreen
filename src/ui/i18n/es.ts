@@ -885,9 +885,10 @@ export default {
     everyStep: 'Para un informe que enviar: una captura en cada paso',
     everyStepHelp:
       'Más lento, porque se hace una captura después de cada paso. Una ejecución larga da un informe grande',
-    film: 'Grabar cada plan, como una persona',
+    film: 'Grabar cada plan, jugado como por una persona',
+    filmOne: 'Grabarlo, jugado como por una persona',
     filmHelp:
-      'En cada navegador y dispositivo, jugado como por una persona: desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso para que terminen las animaciones. Más lento. Para un control al píxel, una captura en cada paso sigue siendo más nítida',
+      'Jugado como por una persona: desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso para que terminen las animaciones. Más lento',
     pointer: 'Mostrar el puntero',
     pointerHelp:
       'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',

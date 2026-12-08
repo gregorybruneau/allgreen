@@ -111,7 +111,7 @@ allgreen export <outDir> [plans...] [--lang <language>]
 allgreen install-browsers
 ```
 
-Télécharge Chromium, Firefox et WebKit pour Allgreen, ainsi que le programme ffmpeg qui enregistre les vidéos des essais en échec. Lancez-la une fois avant votre première exécution.
+Télécharge Chromium, Firefox et WebKit pour Allgreen, ainsi que le programme ffmpeg qui enregistre les vidéos (des essais en échec, et de chaque plan d’une exécution filmée). Lancez-la une fois avant votre première exécution.
 
 Sous Linux, elle n’installe pas les bibliothèques système dont les navigateurs ont besoin. Lancez `npx playwright install-deps` pour cela (il peut vous demander votre mot de passe administrateur).
 

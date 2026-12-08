@@ -864,9 +864,10 @@ export default {
     everyStep: 'For a report to send: a screenshot at each step',
     everyStepHelp:
       'Slower, because it takes a screenshot after every step. A long run makes a large report',
-    film: 'Film each plan, in a human way',
+    film: 'Film each plan, played like a person',
+    filmOne: 'Film it, played like a person',
     filmHelp:
-      'On every browser and device, played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step so animations end. Slower. For strict pixel checks, a screenshot at each step stays sharper',
+      'Played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step so animations end. Slower',
     pointer: 'Show the pointer',
     pointerHelp:
       'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',

@@ -18,7 +18,7 @@ Der Bericht öffnet sich sofort und aktualisiert sich von selbst, während die P
 Hat das Projekt einen Anmeldeplan, läuft er immer zuerst, damit die anderen Pläne angemeldet beginnen.
 :::
 
-Um einen Plan in einem Browserfenster zu beobachten, ihn zu wiederholen, bei jedem Schritt einen Screenshot zu machen oder jeden Plan wie ein Mensch zu filmen, siehe [Ausführungsoptionen](/allgreen/de/run/running/#ausführungsoptionen).
+Um einen Plan in einem Browserfenster zu beobachten, ihn zu wiederholen, bei jedem Schritt einen Screenshot zu machen oder jeden Plan gespielt wie von einer Person zu filmen, siehe [Ausführungsoptionen](/allgreen/de/run/running/#ausführungsoptionen).
 
 ## Die Ergebnisse
 

@@ -57,15 +57,19 @@ Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so o
 
 Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Für alle Pläne auf einmal öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen**. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
-### Jeden Plan filmen, wie ein Mensch
+### Jeden Plan filmen, gespielt wie von einer Person
 
-Wählen Sie **Jeden Plan filmen, wie ein Mensch**, um danach anzusehen, dass alles richtig erscheint und sich richtig bewegt: Layout, Hover-Effekte, Animationen. Der Plan läuft auf jedem Browser und Gerät, gespielt wie von einer Person: Die Seite scrollt sanft zu jedem Element, die Maus bewegt sich dorthin, Text wird Buchstabe für Buchstabe getippt, und jeder Schritt endet mit einer Pause, damit Animationen enden können. Das ist langsamer und ohne neuen Versuch.
+Für Bewegung (Animationen, Hover-Effekte, Scrollen): filmen. Für die Einzelheiten einer ruhenden Seite besser ein Screenshot bei jedem Schritt: Ein Video ist komprimiert, ein Screenshot bleibt schärfer.
+
+Wählen Sie **Filmen, gespielt wie von einer Person**, um danach anzusehen, dass alles richtig erscheint und sich richtig bewegt. Der Plan läuft auf jedem Browser und Gerät, gespielt wie von einer Person: Die Seite scrollt sanft zu jedem Element, die Maus bewegt sich dorthin, Text wird Buchstabe für Buchstabe getippt, und jeder Schritt endet mit einer Pause, damit Animationen enden können. Das ist langsamer und ohne neuen Versuch. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** und wählen **Jeden Plan filmen, gespielt wie von einer Person** (der Mauszeiger wird dann gezeigt).
 
 **Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Auf einem Telefon oder Tablet ist es ein Finger. Er erscheint nie in Screenshots oder Aussehensprüfungen.
 
-Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms, mit Chromium 60 Bilder pro Sekunde, damit Animationen flüssig bleiben (25 mit Firefox und WebKit, eine Grenze von Playwright). Die Videos bleiben im Ordner des Durchlaufs. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** (der Mauszeiger wird dann gezeigt).
+Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms. Mit Chromium sind die Videos flüssiger; mit Firefox und WebKit kann eine schnelle Bewegung ruckeln. Man sieht sie in Allgreen, auf der Seite des Durchlaufs: Der exportierte Bericht enthält sie nicht. **Video herunterladen** behält eine Kopie zum Versenden.
 
-Ein Video ist komprimiert: Um eine Seite pixelgenau zu beurteilen, bleibt ein Screenshot bei jedem Schritt schärfer. Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es vor dem Start.
+Was getippt wird, sieht man in den Videos Buchstabe für Buchstabe: Ein Passwortfeld zeigt Punkte, aber ein Geheimnis in einem normalen Feld ist lesbar. Siehe [Wie Geheimwerte aufbewahrt werden](/allgreen/de/security/secrets/).
+
+Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es beim Start.
 
 ## Einstellungen zur Ausführung
 

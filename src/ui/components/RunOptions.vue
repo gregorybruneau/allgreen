@@ -103,7 +103,7 @@ function run() {
             },
             {
               value: 'film',
-              label: t('runOptions.film'),
+              label: t('runOptions.filmOne'),
               description: t('runOptions.filmHelp'),
             },
           ]"

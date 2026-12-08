@@ -19,7 +19,7 @@ Un plan solo demuestra algo con **comprobaciones**: «se muestra el mensaje de c
 
 En la página **Planes**, abre el menú junto a **Ejecutar todo** y elige **Para un informe que enviar: una captura en cada paso**. Cada plan se ejecuta en cada navegador y dispositivo, un poco más lento, y obtienes un informe para todos.
 
-Para comprobar a simple vista, antes de enviar, que las páginas se muestran y se mueven como deben (animaciones, efectos al pasar el ratón), también puedes ejecutar con **Grabar cada plan, como una persona** desde el mismo menú. Los vídeos se quedan en la app: el informe enviado no los contiene. Mira [Grabar cada plan](/allgreen/es/run/running/#grabar-cada-plan-como-una-persona).
+Para comprobar a simple vista, antes de enviar, que las páginas se muestran y se mueven como deben (animaciones, efectos al pasar el ratón), también puedes ejecutar con **Grabar cada plan, jugado como por una persona** desde el mismo menú. Los vídeos se ven en Allgreen: el informe enviado no los contiene, pero **Descargar el vídeo** guarda una copia para enviar. Mira [Grabar cada plan](/allgreen/es/run/running/#grabar-cada-plan-jugado-como-por-una-persona).
 
 ## 4. Envía el informe
 

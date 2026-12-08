@@ -111,7 +111,7 @@ Writes the plans as a standard Playwright project in the folder `<outDir>`, whic
 allgreen install-browsers
 ```
 
-Downloads Chromium, Firefox and WebKit for Allgreen, and the ffmpeg program that records the videos of failed tries. Run it once before your first run.
+Downloads Chromium, Firefox and WebKit for Allgreen, and the ffmpeg program that records the videos (of failed tries, and of every plan in a filmed run). Run it once before your first run.
 
 On Linux, it does not install the system libraries the browsers need. Run `npx playwright install-deps` for that (it may ask for your administrator password).
 

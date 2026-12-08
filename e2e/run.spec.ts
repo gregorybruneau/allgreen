@@ -286,7 +286,7 @@ test('every plan can run with a screenshot at each step, for one report to send'
 
   await page.goto(app.url)
   await page.getByRole('button', { name: 'More run options' }).click()
-  await page.getByRole('menuitem', { name: 'Film each plan, in a human way' }).click()
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
   await expect(heading(page)).toHaveText('Running…')
   expect(sent).toEqual({ locale: 'en', film: { pointer: true } })
 })
@@ -723,7 +723,7 @@ test('a plan can be filmed in a human way, the pointer drawn or not', async ({ p
   await page.getByRole('link', { name: 'Place an order', exact: true }).click()
   await page.getByRole('button', { name: 'Run options…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Run options' })
-  await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
+  await dialog.getByRole('radio', { name: 'Film it, played like a person' }).check()
   const pointer = dialog.getByRole('checkbox', { name: 'Show the pointer' })
   await expect(pointer).toBeChecked()
   await expect(dialog.getByText('will not show the animations')).toHaveCount(0)
@@ -738,9 +738,15 @@ test('a plan can be filmed in a human way, the pointer drawn or not', async ({ p
   await page.goto(app.url)
   await page.getByRole('link', { name: 'Place an order', exact: true }).click()
   await page.getByRole('button', { name: 'Run options…' }).click()
-  await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
+  await dialog.getByRole('radio', { name: 'Film it, played like a person' }).check()
   await expect(dialog.getByText('will not show the animations')).toBeVisible()
   await checkA11y(page)
+
+  // every plan from the Run all menu: said as it starts
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More run options' }).click()
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
+  await expect(page.getByText('will not show the animations').first()).toBeVisible()
 })
 
 test('a filmed run shows a video of every plan, passed ones too', async ({ page, app }) => {

@@ -57,15 +57,19 @@ Scegli **Ripetilo** e **Quante volte** (da 2 a 10). Il piano viene eseguito quel
 
 Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano viene eseguito su ogni browser e dispositivo, un po’ più lentamente, con uno screenshot dopo ogni passaggio. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani**. Vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
-### Filmare ogni piano, come una persona
+### Filmare ogni piano, eseguito come da una persona
 
-Scegli **Filmare ogni piano, come una persona** per guardare poi che tutto si mostri e si muova come deve: impaginazione, effetti al passaggio del mouse, animazioni. Il piano viene eseguito su ogni browser e dispositivo, come da una persona: la pagina scorre morbida fino a ogni elemento, il mouse ci si sposta, il testo è digitato lettera per lettera e ogni passaggio finisce con una pausa perché le animazioni si concludano. È più lento e senza nuovo tentativo.
+Per il movimento (animazioni, effetti al passaggio del mouse, scorrimento), filma. Per il dettaglio di una pagina ferma, meglio uno screenshot a ogni passaggio: un video è compresso, uno screenshot resta più nitido.
+
+Scegli **Filmarlo, eseguito come da una persona** per guardare poi che tutto si mostri e si muova come deve. Il piano viene eseguito su ogni browser e dispositivo, come da una persona: la pagina scorre morbida fino a ogni elemento, il mouse ci si sposta, il testo è digitato lettera per lettera e ogni passaggio finisce con una pausa perché le animazioni si concludano. È più lento e senza nuovo tentativo. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** e scegli **Filmare ogni piano, eseguito come da una persona** (il puntatore viene allora mostrato).
 
 **Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Su un telefono o un tablet, è un dito. Non appare mai negli screenshot né nei confronti dell’aspetto.
 
-Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo, a 60 immagini al secondo con Chromium perché le animazioni restino fluide (25 con Firefox e WebKit, un limite di Playwright). I video restano nella cartella dell’esecuzione. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** (il puntatore viene allora mostrato).
+Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo. I video sono più fluidi con Chromium; con Firefox e WebKit, un movimento rapido può sembrare a scatti. Si guardano in Allgreen, nella pagina dell’esecuzione: il report esportato non li contiene. **Scaricare il video** ne tiene una copia da inviare.
 
-Un video è compresso: per giudicare una pagina al pixel, uno screenshot a ogni passaggio resta più nitido. Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice prima di eseguire.
+Ciò che viene digitato si vede nei video, lettera per lettera: un campo password mostra dei punti, ma un segreto digitato in un campo normale è leggibile. Vedi [Come vengono custoditi i segreti](/allgreen/it/security/secrets/).
+
+Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice all’avvio.
 
 ## Impostazioni di esecuzione
 

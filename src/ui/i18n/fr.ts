@@ -899,9 +899,10 @@ export default {
     everyStep: 'Pour un rapport à envoyer : une capture à chaque étape',
     everyStepHelp:
       'Plus lent, car une capture est prise après chaque étape. Une longue exécution donne un gros rapport',
-    film: 'Filmer chaque plan, en mode humain',
+    film: 'Filmer chaque plan, joué comme par une personne',
+    filmOne: 'Le filmer, joué comme par une personne',
     filmHelp:
-      'Sur chaque navigateur et appareil, joué comme par une personne\u00a0: défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape pour que les animations se terminent. Plus lent. Pour un contrôle au pixel près, une capture à chaque étape reste plus nette',
+      'Joué comme par une personne\u00a0: défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape pour que les animations se terminent. Plus lent',
     pointer: 'Montrer le pointeur',
     pointerHelp:
       'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
