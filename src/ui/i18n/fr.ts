@@ -202,6 +202,10 @@ export default {
     grid: 'Résultats par plan, navigateur et appareil',
     capturesAndFiles: 'Captures et fichiers téléchargés',
     downloaded: 'Téléchargé sur {where}, gardé dans le dossier de l’exécution',
+    videos: 'Vidéos',
+    videosHelp:
+      'Chaque plan tel qu’il a été joué, sur chaque navigateur et appareil, pour vérifier à l’œil que tout s’affiche et bouge comme il faut.',
+    downloadVideo: 'Télécharger la vidéo',
     captures: 'Captures',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
@@ -894,6 +898,14 @@ export default {
     everyStep: 'Pour un rapport à envoyer : une capture à chaque étape',
     everyStepHelp:
       'Plus lent, car une capture est prise après chaque étape. Une longue exécution donne un gros rapport',
+    film: 'Filmer chaque plan, en mode humain',
+    filmHelp:
+      'Sur chaque navigateur et appareil, joué comme par une personne\u00a0: défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape pour que les animations se terminent. Plus lent. Pour un contrôle au pixel près, une capture à chaque étape reste plus nette',
+    pointer: 'Montrer le pointeur',
+    pointerHelp:
+      'Un point suit la souris sur les vidéos et grossit à chaque clic. Les captures et les comparaisons d’apparence ne le montrent jamais',
+    reducedMotion:
+      'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',
     cancel: 'Annuler',
   },

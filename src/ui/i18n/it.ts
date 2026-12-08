@@ -197,6 +197,10 @@ export default {
     grid: 'Risultati per piano, browser e dispositivo',
     capturesAndFiles: 'Screenshot e file scaricati',
     downloaded: 'Scaricato su {where}, conservato nella cartella dell’esecuzione',
+    videos: 'Video',
+    videosHelp:
+      'Ogni piano così come è stato eseguito, su ogni browser e dispositivo, per controllare a occhio che tutto si mostri e si muova come deve.',
+    downloadVideo: 'Scaricare il video',
     captures: 'Screenshot',
     plan: 'Piano',
     naHelp: 'Firefox non emula i dispositivi mobili',
@@ -884,6 +888,14 @@ export default {
     everyStep: 'Per un rapporto da inviare: uno screenshot a ogni passaggio',
     everyStepHelp:
       'Più lento, perché dopo ogni passaggio viene fatto uno screenshot. Un’esecuzione lunga dà un rapporto grande',
+    film: 'Filmare ogni piano, come una persona',
+    filmHelp:
+      'Su ogni browser e dispositivo, eseguito come da una persona: scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passo perché le animazioni finiscano. Più lento. Per un controllo al pixel, uno screenshot a ogni passo resta più nitido',
+    pointer: 'Mostrare il puntatore',
+    pointerHelp:
+      'Un punto segue il mouse nei video e si ingrandisce a ogni clic. Screenshot e confronti dell’aspetto non lo mostrano mai',
+    reducedMotion:
+      'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',
     cancel: 'Annulla',
   },

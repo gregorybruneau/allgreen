@@ -190,6 +190,10 @@ export default {
     grid: 'Results by plan, browser and device',
     capturesAndFiles: 'Screenshots and files downloaded',
     downloaded: 'Downloaded on {where}, kept in the run’s folder',
+    videos: 'Videos',
+    videosHelp:
+      'Each plan as it was played, on each browser and device, to check by eye that everything shows and moves as it should.',
+    downloadVideo: 'Download the video',
     captures: 'Screenshots',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
@@ -860,6 +864,14 @@ export default {
     everyStep: 'For a report to send: a screenshot at each step',
     everyStepHelp:
       'Slower, because it takes a screenshot after every step. A long run makes a large report',
+    film: 'Film each plan, in a human way',
+    filmHelp:
+      'On every browser and device, played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step so animations end. Slower. For strict pixel checks, a screenshot at each step stays sharper',
+    pointer: 'Show the pointer',
+    pointerHelp:
+      'A dot on the videos follows the mouse and swells at each click. Screenshots and look checks never show it',
+    reducedMotion:
+      'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',
     cancel: 'Cancel',
   },

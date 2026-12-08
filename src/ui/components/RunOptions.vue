@@ -11,11 +11,12 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ run: [how: RunHow] }>()
 const { t } = useI18n()
 
-const mode = ref<'repeat' | 'watch' | 'everyStep'>('repeat')
+const mode = ref<'repeat' | 'watch' | 'everyStep' | 'film'>('repeat')
 const times = ref('5')
 const browser = ref<BrowserName>()
 const device = ref<string>()
 const stepByStep = ref(false)
+const pointer = ref(true)
 const project = computed(() => inspection.value?.project)
 // which devices are mobiles: Firefox does not emulate them
 const mobiles = ref<string[]>([])
@@ -54,7 +55,7 @@ watch(deviceItems, (items) => {
 const valid = computed(() =>
   mode.value === 'repeat'
     ? Number.isInteger(Number(times.value)) && Number(times.value) >= 2 && Number(times.value) <= 10
-    : mode.value === 'everyStep' || (!!browser.value && !!device.value),
+    : mode.value === 'everyStep' || mode.value === 'film' || (!!browser.value && !!device.value),
 )
 function run() {
   if (!valid.value) return
@@ -65,13 +66,15 @@ function run() {
       ? { repeat: Number(times.value) }
       : mode.value === 'everyStep'
         ? { everyStep: true as const }
-        : {
-            watch: {
-              browser: browser.value!,
-              device: device.value!,
-              ...(stepByStep.value && { stepByStep: true as const }),
+        : mode.value === 'film'
+          ? { film: { pointer: pointer.value } }
+          : {
+              watch: {
+                browser: browser.value!,
+                device: device.value!,
+                ...(stepByStep.value && { stepByStep: true as const }),
+              },
             },
-          },
   )
 }
 </script>
@@ -98,6 +101,11 @@ function run() {
               label: t('runOptions.everyStep'),
               description: t('runOptions.everyStepHelp'),
             },
+            {
+              value: 'film',
+              label: t('runOptions.film'),
+              description: t('runOptions.filmHelp'),
+            },
           ]"
           :legend="t('runOptions.how')"
         />
@@ -121,6 +129,20 @@ function run() {
             v-model="stepByStep"
             :label="t('runOptions.stepByStep')"
             :description="t('runOptions.stepByStepHelp')"
+          />
+        </template>
+        <template v-else-if="mode === 'film'">
+          <UCheckbox
+            v-model="pointer"
+            :label="t('runOptions.pointer')"
+            :description="t('runOptions.pointerHelp')"
+          />
+          <UAlert
+            v-if="project?.conditions?.reducedMotion"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            :description="t('runOptions.reducedMotion')"
           />
         </template>
       </form>

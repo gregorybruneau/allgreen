@@ -113,6 +113,12 @@ const exporting = ref(false)
               icon: 'i-lucide-camera',
               onSelect: () => launch(undefined, { everyStep: true }),
             },
+            {
+              // the pointer drawn: a plan's own options let it be left out
+              label: t('runOptions.film'),
+              icon: 'i-lucide-video',
+              onSelect: () => launch(undefined, { film: { pointer: true } }),
+            },
           ]"
         >
           <UButton icon="i-lucide-chevron-down" :aria-label="t('plans.runAllOther')" />

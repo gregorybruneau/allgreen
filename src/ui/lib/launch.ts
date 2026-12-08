@@ -14,6 +14,8 @@ export type RunHow = {
   watch?: { browser: string; device: string; stepByStep?: true }
   /** A screenshot after each step, for a report to send. */
   everyStep?: true
+  /** Each plan filmed, played like a person, the pointer drawn or not. */
+  film?: { pointer: boolean }
 }
 
 /** Starts a run (all plans, or the given ones) in the interface language and opens its report. */

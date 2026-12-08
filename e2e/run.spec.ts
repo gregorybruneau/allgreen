@@ -283,6 +283,12 @@ test('every plan can run with a screenshot at each step, for one report to send'
   await expect(heading(page)).toHaveText('Running…')
   expect(sent).toMatchObject({ everyStep: true })
   expect(sent).not.toHaveProperty('plans')
+
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await page.getByRole('menuitem', { name: 'Film each plan, in a human way' }).click()
+  await expect(heading(page)).toHaveText('Running…')
+  expect(sent).toEqual({ locale: 'en', film: { pointer: true } })
 })
 
 test('in the desktop app, the report goes to a folder picked with its dialog, not typed', async ({
@@ -701,4 +707,75 @@ test.describe('running differently', () => {
     await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
     await expect(row(page, 'Place an order')).toContainText('4/5')
   })
+})
+
+test('a plan can be filmed in a human way, the pointer drawn or not', async ({ page, app }) => {
+  const file = join(app.dir, 'allgreen', 'project.json')
+  const project = JSON.parse(await readFile(file, 'utf8'))
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  await page.getByRole('button', { name: 'Run differently…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Run differently' })
+  await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
+  const pointer = dialog.getByRole('checkbox', { name: 'Show the pointer' })
+  await expect(pointer).toBeChecked()
+  await expect(dialog.getByText('will not show the animations')).toHaveCount(0)
+  await checkA11y(page)
+  await pointer.uncheck()
+  await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toMatchObject({ plans: ['checkout'], film: { pointer: false } })
+
+  // a project that reduces animations: said before filming
+  await writeFile(file, JSON.stringify({ ...project, conditions: { reducedMotion: true } }))
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  await page.getByRole('button', { name: 'Run differently…' }).click()
+  await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
+  await expect(dialog.getByText('will not show the animations')).toBeVisible()
+  await checkA11y(page)
+})
+
+test('a filmed run shows a video of every plan, passed ones too', async ({ page, app }) => {
+  const cell = (plan: string, status: string, videos?: string[]) => ({
+    plan,
+    browser: 'chromium',
+    device: 'Desktop',
+    status,
+    durationMs: 1,
+    ...(videos && { videos }),
+  })
+  const result = (cells: unknown[]) => ({
+    status: 'done',
+    version: 1,
+    id: RUN_ID,
+    startedAt: '2026-01-01T00:00:00.000Z',
+    finishedAt: '2026-01-01T00:00:05.000Z',
+    projectName: 'Demo shop',
+    cells,
+    summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+  })
+  let cells: unknown[] = [cell('checkout', 'passed', ['artifacts/a/one.webm'])]
+  await page.route(runUrl, (route) => route.fulfill({ json: result(cells) }))
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  const videos = page.getByRole('region', { name: 'Videos' })
+  await expect(videos.getByRole('heading', { name: 'Place an order' })).toBeVisible()
+  await expect(videos.locator('video')).toHaveCount(1)
+  await expect(videos.locator('video')).toHaveAccessibleName('Place an order (Chromium · Computer)')
+  await checkA11y(page)
+
+  // a run not filmed: no videos part
+  cells = [cell('checkout', 'passed')]
+  await page.reload()
+  await expect(heading(page)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Videos' })).toHaveCount(0)
 })

@@ -204,6 +204,10 @@ export default {
     grid: 'Ergebnisse nach Plan, Browser und Gerät',
     capturesAndFiles: 'Bildschirmfotos und heruntergeladene Dateien',
     downloaded: 'Heruntergeladen auf {where}, im Ordner des Durchlaufs aufbewahrt',
+    videos: 'Videos',
+    videosHelp:
+      'Jeder Plan so, wie er gespielt wurde, auf jedem Browser und Gerät, um mit dem Auge zu prüfen, dass alles richtig erscheint und sich richtig bewegt.',
+    downloadVideo: 'Video herunterladen',
     captures: 'Bildschirmfotos',
     plan: 'Plan',
     naHelp: 'Firefox emuliert keine Mobilgeräte',
@@ -897,6 +901,14 @@ export default {
     everyStep: 'Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt',
     everyStepHelp:
       'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird. Ein langer Durchlauf ergibt einen großen Bericht',
+    film: 'Jeden Plan filmen, wie ein Mensch',
+    filmHelp:
+      'Auf jedem Browser und Gerät, gespielt wie von einer Person: sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt, damit Animationen enden. Langsamer. Für eine pixelgenaue Prüfung bleibt ein Bildschirmfoto bei jedem Schritt schärfer',
+    pointer: 'Mauszeiger zeigen',
+    pointerHelp:
+      'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
+    reducedMotion:
+      'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',
     cancel: 'Abbrechen',
   },
