@@ -98,7 +98,8 @@ export function compileConfig(input: {
         : resolveDevice(device).viewport
     // Playwright's default video fits 800x800: too small to judge a page's look
     // the sign-in plan runs in its setup project, which is its cell in the report: filmed too
-    const video = input.film ? `, video: { mode: "on", size: ${J(size)} }` : ''
+    // 60 images a second: smooth animations and scrolling (Chromium; Firefox and WebKit give 25 at most)
+    const video = input.film ? `, video: { mode: "on", size: ${J(size)}, fps: 60 }` : ''
     const channel =
       browser === 'chromium' && project.conditions?.chromium
         ? `, channel: ${J(project.conditions.chromium)}`

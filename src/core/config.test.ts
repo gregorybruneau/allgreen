@@ -39,14 +39,14 @@ describe('config', () => {
         .slice(src.split('\n').findIndex((l) => l.includes(`name: "${name}"`)))
         .find((l) => l.includes('use:'))
     expect(line('chromium__desktop')).toContain(
-      'video: { mode: "on", size: {"width":1600,"height":1000} }',
+      'video: { mode: "on", size: {"width":1600,"height":1000}, fps: 60 }',
     )
     const phone = line('chromium__iphone-15')
-    expect(phone).toMatch(/video: \{ mode: "on", size: \{"width":\d+,"height":\d+\} \}/)
+    expect(phone).toMatch(/video: \{ mode: "on", size: \{"width":\d+,"height":\d+\}, fps: 60 \}/)
     expect(phone).not.toContain('1600')
     // the sign-in plan's cell comes from its setup project
     expect(line('setup__chromium__desktop')).toContain(
-      'video: { mode: "on", size: {"width":1600,"height":1000} }',
+      'video: { mode: "on", size: {"width":1600,"height":1000}, fps: 60 }',
     )
     // look checks take a style file only: the drawn pointer kept out of them
     expect(src).toContain('toHaveScreenshot: { stylePath: "/t/out/generated/pointer.css" }')
