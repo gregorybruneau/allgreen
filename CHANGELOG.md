@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Added
 
 - A screenshot opens whole, a tall phone one too, with **Zoom in**, **Zoom out** and **Show it all**.
@@ -11,6 +13,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- On the **Runs** page, a run's whole row lights up and opens it.
+- The docs show the part of the app a procedure points at, cropped, in every language; their pictures are lighter.
 - Only the newest saved sign-in session is kept: when a run signs in, the sessions of the earlier runs are deleted. Their reports, screenshots and videos stay.
 
 ## [0.3.0] - 2026-12-04
@@ -100,7 +104,8 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/gregorybruneau/allgreen/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/gregorybruneau/allgreen/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gregorybruneau/allgreen/compare/v0.1.1...v0.2.0
