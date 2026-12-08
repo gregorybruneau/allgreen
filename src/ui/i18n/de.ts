@@ -919,6 +919,10 @@ export default {
     reveal: 'Im Ordner anzeigen',
     revealFailed: 'Der Ordner konnte nicht geöffnet werden',
     newTab: 'In neuem Tab öffnen',
+    zoomOut: 'Verkleinern',
+    zoomIn: 'Vergrößern',
+    whole: 'Alles zeigen',
+    size: '{n} % der echten Größe',
   },
   browsers: {
     title: 'Browser werden vorbereitet',

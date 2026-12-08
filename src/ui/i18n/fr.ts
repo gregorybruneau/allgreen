@@ -916,6 +916,10 @@ export default {
     reveal: 'Afficher dans son dossier',
     revealFailed: 'Impossible d’ouvrir le dossier',
     newTab: 'Ouvrir dans un nouvel onglet',
+    zoomOut: 'Dézoomer',
+    zoomIn: 'Zoomer',
+    whole: 'Tout voir',
+    size: '{n}\u00a0% de la taille réelle',
   },
   browsers: {
     title: 'Préparation des navigateurs',

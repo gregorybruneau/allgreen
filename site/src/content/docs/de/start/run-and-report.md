@@ -59,6 +59,8 @@ Sie nennen **den fehlgeschlagenen Schritt** als Satz und sagen in einem Satz, **
 
 Ein Schritt **Bildschirmfoto aufnehmen** nimmt an dieser Stelle des Plans ein Bild der Seite auf. Der Bericht zeigt sie unter **Bildschirmfotos und heruntergeladene Dateien**, nach Plan gruppiert, mit einem Bild für jeden Browser und jedes Gerät. Nebeneinander sieht man leicht, wenn eine Seite auf einem davon falsch aussieht.
 
+Klicken Sie auf einen Screenshot, um ihn ganz zu sehen, auch einen hohen Telefon-Screenshot; **Vergrößern** und **Verkleinern** zeigen ihn näher, **Alles zeigen** kehrt zum ganzen Bild zurück.
+
 Dateien, die ein Plan herunterlädt (mit einem Klick, der **Lädt eine Datei herunter**), werden dort ebenfalls aufgeführt und im Ordner des Durchlaufs aufbewahrt.
 
 ## Wenn ein Durchlauf nicht starten kann

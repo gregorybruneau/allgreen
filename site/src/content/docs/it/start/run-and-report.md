@@ -59,6 +59,8 @@ Indica **il passaggio che non è riuscito**, come una frase, e dice **perché**,
 
 Un passaggio **Fai uno screenshot** scatta un’immagine della pagina in quel punto del piano. Il report li mostra sotto **Screenshot e file scaricati**, raggruppati per piano, con un’immagine per ogni browser e dispositivo. Affiancati, rendono facile notare una pagina che ha un aspetto sbagliato su uno di essi.
 
+Clicca su uno screenshot per vederlo intero, anche uno screenshot di telefono molto alto; **Ingrandisci** e **Rimpicciolisci** permettono di guardare da vicino, **Vedi tutto** torna all’immagine intera.
+
 Anche i file che un piano scarica (con un clic che **Scarica un file**) sono elencati lì, e conservati nella cartella dell’esecuzione.
 
 ## Quando un’esecuzione non può partire

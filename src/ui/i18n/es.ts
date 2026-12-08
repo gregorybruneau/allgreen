@@ -902,6 +902,10 @@ export default {
     reveal: 'Mostrar en su carpeta',
     revealFailed: 'No se pudo abrir la carpeta',
     newTab: 'Abrir en una pestaña nueva',
+    zoomOut: 'Alejar',
+    zoomIn: 'Acercar',
+    whole: 'Ver todo',
+    size: '{n} % del tamaño real',
   },
   browsers: {
     title: 'Preparando los navegadores',

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A screenshot opens whole, a tall phone one too, with **Zoom in**, **Zoom out** and **Show it all**.
+
 - **Film it, played like a person** in **Run options…** (formerly **Run differently…**), and **Film each plan, played like a person** next to **Run all**: every plan is filmed on every browser and device, passed ones too, played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step for animations). **Show the pointer** draws the mouse on the videos. The report shows them in a **Videos** part, at the size of the screen and 60 images a second with Chromium. On the command line: `allgreen run --film`, with `--no-pointer` to leave the pointer out.
 
 ## [0.3.0] - 2026-12-04

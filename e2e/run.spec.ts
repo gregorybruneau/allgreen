@@ -785,3 +785,73 @@ test('a filmed run shows a video of every plan, passed ones too', async ({ page,
   await expect(heading(page)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Videos' })).toHaveCount(0)
 })
+
+test('a screenshot opens whole, a phone one too, and zooms in and back', async ({ page, app }) => {
+  await page.route(runUrl, (route) =>
+    route.fulfill({
+      json: {
+        status: 'done',
+        version: 1,
+        id: RUN_ID,
+        startedAt: '2026-01-01T00:00:00.000Z',
+        finishedAt: '2026-01-01T00:00:05.000Z',
+        projectName: 'Demo shop',
+        cells: [
+          {
+            plan: 'checkout',
+            browser: 'chromium',
+            device: 'iPhone 15',
+            status: 'passed',
+            durationMs: 1,
+            captures: [{ stepIndex: 0, name: 'Phone', path: 'artifacts/a/phone.png' }],
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      },
+    }),
+  )
+  // a phone screenshot: far taller than wide
+  await page.route('**/files/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="393" height="1800"><rect width="393" height="1800" fill="#ccc"/></svg>',
+    }),
+  )
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  await page.getByRole('button', { name: 'View Phone (Chromium · iPhone 15)' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Phone (Chromium · iPhone 15)' })
+  const img = viewer.getByRole('img', { name: 'Phone (Chromium · iPhone 15)' })
+  const frame = viewer.getByRole('region', { name: 'Phone (Chromium · iPhone 15)' })
+  await expect(img).toBeVisible()
+  // once the window has finished opening (it grows in)
+  const height = async () => Math.round((await img.boundingBox())!.height)
+  let last = 0
+  await expect
+    .poll(async () => {
+      const [before, now] = [last, await height()]
+      last = now
+      return now === before
+    })
+    .toBe(true)
+  // whole: nothing to scroll
+  const whole = await img.boundingBox()
+  expect(await frame.evaluate((f) => f.scrollHeight <= f.clientHeight + 1)).toBe(true)
+  await expect(viewer.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  await expect(viewer.getByRole('button', { name: 'Show it all' })).toBeDisabled()
+  await expect(viewer).toContainText('% of its real size')
+  await checkA11y(page)
+
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await expect
+    .poll(async () => (await img.boundingBox())!.height)
+    .toBeGreaterThan(whole!.height * 2)
+  expect(await frame.evaluate((f) => f.scrollHeight > f.clientHeight)).toBe(true)
+  await viewer.getByRole('button', { name: 'Show it all' }).click()
+  await expect
+    .poll(async () => Math.round((await img.boundingBox())!.height))
+    .toBe(Math.round(whole!.height))
+  await checkA11y(page)
+})

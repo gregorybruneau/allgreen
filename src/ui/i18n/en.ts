@@ -881,6 +881,10 @@ export default {
     reveal: 'Show in its folder',
     revealFailed: 'Could not open the folder',
     newTab: 'Open in a new tab',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    whole: 'Show it all',
+    size: '{n} % of its real size',
   },
   browsers: {
     title: 'Getting the browsers ready',

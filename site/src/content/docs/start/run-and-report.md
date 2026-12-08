@@ -59,6 +59,8 @@ It names **the step that failed**, as a sentence, and says **why**, in one sente
 
 A **Take a screenshot** step takes a picture of the page at that point of the plan. The report shows them under **Screenshots and files downloaded**, grouped by plan, with one picture for each browser and device. Side by side, they make it easy to spot a page that looks wrong on one of them.
 
+Click a screenshot to see it whole, even a tall phone one; **Zoom in** and **Zoom out** look closer, **Show it all** goes back to the whole picture.
+
 Files that a plan downloads (with a click that **Downloads a file**) are listed there too, and kept in the run's folder.
 
 ## When a run cannot start

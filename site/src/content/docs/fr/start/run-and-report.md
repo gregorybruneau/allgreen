@@ -59,6 +59,8 @@ Il nomme **l’étape en échec**, sous forme de phrase, et dit **pourquoi**, en
 
 Une étape **Prendre une capture d’écran** photographie la page à ce moment du plan. Le rapport les affiche sous **Captures et fichiers téléchargés**, regroupées par plan, avec une image pour chaque navigateur et appareil. Côte à côte, elles permettent de repérer facilement une page qui s’affiche mal sur l’un d’eux.
 
+Cliquez sur une capture pour la voir en entier, même une capture de téléphone tout en hauteur ; **Zoomer** et **Dézoomer** permettent de regarder de plus près, **Tout voir** revient à l’image entière.
+
 Les fichiers qu’un plan télécharge (avec un clic qui **Télécharge un fichier**) y sont aussi listés, et gardés dans le dossier de l’exécution.
 
 ## Quand une exécution ne peut pas démarrer

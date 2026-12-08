@@ -59,6 +59,8 @@ Nombra **el paso que falló**, como una frase, y dice **por qué**, en una frase
 
 Un paso **Hacer una captura de pantalla** fotografía la página en ese punto del plan. El informe las muestra en **Capturas y archivos descargados**, agrupadas por plan, con una imagen por cada navegador y dispositivo. Una al lado de otra, permiten ver fácilmente una página que se ve mal en uno de ellos.
 
+Haz clic en una captura para verla entera, incluso una captura de teléfono muy alta; **Acercar** y **Alejar** permiten mirar de cerca, **Ver todo** vuelve a la imagen entera.
+
 Los archivos que descarga un plan (con un clic que **Descarga un archivo**) también aparecen ahí, y se guardan en la carpeta de la ejecución.
 
 ## Cuando una ejecución no puede empezar
