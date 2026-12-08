@@ -63,7 +63,7 @@ Choisissez **Filmer chaque plan, en mode humain** pour regarder ensuite que tout
 
 **Montrer le pointeur**, coché par défaut, dessine un point qui suit la souris et grossit à chaque clic. Sur un téléphone ou une tablette, c’est un doigt. Il n’apparaît jamais dans les captures ni dans les comparaisons d’apparence.
 
-Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et appareil, réussi ou non, à la taille de l’écran. Les vidéos restent dans le dossier de l’exécution. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** (le pointeur est alors montré).
+Le rapport gagne une partie **Vidéos** : chaque plan sur chaque navigateur et appareil, réussi ou non, à la taille de l’écran, à 60 images par seconde avec Chromium pour que les animations restent fluides (25 avec Firefox et WebKit, une limite de Playwright). Les vidéos restent dans le dossier de l’exécution. Pour tous les plans à la fois, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** (le pointeur est alors montré).
 
 Une vidéo est compressée : pour juger une page au pixel près, une capture à chaque étape reste plus nette. Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit avant de lancer.
 

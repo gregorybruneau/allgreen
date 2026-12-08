@@ -63,7 +63,7 @@ Elija **Grabar cada plan, como una persona** para ver después que todo se muest
 
 **Mostrar el puntero**, marcado por defecto, dibuja un punto que sigue al ratón y crece en cada clic. En un teléfono o una tableta, es un dedo. Nunca aparece en las capturas ni en las comparaciones de aspecto.
 
-El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla. Los vídeos se quedan en la carpeta de la ejecución. Para todos los planes a la vez, abra el menú junto a **Ejecutar todo** en la página **Planes** (el puntero se muestra entonces).
+El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla, a 60 imágenes por segundo con Chromium para que las animaciones sean fluidas (25 con Firefox y WebKit, un límite de Playwright). Los vídeos se quedan en la carpeta de la ejecución. Para todos los planes a la vez, abra el menú junto a **Ejecutar todo** en la página **Planes** (el puntero se muestra entonces).
 
 Un vídeo está comprimido: para juzgar una página al píxel, una captura en cada paso sigue siendo más nítida. Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrarán las animaciones; Allgreen lo dice antes de ejecutar.
 

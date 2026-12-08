@@ -63,7 +63,7 @@ Scegli **Filmare ogni piano, come una persona** per guardare poi che tutto si mo
 
 **Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Su un telefono o un tablet, è un dito. Non appare mai negli screenshot né nei confronti dell’aspetto.
 
-Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo. I video restano nella cartella dell’esecuzione. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** (il puntatore viene allora mostrato).
+Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo, a 60 immagini al secondo con Chromium perché le animazioni restino fluide (25 con Firefox e WebKit, un limite di Playwright). I video restano nella cartella dell’esecuzione. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** (il puntatore viene allora mostrato).
 
 Un video è compresso: per giudicare una pagina al pixel, uno screenshot a ogni passaggio resta più nitido. Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice prima di eseguire.
 

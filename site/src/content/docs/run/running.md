@@ -63,7 +63,7 @@ Choose **Film each plan, in a human way** to watch, afterwards, that everything 
 
 **Show the pointer**, ticked by default, draws a dot that follows the mouse and swells at each click. On a phone or tablet, it is a finger. It never appears in screenshots or look checks.
 
-The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen. The videos stay in the run's folder. For every plan at once, open the menu next to **Run all** on the **Plans** page (the pointer is then shown).
+The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen, 60 images a second with Chromium so animations stay smooth (25 with Firefox and WebKit, a limit of Playwright). The videos stay in the run's folder. For every plan at once, open the menu next to **Run all** on the **Plans** page (the pointer is then shown).
 
 A video is compressed: to judge a page to the pixel, a screenshot at each step stays sharper. If the project has **Reduce motion** on, the videos will not show the animations; Allgreen says so before running.
 

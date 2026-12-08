@@ -63,7 +63,7 @@ Wählen Sie **Jeden Plan filmen, wie ein Mensch**, um danach anzusehen, dass all
 
 **Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Auf einem Telefon oder Tablet ist es ein Finger. Er erscheint nie in Screenshots oder Aussehensprüfungen.
 
-Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms. Die Videos bleiben im Ordner des Durchlaufs. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** (der Mauszeiger wird dann gezeigt).
+Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms, mit Chromium 60 Bilder pro Sekunde, damit Animationen flüssig bleiben (25 mit Firefox und WebKit, eine Grenze von Playwright). Die Videos bleiben im Ordner des Durchlaufs. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** (der Mauszeiger wird dann gezeigt).
 
 Ein Video ist komprimiert: Um eine Seite pixelgenau zu beurteilen, bleibt ein Screenshot bei jedem Schritt schärfer. Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es vor dem Start.
 
