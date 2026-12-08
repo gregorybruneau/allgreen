@@ -1,6 +1,6 @@
 {
   "name": "allgreen",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "No-code test plans for Playwright, run on your machine, with a clear pass/fail report",
   "keywords": [
     "playwright",
