@@ -7,6 +7,49 @@ import { secretRefName } from './refs.js'
 const J = JSON.stringify
 // captures as WebP: about five times lighter than PNG on a site with photos (looks stay PNG: they compare pixels)
 const SHOT_QUALITY = 80
+
+/** A filmed run: steps played like a person, the mouse pointer drawn or not. */
+export type Film = { pointer: boolean }
+const FILM_PAUSE_MS = 1000
+const FILM_KEY_DELAY_MS = 80
+/** What a filmed step may add to the test's time limit: reaching its element (up to 5 s), the pause, a margin. */
+const FILM_STEP_MS = 8000
+const POINTER_ID = 'allgreen-pointer'
+const HIDE_POINTER = `#${POINTER_ID} { display: none !important }`
+
+/** Before acting on an element: the page scrolls smoothly to it, then the mouse travels there (hover effects play). */
+const REACH = [
+  '  const reach = async (target: ReturnType<typeof page.locator>) => {',
+  '    try {',
+  '      // best effort, 5 s at most: an element not there yet is left to the step, which says why',
+  '      await target.evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }), undefined, { timeout: 5000 })',
+  '      let top = NaN',
+  '      for (let i = 0; i < 40; i++) {',
+  '        await new Promise((r) => setTimeout(r, 50))',
+  '        const now = await target.evaluate((e) => e.getBoundingClientRect().top, undefined, { timeout: 1000 })',
+  '        if (now === top) break',
+  '        top = now',
+  '      }',
+  '      const box = await target.boundingBox({ timeout: 1000 })',
+  '      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 })',
+  '    } catch {}',
+  '  }',
+]
+
+/** A pointer drawn in the page (videos show none): follows the mouse, swells on each click. */
+const POINTER = `() => {
+  const draw = () => {
+    if (document.getElementById(${J(POINTER_ID)})) return
+    const p = document.createElement("div")
+    p.id = ${J(POINTER_ID)}
+    p.style.cssText = "position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(220,38,38,.85);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:2147483647;opacity:0;transition:transform .15s"
+    document.documentElement.appendChild(p)
+    addEventListener("mousemove", (e) => { p.style.opacity = "1"; p.style.left = e.clientX + "px"; p.style.top = e.clientY + "px" }, true)
+    addEventListener("mousedown", () => { p.style.transform = "scale(1.8)"; setTimeout(() => { p.style.transform = "" }, 200) }, true)
+  }
+  if (document.documentElement) draw()
+  else addEventListener("DOMContentLoaded", draw)
+}`
 const SHOT = `path, type: "webp", quality: ${SHOT_QUALITY}`
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
@@ -80,7 +123,9 @@ const STATE_MATCHERS = {
 const polled = (condition: string, message: string, opposite?: true): string =>
   `await expect.poll(async () => ${condition}, { message: ${J(message)} }).toBe(${opposite ? 'false' : 'true'})`
 
-function compileStep(step: Step, i: number, file: (name: string) => string): string[] {
+function compileStep(step: Step, i: number, file: (name: string) => string, film?: Film): string[] {
+  // a filmed run with the pointer drawn: kept out of every image the plan takes
+  const hide = film?.pointer ? `, style: ${J(HIDE_POINTER)}` : ''
   switch (step.action) {
     case 'goto':
       return [`await page.goto(${J(step.path)})`]
@@ -132,7 +177,13 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
     case 'drag':
       return [`await ${compileTarget(step.target)}.dragTo(${compileTarget(step.to)})`]
     case 'fill':
-      // key by key replaces the text like fill does: emptied first
+      // key by key replaces the text like fill does: emptied first; filmed, at a person's pace
+      if (film)
+        return [
+          `if (test.info().timeout) test.setTimeout(test.info().timeout + (${value(step.value)}).length * ${FILM_KEY_DELAY_MS})`,
+          `await ${compileTarget(step.target)}.fill("")`,
+          `await ${compileTarget(step.target)}.pressSequentially(${value(step.value)}, { delay: ${FILM_KEY_DELAY_MS} })`,
+        ]
       return step.sequentially
         ? [
             `await ${compileTarget(step.target)}.fill("")`,
@@ -258,6 +309,7 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
           ? [`mask: [${step.mask.map((m) => compileTarget(m)).join(', ')}]`]
           : []),
         TOLERANCE[step.tolerance ?? 'normal'],
+        ...(film?.pointer ? [`style: ${J(HIDE_POINTER)}`] : []),
       ]
       const subject = step.action === 'expectLook' ? compileTarget(step.target) : 'page'
       return [
@@ -269,8 +321,8 @@ function compileStep(step: Step, i: number, file: (name: string) => string): str
       return [
         `const path = test.info().outputPath(${J(`capture-${i}.webp`)})`,
         step.target
-          ? `await ${compileTarget(step.target)}.screenshot({ ${SHOT} })`
-          : `await page.screenshot({ ${SHOT}${step.full ? ', fullPage: true' : ''} })`,
+          ? `await ${compileTarget(step.target)}.screenshot({ ${SHOT}${hide} })`
+          : `await page.screenshot({ ${SHOT}${step.full ? ', fullPage: true' : ''}${hide} })`,
         `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/webp" })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]
@@ -320,6 +372,8 @@ export function compilePlan(input: {
   pageErrors?: true
   /** A screenshot of the page after each step (screenshot steps aside), for the report. */
   everyStep?: true
+  /** A filmed run: each step played like a person (never in exported tests). */
+  film?: Film
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -377,6 +431,8 @@ export function compilePlan(input: {
           ...(tabs ? ['  context.on("page", (p) => void closeBanners(p))'] : []),
         ]
       : []),
+    ...(input.film ? REACH : []),
+    ...(input.film?.pointer ? [`  await page.context().addInitScript(${POINTER})`] : []),
     ...(input.pageErrors
       ? [
           '  const pageErrors: string[] = []',
@@ -388,7 +444,16 @@ export function compilePlan(input: {
     if (input.stepByStep)
       lines.push(`  await gate(${i}, ${plan.steps.length}, ${J(stepPhrase(step, locale))})`)
     lines.push(`  await test.step(${J(`[${i}] ${stepPhrase(step, locale)}`)}, async () => {`)
-    for (const l of compileStep(step, i, file)) lines.push(`    ${l}`)
+    if (input.film) {
+      lines.push(
+        `    if (test.info().timeout) test.setTimeout(test.info().timeout + ${FILM_STEP_MS})`,
+      )
+      // an action's element, and a look check's: checks read the page, they do not reach for it
+      const target = 'target' in step ? step.target : undefined
+      if (target && (!step.action.startsWith('expect') || step.action === 'expectLook'))
+        lines.push(`    await reach(${compileTarget(target)})`)
+    }
+    for (const l of compileStep(step, i, file, input.film)) lines.push(`    ${l}`)
     if (input.pageErrors)
       lines.push(
         // a round trip to the page first: an error its last action raised has arrived by then
@@ -406,6 +471,8 @@ export function compilePlan(input: {
         "      await rm(stepShot) // the report keeps Playwright's copy",
         '    } catch {}',
       )
+    // time for animations to end on screen
+    if (input.film) lines.push(`    await new Promise((r) => setTimeout(r, ${FILM_PAUSE_MS}))`)
     lines.push('  }, { box: true })')
   })
   if (input.isLoginPlan)
