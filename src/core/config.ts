@@ -70,6 +70,8 @@ export function compileConfig(input: {
   repeatEach?: number
   /** Milliseconds between two gestures: a run someone watches. */
   slowMo?: number
+  /** A filmed run: every test on video at its screen's size, the session-saving setups aside. */
+  film?: true
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   // one setting for both waits once the user changed it
@@ -88,6 +90,16 @@ export function compileConfig(input: {
       device === 'Desktop'
         ? `viewport: ${J(project.conditions?.desktopSize ?? resolveDevice('Desktop').viewport)}`
         : `...devices[${J(device)}]`
+    const size =
+      device === 'Desktop'
+        ? (project.conditions?.desktopSize ?? resolveDevice('Desktop').viewport)
+        : resolveDevice(device).viewport
+    // Playwright's default video fits 800x800: too small to judge a page's look
+    const video = !input.film
+      ? ''
+      : name === setupProjectId(browser, device)
+        ? ', video: "off"'
+        : `, video: { mode: "on", size: ${J(size)} }`
     const channel =
       browser === 'chromium' && project.conditions?.chromium
         ? `, channel: ${J(project.conditions.chromium)}`
@@ -97,7 +109,7 @@ export function compileConfig(input: {
         '    {',
         `      name: ${J(name)},`,
         ...extra.map((l) => `      ${l}`),
-        `      use: { ${spread}, browserName: ${J(browser)}${channel}${useExtra} },`,
+        `      use: { ${spread}, browserName: ${J(browser)}${channel}${useExtra}${video} },`,
         '    },',
       ].join('\n'),
     )
@@ -154,7 +166,7 @@ export function compileConfig(input: {
     `    navigationTimeout: ${NAVIGATION_TIMEOUT_MS},`,
     '    screenshot: "only-on-failure",',
     '    trace: "retain-on-failure",',
-    '    video: "retain-on-failure",',
+    ...(input.film ? [] : ['    video: "retain-on-failure",']),
     ...(input.slowMo ? [`    launchOptions: { slowMo: ${Number(input.slowMo)} },`] : []),
     '  },',
     '  projects: [',
