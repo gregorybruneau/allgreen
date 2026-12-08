@@ -266,7 +266,7 @@ export default {
     exportGo: 'Export',
     exported: 'No plan exported | 1 plan exported to {file} | {n} plans exported to {file}',
     runAll: 'Run all',
-    runAllOther: 'More ways to run',
+    runAllOther: 'More run options',
   },
   plan: {
     clickThen: 'What the click does',
@@ -847,8 +847,8 @@ export default {
     accepted: 'Accepted: the next runs compare with this look.',
   },
   runOptions: {
-    open: 'Run differently…',
-    title: 'Run differently',
+    open: 'Run options…',
+    title: 'Run options',
     intro: 'Run this plan more than once, watch it go, take a screenshot at each step, or film it.',
     how: 'How',
     repeat: 'Repeat it',

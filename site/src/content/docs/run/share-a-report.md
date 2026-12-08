@@ -22,7 +22,7 @@ A PDF needs Chromium. If it is not installed yet, install it from the **Browsers
 
 ## Add a screenshot at each step
 
-For a report to send, run the plans with a screenshot at each step. On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. For one plan, use **Run differently…** in the plan editor. It is a little slower, because a screenshot is taken after every step.
+For a report to send, run the plans with a screenshot at each step. On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. For one plan, use **Run options…** in the plan editor. It is a little slower, because a screenshot is taken after every step.
 
 From the command line, add `--every-step` to `allgreen run`. An AI can ask for the same.
 

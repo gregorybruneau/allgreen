@@ -490,7 +490,7 @@
     },
     "Watch the browser while it runs": {
       "capability": "Ver el navegador mientras se ejecuta",
-      "note": "«Ejecutar de otra forma»: verlo, en un navegador y un dispositivo, a cámara lenta"
+      "note": "«Opciones de ejecución»: verlo, en un navegador y un dispositivo, a cámara lenta"
     },
     "Pause on a step, go step by step": {
       "capability": "Pausar en un paso, ir paso a paso",
@@ -498,7 +498,7 @@
     },
     "Run a plan several times (is it flaky?)": {
       "capability": "Ejecutar un plan varias veces (¿es inestable?)",
-      "note": "«Ejecutar de otra forma»: repetirlo de 2 a 10 veces; el informe dice cuántas veces pasó"
+      "note": "«Opciones de ejecución»: repetirlo de 2 a 10 veces; el informe dice cuántas veces pasó"
     },
     "Stop after N failures": {
       "capability": "Detenerse tras N fallos",

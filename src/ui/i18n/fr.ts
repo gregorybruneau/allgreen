@@ -280,7 +280,7 @@ export default {
     exportGo: 'Exporter',
     exported: 'Aucun plan exporté | 1 plan exporté dans {file} | {n} plans exportés dans {file}',
     runAll: 'Lancer tout',
-    runAllOther: 'Autres façons de lancer',
+    runAllOther: 'Plus d’options de lancement',
   },
   plan: {
     clickThen: 'Ce que fait le clic',
@@ -881,8 +881,8 @@ export default {
     accepted: 'Acceptée\u00a0: les prochaines exécutions compareront avec cette apparence.',
   },
   runOptions: {
-    open: 'Lancer autrement…',
-    title: 'Lancer autrement',
+    open: 'Options de lancement…',
+    title: 'Options de lancement',
     intro:
       'Lancer ce plan plusieurs fois, le regarder se dérouler, prendre une capture à chaque étape, ou le filmer.',
     how: 'Comment',

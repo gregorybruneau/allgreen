@@ -39,9 +39,9 @@ Dalla riga di comando, `allgreen run` fa la stessa cosa: vedi il [riferimento de
 
 Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rapporto](/allgreen/it/run/share-a-report/).
 
-## Esegui in un altro modo…
+## Opzioni di esecuzione…
 
-Nell’editor del piano, **Esegui in un altro modo…** offre altri quattro modi di eseguire il piano aperto.
+Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto.
 
 ### Guardalo in una finestra del browser
 
@@ -95,7 +95,7 @@ Cause frequenti:
 - Un passaggio agisce troppo presto, prima che la pagina sia pronta. Aggiungi prima di quel passaggio un **Attendi che…** un elemento compaia.
 - Un passaggio indica un elemento in modo troppo vago, e a volte ne prende un altro. Rendilo più preciso.
 
-Per verificare una correzione, usa **Esegui in un altro modo…**, poi **Ripetilo**, 10 volte.
+Per verificare una correzione, usa **Opzioni di esecuzione…**, poi **Ripetilo**, 10 volte.
 
 ## Cronologia delle esecuzioni
 

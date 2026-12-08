@@ -49,7 +49,7 @@ Se un passaggio aspetta qualcosa di preciso (una rotellina che sparisce, dei ris
 
 ## Un piano riesce solo a volte
 
-Il report mostra **Riuscito, instabile** quando un piano non è riuscito, poi è riuscito a un nuovo tentativo. Vedi [risultati instabili](/allgreen/it/run/running/#risultati-instabili). Per provare una correzione, apri il piano, fai clic su **Esegui in un altro modo…**, scegli **Ripetilo** ed eseguilo 10 volte.
+Il report mostra **Riuscito, instabile** quando un piano non è riuscito, poi è riuscito a un nuovo tentativo. Vedi [risultati instabili](/allgreen/it/run/running/#risultati-instabili). Per provare una correzione, apri il piano, fai clic su **Opzioni di esecuzione…**, scegli **Ripetilo** ed eseguilo 10 volte.
 
 ## Windows: percorsi dei file e cartelle lunghe
 

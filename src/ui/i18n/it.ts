@@ -276,7 +276,7 @@ export default {
     exported:
       'Nessun piano esportato | 1 piano esportato in {file} | {n} piani esportati in {file}',
     runAll: 'Esegui tutti',
-    runAllOther: 'Altri modi di eseguire',
+    runAllOther: 'Altre opzioni di esecuzione',
   },
   plan: {
     clickThen: 'Cosa fa il clic',
@@ -871,8 +871,8 @@ export default {
     accepted: 'Accettato: le prossime esecuzioni lo useranno per il confronto.',
   },
   runOptions: {
-    open: 'Esegui in un altro modo…',
-    title: 'Esegui in un altro modo',
+    open: 'Opzioni di esecuzione…',
+    title: 'Opzioni di esecuzione',
     intro:
       'Esegui questo piano più di una volta, guardalo mentre va, fai uno screenshot a ogni passaggio o filmalo.',
     how: 'Come',

@@ -39,9 +39,9 @@ From the command line, `allgreen run` does the same: see the [command line refer
 
 To send the result of a run to someone, see [Share a report](/allgreen/run/share-a-report/).
 
-## Run differently…
+## Run options…
 
-In the plan editor, **Run differently…** offers four other ways to run the open plan.
+In the plan editor, **Run options…** offers four other ways to run the open plan.
 
 ### Watch it in a browser window
 
@@ -95,7 +95,7 @@ Common causes:
 - A step acts too early, before the page is ready. Add **Wait until…** an element appears, before that step.
 - A step names an element too loosely, and sometimes catches another one. Make it more precise.
 
-To check a fix, use **Run differently…**, then **Repeat it**, 10 times.
+To check a fix, use **Run options…**, then **Repeat it**, 10 times.
 
 ## History of runs
 

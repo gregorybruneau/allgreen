@@ -18,7 +18,7 @@ The report opens at once and updates by itself while the plans run. To stop earl
 If the project has a sign-in plan, it always runs first, so the other plans start signed in.
 :::
 
-To watch a plan in a browser window, repeat it, take a screenshot at each step, or film each plan in a human way, see [Run differently](/allgreen/run/running/#run-differently).
+To watch a plan in a browser window, repeat it, take a screenshot at each step, or film each plan in a human way, see [Run options](/allgreen/run/running/#run-options).
 
 ## The results
 

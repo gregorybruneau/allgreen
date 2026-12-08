@@ -283,7 +283,7 @@ export default {
     exported:
       'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',
     runAll: 'Alle ausführen',
-    runAllOther: 'Anders ausführen',
+    runAllOther: 'Weitere Ausführungsoptionen',
   },
   plan: {
     clickThen: 'Was der Klick bewirkt',
@@ -884,8 +884,8 @@ export default {
     accepted: 'Übernommen: Die nächsten Durchläufe vergleichen mit diesem Aussehen.',
   },
   runOptions: {
-    open: 'Anders ausführen…',
-    title: 'Anders ausführen',
+    open: 'Ausführungsoptionen…',
+    title: 'Ausführungsoptionen',
     intro:
       'Diesen Plan mehrmals ausführen, beim Ablauf zusehen, bei jedem Schritt einen Screenshot machen oder ihn filmen.',
     how: 'Wie',

@@ -22,7 +22,7 @@ Un PDF necesita Chromium. Si aún no está instalado, instálalo desde la págin
 
 ## Añadir una captura en cada paso
 
-Para un informe que enviar, ejecuta los planes con una captura en cada paso. En la página **Planes**, abre el menú junto a **Ejecutar todo** y elige **Para un informe que enviar: una captura en cada paso**. Para un solo plan, usa **Ejecutar de otra forma…** en el editor de planes. Es un poco más lento, porque se hace una captura después de cada paso.
+Para un informe que enviar, ejecuta los planes con una captura en cada paso. En la página **Planes**, abre el menú junto a **Ejecutar todo** y elige **Para un informe que enviar: una captura en cada paso**. Para un solo plan, usa **Opciones de ejecución…** en el editor de planes. Es un poco más lento, porque se hace una captura después de cada paso.
 
 En la línea de comandos, añade `--every-step` a `allgreen run`. Una IA puede pedir lo mismo.
 

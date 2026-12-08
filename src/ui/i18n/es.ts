@@ -275,7 +275,7 @@ export default {
     exportGo: 'Exportar',
     exported: 'Ningún plan exportado | 1 plan exportado a {file} | {n} planes exportados a {file}',
     runAll: 'Ejecutar todo',
-    runAllOther: 'Otras formas de ejecutar',
+    runAllOther: 'Más opciones de ejecución',
   },
   plan: {
     clickThen: 'Qué hace el clic',
@@ -867,8 +867,8 @@ export default {
     accepted: 'Aceptada: las próximas ejecuciones compararán con esta apariencia.',
   },
   runOptions: {
-    open: 'Ejecutar de otra forma…',
-    title: 'Ejecutar de otra forma',
+    open: 'Opciones de ejecución…',
+    title: 'Opciones de ejecución',
     intro:
       'Ejecutar este plan varias veces, verlo mientras se ejecuta, hacer una captura en cada paso o grabarlo.',
     how: 'Cómo',

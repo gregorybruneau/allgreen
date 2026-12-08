@@ -206,18 +206,18 @@ the rows.
 
 ## Running
 
-| Capability                              | Playwright                                   | Status | In Allgreen / notes                                                         |
-| --------------------------------------- | -------------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| Plans run side by side                  | `workers`, `fullyParallel`                   | ✅     |                                                                             |
-| Try a failed plan again                 | `retries`                                    | ✅     | Project settings: 0, 1 or 2 new tries                                       |
-| Time limits                             | `timeout`, `actionTimeout`, `expect.timeout` | ✅     | Project settings: patience, in seconds, for actions and checks              |
-| Watch the browser while it runs         | `headless: false`                            | ✅     | “Run differently”: watch it, on one browser and device, slowed down         |
-| Pause on a step, go step by step        | `page.pause`, `--debug`                      | ✅     | Step by step, driven from Allgreen: continue, play all, stop                |
-| Run a plan several times (is it flaky?) | `repeatEach`                                 | ✅     | “Run differently”: repeat it 2 to 10 times; the report says how many passed |
-| Stop after N failures                   | `maxFailures`                                | ✅     | Project settings                                                            |
-| Start the site before the run           | `webServer`                                  | ❌     |                                                                             |
-| Several machines                        | `shard`                                      | ➖     | For CI, where the export goes                                               |
-| Projects, global setup, tsconfig…       | config                                       | ➖     | Plumbing                                                                    |
+| Capability                              | Playwright                                   | Status | In Allgreen / notes                                                     |
+| --------------------------------------- | -------------------------------------------- | ------ | ----------------------------------------------------------------------- |
+| Plans run side by side                  | `workers`, `fullyParallel`                   | ✅     |                                                                         |
+| Try a failed plan again                 | `retries`                                    | ✅     | Project settings: 0, 1 or 2 new tries                                   |
+| Time limits                             | `timeout`, `actionTimeout`, `expect.timeout` | ✅     | Project settings: patience, in seconds, for actions and checks          |
+| Watch the browser while it runs         | `headless: false`                            | ✅     | “Run options”: watch it, on one browser and device, slowed down         |
+| Pause on a step, go step by step        | `page.pause`, `--debug`                      | ✅     | Step by step, driven from Allgreen: continue, play all, stop            |
+| Run a plan several times (is it flaky?) | `repeatEach`                                 | ✅     | “Run options”: repeat it 2 to 10 times; the report says how many passed |
+| Stop after N failures                   | `maxFailures`                                | ✅     | Project settings                                                        |
+| Start the site before the run           | `webServer`                                  | ❌     |                                                                         |
+| Several machines                        | `shard`                                      | ➖     | For CI, where the export goes                                           |
+| Projects, global setup, tsconfig…       | config                                       | ➖     | Plumbing                                                                |
 
 ## Reports and debugging
 

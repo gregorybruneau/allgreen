@@ -39,9 +39,9 @@ En ligne de commande, `allgreen run` fait la même chose : voir la [référence
 
 Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un rapport](/allgreen/fr/run/share-a-report/).
 
-## Lancer autrement…
+## Options de lancement…
 
-Dans l’éditeur de plan, **Lancer autrement…** propose quatre autres façons de lancer le plan ouvert.
+Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert.
 
 ### Le regarder dans une fenêtre de navigateur
 
@@ -95,7 +95,7 @@ Causes fréquentes :
 - Une étape agit trop tôt, avant que la page soit prête. Ajoutez avant cette étape **Attendre que…** un élément apparaisse.
 - Une étape désigne un élément de façon trop vague, et en attrape parfois un autre. Rendez-la plus précise.
 
-Pour vérifier une correction, utilisez **Lancer autrement…**, puis **Le répéter**, 10 fois.
+Pour vérifier une correction, utilisez **Options de lancement…**, puis **Le répéter**, 10 fois.
 
 ## Historique des exécutions
 

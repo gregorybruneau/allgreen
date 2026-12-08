@@ -39,9 +39,9 @@ Desde la línea de comandos, `allgreen run` hace lo mismo: consulta la [referenc
 
 Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe](/allgreen/es/run/share-a-report/).
 
-## Ejecutar de otra forma…
+## Opciones de ejecución…
 
-En el editor del plan, **Ejecutar de otra forma…** ofrece otras cuatro maneras de ejecutar el plan abierto.
+En el editor del plan, **Opciones de ejecución…** ofrece otras cuatro maneras de ejecutar el plan abierto.
 
 ### Verlo en una ventana del navegador
 
@@ -95,7 +95,7 @@ Causas habituales:
 - Un paso actúa demasiado pronto, antes de que la página esté lista. Añade, antes de ese paso, **Esperar a que…** aparezca un elemento.
 - Un paso designa un elemento de forma demasiado vaga y a veces atrapa otro. Hazlo más preciso.
 
-Para comprobar un arreglo, usa **Ejecutar de otra forma…** y luego **Repetirlo**, 10 veces.
+Para comprobar un arreglo, usa **Opciones de ejecución…** y luego **Repetirlo**, 10 veces.
 
 ## Historial de ejecuciones
 

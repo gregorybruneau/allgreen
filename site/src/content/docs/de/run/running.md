@@ -39,9 +39,9 @@ In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befeh
 
 Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
-## Anders ausführen…
+## Ausführungsoptionen…
 
-Im Plan-Editor bietet **Anders ausführen…** vier weitere Arten, den geöffneten Plan auszuführen.
+Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen.
 
 ### In einem Browserfenster zusehen
 
@@ -95,7 +95,7 @@ Häufige Ursachen:
 - Ein Schritt handelt zu früh, bevor die Seite bereit ist. Fügen Sie davor einen Schritt **Warten, bis…** ein Element erscheint ein.
 - Ein Schritt beschreibt ein Element zu ungenau und erwischt manchmal ein anderes. Beschreiben Sie es genauer.
 
-Um eine Korrektur zu prüfen, wählen Sie **Anders ausführen…**, dann **Wiederholen**, 10-mal.
+Um eine Korrektur zu prüfen, wählen Sie **Ausführungsoptionen…**, dann **Wiederholen**, 10-mal.
 
 ## Verlauf der Durchläufe
 

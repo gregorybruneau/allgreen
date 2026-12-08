@@ -22,7 +22,7 @@ Un PDF demande Chromium. S’il n’est pas encore installé, installez-le depui
 
 ## Ajouter une capture à chaque étape
 
-Pour un rapport à envoyer, lancez les plans avec une capture à chaque étape. Dans la page **Plans**, ouvrez le menu à côté de **Lancer tout** et choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Pour un seul plan, utilisez **Lancer autrement…** dans l’éditeur de plan. C’est un peu plus lent, car une capture est prise après chaque étape.
+Pour un rapport à envoyer, lancez les plans avec une capture à chaque étape. Dans la page **Plans**, ouvrez le menu à côté de **Lancer tout** et choisissez **Pour un rapport à envoyer : une capture à chaque étape**. Pour un seul plan, utilisez **Options de lancement…** dans l’éditeur de plan. C’est un peu plus lent, car une capture est prise après chaque étape.
 
 En ligne de commande, ajoutez `--every-step` à `allgreen run`. Une IA peut demander la même chose.
 

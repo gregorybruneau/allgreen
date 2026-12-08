@@ -22,7 +22,7 @@ Ein PDF braucht Chromium. Ist es noch nicht installiert, installieren Sie es auf
 
 ## Bei jedem Schritt einen Screenshot machen
 
-Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Für einen einzelnen Plan nutzen Sie **Anders ausführen…** im Plan-Editor. Es ist etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
+Für einen Bericht zum Versenden führen Sie die Pläne mit einem Screenshot bei jedem Schritt aus. Öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen** und wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Für einen einzelnen Plan nutzen Sie **Ausführungsoptionen…** im Plan-Editor. Es ist etwas langsamer, weil nach jedem Schritt ein Screenshot gemacht wird.
 
 Auf der Befehlszeile fügen Sie `--every-step` zu `allgreen run` hinzu. Eine KI kann dasselbe verlangen.
 

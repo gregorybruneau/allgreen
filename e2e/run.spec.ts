@@ -275,7 +275,7 @@ test('every plan can run with a screenshot at each step, for one report to send'
   })
   await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
   await page.goto(app.url)
-  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await page.getByRole('button', { name: 'More run options' }).click()
   await checkA11y(page)
   await page
     .getByRole('menuitem', { name: 'For a report to send: a screenshot at each step' })
@@ -285,7 +285,7 @@ test('every plan can run with a screenshot at each step, for one report to send'
   expect(sent).not.toHaveProperty('plans')
 
   await page.goto(app.url)
-  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await page.getByRole('button', { name: 'More run options' }).click()
   await page.getByRole('menuitem', { name: 'Film each plan, in a human way' }).click()
   await expect(heading(page)).toHaveText('Running…')
   expect(sent).toEqual({ locale: 'en', film: { pointer: true } })
@@ -606,7 +606,7 @@ test.describe('looks in a report', () => {
   })
 })
 
-test.describe('running differently', () => {
+test.describe('run options', () => {
   const RUNID = '2026-12-01T10-00-00-000Z'
 
   test('repeat a plan, or watch it step by step on one browser and device', async ({
@@ -624,8 +624,8 @@ test.describe('running differently', () => {
     )
     await page.goto(app.url)
     await page.getByRole('link', { name: 'Place an order', exact: true }).click()
-    await page.getByRole('button', { name: 'Run differently…' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Run differently' })
+    await page.getByRole('button', { name: 'Run options…' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Run options' })
     await checkA11y(page)
     await dialog.getByRole('radio', { name: 'Repeat it' }).check()
     await dialog.getByRole('spinbutton', { name: 'How many times' }).fill('3')
@@ -634,7 +634,7 @@ test.describe('running differently', () => {
     expect(sent[0]).toMatchObject({ plans: ['checkout'], repeat: 3 })
 
     await page.goBack()
-    await page.getByRole('button', { name: 'Run differently…' }).click()
+    await page.getByRole('button', { name: 'Run options…' }).click()
     await dialog.getByRole('radio', { name: 'Watch it in a browser window' }).check()
     await dialog.getByRole('checkbox', { name: 'Step by step' }).check()
     await dialog.getByRole('button', { name: 'Run', exact: true }).click()
@@ -721,8 +721,8 @@ test('a plan can be filmed in a human way, the pointer drawn or not', async ({ p
   await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
   await page.goto(app.url)
   await page.getByRole('link', { name: 'Place an order', exact: true }).click()
-  await page.getByRole('button', { name: 'Run differently…' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Run differently' })
+  await page.getByRole('button', { name: 'Run options…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Run options' })
   await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
   const pointer = dialog.getByRole('checkbox', { name: 'Show the pointer' })
   await expect(pointer).toBeChecked()
@@ -737,7 +737,7 @@ test('a plan can be filmed in a human way, the pointer drawn or not', async ({ p
   await writeFile(file, JSON.stringify({ ...project, conditions: { reducedMotion: true } }))
   await page.goto(app.url)
   await page.getByRole('link', { name: 'Place an order', exact: true }).click()
-  await page.getByRole('button', { name: 'Run differently…' }).click()
+  await page.getByRole('button', { name: 'Run options…' }).click()
   await dialog.getByRole('radio', { name: 'Film each plan, in a human way' }).check()
   await expect(dialog.getByText('will not show the animations')).toBeVisible()
   await checkA11y(page)
