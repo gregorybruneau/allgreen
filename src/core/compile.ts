@@ -60,7 +60,15 @@ const POINTER = `() => {
     p.id = ${J(POINTER_ID)}
     p.style.cssText = "position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(220,38,38,.85);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:2147483647;opacity:0;transition:transform .15s"
     document.documentElement.appendChild(p)
-    addEventListener("mousemove", (e) => { p.style.opacity = "1"; p.style.left = e.clientX + "px"; p.style.top = e.clientY + "px" }, true)
+    const place = (x, y) => { p.style.opacity = "1"; p.style.left = x + "px"; p.style.top = y + "px" }
+    // where the mouse was on the page before: a new page keeps the pointer in place
+    const last = JSON.parse(sessionStorage.getItem(${J(POINTER_ID)}) ?? "null")
+    if (last) place(last.x, last.y)
+    addEventListener("mousemove", (e) => {
+      if (!e.clientX && !e.clientY) return // the browser's own move to the corner, on load
+      place(e.clientX, e.clientY)
+      sessionStorage.setItem(${J(POINTER_ID)}, JSON.stringify({ x: e.clientX, y: e.clientY }))
+    }, true)
     addEventListener("mousedown", () => { p.style.transform = "scale(1.8)"; setTimeout(() => { p.style.transform = "" }, 200) }, true)
   }
   if (document.documentElement) draw()

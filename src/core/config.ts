@@ -70,7 +70,7 @@ export function compileConfig(input: {
   repeatEach?: number
   /** Milliseconds between two gestures: a run someone watches. */
   slowMo?: number
-  /** A filmed run: every test on video at its screen's size, the session-saving setups aside. */
+  /** A filmed run: every test on video at its screen's size, the sign-in plan included. */
   film?: true
   /** A style file that hides the drawn pointer, applied to every look check (a filmed run with the pointer). */
   hidePointer?: string
@@ -97,11 +97,8 @@ export function compileConfig(input: {
         ? (project.conditions?.desktopSize ?? resolveDevice('Desktop').viewport)
         : resolveDevice(device).viewport
     // Playwright's default video fits 800x800: too small to judge a page's look
-    const video = !input.film
-      ? ''
-      : name === setupProjectId(browser, device)
-        ? ', video: "off"'
-        : `, video: { mode: "on", size: ${J(size)} }`
+    // the sign-in plan runs in its setup project, which is its cell in the report: filmed too
+    const video = input.film ? `, video: { mode: "on", size: ${J(size)} }` : ''
     const channel =
       browser === 'chromium' && project.conditions?.chromium
         ? `, channel: ${J(project.conditions.chromium)}`
