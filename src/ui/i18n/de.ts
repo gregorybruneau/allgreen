@@ -906,7 +906,7 @@ export default {
       'Auf jedem Browser und Gerät, gespielt wie von einer Person: sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt, damit Animationen enden. Langsamer. Für eine pixelgenaue Prüfung bleibt ein Bildschirmfoto bei jedem Schritt schärfer',
     pointer: 'Mauszeiger zeigen',
     pointerHelp:
-      'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
+      'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
     reducedMotion:
       'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',

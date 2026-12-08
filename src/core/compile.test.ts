@@ -163,6 +163,9 @@ describe('compilePlan', () => {
   it('draws the pointer only when asked', () => {
     expect(filmed(human, true)).toContain('await page.context().addInitScript(')
     expect(filmed(human, true)).toContain('allgreen-pointer')
+    // a finger on a touch screen
+    expect(filmed(human, true)).toContain('navigator.maxTouchPoints > 0')
+    expect(filmed(human, true)).toContain('<svg')
     expect(filmed(human, false)).not.toContain('allgreen-pointer')
     expect(compile(human)).not.toContain('allgreen-pointer')
     expect(

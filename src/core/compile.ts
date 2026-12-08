@@ -52,13 +52,25 @@ const REACH = [
   '    field.evaluate((e) => !(e instanceof HTMLInputElement) || ["text", "search", "email", "url", "tel", "password", "number"].includes(e.type))',
 ]
 
-/** A pointer drawn in the page (videos show none): follows the mouse, swells on each click. */
+/** A hand pointing a finger (Lucide's "pointer", ISC licence), white with a dark outline: seen on any page. */
+const FINGER =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 0 1 4 0v5.5V9a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0z"/>' +
+  '<path d="M11 9.5V4M15 10V9M19 11v-1" fill="none"/></svg>'
+
+/** A pointer drawn in the page (videos show none): a dot that follows the mouse, a finger on a touch screen; it presses at each click or touch. */
 const POINTER = `() => {
   const draw = () => {
     if (document.getElementById(${J(POINTER_ID)})) return
     const p = document.createElement("div")
     p.id = ${J(POINTER_ID)}
-    p.style.cssText = "position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(220,38,38,.85);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:2147483647;opacity:0;transition:transform .15s"
+    const common = "position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;opacity:0;transition:transform .15s;"
+    if (navigator.maxTouchPoints > 0) {
+      // a touch screen: a finger, its tip where it touches
+      p.innerHTML = ${J(FINGER)}
+      p.style.cssText = common + "width:36px;height:36px;margin:-3px 0 0 -12px;transform-origin:12px 3px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))"
+    } else
+      p.style.cssText = common + "width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(220,38,38,.85);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)"
     document.documentElement.appendChild(p)
     const place = (x, y) => { p.style.opacity = "1"; p.style.left = x + "px"; p.style.top = y + "px" }
     // where the mouse was on the page before: a new page keeps the pointer in place
@@ -69,7 +81,9 @@ const POINTER = `() => {
       place(e.clientX, e.clientY)
       sessionStorage.setItem(${J(POINTER_ID)}, JSON.stringify({ x: e.clientX, y: e.clientY }))
     }, true)
-    addEventListener("mousedown", () => { p.style.transform = "scale(1.8)"; setTimeout(() => { p.style.transform = "" }, 200) }, true)
+    const press = () => { p.style.transform = p.firstChild ? "scale(.85)" : "scale(1.8)"; setTimeout(() => { p.style.transform = "" }, 200) }
+    addEventListener("mousedown", press, true)
+    addEventListener("touchstart", press, true)
   }
   if (document.documentElement) draw()
   else addEventListener("DOMContentLoaded", draw)

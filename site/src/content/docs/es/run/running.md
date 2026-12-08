@@ -61,7 +61,7 @@ Elige **Para un informe que enviar: una captura en cada paso**. El plan se ejecu
 
 Elija **Grabar cada plan, como una persona** para ver después que todo se muestra y se mueve como debe: diseño, efectos al pasar el ratón, animaciones. El plan se ejecuta en cada navegador y dispositivo, jugado como por una persona: la página se desplaza suavemente hasta cada elemento, el ratón se mueve hasta él, el texto se escribe letra a letra y cada paso termina con una pausa para que las animaciones acaben. Es más lento y no hay nuevo intento.
 
-**Mostrar el puntero**, marcado por defecto, dibuja un punto que sigue al ratón y crece en cada clic. Nunca aparece en las capturas ni en las comparaciones de aspecto.
+**Mostrar el puntero**, marcado por defecto, dibuja un punto que sigue al ratón y crece en cada clic. En un teléfono o una tableta, es un dedo. Nunca aparece en las capturas ni en las comparaciones de aspecto.
 
 El informe gana una parte **Vídeos**: cada plan en cada navegador y dispositivo, también los que pasaron, al tamaño de la pantalla. Los vídeos se quedan en la carpeta de la ejecución. Para todos los planes a la vez, abra el menú junto a **Ejecutar todo** en la página **Planes** (el puntero se muestra entonces).
 

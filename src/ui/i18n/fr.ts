@@ -903,7 +903,7 @@ export default {
       'Sur chaque navigateur et appareil, joué comme par une personne\u00a0: défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape pour que les animations se terminent. Plus lent. Pour un contrôle au pixel près, une capture à chaque étape reste plus nette',
     pointer: 'Montrer le pointeur',
     pointerHelp:
-      'Un point suit la souris sur les vidéos et grossit à chaque clic. Les captures et les comparaisons d’apparence ne le montrent jamais',
+      'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
     reducedMotion:
       'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',

@@ -61,7 +61,7 @@ Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt
 
 Wählen Sie **Jeden Plan filmen, wie ein Mensch**, um danach anzusehen, dass alles richtig erscheint und sich richtig bewegt: Layout, Hover-Effekte, Animationen. Der Plan läuft auf jedem Browser und Gerät, gespielt wie von einer Person: Die Seite scrollt sanft zu jedem Element, die Maus bewegt sich dorthin, Text wird Buchstabe für Buchstabe getippt, und jeder Schritt endet mit einer Pause, damit Animationen enden können. Das ist langsamer und ohne neuen Versuch.
 
-**Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Er erscheint nie in Screenshots oder Aussehensprüfungen.
+**Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Auf einem Telefon oder Tablet ist es ein Finger. Er erscheint nie in Screenshots oder Aussehensprüfungen.
 
 Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms. Die Videos bleiben im Ordner des Durchlaufs. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** (der Mauszeiger wird dann gezeigt).
 

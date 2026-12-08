@@ -889,7 +889,7 @@ export default {
       'En cada navegador y dispositivo, jugado como por una persona: desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso para que terminen las animaciones. Más lento. Para un control al píxel, una captura en cada paso sigue siendo más nítida',
     pointer: 'Mostrar el puntero',
     pointerHelp:
-      'Un punto sigue al ratón en los vídeos y crece en cada clic. Las capturas y las comparaciones de aspecto nunca lo muestran',
+      'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
     reducedMotion:
       'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
     run: 'Ejecutar',

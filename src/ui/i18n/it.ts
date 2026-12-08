@@ -893,7 +893,7 @@ export default {
       'Su ogni browser e dispositivo, eseguito come da una persona: scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passo perché le animazioni finiscano. Più lento. Per un controllo al pixel, uno screenshot a ogni passo resta più nitido',
     pointer: 'Mostrare il puntatore',
     pointerHelp:
-      'Un punto segue il mouse nei video e si ingrandisce a ogni clic. Screenshot e confronti dell’aspetto non lo mostrano mai',
+      'Un punto segue il mouse nei video e si ingrandisce a ogni clic; su un telefono o un tablet, un dito. Screenshot e confronti dell’aspetto non lo mostrano mai',
     reducedMotion:
       'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',

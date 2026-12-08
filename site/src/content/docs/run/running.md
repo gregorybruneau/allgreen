@@ -61,7 +61,7 @@ Choose **For a report to send: a screenshot at each step**. The plan runs on eve
 
 Choose **Film each plan, in a human way** to watch, afterwards, that everything shows and moves as it should: layout, hover effects, animations. The plan runs on every browser and device, played like a person: the page scrolls smoothly to each element, the mouse moves to it, text is typed letter by letter, and each step ends with a pause so animations can finish. It is slower, and makes no new try.
 
-**Show the pointer**, ticked by default, draws a dot that follows the mouse and swells at each click. It never appears in screenshots or look checks.
+**Show the pointer**, ticked by default, draws a dot that follows the mouse and swells at each click. On a phone or tablet, it is a finger. It never appears in screenshots or look checks.
 
 The report gets a **Videos** part: each plan on each browser and device, passed ones too, at the size of the screen. The videos stay in the run's folder. For every plan at once, open the menu next to **Run all** on the **Plans** page (the pointer is then shown).
 

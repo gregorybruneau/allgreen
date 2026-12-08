@@ -869,7 +869,7 @@ export default {
       'On every browser and device, played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step so animations end. Slower. For strict pixel checks, a screenshot at each step stays sharper',
     pointer: 'Show the pointer',
     pointerHelp:
-      'A dot on the videos follows the mouse and swells at each click. Screenshots and look checks never show it',
+      'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',
     reducedMotion:
       'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',

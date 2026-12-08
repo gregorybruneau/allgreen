@@ -61,7 +61,7 @@ Scegli **Per un rapporto da inviare: uno screenshot a ogni passaggio**. Il piano
 
 Scegli **Filmare ogni piano, come una persona** per guardare poi che tutto si mostri e si muova come deve: impaginazione, effetti al passaggio del mouse, animazioni. Il piano viene eseguito su ogni browser e dispositivo, come da una persona: la pagina scorre morbida fino a ogni elemento, il mouse ci si sposta, il testo è digitato lettera per lettera e ogni passaggio finisce con una pausa perché le animazioni si concludano. È più lento e senza nuovo tentativo.
 
-**Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Non appare mai negli screenshot né nei confronti dell’aspetto.
+**Mostrare il puntatore**, spuntato per impostazione predefinita, disegna un punto che segue il mouse e si ingrandisce a ogni clic. Su un telefono o un tablet, è un dito. Non appare mai negli screenshot né nei confronti dell’aspetto.
 
 Il report ottiene una parte **Video**: ogni piano su ogni browser e dispositivo, anche quelli superati, alla dimensione dello schermo. I video restano nella cartella dell’esecuzione. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** (il puntatore viene allora mostrato).
 
