@@ -68,7 +68,7 @@ async function reveal() {
         role="region"
         tabindex="0"
         :aria-label="title"
-        class="flex h-[64vh] overflow-auto rounded-md"
+        class="flex h-[70vh] overflow-auto rounded-md"
       >
         <img
           :src="fileUrl(runId, file)"
@@ -79,38 +79,40 @@ async function reveal() {
           @load="loaded"
         />
       </div>
-      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-zoom-out"
-          :aria-label="t('viewer.zoomOut')"
-          :disabled="zoom === 1"
-          @click="zoomOut"
-        />
-        <span class="min-w-40 text-center text-sm text-muted" aria-live="polite">{{
-          t('viewer.size', { n: percent })
-        }}</span>
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-zoom-in"
-          :aria-label="t('viewer.zoomIn')"
-          :disabled="zoom === ZOOMS.at(-1)"
-          @click="zoomIn"
-        />
-        <UButton
-          color="neutral"
-          variant="ghost"
-          icon="i-lucide-scan"
-          :disabled="zoom === 1"
-          @click="zoom = 1"
-          >{{ t('viewer.whole') }}</UButton
-        >
-      </div>
     </template>
     <template #footer>
-      <div class="flex w-full flex-wrap justify-end gap-2">
+      <!-- the zoom on the left, the way out of the window on the right -->
+      <div class="flex w-full flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-zoom-out"
+            :aria-label="t('viewer.zoomOut')"
+            :disabled="zoom === 1"
+            @click="zoomOut"
+          />
+          <span class="min-w-40 text-center text-sm text-muted" aria-live="polite">{{
+            t('viewer.size', { n: percent })
+          }}</span>
+          <UButton
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-zoom-in"
+            :aria-label="t('viewer.zoomIn')"
+            :disabled="zoom === ZOOMS.at(-1)"
+            @click="zoomIn"
+          />
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-scan"
+            :disabled="zoom === 1"
+            @click="zoom = 1"
+            >{{ t('viewer.whole') }}</UButton
+          >
+        </div>
+
         <UButton
           v-if="appState"
           color="neutral"
