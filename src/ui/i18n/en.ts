@@ -190,6 +190,10 @@ export default {
     grid: 'Results by plan, browser and device',
     capturesAndFiles: 'Screenshots and files downloaded',
     downloaded: 'Downloaded on {where}, kept in the run’s folder',
+    videos: 'Videos',
+    videosHelp:
+      'Each plan as it was played, on each browser and device, to check by eye that everything shows and moves as it should.',
+    downloadVideo: 'Download the video',
     captures: 'Screenshots',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
@@ -262,7 +266,7 @@ export default {
     exportGo: 'Export',
     exported: 'No plan exported | 1 plan exported to {file} | {n} plans exported to {file}',
     runAll: 'Run all',
-    runAllOther: 'More ways to run',
+    runAllOther: 'More run options',
   },
   plan: {
     clickThen: 'What the click does',
@@ -843,9 +847,9 @@ export default {
     accepted: 'Accepted: the next runs compare with this look.',
   },
   runOptions: {
-    open: 'Run differently…',
-    title: 'Run differently',
-    intro: 'Run this plan more than once, or watch it go.',
+    open: 'Run options…',
+    title: 'Run options',
+    intro: 'Run this plan more than once, watch it go, take a screenshot at each step, or film it.',
     how: 'How',
     repeat: 'Repeat it',
     repeatHelp: 'To see whether it always passes, or only sometimes',
@@ -860,6 +864,15 @@ export default {
     everyStep: 'For a report to send: a screenshot at each step',
     everyStepHelp:
       'Slower, because it takes a screenshot after every step. A long run makes a large report',
+    film: 'Film each plan, played like a person',
+    filmOne: 'Film it, played like a person',
+    filmHelp:
+      'Played like a person: smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step so animations end. Slower',
+    pointer: 'Show the pointer',
+    pointerHelp:
+      'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',
+    reducedMotion:
+      'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',
     cancel: 'Cancel',
   },
@@ -868,6 +881,10 @@ export default {
     reveal: 'Show in its folder',
     revealFailed: 'Could not open the folder',
     newTab: 'Open in a new tab',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    whole: 'Show it all',
+    size: '{n} % of its real size',
   },
   browsers: {
     title: 'Getting the browsers ready',

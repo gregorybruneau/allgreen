@@ -82,7 +82,7 @@ Téléchargez les navigateurs une fois avec :
 npx allgreen install-browsers
 ```
 
-Cela installe Chromium, Firefox, WebKit, et ce dont Allgreen a besoin pour filmer les essais en échec.
+Cela installe Chromium, Firefox, WebKit, et ce dont Allgreen a besoin pour filmer (les essais en échec, et chaque plan d’une exécution filmée).
 
 Sous Linux, les navigateurs ont aussi besoin de quelques bibliothèques du système. Si un navigateur ne démarre pas, lancez `npx playwright install-deps` (il peut vous demander votre mot de passe).
 

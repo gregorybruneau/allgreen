@@ -18,7 +18,7 @@ El informe se abre al instante y se actualiza solo mientras se ejecutan los plan
 Si el proyecto tiene un plan de inicio de sesión, siempre se ejecuta primero, para que los demás planes empiecen con la sesión iniciada.
 :::
 
-Para ver un plan en una ventana del navegador, repetirlo o hacer una captura en cada paso, mira [Ejecutar de otra forma](/allgreen/es/run/running/#ejecutar-de-otra-forma).
+Para ver un plan en una ventana del navegador, repetirlo, hacer una captura en cada paso o grabar cada plan jugado como por una persona, mira [Opciones de ejecución](/allgreen/es/run/running/#opciones-de-ejecución).
 
 ## Los resultados
 
@@ -58,6 +58,8 @@ Nombra **el paso que falló**, como una frase, y dice **por qué**, en una frase
 ## Capturas en el informe
 
 Un paso **Hacer una captura de pantalla** fotografía la página en ese punto del plan. El informe las muestra en **Capturas y archivos descargados**, agrupadas por plan, con una imagen por cada navegador y dispositivo. Una al lado de otra, permiten ver fácilmente una página que se ve mal en uno de ellos.
+
+Haz clic en una captura para verla entera, incluso una captura de teléfono muy alta; **Acercar** y **Alejar** permiten mirar de cerca, **Ver todo** vuelve a la imagen entera.
 
 Los archivos que descarga un plan (con un clic que **Descarga un archivo**) también aparecen ahí, y se guardan en la carpeta de la ejecución.
 

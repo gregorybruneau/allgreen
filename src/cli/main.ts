@@ -34,6 +34,14 @@ const program = new Command('allgreen')
   .description('No-code browser test plans, run with Playwright.')
   .version(version)
 const dir = process.cwd()
+/** Said before a filmed run of a project that reduces motion. */
+const REDUCED_MOTION: Record<Locale, string> = {
+  en: 'This project has "Reduce motion" on, in its settings: the videos will not show the animations.',
+  fr: 'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
+  de: 'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
+  es: 'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
+  it: 'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
+}
 // Commander would exit 1 on usage errors; throw instead so the catch below maps them to 2.
 program.exitOverride().configureOutput({ writeErr: (t) => process.stderr.write(t) })
 
@@ -52,26 +60,41 @@ program
   .description('run the plans (all, or the named ones) and print a summary; exit 1 if any failed')
   .addOption(lang())
   .option('--every-step', 'take a screenshot after each step, kept in the run and its report')
-  .action(async (names: string[], o: { lang: Locale; everyStep?: true }) => {
-    const result = await runProject(fileStore(dir), {
-      plans: names.length ? names : undefined,
-      locale: o.lang,
-      ...(o.everyStep && { everyStep: true as const }),
-      // where the run is, on the error output: the summary below stays alone on the standard one
-      onLive: ({ line }) => {
-        if (line && !(line.kind === 'step' && line.ms !== undefined))
-          // a step that ended was printed when it started
-          process.stderr.write(
-            `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
-          )
-      },
-    })
-    const { plans } = await loadProject(dir)
-    console.log(
-      formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
-    )
-    process.exitCode = result.summary.ok ? 0 : 1
-  })
+  .addOption(
+    new Option(
+      '--film',
+      'film each plan, played like a person (smooth scrolling, a mouse that moves, typing letter by letter)',
+    ).conflicts('everyStep'),
+  )
+  .option('--no-pointer', 'with --film: do not draw the mouse pointer on the videos')
+  .action(
+    async (
+      names: string[],
+      o: { lang: Locale; everyStep?: true; film?: true; pointer: boolean },
+    ) => {
+      if (o.film && (await loadProject(dir)).project.conditions?.reducedMotion)
+        process.stderr.write(`${REDUCED_MOTION[o.lang]}\n`)
+      const result = await runProject(fileStore(dir), {
+        plans: names.length ? names : undefined,
+        locale: o.lang,
+        ...(o.everyStep && { everyStep: true as const }),
+        ...(o.film && { film: { pointer: o.pointer } }),
+        // where the run is, on the error output: the summary below stays alone on the standard one
+        onLive: ({ line }) => {
+          if (line && !(line.kind === 'step' && line.ms !== undefined))
+            // a step that ended was printed when it started
+            process.stderr.write(
+              `${formatLive(line, o.lang, Boolean(process.stderr.isTTY && !process.env.NO_COLOR))}\n`,
+            )
+        },
+      })
+      const { plans } = await loadProject(dir)
+      console.log(
+        formatRun(result, plans, o.lang, Boolean(process.stdout.isTTY && !process.env.NO_COLOR)),
+      )
+      process.exitCode = result.summary.ok ? 0 : 1
+    },
+  )
 
 program
   .command('report [run-id]')

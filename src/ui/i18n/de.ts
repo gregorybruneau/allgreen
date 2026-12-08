@@ -204,6 +204,10 @@ export default {
     grid: 'Ergebnisse nach Plan, Browser und Gerät',
     capturesAndFiles: 'Bildschirmfotos und heruntergeladene Dateien',
     downloaded: 'Heruntergeladen auf {where}, im Ordner des Durchlaufs aufbewahrt',
+    videos: 'Videos',
+    videosHelp:
+      'Jeder Plan so, wie er gespielt wurde, auf jedem Browser und Gerät, um mit dem Auge zu prüfen, dass alles richtig erscheint und sich richtig bewegt.',
+    downloadVideo: 'Video herunterladen',
     captures: 'Bildschirmfotos',
     plan: 'Plan',
     naHelp: 'Firefox emuliert keine Mobilgeräte',
@@ -279,7 +283,7 @@ export default {
     exported:
       'Kein Plan exportiert | 1 Plan nach {file} exportiert | {n} Pläne nach {file} exportiert',
     runAll: 'Alle ausführen',
-    runAllOther: 'Anders ausführen',
+    runAllOther: 'Weitere Ausführungsoptionen',
   },
   plan: {
     clickThen: 'Was der Klick bewirkt',
@@ -880,9 +884,10 @@ export default {
     accepted: 'Übernommen: Die nächsten Durchläufe vergleichen mit diesem Aussehen.',
   },
   runOptions: {
-    open: 'Anders ausführen…',
-    title: 'Anders ausführen',
-    intro: 'Diesen Plan mehrmals ausführen oder beim Ablauf zusehen.',
+    open: 'Ausführungsoptionen…',
+    title: 'Ausführungsoptionen',
+    intro:
+      'Diesen Plan mehrmals ausführen, beim Ablauf zusehen, bei jedem Schritt einen Screenshot machen oder ihn filmen.',
     how: 'Wie',
     repeat: 'Wiederholen',
     repeatHelp: 'Um zu sehen, ob er immer erfolgreich ist oder nur manchmal',
@@ -897,6 +902,15 @@ export default {
     everyStep: 'Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt',
     everyStepHelp:
       'Langsamer, weil nach jedem Schritt ein Screenshot gemacht wird. Ein langer Durchlauf ergibt einen großen Bericht',
+    film: 'Jeden Plan filmen, gespielt wie von einer Person',
+    filmOne: 'Filmen, gespielt wie von einer Person',
+    filmHelp:
+      'Gespielt wie von einer Person: sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt, damit Animationen enden. Langsamer',
+    pointer: 'Mauszeiger zeigen',
+    pointerHelp:
+      'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
+    reducedMotion:
+      'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',
     cancel: 'Abbrechen',
   },
@@ -905,6 +919,10 @@ export default {
     reveal: 'Im Ordner anzeigen',
     revealFailed: 'Der Ordner konnte nicht geöffnet werden',
     newTab: 'In neuem Tab öffnen',
+    zoomOut: 'Verkleinern',
+    zoomIn: 'Vergrößern',
+    whole: 'Alles zeigen',
+    size: '{n} % der echten Größe',
   },
   browsers: {
     title: 'Browser werden vorbereitet',

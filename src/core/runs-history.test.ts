@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { newRunId, RUN_ID } from './run.js'
 import type { RunResult } from './results.js'
-import { deleteRun, listRuns, readRun, runFiles } from './runs-history.js'
+import { deleteRun, forgetOldSessions, listRuns, readRun, runFiles } from './runs-history.js'
 import { fileStore } from './store.js'
 
 describe('runs history', () => {
@@ -91,6 +91,37 @@ describe('runs history', () => {
     await expect(deleteRun(fileStore(dir), '..')).rejects.toThrow(/Invalid run id/)
     await expect(deleteRun(fileStore(dir), a)).rejects.toMatchObject({ code: 'ENOENT' })
   })
+  it('keeps only the newest sign-in session, never one of a run that may still be going', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const runs = join(dir, '.allgreen/runs')
+    const [old, stopped, going, last] = [
+      '2026-01-01T10-00-00-000Z',
+      '2026-01-02T09-00-00-000Z',
+      '2026-01-03T09-00-00-000Z',
+      '2026-01-03T10-00-00-000Z',
+    ]
+    for (const id of [old, stopped, going, last]) {
+      await mkdir(join(runs, id, 'auth'), { recursive: true })
+      await writeFile(join(runs, id, 'auth', 'chromium-Desktop.json'), '{}')
+    }
+    await writeFile(join(runs, old, 'result.json'), '{}')
+    await writeFile(join(runs, last, 'result.json'), '{}')
+    await forgetOldSessions(fileStore(dir), last)
+    expect(await readdir(join(runs, old))).toEqual(['result.json']) // the report stays
+    expect(await readdir(join(runs, stopped))).toEqual([]) // stopped more than a day before
+    expect(await readdir(join(runs, going, 'auth'))).toEqual(['chromium-Desktop.json'])
+    expect(await readdir(join(runs, last, 'auth'))).toEqual(['chromium-Desktop.json'])
+  })
+  it('forgets no session when the newest run did not sign in', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
+    const runs = join(dir, '.allgreen/runs')
+    const [old, last] = ['2026-01-01T10-00-00-000Z', '2026-01-03T10-00-00-000Z']
+    await mkdir(join(runs, old, 'auth'), { recursive: true })
+    await writeFile(join(runs, old, 'result.json'), '{}')
+    await mkdir(join(runs, last), { recursive: true })
+    await forgetOldSessions(fileStore(dir), last)
+    expect((await readdir(join(runs, old))).sort()).toEqual(['auth', 'result.json'])
+  })
   it('treats a truncated result as interrupted', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'allgreen-'))
     const id = '2026-01-01T10-00-00-000Z'
@@ -121,7 +152,7 @@ describe('runs history', () => {
     expect(await listRuns(fileStore(dir))).toEqual([])
     await expect(readRun(fileStore(dir), '../x')).rejects.toThrow('Invalid run id')
   })
-  it('runFiles lists the failure files and captures a result links to', () => {
+  it('runFiles lists the failure files, captures and videos a result links to', () => {
     const base = { browser: 'chromium', device: 'Desktop', durationMs: 1 } as const
     const result = {
       cells: [
@@ -149,6 +180,8 @@ describe('runs history', () => {
           ],
         },
         { ...base, plan: 'c', status: 'passed' },
+        // a filmed run: every cell's videos, passed ones too
+        { ...base, plan: 'd', status: 'passed', videos: ['d/video.webm', 'd/video-1.webm'] },
       ],
     } as Partial<RunResult> as RunResult
     expect(runFiles(result)).toEqual([
@@ -157,6 +190,8 @@ describe('runs history', () => {
       'a/video.webm',
       'b/one.png',
       'b/two.png',
+      'd/video.webm',
+      'd/video-1.webm',
     ])
   })
   it('newRunId matches the run id shape', () => {

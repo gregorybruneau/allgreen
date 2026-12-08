@@ -22,7 +22,7 @@ A PDF needs Chromium. If it is not installed yet, install it from the **Browsers
 
 ## Add a screenshot at each step
 
-For a report to send, run the plans with a screenshot at each step. On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. For one plan, use **Run differently…** in the plan editor. It is a little slower, because a screenshot is taken after every step.
+For a report to send, run the plans with a screenshot at each step. On the **Plans** page, open the menu next to **Run all** and choose **For a report to send: a screenshot at each step**. For one plan, use **Run options…** in the plan editor. It is a little slower, because a screenshot is taken after every step.
 
 From the command line, add `--every-step` to `allgreen run`. An AI can ask for the same.
 
@@ -41,6 +41,8 @@ Secrets are never written in it. A screenshot shows what the page showed, though
 :::note
 A run made with an older version of Allgreen can be exported too, but without the detail of each step. The report says so.
 :::
+
+A filmed run's videos are not in the exported report: it says they are watched in Allgreen, on the page of the run.
 
 ## From the command line and from an AI
 

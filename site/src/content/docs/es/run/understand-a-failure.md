@@ -59,7 +59,7 @@ Un plan puede pasar en Chromium y fallar en WebKit, o pasar en el ordenador y fa
 - En un teléfono, un menú suele estar escondido tras un botón «☰», y un botón puede quedar más abajo en la página.
 - Una diferencia entre navegadores puede ser un error real para quienes usan ese navegador.
 
-Para verlo pasar, usa **Ejecutar de otra forma…** y luego **Verlo en una ventana del navegador** en ese navegador y dispositivo, con **Paso a paso** (consulta [Ejecutar tus planes](/allgreen/es/run/running/#verlo-en-una-ventana-del-navegador)).
+Para verlo pasar, usa **Opciones de ejecución…** y luego **Verlo en una ventana del navegador** en ese navegador y dispositivo, con **Paso a paso** (consulta [Ejecutar tus planes](/allgreen/es/run/running/#verlo-en-una-ventana-del-navegador)).
 
 :::note[Bajo el capó]
 Cada intento fallido guarda la [captura](https://playwright.dev/docs/api/class-testoptions#test-options-screenshot), el [vídeo](https://playwright.dev/docs/api/class-testoptions#test-options-video) y la [traza](https://playwright.dev/docs/api/class-testoptions#test-options-trace) del fallo que hace Playwright (consulta [Screenshots](https://playwright.dev/docs/screenshots), [Videos](https://playwright.dev/docs/videos)). **Abrir la traza** abre el [Trace Viewer](https://playwright.dev/docs/trace-viewer) de Playwright. El paso que falló se identifica por el [`test.step`](https://playwright.dev/docs/api/class-test#test-step) en el que ocurrió, y «Correcto, inestable» es el estado *flaky* de Playwright tras los [reintentos](https://playwright.dev/docs/test-retries).

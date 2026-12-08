@@ -202,6 +202,10 @@ export default {
     grid: 'Résultats par plan, navigateur et appareil',
     capturesAndFiles: 'Captures et fichiers téléchargés',
     downloaded: 'Téléchargé sur {where}, gardé dans le dossier de l’exécution',
+    videos: 'Vidéos',
+    videosHelp:
+      'Chaque plan tel qu’il a été joué, sur chaque navigateur et appareil, pour vérifier à l’œil que tout s’affiche et bouge comme il faut.',
+    downloadVideo: 'Télécharger la vidéo',
     captures: 'Captures',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
@@ -276,7 +280,7 @@ export default {
     exportGo: 'Exporter',
     exported: 'Aucun plan exporté | 1 plan exporté dans {file} | {n} plans exportés dans {file}',
     runAll: 'Lancer tout',
-    runAllOther: 'Autres façons de lancer',
+    runAllOther: 'Plus d’options de lancement',
   },
   plan: {
     clickThen: 'Ce que fait le clic',
@@ -877,9 +881,10 @@ export default {
     accepted: 'Acceptée\u00a0: les prochaines exécutions compareront avec cette apparence.',
   },
   runOptions: {
-    open: 'Lancer autrement…',
-    title: 'Lancer autrement',
-    intro: 'Lancer ce plan plusieurs fois, ou le regarder se dérouler.',
+    open: 'Options de lancement…',
+    title: 'Options de lancement',
+    intro:
+      'Lancer ce plan plusieurs fois, le regarder se dérouler, prendre une capture à chaque étape, ou le filmer.',
     how: 'Comment',
     repeat: 'Le répéter',
     repeatHelp: 'Pour savoir s’il passe toujours, ou seulement parfois',
@@ -894,6 +899,15 @@ export default {
     everyStep: 'Pour un rapport à envoyer : une capture à chaque étape',
     everyStepHelp:
       'Plus lent, car une capture est prise après chaque étape. Une longue exécution donne un gros rapport',
+    film: 'Filmer chaque plan, joué comme par une personne',
+    filmOne: 'Le filmer, joué comme par une personne',
+    filmHelp:
+      'Joué comme par une personne\u00a0: défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape pour que les animations se terminent. Plus lent',
+    pointer: 'Montrer le pointeur',
+    pointerHelp:
+      'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
+    reducedMotion:
+      'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',
     cancel: 'Annuler',
   },
@@ -902,6 +916,10 @@ export default {
     reveal: 'Afficher dans son dossier',
     revealFailed: 'Impossible d’ouvrir le dossier',
     newTab: 'Ouvrir dans un nouvel onglet',
+    zoomOut: 'Dézoomer',
+    zoomIn: 'Zoomer',
+    whole: 'Tout voir',
+    size: '{n}\u00a0% de la taille réelle',
   },
   browsers: {
     title: 'Préparation des navigateurs',

@@ -7,6 +7,8 @@ sidebar:
 
 Una **verifica dell’aspetto** confronta un’immagine della pagina, o di un elemento, con un’immagine salvata prima: il **riferimento**. Trova ciò che le altre verifiche non vedono: un’impaginazione rotta, un’immagine mancante, un pulsante che ha cambiato colore.
 
+Una verifica dell’aspetto confronta immagini ferme. Per il movimento (animazioni, effetti al passaggio del mouse), [filma ogni piano](/allgreen/it/run/running/#filmare-ogni-piano-eseguito-come-da-una-persona) e guarda il video.
+
 ## Aggiungere una verifica dell’aspetto
 
 - **Tutta la pagina, o ciò che è sullo schermo**: scegli **Aggiungi un passaggio**, poi **Verifica la pagina**, e in **Cosa si verifica** scegli **ha lo stesso aspetto**.
@@ -53,6 +55,8 @@ Se una verifica dell’aspetto non riesce con «La pagina continuava a cambiare�
 ## Quando l’aspetto cambia
 
 Quando la pagina non somiglia più al suo riferimento, la verifica non riesce. Apri l’errore nel report: mostra tre immagini una accanto all’altra.
+
+![Un aspetto cambiato: il riferimento, l’immagine ottenuta, le differenze e Accetta il nuovo aspetto](../../../../assets/screens/it/look-changed.png)
 
 - **Riferimento**: l’immagine salvata.
 - **Ottenuto**: l’aspetto della pagina in questa esecuzione.

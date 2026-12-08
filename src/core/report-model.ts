@@ -49,6 +49,8 @@ export type ReportModel = {
   devices: string[]
   summary: RunResult['summary']
   stepsRecorded: boolean
+  /** A filmed run: its videos are in the app, not in the report. */
+  filmed: boolean
   plans: ReportPlan[]
 }
 
@@ -91,6 +93,7 @@ export type ReportTexts = {
   differences: string
   /** Under the contents, when only failures are detailed. */
   failuresOnly: string
+  filmed: string
 }
 
 export const REPORT_TEXTS: Record<Locale, ReportTexts> = { en, fr, de, es, it }
@@ -187,6 +190,7 @@ export function reportModel(result: RunResult, locale: Locale): ReportModel {
     devices: [...new Set(used.map((c) => device(c.device)))],
     summary: result.summary,
     stepsRecorded: !!recorded,
+    filmed: result.cells.some((c) => c.videos?.length),
     plans,
   }
 }

@@ -42,6 +42,36 @@ export async function deleteRun(store: Pick<ProjectStore, 'runsDir'>, id: string
   await rm(dir, { recursive: true, force: true })
 }
 
+/**
+ * Once run `keep` signed in, deletes the sign-in sessions (`auth/`) of the finished runs before it: only the newest
+ * is ever used again (the recorder opens the site signed in with it). Reports, screenshots and videos stay.
+ * A run without `result.json` started less than a day before may still be going (the CLI next to the app):
+ * its session stays; an older one was stopped.
+ */
+export async function forgetOldSessions(
+  store: Pick<ProjectStore, 'runsDir'>,
+  keep: string,
+): Promise<void> {
+  if (!RUN_ID.test(keep)) throw new Error(`Invalid run id: ${keep}`)
+  const signedIn = await stat(join(store.runsDir, keep, 'auth')).then(
+    () => true,
+    () => false,
+  )
+  if (!signedIn) return // the last good session must stay
+  const names = await readdir(store.runsDir)
+  for (const id of names.filter((n) => RUN_ID.test(n) && n < keep)) {
+    const finished = await stat(join(store.runsDir, id, 'result.json')).then(
+      () => true,
+      () => false,
+    )
+    const stale = Date.parse(runStartedAt(keep)) - Date.parse(runStartedAt(id)) > DAY_MS
+    if (finished || stale)
+      await rm(join(store.runsDir, id, 'auth'), { recursive: true, force: true })
+  }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
 /** Per plan that ran (a cell not run tells nothing): whether none of its cells failed. */
 function planResults(cells: RunResult['cells']): Record<string, boolean> {
   const plans: Record<string, boolean> = {}
@@ -110,6 +140,7 @@ export function runFiles(result: RunResult): string[] {
       c.failure?.look?.actual,
       c.failure?.look?.diff,
       c.failure?.look?.previous,
+      ...(c.videos ?? []),
     ].filter((f) => f !== undefined),
   )
 }

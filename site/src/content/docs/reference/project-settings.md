@@ -7,9 +7,9 @@ sidebar:
 
 Open **Project settings** in the sidebar. The settings are in five cards, each with a line that says what it is for. Change what you need, then click **Save** in the bar at the bottom of the page, always in view. While changes are not saved, the bar says **Unsaved changes**, and **Undo the changes** puts back the saved settings. The settings apply to every plan of the project.
 
-![Project settings](../../../assets/screens/en/project-settings.png)
-
 ## The site
+
+![The Site card: project name, site address, sign-in plan and protected access](../../../assets/screens/en/settings-site.png)
 
 | Setting | What it is | Default |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ See [Secrets and signing in](/allgreen/write/sign-in-and-secrets/).
 
 ## Browsers and devices
 
+![The Browsers and devices card](../../../assets/screens/en/settings-browsers.png)
+
 | Setting | What it is | Default | Playwright |
 | --- | --- | --- | --- |
 | **Browsers** | Chromium, Firefox and WebKit (the engine Safari is built on). At least one. | | |
@@ -38,6 +40,8 @@ See [Secrets and signing in](/allgreen/write/sign-in-and-secrets/).
 Every plan runs on every browser with every device. Firefox cannot emulate phones: those results show **N/A**. See [Running your plans](/allgreen/run/running/).
 
 ## What the site sees of the visitor
+
+![The card of what the site sees of the visitor: language, time zone, look, reduced motion](../../../assets/screens/en/settings-visitor.png)
 
 How the browser presents itself to your site, in every plan: in runs, and in the Playwright code you export.
 
@@ -50,6 +54,8 @@ How the browser presents itself to your site, in every plan: in runs, and in the
 
 ## Banners and surprises
 
+![The Banners and surprises card: a cookie banner to close, described by its text and its Consent button](../../../assets/screens/en/settings-surprises.png)
+
 | Setting | What it is |
 | --- | --- |
 | **Banner 1**, **Banner 2**… | Each banner is a card with **When this shows (a cookie banner, a newsletter window…)** and **Click this to close it**: something that may show on any page, and the element that closes it. Allgreen closes it whenever it is in the way, in every plan. **Add something to close whenever it shows** adds one, up to 10; the delete button on a card removes it. |
@@ -58,6 +64,8 @@ How the browser presents itself to your site, in every plan: in runs, and in the
 See [Banners and surprises](/allgreen/run/surprises/).
 
 ## Running
+
+![The Running card: new tries after a failure, patience, stop after so many failures](../../../assets/screens/en/settings-running.png)
 
 | Setting | What it is | Default |
 | --- | --- | --- |

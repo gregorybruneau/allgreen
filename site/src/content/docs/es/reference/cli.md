@@ -52,7 +52,7 @@ Crea `allgreen/` en la carpeta actual, con los ajustes del proyecto, un plan de 
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
 ```
 
 Ejecuta todos los planes, o solo los que indiques, en cada navegador y dispositivo del proyecto, y luego muestra un resumen. Indica los planes por su nombre de archivo sin `.json`, por ejemplo `allgreen run checkout add-to-cart`. El plan de inicio de sesión también se ejecuta siempre, el primero.
@@ -63,6 +63,8 @@ Durante la ejecución, cada paso y cada resultado se muestran a medida que llega
 | --- | --- | --- |
 | `--lang <language>` | El idioma de las frases de los pasos y de los mensajes de fallo: `en`, `fr`, `de`, `es` o `it`. | `en` |
 | `--every-step` | Hace una captura después de cada paso, que se guarda en la ejecución y en su informe. Más lento. | Desactivado |
+| `--film` | Graba cada plan en cada navegador y dispositivo, jugado como por una persona (desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso). Los vídeos están en la ejecución y su informe en la app. Más lento. No con `--every-step`. | Desactivado |
+| `--no-pointer` | Con `--film`: ningún puntero dibujado en los vídeos. | Puntero mostrado |
 
 Códigos de salida:
 
@@ -109,7 +111,7 @@ Escribe los planes como un proyecto estándar de Playwright en la carpeta `<outD
 allgreen install-browsers
 ```
 
-Descarga Chromium, Firefox y WebKit para Allgreen, y el programa ffmpeg que graba los vídeos de los intentos fallidos. Ejecútalo una vez antes de tu primera ejecución.
+Descarga Chromium, Firefox y WebKit para Allgreen, y el programa ffmpeg que graba los vídeos (de los intentos fallidos, y de cada plan de una ejecución grabada). Ejecútalo una vez antes de tu primera ejecución.
 
 En Linux, no instala las bibliotecas del sistema que necesitan los navegadores. Para eso, ejecuta `npx playwright install-deps` (puede pedirte tu contraseña de administrador).
 

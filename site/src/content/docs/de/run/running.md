@@ -39,9 +39,13 @@ In der Befehlszeile macht `allgreen run` dasselbe: siehe die [Referenz der Befeh
 
 Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
 
-## Anders ausführen…
+![Das Menü neben Alle ausführen: ein Screenshot bei jedem Schritt oder jeden Plan filmen](../../../../assets/screens/de/run-all-menu.png)
 
-Im Plan-Editor bietet **Anders ausführen…** drei weitere Arten, den geöffneten Plan auszuführen.
+## Ausführungsoptionen…
+
+Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen.
+
+![Das Fenster Ausführungsoptionen, Filmen gewählt, Mauszeiger zeigen angehakt](../../../../assets/screens/de/run-options.png)
 
 ### In einem Browserfenster zusehen
 
@@ -56,6 +60,22 @@ Wählen Sie **Wiederholen** und **Wie oft** (von 2 bis 10). Der Plan läuft so o
 ### Ein Screenshot bei jedem Schritt
 
 Wählen Sie **Für einen Bericht zum Versenden: ein Screenshot bei jedem Schritt**. Der Plan läuft in jedem Browser und auf jedem Gerät, etwas langsamer, mit einem Screenshot nach jedem Schritt. Für alle Pläne auf einmal öffnen Sie auf der Seite **Pläne** das Menü neben **Alle ausführen**. Siehe [Einen Bericht teilen](/allgreen/de/run/share-a-report/).
+
+### Jeden Plan filmen, gespielt wie von einer Person
+
+Für Bewegung (Animationen, Hover-Effekte, Scrollen): filmen. Für die Einzelheiten einer ruhenden Seite besser ein Screenshot bei jedem Schritt: Ein Video ist komprimiert, ein Screenshot bleibt schärfer.
+
+Wählen Sie **Filmen, gespielt wie von einer Person**, um danach anzusehen, dass alles richtig erscheint und sich richtig bewegt. Der Plan läuft auf jedem Browser und Gerät, gespielt wie von einer Person: Die Seite scrollt sanft zu jedem Element, die Maus bewegt sich dorthin, Text wird Buchstabe für Buchstabe getippt, und jeder Schritt endet mit einer Pause, damit Animationen enden können. Das ist langsamer und ohne neuen Versuch. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** und wählen **Jeden Plan filmen, gespielt wie von einer Person** (der Mauszeiger wird dann gezeigt).
+
+**Mauszeiger zeigen**, standardmäßig angehakt, zeichnet einen Punkt, der der Maus folgt und bei jedem Klick größer wird. Auf einem Telefon oder Tablet ist es ein Finger. Er erscheint nie in Screenshots oder Aussehensprüfungen.
+
+Der Bericht bekommt einen Teil **Videos**: jeder Plan auf jedem Browser und Gerät, auch bestandene, in der Größe des Bildschirms. Mit Chromium sind die Videos flüssiger; mit Firefox und WebKit kann eine schnelle Bewegung ruckeln. Man sieht sie in Allgreen, auf der Seite des Durchlaufs: Der exportierte Bericht enthält sie nicht. **Video herunterladen** behält eine Kopie zum Versenden.
+
+Was getippt wird, sieht man in den Videos Buchstabe für Buchstabe: Ein Passwortfeld zeigt Punkte, aber ein Geheimnis in einem normalen Feld ist lesbar. Siehe [Wie Geheimwerte aufbewahrt werden](/allgreen/de/security/secrets/).
+
+Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es beim Start.
+
+![Der Teil Videos eines Berichts: ein Player pro Browser und Gerät](../../../../assets/screens/de/videos.png)
 
 ## Einstellungen zur Ausführung
 
@@ -85,11 +105,13 @@ Häufige Ursachen:
 - Ein Schritt handelt zu früh, bevor die Seite bereit ist. Fügen Sie davor einen Schritt **Warten, bis…** ein Element erscheint ein.
 - Ein Schritt beschreibt ein Element zu ungenau und erwischt manchmal ein anderes. Beschreiben Sie es genauer.
 
-Um eine Korrektur zu prüfen, wählen Sie **Anders ausführen…**, dann **Wiederholen**, 10-mal.
+Um eine Korrektur zu prüfen, wählen Sie **Ausführungsoptionen…**, dann **Wiederholen**, 10-mal.
 
 ## Verlauf der Durchläufe
 
 Die Seite **Durchläufe** listet jeden Durchlauf auf, den neuesten zuerst: **Alles grün**, **Fehlgeschlagen**, **Läuft** oder **Unterbrochen** (ein Durchlauf, der vor dem Ende angehalten wurde, zum Beispiel weil Allgreen geschlossen wurde). Klicken Sie auf einen Durchlauf, um seinen Bericht zu öffnen.
+
+![Die Seite Durchläufe: der belegte Platz, dann jeder Durchlauf mit seiner Größe und seinem Papierkorb](../../../../assets/screens/de/runs-list.png)
 
 Die Seite Pläne zeigt außerdem für jeden Plan, wann er zuletzt erfolgreich war oder fehlgeschlagen ist.
 

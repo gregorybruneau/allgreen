@@ -85,6 +85,7 @@ Startet einen Durchlauf im Hintergrund und antwortet sofort mit der ID des Durch
 
 - **Optional:** die auszuführenden **Pläne**, nach Slug. Ohne diese Angabe laufen alle Pläne. Der Anmeldeplan des Projekts läuft immer mit.
 - **Optional:** **everyStep**, um nach jedem Schritt einen Screenshot zu machen, für einen Bericht zum Versenden. Langsamer.
+- **Optional:** **film**, mit **pointer** wahr oder falsch, um jeden Plan zu filmen, gespielt wie von einer Person (sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt), auch bestandene. Langsamer. Nicht mit **everyStep**.
 
 Jeder Plan läuft in jedem Browser und auf jedem Gerät des Projekts. Ein Durchlauf pro Projekt auf einmal: Solange einer läuft, wird ein neuer abgelehnt. Ein Durchlauf startet nicht, wenn ein Geheimwert keinen Wert hat, ein Browser fehlt oder eine hochzuladende Datei fehlt; die KI erfährt dann, worum sie Sie bitten soll, etwa den Geheimwert auf der Seite **Geheimwerte** festzulegen.
 

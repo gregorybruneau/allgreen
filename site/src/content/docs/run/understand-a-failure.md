@@ -59,7 +59,7 @@ A plan can pass on Chromium and fail on WebKit, or pass on the computer and fail
 - On a phone, a menu is often hidden behind a "☰" button, and a button may be lower on the page.
 - A difference between browsers can be a real bug for the people using that browser.
 
-To see it happen, use **Run differently…**, then **Watch it in a browser window** on that browser and device, with **Step by step** (see [Running your plans](/allgreen/run/running/#watch-it-in-a-browser-window)).
+To see it happen, use **Run options…**, then **Watch it in a browser window** on that browser and device, with **Step by step** (see [Running your plans](/allgreen/run/running/#watch-it-in-a-browser-window)).
 
 :::note[Under the hood]
 Each failed try keeps Playwright's [screenshot](https://playwright.dev/docs/api/class-testoptions#test-options-screenshot), [video](https://playwright.dev/docs/api/class-testoptions#test-options-video) and [trace](https://playwright.dev/docs/api/class-testoptions#test-options-trace) of the failure (see [Screenshots](https://playwright.dev/docs/screenshots), [Videos](https://playwright.dev/docs/videos)). **Open the trace** opens Playwright's [Trace Viewer](https://playwright.dev/docs/trace-viewer). The step that failed is found from the [`test.step`](https://playwright.dev/docs/api/class-test#test-step) it happened in, and "Passed, unstable" is Playwright's flaky status after [retries](https://playwright.dev/docs/test-retries).

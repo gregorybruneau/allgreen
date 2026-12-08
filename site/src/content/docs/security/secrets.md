@@ -34,7 +34,7 @@ Masking works on text Allgreen writes. Some files record what happened in the br
 
 - **Traces.** A trace records everything the browser did, including what was typed. Share a trace only with someone you trust.
 - **Screenshots and videos.** They show what the page showed. A password field shows dots, but a secret typed into an ordinary field can be read.
-- **Saved sign-in sessions.** After the sign-in plan, the run keeps the signed-in session, so the other plans start signed in. Whoever has that file can act as the test account until the session expires.
+- **Saved sign-in sessions.** After the sign-in plan, the run keeps the signed-in session, so the other plans start signed in. Whoever has that file can act as the test account until the session expires. Only the newest session is kept: when a run signs in, the sessions of the earlier runs are deleted (their reports stay).
 - **Playwright's own files**, such as the error notes it writes beside a failure, and its raw report if a run is interrupted.
 
 These files stay in the runs folder, on your computer.

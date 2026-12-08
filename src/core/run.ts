@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { JSONReport } from '@playwright/test/reporter'
 import { writeFileAtomic } from './atomic.js'
-import { compilePlan } from './compile.js'
+import { compilePlan, HIDE_POINTER, type Film } from './compile.js'
 import { compileConfig, matrix, projectId, setupProjectId } from './config.js'
 import type { DeviceName } from './devices.js'
 import { LIVE_MARK, type LiveRaw } from './live-reporter.js'
@@ -14,6 +14,7 @@ import { filesDir, filesUsed, listProjectFiles, referencesDir, referenceTemplate
 import { loadProject, selectPlans, type LoadedProject } from './project-files.js'
 import type { BrowserName, Project } from './schema.js'
 import { summarize, toCells, type RunResult } from './results.js'
+import { forgetOldSessions } from './runs-history.js'
 import { missingSecrets, redactSecrets, redactStep, secretEnv, secretRefs } from './secrets.js'
 import { ignoreRuns, type ProjectStore } from './store.js'
 
@@ -265,6 +266,8 @@ export async function runProject(
     gate?: GateAddress
     /** A screenshot after each step, kept in the report. */
     everyStep?: true
+    /** Each plan filmed on every browser and device, played like a person (the pointer drawn or not). */
+    film?: Film
     /** Told where the run is as it goes: each step started, each plan ended on a browser and device. */
     onLive?: (update: LiveUpdate) => void
   } = {},
@@ -301,8 +304,11 @@ export async function runProject(
         filesDir: filesDir(store.dir),
         ...(opts.watch?.stepByStep && { stepByStep: true as const }),
         ...(opts.everyStep && { everyStep: true as const }),
+        ...(opts.film && { film: opts.film }),
       }),
     )
+  const hidePointer = join(generated, 'pointer.css')
+  if (opts.film?.pointer) await writeFile(hidePointer, `${HIDE_POINTER}\n`)
   const config = join(generated, 'playwright.config.ts')
   await writeFile(
     config,
@@ -317,6 +323,8 @@ export async function runProject(
       ...(opts.repeat && { repeatEach: opts.repeat }),
       ...(opts.watch && { slowMo: WATCH_SLOW_MO_MS }),
       ...(opts.onLive && { liveReporter: LIVE_REPORTER }),
+      ...(opts.film && { film: true as const }),
+      ...(opts.film?.pointer && { hidePointer }),
     }),
   )
 
@@ -325,7 +333,7 @@ export async function runProject(
   // a repeated run: no new try either, so each repetition says plainly whether it passed
   const watchArgs = opts.watch
     ? ['--workers=1', '--retries=0', ...(opts.watch.headless ? [] : ['--headed'])]
-    : opts.repeat
+    : opts.repeat || opts.film
       ? ['--retries=0']
       : []
   const { output, signal } = await runPlaywright(
@@ -373,6 +381,7 @@ export async function runProject(
     steps: Object.fromEntries(plans.map((p) => [p.slug, p.plan.steps])),
     runDir,
     secrets,
+    ...(opts.film && { filmed: true as const }),
   })
   const result: RunResult = {
     version: 1,
@@ -390,5 +399,6 @@ export async function runProject(
     summary: summarize(cells),
   }
   await writeFileAtomic(join(runDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`)
+  await forgetOldSessions(store, id).catch(() => {}) // tidying: never fails a run that ended
   return result
 }

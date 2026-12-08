@@ -198,6 +198,10 @@ export default {
     grid: 'Resultados por plan, navegador y dispositivo',
     capturesAndFiles: 'Capturas y archivos descargados',
     downloaded: 'Descargado en {where}, guardado en la carpeta de la ejecución',
+    videos: 'Vídeos',
+    videosHelp:
+      'Cada plan tal como se jugó, en cada navegador y dispositivo, para comprobar a simple vista que todo se muestra y se mueve como debe.',
+    downloadVideo: 'Descargar el vídeo',
     captures: 'Capturas',
     plan: 'Plan',
     naHelp: 'Firefox no emula móviles',
@@ -271,7 +275,7 @@ export default {
     exportGo: 'Exportar',
     exported: 'Ningún plan exportado | 1 plan exportado a {file} | {n} planes exportados a {file}',
     runAll: 'Ejecutar todo',
-    runAllOther: 'Otras formas de ejecutar',
+    runAllOther: 'Más opciones de ejecución',
   },
   plan: {
     clickThen: 'Qué hace el clic',
@@ -863,9 +867,10 @@ export default {
     accepted: 'Aceptada: las próximas ejecuciones compararán con esta apariencia.',
   },
   runOptions: {
-    open: 'Ejecutar de otra forma…',
-    title: 'Ejecutar de otra forma',
-    intro: 'Ejecutar este plan varias veces, o verlo mientras se ejecuta.',
+    open: 'Opciones de ejecución…',
+    title: 'Opciones de ejecución',
+    intro:
+      'Ejecutar este plan varias veces, verlo mientras se ejecuta, hacer una captura en cada paso o grabarlo.',
     how: 'Cómo',
     repeat: 'Repetirlo',
     repeatHelp: 'Para saber si pasa siempre, o solo a veces',
@@ -880,6 +885,15 @@ export default {
     everyStep: 'Para un informe que enviar: una captura en cada paso',
     everyStepHelp:
       'Más lento, porque se hace una captura después de cada paso. Una ejecución larga da un informe grande',
+    film: 'Grabar cada plan, jugado como por una persona',
+    filmOne: 'Grabarlo, jugado como por una persona',
+    filmHelp:
+      'Jugado como por una persona: desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso para que terminen las animaciones. Más lento',
+    pointer: 'Mostrar el puntero',
+    pointerHelp:
+      'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
+    reducedMotion:
+      'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
     run: 'Ejecutar',
     cancel: 'Cancelar',
   },
@@ -888,6 +902,10 @@ export default {
     reveal: 'Mostrar en su carpeta',
     revealFailed: 'No se pudo abrir la carpeta',
     newTab: 'Abrir en una pestaña nueva',
+    zoomOut: 'Alejar',
+    zoomIn: 'Acercar',
+    whole: 'Ver todo',
+    size: '{n} % del tamaño real',
   },
   browsers: {
     title: 'Preparando los navegadores',

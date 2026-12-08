@@ -31,6 +31,8 @@ export type Cell = {
   repeats?: { passed: number; total: number }
   /** Look checks whose reference this run saved (they had none). */
   newReferences?: string[]
+  /** The videos of its last attempt, first page first; paths relative to the run directory (a filmed run films every cell). */
+  videos?: string[]
 }
 
 /** A screenshot taken by a plan step. */
@@ -254,6 +256,8 @@ export function toCells(input: {
   steps: Record<string, Step[]>
   runDir: string
   secrets: Record<string, string>
+  /** A filmed run: each cell keeps its videos (otherwise a failure's video stays in its failure only). */
+  filmed?: true
 }): Cell[] {
   const { report, project, slugs, steps, runDir, secrets } = input
   // a repeated run has one test per repetition, under the same project and file
@@ -298,6 +302,7 @@ export function toCells(input: {
           ? { failure: failureOf(last, runDir, secrets, steps[plan] ?? []) }
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
+        ...(input.filmed && status !== 'notRun' && videosOf(last, runDir)),
         // a repeated run saves a missing reference in its first repetition only
         ...(status === 'passed' && newReferences(tests.flatMap((t) => t.results.at(-1) ?? []))),
       }
@@ -305,6 +310,16 @@ export function toCells(input: {
   )
   if (missing.size) throw new BrowsersMissingError([...missing])
   return cells
+}
+
+/** Every video of a result, one per page the plan opened, first page first. */
+function videosOf(result: JSONReportTestResult, runDir: string): { videos?: string[] } {
+  // attached as each finished saving: ordered by page instead (video.webm, video-1.webm, video-2.webm…)
+  const page = (path: string) => Number(/-(\d+)\.webm$/.exec(path)?.[1] ?? 0)
+  const videos = result.attachments
+    .flatMap((a) => (a.name === 'video' && a.path ? [runPath(runDir, a.path)] : []))
+    .sort((a, b) => page(a) - page(b))
+  return videos.length ? { videos } : {}
 }
 
 /** Counts cells per status; `ok` when none is `failed` or `notRun`. */

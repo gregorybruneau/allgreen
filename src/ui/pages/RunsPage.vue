@@ -115,7 +115,7 @@ const badge = (r: Summary) =>
   <p v-if="!runs && !failure" class="mt-8 text-muted">{{ t('common.loading') }}</p>
   <p v-else-if="runs && !runs.length" class="mt-8 text-muted">{{ t('runs.empty') }}</p>
   <template v-else-if="runs">
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
+    <div data-runs class="mt-6 flex flex-wrap items-center justify-between gap-2">
       <p class="text-sm text-muted">{{ t('runs.total', { size: size(total) }) }}</p>
       <UButton
         v-if="appState"
@@ -128,8 +128,16 @@ const badge = (r: Summary) =>
       >
     </div>
     <ul class="mt-3 divide-y divide-default rounded-lg border border-default">
-      <li v-for="r in runs" :key="r.id" class="flex items-center gap-2 pe-3">
-        <ULink :to="`/runs/${r.id}`" class="grid min-w-0 flex-1 gap-1 p-4 hover:bg-elevated/50">
+      <!-- the whole row is the link and lights up; its delete button stays on top of it -->
+      <li
+        v-for="r in runs"
+        :key="r.id"
+        class="relative flex items-center gap-2 pe-3 first:rounded-t-lg last:rounded-b-lg hover:bg-elevated/50"
+      >
+        <ULink
+          :to="`/runs/${r.id}`"
+          class="grid min-w-0 flex-1 gap-1 p-4 after:absolute after:inset-0 after:content-['']"
+        >
           <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="font-medium text-highlighted">{{ when(r) }}</span>
             <UBadge v-bind="badge(r)" variant="subtle" />
@@ -142,6 +150,7 @@ const badge = (r: Summary) =>
           color="neutral"
           variant="ghost"
           icon="i-lucide-trash-2"
+          class="relative z-10"
           :aria-label="t('runs.delete', { when: when(r) })"
           @click="doomed = r"
         />

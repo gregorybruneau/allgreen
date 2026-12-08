@@ -490,7 +490,7 @@
     },
     "Watch the browser while it runs": {
       "capability": "Dem Browser beim Ablauf zusehen",
-      "note": "„Anders ausführen“: „In einem Browserfenster zusehen“, in einem Browser und auf einem Gerät, verlangsamt"
+      "note": "„Ausführungsoptionen“: „In einem Browserfenster zusehen“, in einem Browser und auf einem Gerät, verlangsamt"
     },
     "Pause on a step, go step by step": {
       "capability": "Bei einem Schritt anhalten, Schritt für Schritt vorgehen",
@@ -498,7 +498,7 @@
     },
     "Run a plan several times (is it flaky?)": {
       "capability": "Einen Plan mehrmals ausführen (ist er instabil?)",
-      "note": "„Anders ausführen“: „Wiederholen“, 2- bis 10-mal; der Bericht sagt, wie viele erfolgreich waren"
+      "note": "„Ausführungsoptionen“: „Wiederholen“, 2- bis 10-mal; der Bericht sagt, wie viele erfolgreich waren"
     },
     "Stop after N failures": {
       "capability": "Nach N Fehlschlägen anhalten",
@@ -527,6 +527,10 @@
     "Video of a failure": {
       "capability": "Video eines Fehlschlags",
       "note": ""
+    },
+    "Video of every test": {
+      "capability": "Video jedes Tests",
+      "note": "„Jeden Plan filmen“ beim Start"
     },
     "Trace of a failure": {
       "capability": "Trace eines Fehlschlags",

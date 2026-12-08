@@ -7,6 +7,8 @@ sidebar:
 
 A **look check** compares a picture of the page, or of one element, with a picture saved before: the **reference**. It catches what other checks miss: a broken layout, a missing image, a button that changed colour.
 
+A look check compares still images. For movement (animations, hover effects), [film each plan](/allgreen/run/running/#film-each-plan-played-like-a-person) and watch it.
+
 ## Add a look check
 
 - **The whole page, or what is on screen**: choose **Add a step**, then **Check the page**, and in **What is checked**, choose **looks the same**.
@@ -53,6 +55,8 @@ If a look check fails with "The page kept changing", add the parts that move to 
 ## When the look changes
 
 When the page no longer looks like its reference, the check fails. Open the failure in the report: it shows three pictures side by side.
+
+![A look that changed: the reference, the image obtained, the differences, and Accept the new look](../../../assets/screens/en/look-changed.png)
 
 - **Reference**: the saved picture.
 - **Obtained**: what the page looked like in this run.

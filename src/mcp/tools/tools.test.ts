@@ -90,6 +90,8 @@ async function fakeRun() {
           video: 'artifacts/cell/video.webm',
         },
         captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
+        // a filmed run: every cell keeps its videos
+        videos: ['artifacts/cell/video.webm'],
       },
     ],
     summary: { passed: 0, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
@@ -235,6 +237,7 @@ test('get_run reports a finished run without raw errors; list_runs lists it', as
         plan: 'login',
         status: 'failed',
         captures: [{ name: 'Home', path: 'artifacts/cell/shot.png' }],
+        videos: ['artifacts/cell/video.webm'],
         failure: {
           stepIndex: 1,
           step: 'Click the button "Sign in"',
@@ -304,6 +307,13 @@ test('get_run refuses an unknown run like a malformed id, naming no file', async
   }
   expect(await call('get_run', { runId: RUN })).toMatchObject(noRun)
   expect(await call('get_run', { runId: 'nope' })).toMatchObject(noRun)
+})
+
+test('run_plans films or takes a screenshot at each step, not both', async () => {
+  expect(await call('run_plans', { everyStep: true, film: { pointer: true } })).toMatchObject({
+    isError: true,
+    body: { error: 'badRequest', message: expect.stringContaining('not both') },
+  })
 })
 
 test('run_plans refuses a missing secret by name', async () => {

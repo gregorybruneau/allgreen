@@ -29,6 +29,8 @@ Wählen Sie eine Schließen-Schaltfläche, die im Banner immer da ist, etwa „A
 Fügen Sie in Ihren Plänen nicht zusätzlich einen Schritt hinzu, der auf dasselbe Banner klickt: Sobald Allgreen es geschlossen hat, würde dieser Schritt es nicht mehr finden.
 :::
 
+![Die Karte Banner und Unvorhergesehenes: ein Cookie-Banner zum Schließen, beschrieben durch seinen Text und seine Schaltfläche Consent](../../../../assets/screens/de/settings-surprises.png)
+
 ## Fehlschlagen, wenn die Seite einen Fehler hat
 
 Eine Seite kann Fehler in ihrem eigenen Code haben: eine Schaltfläche, die nichts tut, ein Teil der Seite, der nie lädt. Besucher sehen den Fehler selbst nicht, nur dass etwas nicht stimmt.

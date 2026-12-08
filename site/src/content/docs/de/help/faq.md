@@ -49,7 +49,7 @@ Wartet ein Schritt auf etwas Bestimmtes (eine Ladeanzeige, die verschwindet, Erg
 
 ## Ein Plan ist nur manchmal erfolgreich
 
-Der Bericht zeigt **Erfolgreich, instabil**, wenn ein Plan fehlgeschlagen und dann bei einem neuen Versuch erfolgreich war. Siehe [instabile Ergebnisse](/allgreen/de/run/running/#instabile-ergebnisse). Um eine Korrektur zu testen, öffnen Sie den Plan, klicken Sie auf **Anders ausführen…**, wählen Sie **Wiederholen** und führen Sie ihn 10-mal aus.
+Der Bericht zeigt **Erfolgreich, instabil**, wenn ein Plan fehlgeschlagen und dann bei einem neuen Versuch erfolgreich war. Siehe [instabile Ergebnisse](/allgreen/de/run/running/#instabile-ergebnisse). Um eine Korrektur zu testen, öffnen Sie den Plan, klicken Sie auf **Ausführungsoptionen…**, wählen Sie **Wiederholen** und führen Sie ihn 10-mal aus.
 
 ## Windows: Dateipfade und lange Ordner
 

@@ -34,7 +34,7 @@ La ocultación funciona sobre el texto que escribe Allgreen. Algunos archivos re
 
 - **Las trazas.** Una traza registra todo lo que hizo el navegador, incluido lo que se escribió. Comparte una traza solo con alguien de confianza.
 - **Las capturas y los vídeos.** Muestran lo que mostraba la página. Un campo de contraseña muestra puntos, pero un secreto escrito en un campo normal se puede leer.
-- **Las sesiones iniciadas guardadas.** Después del plan de inicio de sesión, la ejecución conserva la sesión iniciada, para que los demás planes empiecen con la sesión iniciada. Quien tenga ese archivo puede actuar como la cuenta de prueba hasta que caduque la sesión.
+- **Las sesiones iniciadas guardadas.** Después del plan de inicio de sesión, la ejecución conserva la sesión iniciada, para que los demás planes empiecen con la sesión iniciada. Quien tenga ese archivo puede actuar como la cuenta de prueba hasta que caduque la sesión. Solo se conserva la más reciente: cuando una ejecución inicia sesión, se borran las sesiones de las ejecuciones anteriores (sus informes se quedan).
 - **Los archivos del propio Playwright**, como las notas de error que escribe junto a un fallo, y su informe en bruto si se interrumpe una ejecución.
 
 Estos archivos se quedan en la carpeta de ejecuciones, en tu ordenador.

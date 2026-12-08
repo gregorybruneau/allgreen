@@ -49,7 +49,7 @@ Si un paso espera algo concreto (un indicador de carga que desaparece, resultado
 
 ## Un plan solo pasa a veces
 
-El informe muestra **Correcto, inestable** cuando un plan falló y luego pasó en un nuevo intento. Consulta [resultados inestables](/allgreen/es/run/running/#resultados-inestables). Para probar una corrección, abre el plan, haz clic en **Ejecutar de otra forma…**, elige **Repetirlo** y ejecútalo 10 veces.
+El informe muestra **Correcto, inestable** cuando un plan falló y luego pasó en un nuevo intento. Consulta [resultados inestables](/allgreen/es/run/running/#resultados-inestables). Para probar una corrección, abre el plan, haz clic en **Opciones de ejecución…**, elige **Repetirlo** y ejecútalo 10 veces.
 
 ## Windows: rutas de archivo y carpetas largas
 

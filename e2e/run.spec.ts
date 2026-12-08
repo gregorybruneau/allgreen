@@ -275,7 +275,7 @@ test('every plan can run with a screenshot at each step, for one report to send'
   })
   await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
   await page.goto(app.url)
-  await page.getByRole('button', { name: 'More ways to run' }).click()
+  await page.getByRole('button', { name: 'More run options' }).click()
   await checkA11y(page)
   await page
     .getByRole('menuitem', { name: 'For a report to send: a screenshot at each step' })
@@ -283,6 +283,12 @@ test('every plan can run with a screenshot at each step, for one report to send'
   await expect(heading(page)).toHaveText('Running…')
   expect(sent).toMatchObject({ everyStep: true })
   expect(sent).not.toHaveProperty('plans')
+
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More run options' }).click()
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
+  await expect(heading(page)).toHaveText('Running…')
+  expect(sent).toEqual({ locale: 'en', film: { pointer: true } })
 })
 
 test('in the desktop app, the report goes to a folder picked with its dialog, not typed', async ({
@@ -600,7 +606,7 @@ test.describe('looks in a report', () => {
   })
 })
 
-test.describe('running differently', () => {
+test.describe('run options', () => {
   const RUNID = '2026-12-01T10-00-00-000Z'
 
   test('repeat a plan, or watch it step by step on one browser and device', async ({
@@ -618,8 +624,8 @@ test.describe('running differently', () => {
     )
     await page.goto(app.url)
     await page.getByRole('link', { name: 'Place an order', exact: true }).click()
-    await page.getByRole('button', { name: 'Run differently…' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Run differently' })
+    await page.getByRole('button', { name: 'Run options…' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Run options' })
     await checkA11y(page)
     await dialog.getByRole('radio', { name: 'Repeat it' }).check()
     await dialog.getByRole('spinbutton', { name: 'How many times' }).fill('3')
@@ -628,7 +634,7 @@ test.describe('running differently', () => {
     expect(sent[0]).toMatchObject({ plans: ['checkout'], repeat: 3 })
 
     await page.goBack()
-    await page.getByRole('button', { name: 'Run differently…' }).click()
+    await page.getByRole('button', { name: 'Run options…' }).click()
     await dialog.getByRole('radio', { name: 'Watch it in a browser window' }).check()
     await dialog.getByRole('checkbox', { name: 'Step by step' }).check()
     await dialog.getByRole('button', { name: 'Run', exact: true }).click()
@@ -701,4 +707,151 @@ test.describe('running differently', () => {
     await page.goto(new URL(`/runs/${RUNID}`, page.url()).href)
     await expect(row(page, 'Place an order')).toContainText('4/5')
   })
+})
+
+test('a plan can be filmed in a human way, the pointer drawn or not', async ({ page, app }) => {
+  const file = join(app.dir, 'allgreen', 'project.json')
+  const project = JSON.parse(await readFile(file, 'utf8'))
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  await page.getByRole('button', { name: 'Run options…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Run options' })
+  await dialog.getByRole('radio', { name: 'Film it, played like a person' }).check()
+  const pointer = dialog.getByRole('checkbox', { name: 'Show the pointer' })
+  await expect(pointer).toBeChecked()
+  await expect(dialog.getByText('will not show the animations')).toHaveCount(0)
+  await checkA11y(page)
+  await pointer.uncheck()
+  await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toMatchObject({ plans: ['checkout'], film: { pointer: false } })
+
+  // a project that reduces animations: said before filming
+  await writeFile(file, JSON.stringify({ ...project, conditions: { reducedMotion: true } }))
+  await page.goto(app.url)
+  await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+  await page.getByRole('button', { name: 'Run options…' }).click()
+  await dialog.getByRole('radio', { name: 'Film it, played like a person' }).check()
+  await expect(dialog.getByText('will not show the animations')).toBeVisible()
+  await checkA11y(page)
+
+  // every plan from the Run all menu: said as it starts
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More run options' }).click()
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
+  await expect(page.getByText('will not show the animations').first()).toBeVisible()
+})
+
+test('a filmed run shows a video of every plan, passed ones too', async ({ page, app }) => {
+  const cell = (plan: string, status: string, videos?: string[]) => ({
+    plan,
+    browser: 'chromium',
+    device: 'Desktop',
+    status,
+    durationMs: 1,
+    ...(videos && { videos }),
+  })
+  const result = (cells: unknown[]) => ({
+    status: 'done',
+    version: 1,
+    id: RUN_ID,
+    startedAt: '2026-01-01T00:00:00.000Z',
+    finishedAt: '2026-01-01T00:00:05.000Z',
+    projectName: 'Demo shop',
+    cells,
+    summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+  })
+  let cells: unknown[] = [cell('checkout', 'passed', ['artifacts/a/one.webm'])]
+  await page.route(runUrl, (route) => route.fulfill({ json: result(cells) }))
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  const videos = page.getByRole('region', { name: 'Videos' })
+  await expect(videos.getByRole('heading', { name: 'Place an order' })).toBeVisible()
+  await expect(videos.locator('video')).toHaveCount(1)
+  await expect(videos.locator('video')).toHaveAccessibleName('Place an order (Chromium · Computer)')
+  await checkA11y(page)
+
+  // a run not filmed: no videos part
+  cells = [cell('checkout', 'passed')]
+  await page.reload()
+  await expect(heading(page)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Videos' })).toHaveCount(0)
+})
+
+test('a screenshot opens whole, a phone one too, and zooms in and back', async ({ page, app }) => {
+  await page.route(runUrl, (route) =>
+    route.fulfill({
+      json: {
+        status: 'done',
+        version: 1,
+        id: RUN_ID,
+        startedAt: '2026-01-01T00:00:00.000Z',
+        finishedAt: '2026-01-01T00:00:05.000Z',
+        projectName: 'Demo shop',
+        cells: [
+          {
+            plan: 'checkout',
+            browser: 'chromium',
+            device: 'iPhone 15',
+            status: 'passed',
+            durationMs: 1,
+            captures: [{ stepIndex: 0, name: 'Phone', path: 'artifacts/a/phone.png' }],
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      },
+    }),
+  )
+  // a phone screenshot: far taller than wide
+  await page.route('**/files/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="393" height="1800"><rect width="393" height="1800" fill="#ccc"/></svg>',
+    }),
+  )
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  await page.getByRole('button', { name: 'View Phone (Chromium · iPhone 15)' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Phone (Chromium · iPhone 15)' })
+  const img = viewer.getByRole('img', { name: 'Phone (Chromium · iPhone 15)' })
+  const frame = viewer.getByRole('region', { name: 'Phone (Chromium · iPhone 15)' })
+  await expect(img).toBeVisible()
+  // once the window has finished opening (it grows in)
+  const height = async () => Math.round((await img.boundingBox())!.height)
+  let last = 0
+  await expect
+    .poll(async () => {
+      const [before, now] = [last, await height()]
+      last = now
+      return now === before
+    })
+    .toBe(true)
+  // whole: nothing to scroll
+  const whole = await img.boundingBox()
+  expect(await frame.evaluate((f) => f.scrollHeight <= f.clientHeight + 1)).toBe(true)
+  await expect(viewer.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  await expect(viewer.getByRole('button', { name: 'Show it all' })).toBeDisabled()
+  await expect(viewer).toContainText('% of its real size')
+  await checkA11y(page)
+
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await viewer.getByRole('button', { name: 'Zoom in' }).click()
+  await expect
+    .poll(async () => (await img.boundingBox())!.height)
+    .toBeGreaterThan(whole!.height * 2)
+  expect(await frame.evaluate((f) => f.scrollHeight > f.clientHeight)).toBe(true)
+  await viewer.getByRole('button', { name: 'Show it all' }).click()
+  await expect
+    .poll(async () => Math.round((await img.boundingBox())!.height))
+    .toBe(Math.round(whole!.height))
+  await checkA11y(page)
 })

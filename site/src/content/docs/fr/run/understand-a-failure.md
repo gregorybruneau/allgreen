@@ -59,7 +59,7 @@ Un plan peut réussir sur Chromium et échouer sur WebKit, ou réussir sur ordin
 - Sur un téléphone, un menu est souvent caché derrière un bouton « ☰ », et un bouton peut être plus bas dans la page.
 - Une différence entre navigateurs peut être un vrai bug pour les personnes qui utilisent ce navigateur.
 
-Pour le voir se produire, utilisez **Lancer autrement…**, puis **Le regarder dans une fenêtre de navigateur** sur ce navigateur et cet appareil, avec **Pas à pas** (voir [Lancer vos plans](/allgreen/fr/run/running/#le-regarder-dans-une-fenêtre-de-navigateur)).
+Pour le voir se produire, utilisez **Options de lancement…**, puis **Le regarder dans une fenêtre de navigateur** sur ce navigateur et cet appareil, avec **Pas à pas** (voir [Lancer vos plans](/allgreen/fr/run/running/#le-regarder-dans-une-fenêtre-de-navigateur)).
 
 :::note[Sous le capot]
 Chaque essai en échec garde la [capture](https://playwright.dev/docs/api/class-testoptions#test-options-screenshot), la [vidéo](https://playwright.dev/docs/api/class-testoptions#test-options-video) et la [trace](https://playwright.dev/docs/api/class-testoptions#test-options-trace) de l’échec faites par Playwright (voir [Screenshots](https://playwright.dev/docs/screenshots), [Videos](https://playwright.dev/docs/videos)). **Ouvrir la trace** ouvre le [Trace Viewer](https://playwright.dev/docs/trace-viewer) de Playwright. L’étape en échec est retrouvée grâce au [`test.step`](https://playwright.dev/docs/api/class-test#test-step) où l’échec s’est produit, et « Réussi, instable » est le statut flaky de Playwright après de [nouvelles tentatives](https://playwright.dev/docs/test-retries).

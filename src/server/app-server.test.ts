@@ -181,6 +181,24 @@ test('a screenshot at each step is asked with true, and never with repeat or wat
   )
 })
 
+test('a filmed run says whether to draw the pointer, and is never repeated, watched or shot at each step', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const start = (body: object) => api('POST', '/api/runs', { locale: 'en', ...body }, header)
+  const watch = { browser: 'chromium', device: 'Desktop' }
+  for (const film of [true, {}, { pointer: 'yes' }, 1])
+    expect((await start({ plans: ['checkout'], film })).body.error, JSON.stringify(film)).toBe(
+      'badRequest',
+    )
+  for (const other of [{ repeat: 2 }, { watch }, { everyStep: true }])
+    expect(
+      (await start({ plans: ['checkout'], film: { pointer: true }, ...other })).body.error,
+      JSON.stringify(other),
+    ).toBe('badRequest')
+})
+
 test('a report is of a run that is done, in a folder given in full, as a web page or a PDF', async () => {
   const shown: string[] = []
   const { api, dataDir, base, server } = await appServer({

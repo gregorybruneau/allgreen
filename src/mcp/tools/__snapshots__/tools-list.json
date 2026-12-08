@@ -1267,6 +1267,20 @@
           "description": "Also take a screenshot after each step, kept in the run (and its report)",
           "type": "boolean"
         },
+        "film": {
+          "description": "Film each plan on every browser and device, played like a person (smooth scrolling, a mouse that travels, typing letter by letter, a pause after each step): slower; not with everyStep",
+          "type": "object",
+          "properties": {
+            "pointer": {
+              "type": "boolean",
+              "description": "Draw the mouse pointer on the videos"
+            }
+          },
+          "required": [
+            "pointer"
+          ],
+          "additionalProperties": false
+        },
         "project": {
           "description": "Path of an allowed project folder (see list_projects); optional when only one is allowed",
           "type": "string"
@@ -1281,7 +1295,7 @@
   },
   {
     "name": "get_run",
-    "description": "A run: running (elapsed seconds), failedToStart (why), interrupted, or done with its summary and, for each plan x browser x device cell, its status, captures and failure (step, reason). Paths are relative to runDir in the project: open captures with get_image; videos and traces are for the user to open.",
+    "description": "A run: running (elapsed seconds), failedToStart (why), interrupted, or done with its summary and, for each plan x browser x device cell, its status, captures, videos (a filmed run, passed cells too) and failure (step, reason). Paths are relative to runDir in the project: open captures with get_image; videos and traces are for the user to open (you cannot watch a video: for the look of each step, run with everyStep).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
