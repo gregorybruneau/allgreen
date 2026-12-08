@@ -15,16 +15,27 @@ const FILM_KEY_DELAY_MS = 80
 /** What a filmed step may add to the test's time limit: reaching its element (up to 5 s), the pause, a margin. */
 const FILM_STEP_MS = 8000
 const POINTER_ID = 'allgreen-pointer'
+/** Steps Playwright plays with the mouse: a filmed run moves it there first. */
+const POINTER_ACTIONS = new Set<Step['action']>(['click', 'hover', 'tap', 'check', 'drag'])
 /** Kept out of screenshot steps here, and of look checks by the run's config (`toHaveScreenshot` takes a style file only). */
 export const HIDE_POINTER = `#${POINTER_ID} { display: none !important }`
 
 /** Before acting on an element: the page scrolls smoothly to it, then the mouse travels there (hover effects play). */
 const REACH = [
-  '  const reach = async (target: ReturnType<typeof page.locator>) => {',
+  '  // where Playwright leaves the page: a pointer action centres an element out of view, the others scroll the least;',
+  '  // only a pointer action moves the mouse (elsewhere, a hover effect would show in a later look check)',
+  '  const reach = async (target: ReturnType<typeof page.locator>, pointer: boolean) => {',
   '    try {',
-  '      // best effort, 5 s at most: an element not there yet is left to the step, which says why;',
-  '      // as near as Playwright scrolls, so a look check finds the page where a normal run left it',
-  '      await target.evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "nearest" }), undefined, { timeout: 5000 })',
+  '      // best effort, 5 s at most: an element not there yet is left to the step, which says why',
+  '      await target.evaluate(',
+  '        (e, pointer) => {',
+  '          const r = e.getBoundingClientRect()',
+  '          const seen = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth',
+  '          if (!seen) e.scrollIntoView({ behavior: "smooth", block: pointer ? "center" : "nearest", inline: pointer ? "center" : "nearest" })',
+  '        },',
+  '        pointer,',
+  '        { timeout: 5000 },',
+  '      )',
   '      let top = NaN',
   '      for (let i = 0; i < 40; i++) {',
   '        await new Promise((r) => setTimeout(r, 50))',
@@ -32,10 +43,13 @@ const REACH = [
   '        if (now === top) break',
   '        top = now',
   '      }',
-  '      const box = await target.boundingBox({ timeout: 1000 })',
+  '      const box = pointer && (await target.boundingBox({ timeout: 1000 }))',
   '      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 })',
   '    } catch {}',
   '  }',
+  '  // letters typed one by one only where they make sense: a date, a colour or a range would read something else',
+  '  const typeable = (field: ReturnType<typeof page.locator>) =>',
+  '    field.evaluate((e) => !(e instanceof HTMLInputElement) || ["text", "search", "email", "url", "tel", "password", "number"].includes(e.type))',
 ]
 
 /** A pointer drawn in the page (videos show none): follows the mouse, swells on each click. */
@@ -180,11 +194,14 @@ function compileStep(step: Step, i: number, file: (name: string) => string, film
       return [`await ${compileTarget(step.target)}.dragTo(${compileTarget(step.to)})`]
     case 'fill':
       // key by key replaces the text like fill does: emptied first; filmed, at a person's pace
+      // no action limit on the typing: the test's own limit grows by it
       if (film)
         return [
-          `if (test.info().timeout) test.setTimeout(test.info().timeout + (${value(step.value)}).length * ${FILM_KEY_DELAY_MS})`,
-          `await ${compileTarget(step.target)}.fill("")`,
-          `await ${compileTarget(step.target)}.pressSequentially(${value(step.value)}, { delay: ${FILM_KEY_DELAY_MS} })`,
+          `if (await typeable(${compileTarget(step.target)})) {`,
+          `  if (test.info().timeout) test.setTimeout(test.info().timeout + (${value(step.value)}).length * ${FILM_KEY_DELAY_MS})`,
+          `  await ${compileTarget(step.target)}.fill("")`,
+          `  await ${compileTarget(step.target)}.pressSequentially(${value(step.value)}, { delay: ${FILM_KEY_DELAY_MS}, timeout: 0 })`,
+          `} else await ${compileTarget(step.target)}.fill(${value(step.value)})`,
         ]
       return step.sequentially
         ? [
@@ -451,8 +468,13 @@ export function compilePlan(input: {
       )
       // an action's element, and a look check's: checks read the page, they do not reach for it
       const target = 'target' in step ? step.target : undefined
-      if (target && (!step.action.startsWith('expect') || step.action === 'expectLook'))
-        lines.push(`    await reach(${compileTarget(target)})`)
+      // waitFor waits for the element itself (maybe to go away): nothing to reach
+      if (
+        target &&
+        step.action !== 'waitFor' &&
+        (!step.action.startsWith('expect') || step.action === 'expectLook')
+      )
+        lines.push(`    await reach(${compileTarget(target)}, ${POINTER_ACTIONS.has(step.action)})`)
     }
     for (const l of compileStep(step, i, file, input.film)) lines.push(`    ${l}`)
     if (input.pageErrors)

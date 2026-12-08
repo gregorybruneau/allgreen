@@ -312,11 +312,13 @@ export function toCells(input: {
   return cells
 }
 
-/** Every video of a result (one per page the plan opened), in the order Playwright attached them. */
+/** Every video of a result, one per page the plan opened, first page first. */
 function videosOf(result: JSONReportTestResult, runDir: string): { videos?: string[] } {
-  const videos = result.attachments.flatMap((a) =>
-    a.name === 'video' && a.path ? [runPath(runDir, a.path)] : [],
-  )
+  // attached as each finished saving: ordered by page instead (video.webm, video-1.webm, video-2.webm…)
+  const page = (path: string) => Number(/-(\d+)\.webm$/.exec(path)?.[1] ?? 0)
+  const videos = result.attachments
+    .flatMap((a) => (a.name === 'video' && a.path ? [runPath(runDir, a.path)] : []))
+    .sort((a, b) => page(a) - page(b))
   return videos.length ? { videos } : {}
 }
 

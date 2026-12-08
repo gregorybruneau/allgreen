@@ -135,15 +135,20 @@ describe('compilePlan', () => {
   it('plays a filmed plan like a person', () => {
     const source = filmed(human, false)
     // the element reached before the click and the fill: smooth scroll, then the mouse travels
-    expect(source).toContain('scrollIntoView({ behavior: "smooth", block: "nearest" })')
+    // where Playwright leaves the page: a pointer action centres an element out of view, typing scrolls the least
+    expect(source).toContain('block: pointer ? "center" : "nearest"')
     expect(source).toContain('steps: 15')
     expect(source).toMatch(
-      /await reach\(page\.getByText\("Go"\)\)\n\s+await page\.getByText\("Go"\)\.click\(\)/,
+      /await reach\(page\.getByText\("Go"\), true\)\n\s+await page\.getByText\("Go"\)\.click\(\)/,
     )
-    expect(source).toMatch(/await reach\(page\.getByLabel\("Name"\)\)/)
     expect(source).not.toMatch(/reach\(page\)/) // a page step has no element to reach
-    expect(source).toContain('.pressSequentially("hello", { delay: 80 })')
-    expect(source).not.toContain('.fill("hello")')
+    // typed only where letters make sense (a date field would read another date), with no action limit
+    expect(source).toContain('.pressSequentially("hello", { delay: 80, timeout: 0 })')
+    expect(source).toMatch(/if \(await typeable\(page\.getByLabel\("Name"\)\)\) \{/)
+    expect(source).toContain('else await page.getByLabel("Name").fill("hello")')
+    // the mouse goes only where a normal run's pointer action would take it
+    expect(source).toMatch(/await reach\(page\.getByText\("Go"\), true\)/)
+    expect(source).toMatch(/await reach\(page\.getByLabel\("Name"\), false\)/)
     // each step ends with time for animations, and grows the time limit by what it adds
     expect(source.match(/await new Promise\(\(r\) => setTimeout\(r, 1000\)\)/g)).toHaveLength(5)
     expect(

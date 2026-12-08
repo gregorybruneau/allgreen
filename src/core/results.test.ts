@@ -272,11 +272,16 @@ it('keeps every video of a filmed cell, first page first', () => {
       runDir,
       secrets: {},
     })
-  expect(cells([video('first'), video('second')])[0]?.videos).toEqual([
-    'artifacts/plan-chromium/first.webm',
-    'artifacts/plan-chromium/second.webm',
+  // attached as each finished saving: a short second tab may come first
+  expect(
+    cells([video('video-1'), video('video-10'), video('video'), video('video-2')])[0]?.videos,
+  ).toEqual([
+    'artifacts/plan-chromium/video.webm',
+    'artifacts/plan-chromium/video-1.webm',
+    'artifacts/plan-chromium/video-2.webm',
+    'artifacts/plan-chromium/video-10.webm',
   ])
   expect(cells([])[0]).not.toHaveProperty('videos')
   // a run not filmed: a failure's video stays in its failure only
-  expect(cells([video('first')], false)[0]).not.toHaveProperty('videos')
+  expect(cells([video('video')], false)[0]).not.toHaveProperty('videos')
 })

@@ -32,6 +32,18 @@ const steps: Step[] = [
   // far down the page: reached by scrolling
   { action: 'fill', target: { by: 'label', text: 'Focus me' }, value: 'hello' },
   { action: 'expectValue', target: { by: 'label', text: 'Focus me' }, value: 'hello' },
+  // a date is never typed letter by letter: browsers would read another one
+  { action: 'fill', target: { by: 'label', text: 'Delivery date' }, value: '2026-12-08' },
+  { action: 'expectValue', target: { by: 'label', text: 'Delivery date' }, value: '2026-12-08' },
+  // a long text, typed at a person's pace, longer than a step may wait for an action
+  { action: 'fill', target: { by: 'label', text: 'Notes' }, value: 'x'.repeat(80) },
+  // far down: the page is left where a normal click leaves it, so the page look below still matches
+  { action: 'click', target: { by: 'role', role: 'button', name: 'Touch me' } },
+  {
+    action: 'expectText',
+    target: { by: 'role', role: 'button', name: 'Touch me' },
+    text: 'Touch me',
+  },
   { action: 'expectPageLook', name: 'Page', mask: [{ by: 'label', text: 'Clock' }] },
 ]
 
@@ -47,7 +59,14 @@ async function project() {
   delete p.loginPlan
   await writeFile(
     file,
-    JSON.stringify({ ...p, baseUrl: server.url, browsers: ['chromium'], devices: ['Desktop'] }),
+    JSON.stringify({
+      ...p,
+      baseUrl: server.url,
+      browsers: ['chromium'],
+      devices: ['Desktop'],
+      // a step waits 2 s for an action: typing a long text at a person's pace takes longer
+      run: { patience: 2 },
+    }),
   )
   await writeFile(
     join(dir, 'allgreen', 'plans', 'film.json'),
