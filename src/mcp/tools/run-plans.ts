@@ -14,10 +14,24 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
         .boolean()
         .optional()
         .describe('Also take a screenshot after each step, kept in the run (and its report)'),
+      film: z
+        .object({
+          pointer: z.boolean().describe('Draw the mouse pointer on the videos'),
+        })
+        .optional()
+        .describe(
+          'Film each plan on every browser and device, played like a person (smooth scrolling, a mouse that ' +
+            'travels, typing letter by letter, a pause after each step): slower; not with everyStep',
+        ),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
-    run: async ({ runs }, { plans, everyStep }) =>
+    run: async ({ runs }, { plans, everyStep, film }) =>
       jsonResult({
-        runId: await runs.start({ plans, locale: locale(), ...(everyStep && { everyStep }) }),
+        runId: await runs.start({
+          plans,
+          locale: locale(),
+          // one way to run at a time, as the app asks
+          ...(film ? { film } : everyStep && { everyStep }),
+        }),
       }),
   })

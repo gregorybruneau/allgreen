@@ -1328,6 +1328,20 @@
           "description": "Also take a screenshot after each step, kept in the run (and its report)",
           "type": "boolean"
         },
+        "film": {
+          "description": "Film each plan on every browser and device, played like a person (smooth scrolling, a mouse that travels, typing letter by letter, a pause after each step): slower; not with everyStep",
+          "type": "object",
+          "properties": {
+            "pointer": {
+              "type": "boolean",
+              "description": "Draw the mouse pointer on the videos"
+            }
+          },
+          "required": [
+            "pointer"
+          ],
+          "additionalProperties": false
+        },
         "project": {
           "description": "Path of an allowed project folder (see list_projects); optional when only one is allowed",
           "type": "string"

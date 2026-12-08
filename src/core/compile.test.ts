@@ -135,7 +135,7 @@ describe('compilePlan', () => {
   it('plays a filmed plan like a person', () => {
     const source = filmed(human, false)
     // the element reached before the click and the fill: smooth scroll, then the mouse travels
-    expect(source).toContain('scrollIntoView({ behavior: "smooth", block: "center" })')
+    expect(source).toContain('scrollIntoView({ behavior: "smooth", block: "nearest" })')
     expect(source).toContain('steps: 15')
     expect(source).toMatch(
       /await reach\(page\.getByText\("Go"\)\)\n\s+await page\.getByText\("Go"\)\.click\(\)/,
@@ -165,12 +165,9 @@ describe('compilePlan', () => {
     ).toEqual([])
   })
 
-  it('hides the pointer from look checks and screenshots', () => {
+  it('hides the pointer from screenshot steps (look checks: by the config)', () => {
     const source = filmed(human, true)
     const hide = 'style: "#allgreen-pointer { display: none !important }"'
-    expect(source).toMatch(
-      new RegExp(`toHaveScreenshot\\([^\\n]*${hide.replace(/[{}()!]/g, '\\$&')}`),
-    )
     expect(source).toMatch(
       new RegExp(`page\\.screenshot\\(\\{[^\\n]*${hide.replace(/[{}()!]/g, '\\$&')}`),
     )

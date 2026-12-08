@@ -255,3 +255,28 @@ it('a repeated run gives one cell per plan, browser and device, with how many pa
   })
   expect(cells(['expected'])[0]).not.toHaveProperty('repeats')
 })
+
+it('keeps every video of a filmed cell, first page first', () => {
+  const video = (n: string) => ({
+    name: 'video',
+    path: join(runDir, 'artifacts', 'plan-chromium', `${n}.webm`),
+    contentType: 'video/webm',
+  })
+  const cells = (attachments: unknown[], filmed = true) =>
+    toCells({
+      ...(filmed && { filmed: true as const }),
+      report: withResults('expected', [{ duration: 5, errors: [], steps: [], attachments }]),
+      project,
+      slugs: ['plan'],
+      steps: { plan: [goto] },
+      runDir,
+      secrets: {},
+    })
+  expect(cells([video('first'), video('second')])[0]?.videos).toEqual([
+    'artifacts/plan-chromium/first.webm',
+    'artifacts/plan-chromium/second.webm',
+  ])
+  expect(cells([])[0]).not.toHaveProperty('videos')
+  // a run not filmed: a failure's video stays in its failure only
+  expect(cells([video('first')], false)[0]).not.toHaveProperty('videos')
+})

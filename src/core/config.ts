@@ -72,6 +72,8 @@ export function compileConfig(input: {
   slowMo?: number
   /** A filmed run: every test on video at its screen's size, the session-saving setups aside. */
   film?: true
+  /** A style file that hides the drawn pointer, applied to every look check (a filmed run with the pointer). */
+  hidePointer?: string
 }): string {
   const { project, testDir, outputDir, importFrom, reportFile } = input
   // one setting for both waits once the user changed it
@@ -152,7 +154,7 @@ export function compileConfig(input: {
     ...(input.updateSnapshots ? [`  updateSnapshots: ${J(input.updateSnapshots)},`] : []),
     ...(input.repeatEach ? [`  repeatEach: ${Number(input.repeatEach)},`] : []),
     `  timeout: ${TEST_TIMEOUT_MS},`,
-    `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS} },`,
+    `  expect: { timeout: ${patience ?? EXPECT_TIMEOUT_MS}${input.hidePointer === undefined ? '' : `, toHaveScreenshot: { stylePath: ${J(input.hidePointer)} }`} },`,
     ...(reportFile === undefined
       ? []
       : [

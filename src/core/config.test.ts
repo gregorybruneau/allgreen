@@ -31,6 +31,7 @@ describe('config', () => {
       outputDir: '/t/out',
       importFrom: '@playwright/test',
       film: true,
+      hidePointer: '/t/out/generated/pointer.css',
     })
     const line = (name: string) =>
       src
@@ -44,6 +45,8 @@ describe('config', () => {
     expect(phone).toMatch(/video: \{ mode: "on", size: \{"width":\d+,"height":\d+\} \}/)
     expect(phone).not.toContain('1600')
     expect(line('setup__chromium__desktop')).toContain('video: "off"')
+    // look checks take a style file only: the drawn pointer kept out of them
+    expect(src).toContain('toHaveScreenshot: { stylePath: "/t/out/generated/pointer.css" }')
     expect(src).not.toContain('retain-on-failure",\n    video') // no global video line fights it
     expect(src).not.toContain('video: "retain-on-failure"')
   })

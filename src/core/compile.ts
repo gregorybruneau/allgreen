@@ -15,14 +15,16 @@ const FILM_KEY_DELAY_MS = 80
 /** What a filmed step may add to the test's time limit: reaching its element (up to 5 s), the pause, a margin. */
 const FILM_STEP_MS = 8000
 const POINTER_ID = 'allgreen-pointer'
-const HIDE_POINTER = `#${POINTER_ID} { display: none !important }`
+/** Kept out of screenshot steps here, and of look checks by the run's config (`toHaveScreenshot` takes a style file only). */
+export const HIDE_POINTER = `#${POINTER_ID} { display: none !important }`
 
 /** Before acting on an element: the page scrolls smoothly to it, then the mouse travels there (hover effects play). */
 const REACH = [
   '  const reach = async (target: ReturnType<typeof page.locator>) => {',
   '    try {',
-  '      // best effort, 5 s at most: an element not there yet is left to the step, which says why',
-  '      await target.evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }), undefined, { timeout: 5000 })',
+  '      // best effort, 5 s at most: an element not there yet is left to the step, which says why;',
+  '      // as near as Playwright scrolls, so a look check finds the page where a normal run left it',
+  '      await target.evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "nearest" }), undefined, { timeout: 5000 })',
   '      let top = NaN',
   '      for (let i = 0; i < 40; i++) {',
   '        await new Promise((r) => setTimeout(r, 50))',
@@ -309,7 +311,6 @@ function compileStep(step: Step, i: number, file: (name: string) => string, film
           ? [`mask: [${step.mask.map((m) => compileTarget(m)).join(', ')}]`]
           : []),
         TOLERANCE[step.tolerance ?? 'normal'],
-        ...(film?.pointer ? [`style: ${J(HIDE_POINTER)}`] : []),
       ]
       const subject = step.action === 'expectLook' ? compileTarget(step.target) : 'page'
       return [

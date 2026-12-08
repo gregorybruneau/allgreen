@@ -23,6 +23,7 @@ import { addProjectFile, listProjectFiles } from '../core/files.js'
 import { acceptAllLooks, acceptLook } from '../core/looks.js'
 import { initProject, loadProject } from '../core/project-files.js'
 import { RecordingInProgressError, type Recorder } from '../core/recorder.js'
+import type { Film } from '../core/compile.js'
 import { playwrightPaths, playwrightVersion, RUN_ID, type Watch } from '../core/run.js'
 import { RunInProgressError, type runRegistry } from '../core/run-registry.js'
 import { isNewer, VERSION, type Release } from '../core/updates.js'
@@ -314,7 +315,7 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs$/,
     async ({ runs, dir }, _, body, res) => {
-      const { plans, locale, repeat, watch, everyStep } = await body()
+      const { plans, locale, repeat, watch, everyStep, film } = await body()
       if (!isLocale(locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
       if (
@@ -330,6 +331,21 @@ const routes: Route<Ctx>[] = [
           'badRequest',
           'A screenshot at each step is not repeated or watched',
         )
+      if (
+        film !== undefined &&
+        !(typeof film === 'object' && film !== null && typeof (film as Film).pointer === 'boolean')
+      )
+        throw new HttpError(
+          400,
+          'badRequest',
+          '"film" must be { pointer: true or false } when given',
+        )
+      if (film && (repeat !== undefined || watch !== undefined || everyStep !== undefined))
+        throw new HttpError(
+          400,
+          'badRequest',
+          'A filmed run is not repeated, watched or shot at each step',
+        )
       if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
@@ -344,6 +360,7 @@ const routes: Route<Ctx>[] = [
             ...(repeat !== undefined && { repeat }),
             ...(watch !== undefined && { watch: watch as Watch }),
             ...(everyStep && { everyStep: true as const }),
+            ...(film !== undefined && { film: { pointer: (film as Film).pointer } }),
             // a step-by-step run's steps ask this server, as this page does
             ...((watch as Watch | undefined)?.stepByStep && {
               gate: {
