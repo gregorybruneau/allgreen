@@ -19,6 +19,7 @@ export default defineConfig({
     starlight({
       // a broken link between pages, or to a missing heading, fails the build
       plugins: [starlightLinksValidator()],
+      routeMiddleware: './src/route-data.mjs',
       title: 'Allgreen',
       description: 'Plain-language Playwright tests for your site, without writing code.',
       logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg' },
