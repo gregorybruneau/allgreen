@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A link to the documentation shared in a chat or on a social network shows a picture of Allgreen, in the page's language.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
