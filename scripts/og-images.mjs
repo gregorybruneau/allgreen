@@ -25,7 +25,8 @@ for (const [lang, tagline] of Object.entries(TAGLINES)) {
     <div style="position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center;gap:28px">
       <div style="display:flex;align-items:center;gap:20px"><div style="width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px #34d399">${logo}</div>
         <span style="font-size:68px;font-weight:700;letter-spacing:-1px">Allgreen</span></div>
-      <p style="margin:0;font-size:38px;line-height:1.25;color:#d1fae5">${tagline}</p>
+      <span style="align-self:flex-start;padding:6px 16px;border-radius:999px;background:#34d399;color:#022c22;font-size:28px;font-weight:700">Playwright GUI</span>
+      <p style="margin:0;font-size:34px;line-height:1.25;color:#d1fae5">${tagline}</p>
     </div>
     <div style="position:absolute;left:600px;top:135px;width:900px;height:360px;overflow:hidden;border-radius:14px;
       box-shadow:0 24px 60px rgba(0,0,0,.45)"><img src="data:image/png;base64,${shot}" style="width:900px;display:block"></div>
