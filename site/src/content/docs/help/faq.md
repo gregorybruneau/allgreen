@@ -59,17 +59,13 @@ The report shows **Passed, unstable** when a plan failed, then passed on a new t
 
 ## Where are my files kept?
 
-**Your plans** are always in your project folder, in `allgreen/` (see [the project folder](/allgreen/reference/project-settings/#the-project-folder)).
+| What | Desktop app | Command line |
+| --- | --- | --- |
+| **Plans** | `allgreen/`, in [the project folder](/allgreen/reference/project-settings/#the-project-folder) | `allgreen/`, in [the project folder](/allgreen/reference/project-settings/#the-project-folder) |
+| **Secrets** | your computer's keychain | `allgreen/secrets.local.json` |
+| **Runs** (reports, screenshots, videos, traces) | the app's data folder | `.allgreen/runs/`, next to `allgreen/` |
 
-**With the desktop app:**
-
-- secrets are in your computer's keychain;
-- runs (reports, screenshots, videos, traces), browsers and the app's log are in its data folder: `~/Library/Application Support/Allgreen` on macOS, `%LOCALAPPDATA%\Allgreen\data` on Windows.
-
-**With the command line:**
-
-- secrets are in `allgreen/secrets.local.json`;
-- runs are in `.allgreen/runs/`, next to `allgreen/`. Delete old run folders to free space.
+The app's data folder also holds the browsers and the app's log: `~/Library/Application Support/Allgreen` on macOS, `%LOCALAPPDATA%\Allgreen\data` on Windows. To free space, delete old runs on the Runs page.
 
 If your project folder is synced (iCloud, Dropbox, OneDrive…), your plans are synced too. Runs and secrets stay on each computer. If two computers change the same plan, you may see a conflict copy on the Plans page: open it to compare, then delete the one you don't want.
 

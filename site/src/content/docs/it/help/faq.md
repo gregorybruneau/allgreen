@@ -59,17 +59,13 @@ Il report mostra **Riuscito, instabile** quando un piano non è riuscito, poi è
 
 ## Dove sono conservati i miei file?
 
-**I tuoi piani** sono sempre nella cartella del tuo progetto, in `allgreen/` (vedi [la cartella del progetto](/allgreen/it/reference/project-settings/#la-cartella-del-progetto)).
+| Cosa | App desktop | Riga di comando |
+| --- | --- | --- |
+| **Piani** | `allgreen/`, nella [cartella del progetto](/allgreen/it/reference/project-settings/#la-cartella-del-progetto) | `allgreen/`, nella [cartella del progetto](/allgreen/it/reference/project-settings/#la-cartella-del-progetto) |
+| **Segreti** | il portachiavi del tuo computer | `allgreen/secrets.local.json` |
+| **Esecuzioni** (report, screenshot, video, tracce) | la cartella dei dati dell’app | `.allgreen/runs/`, accanto ad `allgreen/` |
 
-**Con l’app desktop:**
-
-- i segreti sono nel portachiavi del tuo computer;
-- le esecuzioni (report, screenshot, video, tracce), i browser e il registro dell’app sono nella sua cartella dei dati: `~/Library/Application Support/Allgreen` su macOS, `%LOCALAPPDATA%\Allgreen\data` su Windows.
-
-**Con la riga di comando:**
-
-- i segreti sono in `allgreen/secrets.local.json`;
-- le esecuzioni sono in `.allgreen/runs/`, accanto ad `allgreen/`. Elimina le vecchie cartelle delle esecuzioni per liberare spazio.
+La cartella dei dati dell’app contiene anche i browser e il suo registro: `~/Library/Application Support/Allgreen` su macOS, `%LOCALAPPDATA%\Allgreen\data` su Windows. Per liberare spazio, elimina le vecchie esecuzioni nella pagina Esecuzioni.
 
 Se la cartella del tuo progetto è sincronizzata (iCloud, Dropbox, OneDrive…), anche i tuoi piani lo sono. Esecuzioni e segreti restano su ogni computer. Se due computer modificano lo stesso piano, potresti vedere una copia in conflitto nella pagina Piani: aprila per confrontare, poi elimina quella che non vuoi.
 
