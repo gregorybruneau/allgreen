@@ -10,9 +10,11 @@ Allgreen works on your computer. There is no Allgreen account, no Allgreen serve
 ## What stays on your computer
 
 - **Your plans and project settings:** files in the `allgreen/` folder of your project.
-- **Your secrets:** in your computer's keychain with the desktop app, or in a private file of your project with the command line. See [Secrets](/allgreen/security/secrets/).
-- **Your runs:** reports, screenshots, videos and traces. With the desktop app, they are kept in the app's data folder; with the command line, in `.allgreen/runs/` in your project folder.
+- **Your secrets:** never in your plans. See [Secrets](/allgreen/security/secrets/).
+- **Your runs:** reports, screenshots, videos and traces.
 - **The app itself:** its window talks only to its own local server, on your computer. See [The local server](/allgreen/security/local-server/).
+
+Where each one is kept, with the desktop app or the command line: [Where are my files kept?](/allgreen/help/faq/#where-are-my-files-kept)
 
 ## What leaves your computer, and when
 

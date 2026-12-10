@@ -10,9 +10,11 @@ Allgreen fonctionne sur votre ordinateur. Il n’y a ni compte Allgreen, ni serv
 ## Ce qui reste sur votre ordinateur
 
 - **Vos plans et les réglages du projet :** des fichiers dans le dossier `allgreen/` de votre projet.
-- **Vos secrets :** dans le trousseau de votre ordinateur avec l’application de bureau, ou dans un fichier privé de votre projet en ligne de commande. Voir [Secrets](/allgreen/fr/security/secrets/).
-- **Vos exécutions :** rapports, captures, vidéos et traces. Avec l’application de bureau, elles sont gardées dans le dossier de données de l’application ; en ligne de commande, dans `.allgreen/runs/` dans votre dossier de projet.
+- **Vos secrets :** jamais dans vos plans. Voir [Secrets](/allgreen/fr/security/secrets/).
+- **Vos exécutions :** rapports, captures, vidéos et traces.
 - **L’application elle-même :** sa fenêtre ne parle qu’à son propre serveur local, sur votre ordinateur. Voir [Le serveur local](/allgreen/fr/security/local-server/).
+
+Où chacun est gardé, avec l’application de bureau ou la ligne de commande : [Où sont gardés mes fichiers ?](/allgreen/fr/help/faq/#où-sont-gardés-mes-fichiers)
 
 ## Ce qui sort de votre ordinateur, et quand
 

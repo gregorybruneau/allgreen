@@ -10,9 +10,11 @@ Allgreen lavora sul tuo computer. Non c’è nessun account Allgreen, nessun ser
 ## Cosa resta sul tuo computer
 
 - **I tuoi piani e le impostazioni del progetto:** file nella cartella `allgreen/` del tuo progetto.
-- **I tuoi segreti:** nel portachiavi del tuo computer con l’app desktop, o in un file privato del tuo progetto con la riga di comando. Vedi [Segreti](/allgreen/it/security/secrets/).
-- **Le tue esecuzioni:** report, screenshot, video e tracce. Con l’app desktop, sono conservate nella cartella dei dati dell’app; con la riga di comando, in `.allgreen/runs/` nella cartella del tuo progetto.
+- **I tuoi segreti:** mai nei tuoi piani. Vedi [Segreti](/allgreen/it/security/secrets/).
+- **Le tue esecuzioni:** report, screenshot, video e tracce.
 - **L’app stessa:** la sua finestra parla solo con il suo server locale, sul tuo computer. Vedi [Il server locale](/allgreen/it/security/local-server/).
+
+Dove si trova ciascuno, con l’app desktop o la riga di comando: [Dove sono conservati i miei file?](/allgreen/it/help/faq/#dove-sono-conservati-i-miei-file)
 
 ## Cosa esce dal tuo computer, e quando
 
