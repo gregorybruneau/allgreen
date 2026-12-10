@@ -10,9 +10,11 @@ Allgreen arbeitet auf Ihrem Computer. Es gibt kein Allgreen-Konto, keinen Allgre
 ## Was auf Ihrem Computer bleibt
 
 - **Ihre Pläne und Projekteinstellungen:** Dateien im Ordner `allgreen/` Ihres Projekts.
-- **Ihre Geheimwerte:** mit der Desktop-App im Schlüsselbund Ihres Computers, mit der Kommandozeile in einer privaten Datei Ihres Projekts. Siehe [Geheimwerte](/allgreen/de/security/secrets/).
-- **Ihre Durchläufe:** Berichte, Bildschirmfotos, Videos und Traces. Mit der Desktop-App liegen sie im Datenordner der App, mit der Kommandozeile in `.allgreen/runs/` in Ihrem Projektordner.
+- **Ihre Geheimwerte:** nie in Ihren Plänen. Siehe [Geheimwerte](/allgreen/de/security/secrets/).
+- **Ihre Durchläufe:** Berichte, Bildschirmfotos, Videos und Traces.
 - **Die App selbst:** Ihr Fenster spricht nur mit ihrem eigenen lokalen Server, auf Ihrem Computer. Siehe [Der lokale Server](/allgreen/de/security/local-server/).
+
+Wo was liegt, mit der Desktop-App oder der Kommandozeile: [Wo werden meine Dateien aufbewahrt?](/allgreen/de/help/faq/#wo-werden-meine-dateien-aufbewahrt)
 
 ## Was Ihren Computer verlässt, und wann
 

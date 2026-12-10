@@ -59,17 +59,13 @@ Le rapport affiche **Réussi, instable** quand un plan a échoué, puis réussi 
 
 ## Où sont gardés mes fichiers ?
 
-**Vos plans** sont toujours dans le dossier de votre projet, dans `allgreen/` (voir [le dossier du projet](/allgreen/fr/reference/project-settings/#le-dossier-du-projet)).
+| Quoi | Application de bureau | Ligne de commande |
+| --- | --- | --- |
+| **Plans** | `allgreen/`, dans [le dossier du projet](/allgreen/fr/reference/project-settings/#le-dossier-du-projet) | `allgreen/`, dans [le dossier du projet](/allgreen/fr/reference/project-settings/#le-dossier-du-projet) |
+| **Secrets** | le trousseau de votre ordinateur | `allgreen/secrets.local.json` |
+| **Exécutions** (rapports, captures, vidéos, traces) | le dossier de données de l’application | `.allgreen/runs/`, à côté de `allgreen/` |
 
-**Avec l’application de bureau :**
-
-- les secrets sont dans le trousseau de votre ordinateur ;
-- les exécutions (rapports, captures, vidéos, traces), les navigateurs et le journal de l’application sont dans son dossier de données : `~/Library/Application Support/Allgreen` sous macOS, `%LOCALAPPDATA%\Allgreen\data` sous Windows.
-
-**Avec la ligne de commande :**
-
-- les secrets sont dans `allgreen/secrets.local.json` ;
-- les exécutions sont dans `.allgreen/runs/`, à côté de `allgreen/`. Supprimez les anciens dossiers d’exécution pour libérer de la place.
+Le dossier de données de l’application garde aussi les navigateurs et son journal : `~/Library/Application Support/Allgreen` sous macOS, `%LOCALAPPDATA%\Allgreen\data` sous Windows. Pour libérer de la place, supprimez les anciennes exécutions dans la page Exécutions.
 
 Si le dossier de votre projet est synchronisé (iCloud, Dropbox, OneDrive…), vos plans le sont aussi. Les exécutions et les secrets restent sur chaque ordinateur. Si deux ordinateurs modifient le même plan, une copie de conflit peut apparaître dans la page Plans : ouvrez-la pour comparer, puis supprimez celle dont vous ne voulez pas.
 

@@ -59,17 +59,13 @@ El informe muestra **Correcto, inestable** cuando un plan falló y luego pasó e
 
 ## ¿Dónde se guardan mis archivos?
 
-**Tus planes** están siempre en la carpeta de tu proyecto, en `allgreen/` (consulta [la carpeta del proyecto](/allgreen/es/reference/project-settings/#la-carpeta-del-proyecto)).
+| Qué | Aplicación de escritorio | Línea de comandos |
+| --- | --- | --- |
+| **Planes** | `allgreen/`, en [la carpeta del proyecto](/allgreen/es/reference/project-settings/#la-carpeta-del-proyecto) | `allgreen/`, en [la carpeta del proyecto](/allgreen/es/reference/project-settings/#la-carpeta-del-proyecto) |
+| **Secretos** | el llavero de tu ordenador | `allgreen/secrets.local.json` |
+| **Ejecuciones** (informes, capturas, vídeos, trazas) | la carpeta de datos de la aplicación | `.allgreen/runs/`, junto a `allgreen/` |
 
-**Con la aplicación de escritorio:**
-
-- los secretos están en el llavero de tu ordenador;
-- las ejecuciones (informes, capturas, vídeos, trazas), los navegadores y el registro de la aplicación están en su carpeta de datos: `~/Library/Application Support/Allgreen` en macOS, `%LOCALAPPDATA%\Allgreen\data` en Windows.
-
-**Con la línea de comandos:**
-
-- los secretos están en `allgreen/secrets.local.json`;
-- las ejecuciones están en `.allgreen/runs/`, junto a `allgreen/`. Elimina las carpetas de ejecuciones antiguas para liberar espacio.
+La carpeta de datos de la aplicación también guarda los navegadores y su registro: `~/Library/Application Support/Allgreen` en macOS, `%LOCALAPPDATA%\Allgreen\data` en Windows. Para liberar espacio, elimina las ejecuciones antiguas en la página Ejecuciones.
 
 Si la carpeta de tu proyecto está sincronizada (iCloud, Dropbox, OneDrive…), tus planes también se sincronizan. Las ejecuciones y los secretos se quedan en cada ordenador. Si dos ordenadores cambian el mismo plan, puede que veas una copia en conflicto en la página Planes: ábrela para comparar y luego elimina la que no quieras.
 

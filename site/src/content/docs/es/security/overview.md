@@ -10,9 +10,11 @@ Allgreen funciona en tu ordenador. No hay cuenta de Allgreen, ni servidor de All
 ## Lo que se queda en tu ordenador
 
 - **Tus planes y los ajustes del proyecto:** archivos en la carpeta `allgreen/` de tu proyecto.
-- **Tus secretos:** en el llavero de tu ordenador con la aplicación de escritorio, o en un archivo privado de tu proyecto con la línea de comandos. Consulta [Secretos](/allgreen/es/security/secrets/).
-- **Tus ejecuciones:** informes, capturas, vídeos y trazas. Con la aplicación de escritorio, se guardan en la carpeta de datos de la aplicación; con la línea de comandos, en `.allgreen/runs/` dentro de la carpeta de tu proyecto.
+- **Tus secretos:** nunca en tus planes. Consulta [Secretos](/allgreen/es/security/secrets/).
+- **Tus ejecuciones:** informes, capturas, vídeos y trazas.
 - **La propia aplicación:** su ventana solo habla con su propio servidor local, en tu ordenador. Consulta [El servidor local](/allgreen/es/security/local-server/).
+
+Dónde se guarda cada cosa, con la aplicación de escritorio o la línea de comandos: [¿Dónde se guardan mis archivos?](/allgreen/es/help/faq/#dónde-se-guardan-mis-archivos)
 
 ## Lo que sale de tu ordenador, y cuándo
 

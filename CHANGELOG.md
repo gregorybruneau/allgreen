@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - A link to the documentation shared in a chat or on a social network shows a picture of Allgreen, in the page's language.
 
+### Changed
+
+- The documentation's menu shows its sections folded, except **Start here** and the section of the page you read.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

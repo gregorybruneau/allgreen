@@ -59,17 +59,13 @@ Der Bericht zeigt **Erfolgreich, instabil**, wenn ein Plan fehlgeschlagen und da
 
 ## Wo werden meine Dateien aufbewahrt?
 
-**Ihre Pläne** liegen immer in Ihrem Projektordner, in `allgreen/` (siehe [den Projektordner](/allgreen/de/reference/project-settings/#der-projektordner)).
+| Was | Desktop-App | Kommandozeile |
+| --- | --- | --- |
+| **Pläne** | `allgreen/`, im [Projektordner](/allgreen/de/reference/project-settings/#der-projektordner) | `allgreen/`, im [Projektordner](/allgreen/de/reference/project-settings/#der-projektordner) |
+| **Geheimwerte** | der Schlüsselbund Ihres Computers | `allgreen/secrets.local.json` |
+| **Durchläufe** (Berichte, Bildschirmfotos, Videos, Traces) | der Datenordner der App | `.allgreen/runs/`, neben `allgreen/` |
 
-**Mit der Desktop-App:**
-
-- Geheimwerte liegen im Schlüsselbund Ihres Computers;
-- Durchläufe (Berichte, Bildschirmfotos, Videos, Traces), Browser und das Protokoll der App liegen in ihrem Datenordner: `~/Library/Application Support/Allgreen` unter macOS, `%LOCALAPPDATA%\Allgreen\data` unter Windows.
-
-**Mit der Kommandozeile:**
-
-- Geheimwerte liegen in `allgreen/secrets.local.json`;
-- Durchläufe liegen in `.allgreen/runs/`, neben `allgreen/`. Löschen Sie alte Ordner von Durchläufen, um Platz zu schaffen.
+Im Datenordner der App liegen auch die Browser und ihr Protokoll: `~/Library/Application Support/Allgreen` unter macOS, `%LOCALAPPDATA%\Allgreen\data` unter Windows. Um Platz zu schaffen, löschen Sie alte Durchläufe auf der Seite Durchläufe.
 
 Wird Ihr Projektordner synchronisiert (iCloud, Dropbox, OneDrive…), werden auch Ihre Pläne synchronisiert. Durchläufe und Geheimwerte bleiben auf jedem Computer. Ändern zwei Computer denselben Plan, sehen Sie vielleicht eine Konfliktkopie auf der Seite Pläne: Öffnen Sie sie zum Vergleichen und löschen Sie dann die, die Sie nicht wollen.
 
