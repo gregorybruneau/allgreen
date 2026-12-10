@@ -3,9 +3,10 @@ import starlight from '@astrojs/starlight'
 import starlightLinksValidator from 'starlight-links-validator'
 import { defineConfig } from 'astro/config'
 
-/** A sidebar group, its label in every language. */
-const group = (labels, directory) => ({
+/** A sidebar group, its label in every language; folded unless `open`, the current page's group opening by itself. */
+const group = (labels, directory, open = false) => ({
   label: labels.en,
+  collapsed: !open,
   translations: { fr: labels.fr, de: labels.de, es: labels.es, it: labels.it },
   items: [{ autogenerate: { directory } }],
 })
@@ -41,6 +42,7 @@ export default defineConfig({
         group(
           { en: 'Start here', fr: 'Pour commencer', de: 'Erste Schritte', es: 'Primeros pasos', it: 'Per iniziare' },
           'start',
+          true,
         ),
         group(
           { en: 'Write plans', fr: 'Écrire des plans', de: 'Pläne schreiben', es: 'Escribir planes', it: 'Scrivere piani' },
