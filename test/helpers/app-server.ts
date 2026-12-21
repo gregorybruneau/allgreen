@@ -48,6 +48,7 @@ export async function appServer(
   opts: {
     showWaitMs?: number
     reveal?: (file: string, folder?: boolean) => void
+    downloads?: string
     latest?: () => Promise<{ version: string; url: string } | undefined>
   } = {},
 ) {

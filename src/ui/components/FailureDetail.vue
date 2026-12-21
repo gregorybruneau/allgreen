@@ -8,6 +8,7 @@ import type { Cell } from '../../core/results.js'
 import { api, fileUrl } from '../api.js'
 import { appState } from '../app-mode.js'
 import { errorText } from '../errors.js'
+import DownloadButton from './DownloadButton.vue'
 import ImageViewer from './ImageViewer.vue'
 
 const props = defineProps<{
@@ -208,17 +209,14 @@ async function accept() {
         <!-- every download of the failure on one row, the warning that goes with them just below -->
         <div v-if="failure.video || failure.trace || cell.har" class="grid gap-3">
           <div class="flex flex-wrap gap-2">
-            <UButton
+            <DownloadButton
               v-if="failure.video"
-              :to="fileUrl(runId, failure.video)"
-              external
-              :download="`${baseName}.webm`"
+              :run-id="runId"
+              :file="failure.video"
+              :name="`${baseName}.webm`"
               icon="i-lucide-download"
-              color="neutral"
-              variant="outline"
-              class="w-fit"
-              >{{ t('detail.downloadVideo') }}</UButton
-            >
+              :label="t('detail.downloadVideo')"
+            />
             <UButton
               v-if="failure.trace && appState"
               icon="i-lucide-external-link"
@@ -241,17 +239,14 @@ async function accept() {
               >{{ t('detail.trace') }}</UButton
             >
             <!-- a failed plan keeps its network: for a ticket, beside the trace -->
-            <UButton
+            <DownloadButton
               v-if="cell.har"
-              :to="fileUrl(runId, cell.har)"
-              external
-              :download="`${baseName}.har`"
+              :run-id="runId"
+              :file="cell.har"
+              :name="`${baseName}.har`"
               icon="i-lucide-network"
-              color="neutral"
-              variant="outline"
-              class="w-fit"
-              >{{ t('detail.network') }}</UButton
-            >
+              :label="t('detail.network')"
+            />
           </div>
           <div v-if="failure.trace" class="grid gap-2">
             <p class="flex gap-2 text-sm">

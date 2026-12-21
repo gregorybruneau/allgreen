@@ -921,6 +921,10 @@ export default {
     run: 'Lancer',
     cancel: 'Annuler',
   },
+  download: {
+    saved: 'Enregistré dans Téléchargements : {name}',
+    failed: 'Le fichier n’a pas pu être enregistré dans Téléchargements',
+  },
   viewer: {
     view: 'Voir {name}',
     reveal: 'Afficher dans son dossier',

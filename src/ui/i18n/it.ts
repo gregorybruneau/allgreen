@@ -911,6 +911,10 @@ export default {
     run: 'Esegui',
     cancel: 'Annulla',
   },
+  download: {
+    saved: 'Salvato in Download: {name}',
+    failed: 'Non è stato possibile salvare il file in Download',
+  },
   viewer: {
     view: 'Mostra {name}',
     reveal: 'Mostra nella sua cartella',

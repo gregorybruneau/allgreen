@@ -83,7 +83,7 @@ A plan that fails always keeps its network: every request the page sent and ever
 
 Tick **Keep the network of passed plans too (.har file)** to keep it for every plan, to compare a failure with a run that works. It works with every way of running above: film a plan and keep its network, and a ticket gets both. For every plan at once, the same box is in the menu next to **Run all** on the **Plans** page: tick it, then choose **Run all** or a way in the menu.
 
-The report's **Network files** part lists every file: one **Download the network file** per plan, browser and device. A browser's developer tools open it (in Chrome, Firefox or Edge, the **Network** tab, then import), and so do most ticket and support tools. A page full of photos weighs about 7 MB per visit, so a plan can make a file of a few tens of MB; the **Runs** page shows what each run takes, and deletes the old ones.
+The report's **Network files** part lists every file: one **Download the network file** per plan, browser and device. A browser's developer tools open it (in Chrome, Firefox or Edge, the **Network** tab, then import), and so do most ticket and support tools. A page full of photos weighs about 7 MB per visit, so a plan can make a file of a few tens of MB; the **Runs** page shows what each run takes, and deletes the old ones. In the desktop app, every download (a video, a network file) goes to your Downloads folder, and a message offers **Show in its folder**.
 
 :::caution[A network file contains what was sent]
 The file holds everything the page sent and received, including what was typed in a form, passwords too, and the session cookies. Share it only with someone you trust. See [How secrets are kept](/allgreen/security/secrets/).

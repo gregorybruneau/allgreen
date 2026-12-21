@@ -924,6 +924,10 @@ export default {
     run: 'Ausführen',
     cancel: 'Abbrechen',
   },
+  download: {
+    saved: 'In Downloads gespeichert: {name}',
+    failed: 'Die Datei konnte nicht in Downloads gespeichert werden',
+  },
   viewer: {
     view: '{name} ansehen',
     reveal: 'Im Ordner anzeigen',

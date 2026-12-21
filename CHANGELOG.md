@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- In the desktop app, downloading a video or a network file saves it to Downloads, under a name that says its plan, browser and device, and a message offers **Show in its folder**.
 - The documentation's menu shows its sections folded, except **Start here** and the section of the page you read.
 
 ## [0.4.0] - 2026-12-08

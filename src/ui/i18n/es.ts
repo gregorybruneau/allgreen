@@ -907,6 +907,10 @@ export default {
     run: 'Ejecutar',
     cancel: 'Cancelar',
   },
+  download: {
+    saved: 'Guardado en Descargas: {name}',
+    failed: 'No se pudo guardar el archivo en Descargas',
+  },
   viewer: {
     view: 'Ver {name}',
     reveal: 'Mostrar en su carpeta',

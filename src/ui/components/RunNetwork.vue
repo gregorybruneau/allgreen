@@ -2,7 +2,7 @@
 // A run's network files (.har): per plan, one per browser x device, passed cells too, to attach to a ticket.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { fileUrl } from '../api.js'
+import DownloadButton from './DownloadButton.vue'
 import { columnLabel, type Grid } from '../lib/grid.js'
 
 const props = defineProps<{ runId: string; grid: Grid }>()
@@ -36,13 +36,14 @@ const groups = computed(() =>
           class="flex flex-wrap items-center gap-x-3"
         >
           <span>{{ file.column }}</span>
-          <a
-            :href="fileUrl(runId, file.path)"
-            :download="file.name"
+          <DownloadButton
+            :run-id="runId"
+            :file="file.path"
+            :name="file.name"
+            :label="t('report.downloadNetwork')"
             :aria-label="t('report.downloadNetworkOf', { name: file.label })"
-            class="text-primary underline"
-            >{{ t('report.downloadNetwork') }}</a
-          >
+            variant="link"
+          />
         </li>
       </ul>
     </div>

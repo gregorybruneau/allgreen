@@ -886,6 +886,10 @@ export default {
     run: 'Run',
     cancel: 'Cancel',
   },
+  download: {
+    saved: 'Saved to Downloads: {name}',
+    failed: 'The file could not be saved to Downloads',
+  },
   viewer: {
     view: 'View {name}',
     reveal: 'Show in its folder',
