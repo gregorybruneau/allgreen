@@ -86,6 +86,7 @@ Starts a run in the background and answers at once with the run's id. The AI the
 - **Optional:** the **plans** to run, by slug. Without it, all the plans run. The project's sign-in plan always runs too.
 - **Optional:** **everyStep**, to take a screenshot after each step, for a report to send. Slower.
 - **Optional:** **film**, with **pointer** true or false, to film each plan played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step), passed plans too. Slower. Not with **everyStep**.
+- **Optional:** **har**, to also record each plan's network to a `.har` file per browser and device, for a ticket. Works with **film** and **everyStep**.
 
 Each plan runs on every browser and device of the project. One run at a time per project: while one is going, a new one is refused. A run does not start when a secret has no value, a browser is missing or a file to upload is missing; the AI is then told what to ask you, such as setting the secret on the **Secrets** page.
 
@@ -97,7 +98,7 @@ Each plan runs on every browser and device of the project. One run at a time per
 
 ### `get_run`
 
-Gives a run's state: still running (with the seconds since it started), failed to start (and why), interrupted, or done. When done: the summary, and for each plan on each browser and device, its result, its screenshots and, if it failed, the step that failed and why. The places of the failure's screenshot, video and trace are given too.
+Gives a run's state: still running (with the seconds since it started), failed to start (and why), interrupted, or done. When done: the summary, and for each plan on each browser and device, its result, its screenshots and, if it failed, the step that failed and why. The places of the failure's screenshot, video and trace are given too. When the run recorded the network, each result also gives the place of its network file: the AI never reads it, it is for you to attach to a ticket.
 
 - **Needs:** the **run id**.
 

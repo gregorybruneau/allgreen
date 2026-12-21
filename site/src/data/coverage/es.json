@@ -532,6 +532,10 @@
       "capability": "Vídeo de cada prueba",
       "note": "«Grabar cada plan» al lanzar"
     },
+    "Network of every test, in a file": {
+      "capability": "Red de cada prueba, en un archivo",
+      "note": "«Grabar también la red» al lanzar"
+    },
     "Trace of a failure": {
       "capability": "Traza de un fallo",
       "note": "Se abre desde la aplicación"

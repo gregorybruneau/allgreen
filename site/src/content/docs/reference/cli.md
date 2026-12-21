@@ -52,7 +52,7 @@ Creates `allgreen/` in the current folder, with the project settings, an example
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--har] [--lang <language>]
 ```
 
 Runs all the plans, or only the ones you name, on every browser and device of the project, then prints a summary. Name plans by their file name without `.json`, for example `allgreen run checkout add-to-cart`. The sign-in plan always runs too, first.
@@ -65,6 +65,7 @@ While it runs, each step and each result is printed as it comes, on the error ou
 | `--every-step` | Takes a screenshot after each step, kept in the run and its report. Slower. | Off |
 | `--film` | Films each plan on every browser and device, played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step). The videos are in the run and its report in the app. Slower. Not with `--every-step`. | Off |
 | `--no-pointer` | With `--film`: no pointer drawn on the videos. | Pointer shown |
+| `--har` | Also records each plan's network, on every browser and device, to a `.har` file, to attach to a ticket. It may hold what was typed, passwords too. Works with `--every-step` and `--film`. | Off |
 
 Exit codes:
 

@@ -52,7 +52,7 @@ Erstellt `allgreen/` im aktuellen Ordner, mit den Projekteinstellungen, einem Be
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--har] [--lang <language>]
 ```
 
 Führt alle Pläne aus, oder nur die genannten, in jedem Browser und auf jedem Gerät des Projekts, und gibt dann eine Zusammenfassung aus. Nennen Sie Pläne mit ihrem Dateinamen ohne `.json`, zum Beispiel `allgreen run checkout add-to-cart`. Der Anmeldeplan läuft immer mit, und zwar zuerst.
@@ -65,6 +65,7 @@ Während des Durchlaufs wird jeder Schritt und jedes Ergebnis sofort ausgegeben,
 | `--every-step` | Macht nach jedem Schritt einen Screenshot, der im Durchlauf und in seinem Bericht bleibt. Langsamer. | Aus |
 | `--film` | Filmt jeden Plan auf jedem Browser und Gerät, gespielt wie von einer Person (sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt). Die Videos sind im Durchlauf und in seinem Bericht in der App. Langsamer. Nicht mit `--every-step`. | Aus |
 | `--no-pointer` | Mit `--film`: kein Mauszeiger in den Videos. | Mauszeiger gezeigt |
+| `--har` | Zeichnet auch das Netzwerk jedes Plans auf jedem Browser und Gerät in einer `.har`-Datei auf, für ein Ticket. Sie kann Eingetipptes enthalten, auch Passwörter. Geht mit `--every-step` und `--film`. | Aus |
 
 Exit-Codes:
 

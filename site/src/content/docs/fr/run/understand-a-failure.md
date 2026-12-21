@@ -21,6 +21,7 @@ De haut en bas, vous voyez :
 - **Vidéo de l’essai en échec** : ce qu’a fait le navigateur, jusqu’à l’échec. Utile quand la page a changé vite (un message apparu puis disparu). **Télécharger la vidéo** en garde une copie.
 - **Premières lignes de l’erreur** : le message de Playwright lui-même, pour un développeur.
 - **La trace** : un enregistrement complet de l’exécution. **Ouvrir la trace** la rejoue étape par étape, avec la page, les clics et le réseau à chaque instant. **Télécharger la trace** l’enregistre, pour l’envoyer à un développeur.
+- **Le fichier réseau**, si l’exécution a enregistré le réseau (voir [Options de lancement](/allgreen/fr/run/running/#enregistrer-aussi-le-réseau)) : **Télécharger le fichier réseau** dans la partie **Fichiers réseau** du rapport, à joindre à un ticket pour un développeur.
 
 Une case qui affiche **Réussi, instable** a échoué une fois, puis réussi à une nouvelle tentative : voir [résultats instables](/allgreen/fr/run/running/#résultats-instables).
 

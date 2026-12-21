@@ -43,7 +43,7 @@ Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un r
 
 ## Options de lancement…
 
-Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert.
+Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert, et d’enregistrer aussi son réseau.
 
 ![La fenêtre Options de lancement, le filmage choisi, Montrer le pointeur coché](../../../../assets/screens/fr/run-options.png)
 
@@ -76,6 +76,16 @@ Ce qui est tapé se voit sur les vidéos, lettre par lettre : un champ de mot d
 Si le projet a **Réduire les animations** activé, les vidéos ne montreront pas les animations ; Allgreen le dit au lancement.
 
 ![La partie Vidéos d’un rapport : un lecteur par navigateur et appareil](../../../../assets/screens/fr/videos.png)
+
+### Enregistrer aussi le réseau
+
+Cochez **Enregistrer aussi le réseau (fichier .har)** pour garder, pour chaque plan sur chaque navigateur et appareil, chaque requête envoyée par la page et chaque réponse reçue, avec leur contenu et leur durée. Cela marche avec toutes les façons de lancer ci-dessus : filmez un plan et enregistrez son réseau, et un ticket pour les développeurs a les deux. Pour tous les plans d’un coup, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** et choisissez **Enregistrer le réseau de chaque plan**.
+
+Le rapport gagne une partie **Fichiers réseau** : un **Télécharger le fichier réseau** par plan, navigateur et appareil, réussi ou non. Joignez le fichier à un ticket : les outils de développement d’un navigateur l’ouvrent (dans Chrome, Firefox ou Edge, l’onglet **Réseau**, puis importer), comme la plupart des outils de ticket et de support.
+
+:::caution[Un fichier réseau contient ce qui a été envoyé]
+Le fichier garde tout ce que la page a envoyé et reçu, y compris ce qui a été tapé dans un formulaire, mots de passe compris, et les cookies de session. Ne le partagez qu’avec une personne de confiance. Voir [Comment les secrets sont gardés](/allgreen/fr/security/secrets/).
+:::
 
 ## Réglages d’exécution
 

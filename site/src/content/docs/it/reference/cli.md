@@ -52,7 +52,7 @@ Crea `allgreen/` nella cartella corrente, con le impostazioni del progetto, un p
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--har] [--lang <language>]
 ```
 
 Esegue tutti i piani, o solo quelli che indichi, su ogni browser e dispositivo del progetto, poi mostra un riepilogo. Indica i piani con il nome del loro file senza `.json`, per esempio `allgreen run checkout add-to-cart`. Il piano di accesso viene sempre eseguito anche lui, per primo.
@@ -65,6 +65,7 @@ Durante l’esecuzione, ogni passaggio e ogni risultato vengono mostrati man man
 | `--every-step` | Fa uno screenshot dopo ogni passaggio, conservato nell’esecuzione e nel suo rapporto. Più lento. | Disattivato |
 | `--film` | Filma ogni piano su ogni browser e dispositivo, eseguito come da una persona (scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passaggio). I video sono nell’esecuzione e nel suo rapporto nell’app. Più lento. Non con `--every-step`. | Disattivato |
 | `--no-pointer` | Con `--film`: nessun puntatore disegnato nei video. | Puntatore mostrato |
+| `--har` | Registra anche la rete di ogni piano, su ogni browser e dispositivo, in un file `.har`, da allegare a un ticket. Può contenere ciò che è stato digitato, password comprese. Funziona con `--every-step` e `--film`. | No |
 
 Codici di uscita:
 

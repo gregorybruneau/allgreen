@@ -43,7 +43,7 @@ Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teil
 
 ## Ausführungsoptionen…
 
-Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen.
+Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen und dabei auch sein Netzwerk aufzuzeichnen.
 
 ![Das Fenster Ausführungsoptionen, Filmen gewählt, Mauszeiger zeigen angehakt](../../../../assets/screens/de/run-options.png)
 
@@ -76,6 +76,16 @@ Was getippt wird, sieht man in den Videos Buchstabe für Buchstabe: Ein Passwort
 Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen nicht; Allgreen sagt es beim Start.
 
 ![Der Teil Videos eines Berichts: ein Player pro Browser und Gerät](../../../../assets/screens/de/videos.png)
+
+### Auch das Netzwerk aufzeichnen
+
+Kreuzen Sie **Auch das Netzwerk aufzeichnen (.har-Datei)** an, um für jeden Plan auf jedem Browser und Gerät jede Anfrage der Seite und jede erhaltene Antwort zu behalten, mit Inhalt und Dauer. Das geht mit jeder Art zu starten oben: Filmen Sie einen Plan und zeichnen Sie sein Netzwerk auf, dann bekommt ein Ticket für die Entwickler beides. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** und wählen **Das Netzwerk jedes Plans aufzeichnen**.
+
+Der Bericht bekommt einen Teil **Netzwerkdateien**: ein **Netzwerkdatei herunterladen** pro Plan, Browser und Gerät, erfolgreich oder nicht. Hängen Sie die Datei an ein Ticket an: Die Entwicklertools eines Browsers öffnen sie (in Chrome, Firefox oder Edge der Tab **Netzwerk**, dann importieren), ebenso die meisten Ticket- und Support-Werkzeuge.
+
+:::caution[Eine Netzwerkdatei enthält, was gesendet wurde]
+Die Datei enthält alles, was die Seite gesendet und empfangen hat, auch was in ein Formular getippt wurde, Passwörter eingeschlossen, und die Sitzungs-Cookies. Teilen Sie sie nur mit jemandem, dem Sie vertrauen. Siehe [Wie Geheimwerte aufbewahrt werden](/allgreen/de/security/secrets/).
+:::
 
 ## Einstellungen zur Ausführung
 

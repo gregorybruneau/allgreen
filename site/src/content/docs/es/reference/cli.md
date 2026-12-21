@@ -52,7 +52,7 @@ Crea `allgreen/` en la carpeta actual, con los ajustes del proyecto, un plan de 
 ## `allgreen run`
 
 ```sh
-allgreen run [plans...] [--every-step | --film [--no-pointer]] [--lang <language>]
+allgreen run [plans...] [--every-step | --film [--no-pointer]] [--har] [--lang <language>]
 ```
 
 Ejecuta todos los planes, o solo los que indiques, en cada navegador y dispositivo del proyecto, y luego muestra un resumen. Indica los planes por su nombre de archivo sin `.json`, por ejemplo `allgreen run checkout add-to-cart`. El plan de inicio de sesión también se ejecuta siempre, el primero.
@@ -65,6 +65,7 @@ Durante la ejecución, cada paso y cada resultado se muestran a medida que llega
 | `--every-step` | Hace una captura después de cada paso, que se guarda en la ejecución y en su informe. Más lento. | Desactivado |
 | `--film` | Graba cada plan en cada navegador y dispositivo, jugado como por una persona (desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso). Los vídeos están en la ejecución y su informe en la app. Más lento. No con `--every-step`. | Desactivado |
 | `--no-pointer` | Con `--film`: ningún puntero dibujado en los vídeos. | Puntero mostrado |
+| `--har` | Graba también la red de cada plan, en cada navegador y dispositivo, en un archivo `.har`, para adjuntar a una incidencia. Puede contener lo que se escribió, contraseñas incluidas. Funciona con `--every-step` y `--film`. | No |
 
 Códigos de salida:
 

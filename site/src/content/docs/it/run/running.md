@@ -43,7 +43,7 @@ Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rap
 
 ## Opzioni di esecuzione…
 
-Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto.
+Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto, e di registrare anche la sua rete.
 
 ![La finestra Opzioni di esecuzione, con filmare scelto e Mostrare il puntatore spuntato](../../../../assets/screens/it/run-options.png)
 
@@ -76,6 +76,16 @@ Ciò che viene digitato si vede nei video, lettera per lettera: un campo passwor
 Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice all’avvio.
 
 ![La parte Video di un report: un lettore per browser e dispositivo](../../../../assets/screens/it/videos.png)
+
+### Registra anche la rete
+
+Spunta **Registra anche la rete (file .har)** per conservare, per ogni piano su ogni browser e dispositivo, ogni richiesta inviata dalla pagina e ogni risposta ricevuta, con contenuto e durata. Funziona con tutti i modi di esecuzione qui sopra: filma un piano e registra la sua rete, e un ticket per gli sviluppatori li ha entrambi. Per tutti i piani insieme, apri il menu accanto a **Esegui tutti** nella pagina **Piani** e scegli **Registra la rete di ogni piano**.
+
+Il report riceve una parte **File di rete**: un **Scarica il file di rete** per piano, browser e dispositivo, riuscito o no. Allega il file a un ticket: gli strumenti per sviluppatori di un browser lo aprono (in Chrome, Firefox o Edge, la scheda **Rete**, poi importa), come la maggior parte degli strumenti di ticket e assistenza.
+
+:::caution[Un file di rete contiene ciò che è stato inviato]
+Il file conserva tutto ciò che la pagina ha inviato e ricevuto, compreso ciò che è stato digitato in un modulo, password comprese, e i cookie di sessione. Condividilo solo con una persona di fiducia. Vedi [Come sono conservati i segreti](/allgreen/it/security/secrets/).
+:::
 
 ## Impostazioni di esecuzione
 

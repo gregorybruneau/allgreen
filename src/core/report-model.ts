@@ -51,6 +51,8 @@ export type ReportModel = {
   stepsRecorded: boolean
   /** A filmed run: its videos are in the app, not in the report. */
   filmed: boolean
+  /** A run that recorded the network: its .har files are in the app, not in the report. */
+  network: boolean
   plans: ReportPlan[]
 }
 
@@ -94,6 +96,7 @@ export type ReportTexts = {
   /** Under the contents, when only failures are detailed. */
   failuresOnly: string
   filmed: string
+  network: string
 }
 
 export const REPORT_TEXTS: Record<Locale, ReportTexts> = { en, fr, de, es, it }
@@ -191,6 +194,7 @@ export function reportModel(result: RunResult, locale: Locale): ReportModel {
     summary: result.summary,
     stepsRecorded: !!recorded,
     filmed: result.cells.some((c) => c.videos?.length),
+    network: result.cells.some((c) => c.har),
     plans,
   }
 }

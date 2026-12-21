@@ -34,6 +34,7 @@ Le masquage s’applique au texte qu’écrit Allgreen. Certains fichiers enregi
 
 - **Les traces.** Une trace enregistre tout ce qu’a fait le navigateur, y compris ce qui a été tapé. Ne partagez une trace qu’avec une personne de confiance.
 - **Les captures et les vidéos.** Elles montrent ce que montrait la page. Un champ de mot de passe affiche des points, mais un secret tapé dans un champ ordinaire peut se lire.
+- **Les fichiers réseau.** Une exécution qui a enregistré le réseau garde, dans un fichier `.har`, tout ce que la page a envoyé et reçu : ce qui a été tapé dans un formulaire, mots de passe compris, et les cookies de session. Ne le partagez qu’avec une personne de confiance.
 - **Les sessions de connexion enregistrées.** Après le plan de connexion, l’exécution garde la session connectée, pour que les autres plans démarrent connectés. Quiconque a ce fichier peut agir avec le compte de test jusqu’à l’expiration de la session. Seule la plus récente est gardée : quand une exécution se connecte, les sessions des exécutions précédentes sont effacées (leurs rapports restent).
 - **Les fichiers propres à Playwright**, comme les notes d’erreur qu’il écrit à côté d’un échec, et son rapport brut si une exécution est interrompue.
 

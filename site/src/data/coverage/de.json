@@ -532,6 +532,10 @@
       "capability": "Video jedes Tests",
       "note": "„Jeden Plan filmen“ beim Start"
     },
+    "Network of every test, in a file": {
+      "capability": "Netzwerk jedes Tests, in einer Datei",
+      "note": "„Auch das Netzwerk aufzeichnen“ beim Starten"
+    },
     "Trace of a failure": {
       "capability": "Trace eines Fehlschlags",
       "note": "In der App geöffnet"
