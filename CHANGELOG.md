@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - WebKit on macOS uses the browser's language set in the project settings exactly, region included (`ja-JP` no longer becomes `ja`).
+- A whole-page screenshot taller than WebP allows (16 383 pixels, such as a long page on a phone) is kept as PNG: it no longer shows as an empty picture with WebKit, nor fails its step with Chromium.
 
 ## [0.4.0] - 2026-12-08
 

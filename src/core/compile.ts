@@ -93,7 +93,26 @@ const POINTER = `() => {
   if (document.documentElement) draw()
   else addEventListener("DOMContentLoaded", draw)
 }`
-const SHOT = `path, type: "webp", quality: ${SHOT_QUALITY}`
+/**
+ * Takes a screenshot step's picture as WebP, or as PNG when it is taller or wider than WebP allows (16 383 pixels a
+ * side: a long page on a phone, three times as dense): WebKit then writes an empty file, Chromium fails the step.
+ */
+const SHOOT = [
+  "/** A screenshot as WebP, or as PNG past WebP's 16 383 pixels a side (a long page on a phone). */",
+  'async function shoot(take: (o: object) => Promise<Buffer>, name: string) {',
+  '  const webp = test.info().outputPath(`${name}.webp`)',
+  `  const fits = await take({ path: webp, type: "webp", quality: ${SHOT_QUALITY} }).then(`,
+  '    (shot) => shot.length > 0,',
+  '    (e) => { if (/encode/i.test(String(e))) return false; throw e },',
+  '  )',
+  '  if (fits) return { path: webp, contentType: "image/webp" }',
+  '  await rm(webp, { force: true })',
+  '  const png = test.info().outputPath(`${name}.png`)',
+  '  await take({ path: png })',
+  '  return { path: png, contentType: "image/png" }',
+  '}',
+  '',
+]
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
@@ -364,11 +383,10 @@ function compileStep(step: Step, i: number, file: (name: string) => string, film
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
-        `const path = test.info().outputPath(${J(`capture-${i}.webp`)})`,
         step.target
-          ? `await ${compileTarget(step.target)}.screenshot({ ${SHOT}${hide} })`
-          : `await page.screenshot({ ${SHOT}${step.full ? ', fullPage: true' : ''}${hide} })`,
-        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/webp" })`,
+          ? `const { path, contentType } = await shoot((o) => ${compileTarget(step.target)}.screenshot({ ...o${hide} }), ${J(`capture-${i}`)})`
+          : `const { path, contentType } = await shoot((o) => page.screenshot({ ...o${step.full ? ', fullPage: true' : ''}${hide} }), ${J(`capture-${i}`)})`,
+        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]
   }
@@ -464,6 +482,7 @@ export function compilePlan(input: {
       : []),
     '',
     ...(input.har ? har(input.har) : []),
+    ...(plan.steps.some((s) => s.action === 'screenshot') ? SHOOT : []),
     ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
     `test(${J(plan.name)}, async ({ ${fixtures.join(', ')} }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
     ...(tabs

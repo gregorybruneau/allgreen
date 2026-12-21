@@ -202,10 +202,11 @@ describe('compilePlan', () => {
         { action: 'screenshot', name },
       ]),
     )
-    expect(source).toContain('outputPath("capture-1.webp")')
-    expect(source).toContain('outputPath("capture-2.webp")')
-    expect(source).toContain('attach("allgreen-capture:1", { path')
-    expect(source).toContain('attach("allgreen-capture:2", { path')
+    // named by index: the file is capture-1.webp, or capture-1.png when too tall for WebP
+    expect(source).toContain('"capture-1")')
+    expect(source).toContain('"capture-2")')
+    expect(source).toContain('attach("allgreen-capture:1", { path, contentType })')
+    expect(source).toContain('attach("allgreen-capture:2", { path, contentType })')
     expect(source).toContain('import { rm } from "node:fs/promises"')
     expect(source.split(name)).toHaveLength(1) // never raw: only the step title carries it, escaped
     expect(compile(plan([{ action: 'goto', path: '/' }]))).not.toContain('node:fs')
@@ -438,12 +439,17 @@ describe('looks', () => {
     ])
   })
   it('takes a screenshot of the whole page or of an element', () => {
-    expect(compile(plan([{ action: 'screenshot', name: 'A', full: true }]))).toContain(
-      'await page.screenshot({ path, type: "webp", quality: 80, fullPage: true })',
+    const full = compile(plan([{ action: 'screenshot', name: 'A', full: true }]))
+    expect(full).toContain(
+      'await shoot((o) => page.screenshot({ ...o, fullPage: true }), "capture-0")',
     )
     expect(compile(plan([{ action: 'screenshot', name: 'A', target: t }]))).toContain(
-      'await page.getByText("X").screenshot({ path, type: "webp", quality: 80 })',
+      'await shoot((o) => page.getByText("X").screenshot({ ...o }), "capture-0")',
     )
+    // WebP first; PNG past its 16 383 pixels a side, when WebKit writes nothing or Chromium cannot encode
+    expect(full).toContain('take({ path: webp, type: "webp", quality: 80 })')
+    expect(full).toContain('if (/encode/i.test(String(e))) return false; throw e')
+    expect(full).toContain('return { path: png, contentType: "image/png" }')
   })
 })
 
