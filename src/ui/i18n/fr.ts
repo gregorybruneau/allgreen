@@ -206,6 +206,11 @@ export default {
     videosHelp:
       'Chaque plan tel qu’il a été joué, sur chaque navigateur et appareil, pour vérifier à l’œil que tout s’affiche et bouge comme il faut.',
     downloadVideo: 'Télécharger la vidéo',
+    network: 'Fichiers réseau',
+    networkHelp:
+      'Chaque requête et chaque réponse de chaque page, dans un fichier .har : joignez-le à un ticket. Les outils de développement d’un navigateur l’ouvrent. Il peut contenir ce qui a été tapé, mots de passe compris : ne le partagez qu’avec des personnes de confiance.',
+    downloadNetwork: 'Télécharger le fichier réseau',
+    downloadNetworkOf: 'Télécharger le fichier réseau : {name}',
     captures: 'Captures',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
@@ -906,6 +911,10 @@ export default {
     pointer: 'Montrer le pointeur',
     pointerHelp:
       'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
+    har: 'Enregistrer aussi le réseau (fichier .har)',
+    harHelp:
+      'Chaque requête et chaque réponse de la page, un fichier par navigateur et appareil, à joindre à un ticket pour les développeurs. Il peut contenir ce qui a été tapé, mots de passe compris',
+    harAll: 'Enregistrer le réseau de chaque plan',
     reducedMotion:
       'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',

@@ -129,6 +129,11 @@ const exporting = ref(false)
               icon: 'i-lucide-video',
               onSelect: filmAll,
             },
+            {
+              label: t('runOptions.harAll'),
+              icon: 'i-lucide-network',
+              onSelect: () => launch(undefined, { har: true }),
+            },
           ]"
         >
           <UButton icon="i-lucide-chevron-down" :aria-label="t('plans.runAllOther')" />

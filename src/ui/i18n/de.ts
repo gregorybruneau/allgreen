@@ -208,6 +208,11 @@ export default {
     videosHelp:
       'Jeder Plan so, wie er gespielt wurde, auf jedem Browser und Gerät, um mit dem Auge zu prüfen, dass alles richtig erscheint und sich richtig bewegt.',
     downloadVideo: 'Video herunterladen',
+    network: 'Netzwerkdateien',
+    networkHelp:
+      'Jede Anfrage und Antwort jeder Seite, als .har-Datei: Hängen Sie sie an ein Ticket an. Die Entwicklertools eines Browsers öffnen sie. Sie kann Eingetipptes enthalten, auch Passwörter: Teilen Sie sie nur mit Personen, denen Sie vertrauen.',
+    downloadNetwork: 'Netzwerkdatei herunterladen',
+    downloadNetworkOf: 'Netzwerkdatei herunterladen: {name}',
     captures: 'Bildschirmfotos',
     plan: 'Plan',
     naHelp: 'Firefox emuliert keine Mobilgeräte',
@@ -909,6 +914,10 @@ export default {
     pointer: 'Mauszeiger zeigen',
     pointerHelp:
       'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
+    har: 'Auch das Netzwerk aufzeichnen (.har-Datei)',
+    harHelp:
+      'Jede Anfrage und Antwort der Seite, eine Datei pro Browser und Gerät, für ein Ticket an die Entwickler. Sie kann Eingetipptes enthalten, auch Passwörter',
+    harAll: 'Das Netzwerk jedes Plans aufzeichnen',
     reducedMotion:
       'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',

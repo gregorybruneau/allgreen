@@ -1,0 +1,47 @@
+<script setup lang="ts">
+// A run's network files (.har): per plan, one per browser x device, passed cells too, to attach to a ticket.
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { fileUrl } from '../api.js'
+import { columnLabel, type Grid } from '../lib/grid.js'
+
+const props = defineProps<{ runId: string; grid: Grid }>()
+const { t } = useI18n()
+const groups = computed(() =>
+  props.grid.rows
+    .map((row) => ({
+      ...row,
+      files: row.cells.flatMap((cell, i) => {
+        const column = columnLabel(props.grid.columns[i]!, t('devices.desktop'))
+        return cell?.har ? [{ path: cell.har, column, label: `${row.name} (${column})` }] : []
+      }),
+    }))
+    .filter((g) => g.files.length),
+)
+</script>
+
+<template>
+  <section v-if="groups.length" aria-labelledby="run-network" class="grid gap-6">
+    <h2 id="run-network" class="text-xl font-semibold tracking-tight">{{ t('report.network') }}</h2>
+    <p class="text-muted">{{ t('report.networkHelp') }}</p>
+    <div v-for="group in groups" :key="group.slug" class="grid gap-2">
+      <h3 class="text-lg font-medium text-highlighted">{{ group.name }}</h3>
+      <ul class="grid gap-1">
+        <li
+          v-for="file in group.files"
+          :key="file.path"
+          class="flex flex-wrap items-center gap-x-3"
+        >
+          <span>{{ file.column }}</span>
+          <a
+            :href="fileUrl(runId, file.path)"
+            download
+            :aria-label="t('report.downloadNetworkOf', { name: file.label })"
+            class="text-primary underline"
+            >{{ t('report.downloadNetwork') }}</a
+          >
+        </li>
+      </ul>
+    </div>
+  </section>
+</template>

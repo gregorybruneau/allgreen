@@ -786,6 +786,91 @@ test('a filmed run shows a video of every plan, passed ones too', async ({ page,
   await expect(page.getByRole('region', { name: 'Videos' })).toHaveCount(0)
 })
 
+test('the network is recorded with any way of launching, and from the Run all menu', async ({
+  page,
+  app,
+}) => {
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  const dialog = page.getByRole('dialog', { name: 'Run options' })
+  const network = dialog.getByRole('checkbox', { name: 'Also record the network (.har file)' })
+  for (const [mode, how] of [
+    ['Film it, played like a person', { film: { pointer: true } }],
+    ['Repeat it', { repeat: 5 }],
+  ] as const) {
+    await page.goto(app.url)
+    await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+    await page.getByRole('button', { name: 'Run options…' }).click()
+    await dialog.getByRole('radio', { name: mode }).check()
+    await expect(network).not.toBeChecked()
+    await network.check()
+    await checkA11y(page)
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+    expect(sent).toMatchObject({ plans: ['checkout'], ...how, har: true })
+  }
+
+  await page.goto(app.url)
+  await page.getByRole('button', { name: 'More run options' }).click()
+  await page.getByRole('menuitem', { name: 'Record the network of each plan' }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toMatchObject({ har: true })
+  expect(sent).not.toHaveProperty('plans')
+})
+
+test("a run's network files are offered in its report, passed and failed cells alike", async ({
+  page,
+  app,
+}) => {
+  const cell = (plan: string, status: string, har?: string) => ({
+    plan,
+    browser: 'chromium',
+    device: 'Desktop',
+    status,
+    durationMs: 1,
+    ...(har && { har }),
+  })
+  const result = (cells: unknown[]) => ({
+    status: 'done',
+    version: 1,
+    id: RUN_ID,
+    startedAt: '2026-01-01T00:00:00.000Z',
+    finishedAt: '2026-01-01T00:00:05.000Z',
+    projectName: 'Demo shop',
+    cells,
+    summary: { passed: 1, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+  })
+  let cells: unknown[] = [
+    cell('checkout', 'passed', 'artifacts/a/network.har'),
+    cell('login', 'failed', 'artifacts/b/network.har'),
+  ]
+  await page.route(runUrl, (route) => route.fulfill({ json: result(cells) }))
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  const files = page.getByRole('region', { name: 'Network files' })
+  const links = files.getByRole('link', { name: /Download the network file/ })
+  await expect(links).toHaveCount(2)
+  await expect(
+    files.getByRole('link', {
+      name: 'Download the network file: Place an order (Chromium · Computer)',
+    }),
+  ).toHaveAttribute('download', '')
+  await expect(links.first()).toHaveAttribute('href', /network\.har/)
+  await checkA11y(page)
+
+  // a run that did not record the network: no such part
+  cells = [cell('checkout', 'passed')]
+  await page.reload()
+  await expect(heading(page)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Network files' })).toHaveCount(0)
+})
+
 test('a screenshot opens whole, a phone one too, and zooms in and back', async ({ page, app }) => {
   await page.route(runUrl, (route) =>
     route.fulfill({

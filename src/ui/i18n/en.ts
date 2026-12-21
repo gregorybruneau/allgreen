@@ -194,6 +194,11 @@ export default {
     videosHelp:
       'Each plan as it was played, on each browser and device, to check by eye that everything shows and moves as it should.',
     downloadVideo: 'Download the video',
+    network: 'Network files',
+    networkHelp:
+      "Every request and answer of each page, as a .har file: attach it to a ticket. A browser's developer tools open it. It may hold what was typed, passwords too: share it only with people you trust.",
+    downloadNetwork: 'Download the network file',
+    downloadNetworkOf: 'Download the network file: {name}',
     captures: 'Screenshots',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
@@ -871,6 +876,10 @@ export default {
     pointer: 'Show the pointer',
     pointerHelp:
       'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',
+    har: 'Also record the network (.har file)',
+    harHelp:
+      'Every request and answer of the page, one file per browser and device, to attach to a ticket for the developers. It may hold what was typed, passwords too',
+    harAll: 'Record the network of each plan',
     reducedMotion:
       'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',

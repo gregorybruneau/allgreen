@@ -202,6 +202,11 @@ export default {
     videosHelp:
       'Cada plan tal como se jugó, en cada navegador y dispositivo, para comprobar a simple vista que todo se muestra y se mueve como debe.',
     downloadVideo: 'Descargar el vídeo',
+    network: 'Archivos de red',
+    networkHelp:
+      'Cada petición y cada respuesta de cada página, en un archivo .har: adjúntalo a una incidencia. Las herramientas para desarrolladores de un navegador lo abren. Puede contener lo que se escribió, contraseñas incluidas: compártelo solo con personas de confianza.',
+    downloadNetwork: 'Descargar el archivo de red',
+    downloadNetworkOf: 'Descargar el archivo de red: {name}',
     captures: 'Capturas',
     plan: 'Plan',
     naHelp: 'Firefox no emula móviles',
@@ -892,6 +897,10 @@ export default {
     pointer: 'Mostrar el puntero',
     pointerHelp:
       'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
+    har: 'Grabar también la red (archivo .har)',
+    harHelp:
+      'Cada petición y cada respuesta de la página, un archivo por navegador y dispositivo, para adjuntar a una incidencia para los desarrolladores. Puede contener lo que se escribió, contraseñas incluidas',
+    harAll: 'Grabar la red de cada plan',
     reducedMotion:
       'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
     run: 'Ejecutar',

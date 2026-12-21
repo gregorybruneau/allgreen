@@ -201,6 +201,11 @@ export default {
     videosHelp:
       'Ogni piano così come è stato eseguito, su ogni browser e dispositivo, per controllare a occhio che tutto si mostri e si muova come deve.',
     downloadVideo: 'Scaricare il video',
+    network: 'File di rete',
+    networkHelp:
+      'Ogni richiesta e ogni risposta di ogni pagina, in un file .har: allegalo a un ticket. Gli strumenti per sviluppatori di un browser lo aprono. Può contenere ciò che è stato digitato, password comprese: condividilo solo con persone di fiducia.',
+    downloadNetwork: 'Scarica il file di rete',
+    downloadNetworkOf: 'Scarica il file di rete: {name}',
     captures: 'Screenshot',
     plan: 'Piano',
     naHelp: 'Firefox non emula i dispositivi mobili',
@@ -896,6 +901,10 @@ export default {
     pointer: 'Mostrare il puntatore',
     pointerHelp:
       'Un punto segue il mouse nei video e si ingrandisce a ogni clic; su un telefono o un tablet, un dito. Screenshot e confronti dell’aspetto non lo mostrano mai',
+    har: 'Registra anche la rete (file .har)',
+    harHelp:
+      'Ogni richiesta e ogni risposta della pagina, un file per browser e dispositivo, da allegare a un ticket per gli sviluppatori. Può contenere ciò che è stato digitato, password comprese',
+    harAll: 'Registra la rete di ogni piano',
     reducedMotion:
       'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',

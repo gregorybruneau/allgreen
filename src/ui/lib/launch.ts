@@ -16,6 +16,8 @@ export type RunHow = {
   everyStep?: true
   /** Each plan filmed, played like a person, the pointer drawn or not. */
   film?: { pointer: boolean }
+  /** Each plan's network recorded to a `.har` file; works with any of the above. */
+  har?: true
 }
 
 /** Starts a run (all plans, or the given ones) in the interface language and opens its report. */
