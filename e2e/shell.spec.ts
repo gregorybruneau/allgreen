@@ -511,3 +511,17 @@ test('the project settings are cards by subject, each explained, saved from a ba
   await expect(page.getByRole('button', { name: 'Undo the changes' })).toHaveCount(0)
   await checkA11y(page)
 })
+
+test('a list or a side panel that opens leaves the page where it was', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(app.url)
+  // by its tag: an open list hides the rest of the page from screen readers
+  const title = page.locator('h1')
+  await expect(title).toHaveText('Plans')
+  const x = async () => (await title.boundingBox())!.x
+  const before = await x()
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await expect(page.getByRole('option', { name: 'Français' })).toBeVisible()
+  expect(await x()).toBe(before)
+  await page.keyboard.press('Escape')
+})

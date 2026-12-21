@@ -85,7 +85,13 @@ async function accept() {
 </script>
 
 <template>
-  <USlideover v-model:open="open" :title="title" :description="where">
+  <!-- the page keeps room for its scrollbar (main.css): the panel and its shade reach over it, to the window's edge -->
+  <USlideover
+    v-model:open="open"
+    :title="title"
+    :description="where"
+    :ui="{ overlay: 'right-[calc(100%-100vw)]', content: 'right-[calc(100%-100vw)]' }"
+  >
     <template #body>
       <p v-if="!failure" class="flex gap-2">
         <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0 text-warning" />

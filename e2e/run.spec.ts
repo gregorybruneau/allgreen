@@ -124,6 +124,12 @@ test.describe('with the demo secrets', () => {
         return box && Math.round(box.x + box.width) - (await page.evaluate(() => window.innerWidth))
       })
       .toBe(0)
+    // and shows there: the last pixels of the window are the panel's
+    const width = await page.evaluate(() => window.innerWidth)
+    const edge = await page.screenshot({ clip: { x: width - 3, y: 300, width: 1, height: 1 } })
+    const inside = await page.screenshot({ clip: { x: width - 40, y: 300, width: 1, height: 1 } })
+    // and shows there: the window's last pixels look like the inside of the panel
+    expect(edge.equals(inside)).toBe(true)
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
     await expect(detail).toContainText('3 éléments correspondent')
