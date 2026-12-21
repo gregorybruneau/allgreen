@@ -229,6 +229,15 @@ async function accept() {
             <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
             {{ t('detail.traceWarning') }}
           </p>
+          <!-- a failed plan keeps its network: for a ticket, beside the trace -->
+          <a
+            v-if="cell.har"
+            :href="fileUrl(runId, cell.har)"
+            :download="`${baseName}.har`"
+            class="inline-flex w-fit items-center gap-2 rounded-md border border-default px-3 py-2 text-sm font-medium hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <UIcon name="i-lucide-network" class="size-4" />{{ t('detail.network') }}
+          </a>
           <p v-if="traceFailed" role="alert" class="text-sm text-error">
             {{ t('detail.traceFailed') }}
           </p>

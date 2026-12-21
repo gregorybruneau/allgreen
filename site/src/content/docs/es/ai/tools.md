@@ -86,7 +86,7 @@ Lanza una ejecución en segundo plano y responde al instante con el identificado
 - **Opcional:** los **planes** que ejecutar, por slug. Sin esto, se ejecutan todos los planes. El plan de inicio de sesión del proyecto también se ejecuta siempre.
 - **Opcional:** **everyStep**, para hacer una captura después de cada paso, para un informe que enviar. Más lento.
 - **Opcional:** **film**, con **pointer** verdadero o falso, para grabar cada plan jugado como por una persona (desplazamiento suave, un ratón que se mueve, escritura letra a letra, una pausa tras cada paso), también los que pasan. Más lento. No con **everyStep**.
-- **Opcional:** **har**, para grabar también la red de cada plan en un archivo `.har` por navegador y dispositivo, para una incidencia. Funciona con **film** y **everyStep**.
+- **Opcional:** **har**, para guardar la red de cada plan en un archivo `.har`, también de los planes que pasan (un plan que falla siempre la guarda), para comparar. Funciona con **film** y **everyStep**.
 
 Cada plan se ejecuta en cada navegador y dispositivo del proyecto. Una sola ejecución a la vez por proyecto: mientras hay una en curso, se rechaza una nueva. Una ejecución no empieza cuando un secreto no tiene valor, falta un navegador o falta un archivo para subir; se le dice entonces a la IA qué pedirte, como introducir el secreto en la página **Secretos**.
 
@@ -98,7 +98,7 @@ Cada plan se ejecuta en cada navegador y dispositivo del proyecto. Una sola ejec
 
 ### `get_run`
 
-Da el estado de una ejecución: todavía en curso (con los segundos desde que empezó), no se pudo iniciar (y por qué), interrumpida o terminada. Cuando ha terminado: el resumen y, para cada plan en cada navegador y dispositivo, su resultado, sus capturas y, si falló, el paso que falló y por qué. También se dan las ubicaciones de la captura, el vídeo y la traza del fallo. Cuando la ejecución grabó la red, cada resultado da también el lugar de su archivo de red: la IA nunca lo lee, es para ti, para adjuntarlo a una incidencia.
+Da el estado de una ejecución: todavía en curso (con los segundos desde que empezó), no se pudo iniciar (y por qué), interrumpida o terminada. Cuando ha terminado: el resumen y, para cada plan en cada navegador y dispositivo, su resultado, sus capturas y, si falló, el paso que falló y por qué. También se dan las ubicaciones de la captura, el vídeo y la traza del fallo. Un resultado que falla da también el lugar de su archivo de red (cada resultado, con **har**): la IA nunca lo lee, es para ti, para adjuntarlo a una incidencia.
 
 - **Necesita:** el **identificador de la ejecución**.
 

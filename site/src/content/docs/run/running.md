@@ -43,7 +43,7 @@ To send the result of a run to someone, see [Share a report](/allgreen/run/share
 
 ## Run options…
 
-In the plan editor, **Run options…** offers four other ways to run the open plan, and to also record its network.
+In the plan editor, **Run options…** offers four other ways to run the open plan, and to keep its network even when it passes.
 
 ![The Run options window, filming chosen, Show the pointer ticked](../../../assets/screens/en/run-options.png)
 
@@ -77,11 +77,13 @@ If the project has **Reduce motion** on, the videos will not show the animations
 
 ![The Videos part of a report: one player per browser and device](../../../assets/screens/en/videos.png)
 
-### Also record the network
+### The network of each plan
 
-Tick **Also record the network (.har file)** to keep, for each plan on each browser and device, every request the page sent and every answer it got, with their content and timing. It works with every way of running above: film a plan and record its network, and a ticket for the developers gets both. For every plan at once, open the menu next to **Run all** on the **Plans** page and choose **Record the network of each plan**.
+A plan that fails always keeps its network: every request the page sent and every answer it got, with their content and timing, in a `.har` file. In the failure's detail, **Download the network file (.har)** sits beside the trace, ready to attach to a ticket for the developers, even for a failure you cannot make happen again.
 
-The report gets a **Network files** part: one **Download the network file** per plan, browser and device, passed or failed. Attach the file to a ticket: a browser's developer tools open it (in Chrome, Firefox or Edge, the **Network** tab, then import), and so do most ticket and support tools.
+Tick **Keep the network of passed plans too (.har file)** to keep it for every plan, to compare a failure with a run that works. It works with every way of running above: film a plan and keep its network, and a ticket gets both. For every plan at once, the same box is in the menu next to **Run all** on the **Plans** page: tick it, then choose **Run all** or a way in the menu.
+
+The report's **Network files** part lists every file: one **Download the network file** per plan, browser and device. A browser's developer tools open it (in Chrome, Firefox or Edge, the **Network** tab, then import), and so do most ticket and support tools. A page full of photos weighs about 7 MB per visit, so a plan can make a file of a few tens of MB; the **Runs** page shows what each run takes, and deletes the old ones.
 
 :::caution[A network file contains what was sent]
 The file holds everything the page sent and received, including what was typed in a form, passwords too, and the session cookies. Share it only with someone you trust. See [How secrets are kept](/allgreen/security/secrets/).

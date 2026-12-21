@@ -38,6 +38,6 @@ export const texts: ReportTexts = {
   filmed:
     'Cette exécution a été filmée\u00a0: ses vidéos se regardent dans Allgreen, sur la page de cette exécution.',
   network:
-    'Cette exécution a enregistré le réseau\u00a0: ses fichiers .har se téléchargent dans Allgreen, sur la page de cette exécution.',
+    'Les fichiers réseau (.har) de cette exécution se téléchargent dans Allgreen, sur la page de cette exécution.',
   failuresOnly: 'Seuls les plans en échec, instables ou non lancés sont détaillés ci-dessous.',
 }

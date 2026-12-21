@@ -244,6 +244,7 @@ export default {
     traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
     video: 'Vidéo de l’essai en échec',
     downloadVideo: 'Télécharger la vidéo',
+    network: 'Télécharger le fichier réseau (.har)',
   },
   plans: {
     lastPassed: 'Réussi le {date}',
@@ -911,10 +912,10 @@ export default {
     pointer: 'Montrer le pointeur',
     pointerHelp:
       'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
-    har: 'Enregistrer aussi le réseau (fichier .har)',
+    har: 'Garder aussi le réseau des plans réussis (fichier .har)',
     harHelp:
-      'Chaque requête et chaque réponse de la page, un fichier par navigateur et appareil, à joindre à un ticket pour les développeurs. Il peut contenir ce qui a été tapé, mots de passe compris',
-    harAll: 'Enregistrer le réseau de chaque plan',
+      'Un plan qui échoue garde toujours chaque requête et chaque réponse de la page, à joindre à un ticket pour les développeurs. Cochez pour les garder aussi pour les plans réussis, pour comparer. Le fichier peut contenir ce qui a été tapé, mots de passe compris',
+    harAll: 'Garder aussi le réseau des plans réussis',
     reducedMotion:
       'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',

@@ -19,6 +19,9 @@ const toast = useToast()
 const router = useRouter()
 const { errors, other, clear, show } = useFormErrors(['name'])
 const { launching, failure: launchFailure, launch } = useLaunch()
+/** The Run all menu's box: every way of running all plans keeps the network of passed plans too. */
+const keepHar = ref(false)
+const withHar = () => (keepHar.value ? { har: true as const } : {})
 const newName = ref('')
 const busy = ref(false)
 const failure = ref('')
@@ -58,7 +61,7 @@ function filmAll() {
       color: 'warning',
       icon: 'i-lucide-triangle-alert',
     })
-  void launch(undefined, { film: { pointer: true } })
+  void launch(undefined, { film: { pointer: true }, ...withHar() })
 }
 
 async function create() {
@@ -111,29 +114,38 @@ const exporting = ref(false)
         >{{ t('plans.export') }}</UButton
       >
       <UFieldGroup v-if="plans.length" data-run-all>
-        <UButton icon="i-lucide-play" :loading="launching" @click="launch()">{{
+        <UButton icon="i-lucide-play" :loading="launching" @click="launch(undefined, withHar())">{{
           t('plans.runAll')
         }}</UButton>
         <!-- every plan in one run, so one report to send -->
         <UDropdownMenu
           :modal="false"
           :items="[
-            {
-              label: t('runOptions.everyStep'),
-              icon: 'i-lucide-camera',
-              onSelect: () => launch(undefined, { everyStep: true }),
-            },
-            {
-              // the pointer drawn: a plan's own options let it be left out
-              label: t('runOptions.film'),
-              icon: 'i-lucide-video',
-              onSelect: filmAll,
-            },
-            {
-              label: t('runOptions.harAll'),
-              icon: 'i-lucide-network',
-              onSelect: () => launch(undefined, { har: true }),
-            },
+            [
+              {
+                label: t('runOptions.everyStep'),
+                icon: 'i-lucide-camera',
+                onSelect: () => launch(undefined, { everyStep: true, ...withHar() }),
+              },
+              {
+                // the pointer drawn: a plan's own options let it be left out
+                label: t('runOptions.film'),
+                icon: 'i-lucide-video',
+                onSelect: filmAll,
+              },
+            ],
+            [
+              {
+                // ticked, it stays open: then Run all or one of the ways above
+                type: 'checkbox',
+                label: t('runOptions.harAll'),
+                // a box that shows it can be ticked, empty or not
+                icon: keepHar ? 'i-lucide-square-check' : 'i-lucide-square',
+                checked: keepHar,
+                onUpdateChecked: (v: boolean) => (keepHar = v),
+                onSelect: (e: Event) => e.preventDefault(),
+              },
+            ],
           ]"
         >
           <UButton icon="i-lucide-chevron-down" :aria-label="t('plans.runAllOther')" />

@@ -65,7 +65,7 @@ While it runs, each step and each result is printed as it comes, on the error ou
 | `--every-step` | Takes a screenshot after each step, kept in the run and its report. Slower. | Off |
 | `--film` | Films each plan on every browser and device, played like a person (smooth scrolling, a mouse that moves, typing letter by letter, a pause after each step). The videos are in the run and its report in the app. Slower. Not with `--every-step`. | Off |
 | `--no-pointer` | With `--film`: no pointer drawn on the videos. | Pointer shown |
-| `--har` | Also records each plan's network, on every browser and device, to a `.har` file, to attach to a ticket. It may hold what was typed, passwords too. Works with `--every-step` and `--film`. | Off |
+| `--har` | Keeps each plan's network in a `.har` file, passed plans too: a failed plan always keeps it. It may hold what was typed, passwords too. Works with `--every-step` and `--film`. | Failed plans only |
 
 Exit codes:
 

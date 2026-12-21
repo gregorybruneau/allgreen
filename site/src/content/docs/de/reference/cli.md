@@ -65,7 +65,7 @@ Während des Durchlaufs wird jeder Schritt und jedes Ergebnis sofort ausgegeben,
 | `--every-step` | Macht nach jedem Schritt einen Screenshot, der im Durchlauf und in seinem Bericht bleibt. Langsamer. | Aus |
 | `--film` | Filmt jeden Plan auf jedem Browser und Gerät, gespielt wie von einer Person (sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt). Die Videos sind im Durchlauf und in seinem Bericht in der App. Langsamer. Nicht mit `--every-step`. | Aus |
 | `--no-pointer` | Mit `--film`: kein Mauszeiger in den Videos. | Mauszeiger gezeigt |
-| `--har` | Zeichnet auch das Netzwerk jedes Plans auf jedem Browser und Gerät in einer `.har`-Datei auf, für ein Ticket. Sie kann Eingetipptes enthalten, auch Passwörter. Geht mit `--every-step` und `--film`. | Aus |
+| `--har` | Behält das Netzwerk jedes Plans in einer `.har`-Datei, auch erfolgreicher Pläne: Ein fehlgeschlagener Plan behält es immer. Sie kann Eingetipptes enthalten, auch Passwörter. Geht mit `--every-step` und `--film`. | Nur fehlgeschlagene Pläne |
 
 Exit-Codes:
 

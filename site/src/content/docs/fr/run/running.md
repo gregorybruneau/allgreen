@@ -43,7 +43,7 @@ Pour envoyer le résultat d’une exécution à quelqu’un, voir [Partager un r
 
 ## Options de lancement…
 
-Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert, et d’enregistrer aussi son réseau.
+Dans l’éditeur de plan, **Options de lancement…** propose quatre autres façons de lancer le plan ouvert, et de garder son réseau même quand il réussit.
 
 ![La fenêtre Options de lancement, le filmage choisi, Montrer le pointeur coché](../../../../assets/screens/fr/run-options.png)
 
@@ -77,11 +77,13 @@ Si le projet a **Réduire les animations** activé, les vidéos ne montreront pa
 
 ![La partie Vidéos d’un rapport : un lecteur par navigateur et appareil](../../../../assets/screens/fr/videos.png)
 
-### Enregistrer aussi le réseau
+### Le réseau de chaque plan
 
-Cochez **Enregistrer aussi le réseau (fichier .har)** pour garder, pour chaque plan sur chaque navigateur et appareil, chaque requête envoyée par la page et chaque réponse reçue, avec leur contenu et leur durée. Cela marche avec toutes les façons de lancer ci-dessus : filmez un plan et enregistrez son réseau, et un ticket pour les développeurs a les deux. Pour tous les plans d’un coup, ouvrez le menu à côté de **Lancer tout** dans la page **Plans** et choisissez **Enregistrer le réseau de chaque plan**.
+Un plan qui échoue garde toujours son réseau : chaque requête envoyée par la page et chaque réponse reçue, avec leur contenu et leur durée, dans un fichier `.har`. Dans le détail de l’échec, **Télécharger le fichier réseau (.har)** est à côté de la trace, prêt à joindre à un ticket pour les développeurs, même pour un échec qu’on n’arrive pas à reproduire.
 
-Le rapport gagne une partie **Fichiers réseau** : un **Télécharger le fichier réseau** par plan, navigateur et appareil, réussi ou non. Joignez le fichier à un ticket : les outils de développement d’un navigateur l’ouvrent (dans Chrome, Firefox ou Edge, l’onglet **Réseau**, puis importer), comme la plupart des outils de ticket et de support.
+Cochez **Garder aussi le réseau des plans réussis (fichier .har)** pour le garder pour chaque plan, et comparer un échec avec une exécution qui marche. Cela marche avec toutes les façons de lancer ci-dessus : filmez un plan et gardez son réseau, et un ticket a les deux. Pour tous les plans d’un coup, la même case est dans le menu à côté de **Lancer tout** dans la page **Plans** : cochez-la, puis choisissez **Lancer tout** ou une façon du menu.
+
+La partie **Fichiers réseau** du rapport liste tous les fichiers : un **Télécharger le fichier réseau** par plan, navigateur et appareil. Les outils de développement d’un navigateur l’ouvrent (dans Chrome, Firefox ou Edge, l’onglet **Réseau**, puis importer), comme la plupart des outils de ticket et de support. Une page pleine de photos pèse environ 7 Mo par visite, un plan peut donc faire un fichier de quelques dizaines de Mo ; la page **Exécutions** montre la place prise par chaque exécution, et supprime les anciennes.
 
 :::caution[Un fichier réseau contient ce qui a été envoyé]
 Le fichier garde tout ce que la page a envoyé et reçu, y compris ce qui a été tapé dans un formulaire, mots de passe compris, et les cookies de session. Ne le partagez qu’avec une personne de confiance. Voir [Comment les secrets sont gardés](/allgreen/fr/security/secrets/).

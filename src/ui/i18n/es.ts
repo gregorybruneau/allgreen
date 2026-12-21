@@ -240,6 +240,7 @@ export default {
     traceHelp: 'Para un desarrollador, para repetir la ejecución paso a paso:',
     video: 'Vídeo del intento fallido',
     downloadVideo: 'Descargar el vídeo',
+    network: 'Descargar el archivo de red (.har)',
   },
   plans: {
     lastPassed: 'Correcto el {date}',
@@ -897,10 +898,10 @@ export default {
     pointer: 'Mostrar el puntero',
     pointerHelp:
       'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
-    har: 'Grabar también la red (archivo .har)',
+    har: 'Guardar también la red de los planes que pasan (archivo .har)',
     harHelp:
-      'Cada petición y cada respuesta de la página, un archivo por navegador y dispositivo, para adjuntar a una incidencia para los desarrolladores. Puede contener lo que se escribió, contraseñas incluidas',
-    harAll: 'Grabar la red de cada plan',
+      'Un plan que falla siempre guarda cada petición y cada respuesta de la página, para adjuntar a una incidencia para los desarrolladores. Márcalo para guardarlas también de los planes que pasan, para comparar. El archivo puede contener lo que se escribió, contraseñas incluidas',
+    harAll: 'Guardar también la red de los planes que pasan',
     reducedMotion:
       'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
     run: 'Ejecutar',

@@ -130,6 +130,10 @@ test.describe('with the demo secrets', () => {
     await expect(viewer).toBeHidden()
     await expect(detail).toContainText('3 éléments correspondent')
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
+    // a failed plan keeps its network, even when not asked: for a ticket
+    await expect(
+      detail.getByRole('link', { name: 'Télécharger le fichier réseau (.har)' }),
+    ).toHaveAttribute('download', /^add-to-cart-chromium-Desktop\.har$/)
     await expect(detail).toContainText('npx playwright show-trace')
     await expect(detail).toContainText('mots de passe compris')
     const video = detail.getByLabel('Vidéo de l’essai en échec')
@@ -798,7 +802,9 @@ test('the network is recorded with any way of launching, and from the Run all me
   })
   await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
   const dialog = page.getByRole('dialog', { name: 'Run options' })
-  const network = dialog.getByRole('checkbox', { name: 'Also record the network (.har file)' })
+  const network = dialog.getByRole('checkbox', {
+    name: 'Keep the network of passed plans too (.har file)',
+  })
   for (const [mode, how] of [
     ['Film it, played like a person', { film: { pointer: true } }],
     ['Repeat it', { repeat: 5 }],
@@ -815,12 +821,28 @@ test('the network is recorded with any way of launching, and from the Run all me
     expect(sent).toMatchObject({ plans: ['checkout'], ...how, har: true })
   }
 
+  // every plan: a box in the Run all menu, for Run all and the menu's other ways alike
   await page.goto(app.url)
-  await page.getByRole('button', { name: 'More run options' }).click()
-  await page.getByRole('menuitem', { name: 'Record the network of each plan' }).click()
+  const more = page.getByRole('button', { name: 'More run options' })
+  const keep = page.getByRole('menuitemcheckbox', { name: 'Keep the network of passed plans too' })
+  await more.click()
+  await expect(keep).not.toBeChecked()
+  await keep.click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Run all' }).click()
   await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
-  expect(sent).toMatchObject({ har: true })
+  expect(sent).toEqual(expect.objectContaining({ har: true }))
   expect(sent).not.toHaveProperty('plans')
+  // not kept from one visit to the next, like the box of Run options
+  await page.goto(app.url)
+  await more.click()
+  await expect(keep).not.toBeChecked()
+  await keep.click()
+  await expect(keep).toBeChecked()
+  await checkA11y(page)
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toMatchObject({ film: { pointer: true }, har: true })
 })
 
 test("a run's network files are offered in its report, passed and failed cells alike", async ({

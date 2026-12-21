@@ -86,7 +86,7 @@ Avvia un’esecuzione in sottofondo e risponde subito con l’id dell’esecuzio
 - **Facoltativo:** i **piani** da eseguire, per slug. Senza, vengono eseguiti tutti i piani. Il piano di accesso del progetto viene sempre eseguito anche lui.
 - **Facoltativo:** **everyStep**, per fare uno screenshot dopo ogni passaggio, per un rapporto da inviare. Più lento.
 - **Facoltativo:** **film**, con **pointer** vero o falso, per filmare ogni piano eseguito come da una persona (scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passaggio), anche quelli superati. Più lento. Non con **everyStep**.
-- **Facoltativo:** **har**, per registrare anche la rete di ogni piano in un file `.har` per browser e dispositivo, per un ticket. Funziona con **film** ed **everyStep**.
+- **Facoltativo:** **har**, per conservare la rete di ogni piano in un file `.har`, anche dei piani riusciti (un piano che non riesce la conserva sempre), per confrontare. Funziona con **film** ed **everyStep**.
 
 Ogni piano viene eseguito su ogni browser e dispositivo del progetto. Una sola esecuzione alla volta per progetto: mentre una è in corso, una nuova viene rifiutata. Un’esecuzione non parte quando un segreto non ha valore, manca un browser o manca un file da caricare; all’IA viene allora detto cosa chiederti, come impostare il segreto nella pagina **Segreti**.
 
@@ -98,7 +98,7 @@ Ogni piano viene eseguito su ogni browser e dispositivo del progetto. Una sola e
 
 ### `get_run`
 
-Dà lo stato di un’esecuzione: ancora in corso (con i secondi da quando è partita), non partita (e perché), interrotta, o finita. Quando è finita: il riepilogo, e per ogni piano su ogni browser e dispositivo, il suo risultato, i suoi screenshot e, se non è riuscito, il passaggio non riuscito e perché. Vengono dati anche i percorsi dello screenshot, del video e della traccia dell’errore. Quando l’esecuzione ha registrato la rete, ogni risultato dà anche la posizione del suo file di rete: l’IA non lo legge mai, è per te, da allegare a un ticket.
+Dà lo stato di un’esecuzione: ancora in corso (con i secondi da quando è partita), non partita (e perché), interrotta, o finita. Quando è finita: il riepilogo, e per ogni piano su ogni browser e dispositivo, il suo risultato, i suoi screenshot e, se non è riuscito, il passaggio non riuscito e perché. Vengono dati anche i percorsi dello screenshot, del video e della traccia dell’errore. Un risultato non riuscito dà anche la posizione del suo file di rete (ogni risultato, con **har**): l’IA non lo legge mai, è per te, da allegare a un ticket.
 
 - **Ha bisogno di:** l’**id dell’esecuzione**.
 

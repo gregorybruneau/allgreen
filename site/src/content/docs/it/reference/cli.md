@@ -65,7 +65,7 @@ Durante l’esecuzione, ogni passaggio e ogni risultato vengono mostrati man man
 | `--every-step` | Fa uno screenshot dopo ogni passaggio, conservato nell’esecuzione e nel suo rapporto. Più lento. | Disattivato |
 | `--film` | Filma ogni piano su ogni browser e dispositivo, eseguito come da una persona (scorrimento morbido, un mouse che si muove, digitazione lettera per lettera, una pausa dopo ogni passaggio). I video sono nell’esecuzione e nel suo rapporto nell’app. Più lento. Non con `--every-step`. | Disattivato |
 | `--no-pointer` | Con `--film`: nessun puntatore disegnato nei video. | Puntatore mostrato |
-| `--har` | Registra anche la rete di ogni piano, su ogni browser e dispositivo, in un file `.har`, da allegare a un ticket. Può contenere ciò che è stato digitato, password comprese. Funziona con `--every-step` e `--film`. | No |
+| `--har` | Conserva la rete di ogni piano in un file `.har`, anche dei piani riusciti: un piano che non riesce la conserva sempre. Può contenere ciò che è stato digitato, password comprese. Funziona con `--every-step` e `--film`. | Solo i piani non riusciti |
 
 Codici di uscita:
 

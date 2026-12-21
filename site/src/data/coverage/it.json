@@ -534,7 +534,7 @@
     },
     "Network of every test, in a file": {
       "capability": "Rete di ogni test, in un file",
-      "note": "«Registra anche la rete» all’avvio"
+      "note": "Quella di un piano non riuscito, e di ogni piano su richiesta"
     },
     "Trace of a failure": {
       "capability": "Traccia di un errore",

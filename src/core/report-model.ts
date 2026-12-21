@@ -51,7 +51,7 @@ export type ReportModel = {
   stepsRecorded: boolean
   /** A filmed run: its videos are in the app, not in the report. */
   filmed: boolean
-  /** A run that recorded the network: its .har files are in the app, not in the report. */
+  /** A run with network files (a failed plan's, or every plan's when asked): they are in the app, not in the report. */
   network: boolean
   plans: ReportPlan[]
 }

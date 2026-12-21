@@ -222,10 +222,10 @@ describe('a run that recorded the network', () => {
   it('says its network files are in the app', () => {
     const r = run([cell({ har: 'artifacts/a/network.har' } as never)])
     expect(renderReportHtml(reportModel(r, 'en'), (p) => p)).toContain(
-      'This run recorded the network: its .har files are downloaded in Allgreen, on the page of this run.',
+      'The network files (.har) of this run are downloaded in Allgreen, on the page of this run.',
     )
     expect(renderReportHtml(reportModel(run([cell()]), 'en'), (p) => p)).not.toContain(
-      'recorded the network',
+      'network files',
     )
   })
 })

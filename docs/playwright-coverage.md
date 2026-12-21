@@ -227,7 +227,7 @@ the rows.
 | Screenshot of a failure               | `screenshot: 'only-on-failure'`            | ✅     |                                                               |
 | Video of a failure                    | `video: 'retain-on-failure'`               | ✅     |                                                               |
 | Video of every test                   | `video: 'on'`                              | ✅     | “Film each plan” when launching a run                         |
-| Network of every test, in a file      | `recordHar`                                | ✅     | “Also record the network” when launching a run                |
+| Network of every test, in a file      | `recordHar`                                | ✅     | A failed plan’s, and every plan’s when asked                  |
 | Trace of a failure                    | `trace: 'retain-on-failure'`, trace viewer | ✅     | Opened from the app                                           |
 | Screenshot on demand                  | `page.screenshot`                          | ✅     | “Screenshot” step                                             |
 | Whole-page screenshot                 | `screenshot({ fullPage })`                 | ✅     | “Take a screenshot”: the whole page                           |

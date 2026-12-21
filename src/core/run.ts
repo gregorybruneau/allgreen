@@ -268,7 +268,7 @@ export async function runProject(
     everyStep?: true
     /** Each plan filmed on every browser and device, played like a person (the pointer drawn or not). */
     film?: Film
-    /** Each plan's network recorded to a `.har` file, on every browser and device. */
+    /** Each plan's network kept in a `.har` file, on every browser and device, passed ones too (a failed one always keeps it). */
     har?: true
     /** Told where the run is as it goes: each step started, each plan ended on a browser and device. */
     onLive?: (update: LiveUpdate) => void
@@ -307,7 +307,7 @@ export async function runProject(
         ...(opts.watch?.stepByStep && { stepByStep: true as const }),
         ...(opts.everyStep && { everyStep: true as const }),
         ...(opts.film && { film: opts.film }),
-        ...(opts.har && { har: true as const }),
+        har: opts.har ? 'all' : 'failed',
       }),
     )
   const hidePointer = join(generated, 'pointer.css')

@@ -65,7 +65,7 @@ Pendant l’exécution, chaque étape et chaque résultat s’affichent au fur e
 | `--every-step` | Prend une capture après chaque étape, gardée dans l’exécution et son rapport. Plus lent. | Désactivé |
 | `--film` | Filme chaque plan sur chaque navigateur et appareil, joué comme par une personne (défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape). Les vidéos sont dans l’exécution et son rapport dans l’app. Plus lent. Pas avec `--every-step`. | Désactivé |
 | `--no-pointer` | Avec `--film` : aucun pointeur dessiné sur les vidéos. | Pointeur montré |
-| `--har` | Enregistre aussi le réseau de chaque plan, sur chaque navigateur et appareil, dans un fichier `.har`, à joindre à un ticket. Il peut contenir ce qui a été tapé, mots de passe compris. Marche avec `--every-step` et `--film`. | Non |
+| `--har` | Garde le réseau de chaque plan dans un fichier `.har`, plans réussis compris : un plan échoué le garde toujours. Il peut contenir ce qui a été tapé, mots de passe compris. Marche avec `--every-step` et `--film`. | Plans échoués seulement |
 
 Codes de sortie :
 

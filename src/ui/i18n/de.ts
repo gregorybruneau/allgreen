@@ -246,6 +246,7 @@ export default {
     traceHelp: 'Für Entwickler, um den Durchlauf Schritt für Schritt abzuspielen:',
     video: 'Video des fehlgeschlagenen Versuchs',
     downloadVideo: 'Video herunterladen',
+    network: 'Netzwerkdatei herunterladen (.har)',
   },
   plans: {
     lastPassed: 'Erfolgreich am {date}',
@@ -914,10 +915,10 @@ export default {
     pointer: 'Mauszeiger zeigen',
     pointerHelp:
       'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
-    har: 'Auch das Netzwerk aufzeichnen (.har-Datei)',
+    har: 'Auch das Netzwerk erfolgreicher Pläne behalten (.har-Datei)',
     harHelp:
-      'Jede Anfrage und Antwort der Seite, eine Datei pro Browser und Gerät, für ein Ticket an die Entwickler. Sie kann Eingetipptes enthalten, auch Passwörter',
-    harAll: 'Das Netzwerk jedes Plans aufzeichnen',
+      'Ein fehlgeschlagener Plan behält immer jede Anfrage und Antwort der Seite, für ein Ticket an die Entwickler. Ankreuzen, um sie auch für erfolgreiche Pläne zu behalten, zum Vergleichen. Die Datei kann Eingetipptes enthalten, auch Passwörter',
+    harAll: 'Auch das Netzwerk erfolgreicher Pläne behalten',
     reducedMotion:
       'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',

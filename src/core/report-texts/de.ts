@@ -38,7 +38,7 @@ export const texts: ReportTexts = {
   filmed:
     'Dieser Durchlauf wurde gefilmt: Seine Videos sieht man in Allgreen, auf der Seite dieses Durchlaufs.',
   network:
-    'Dieser Durchlauf hat das Netzwerk aufgezeichnet: Seine .har-Dateien werden in Allgreen heruntergeladen, auf der Seite dieses Durchlaufs.',
+    'Die Netzwerkdateien (.har) dieses Durchlaufs werden in Allgreen heruntergeladen, auf der Seite dieses Durchlaufs.',
   failuresOnly:
     'Unten werden nur fehlgeschlagene, instabile oder nicht gestartete Pläne im Detail gezeigt.',
 }

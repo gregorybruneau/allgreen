@@ -86,7 +86,7 @@ Startet einen Durchlauf im Hintergrund und antwortet sofort mit der ID des Durch
 - **Optional:** die auszuführenden **Pläne**, nach Slug. Ohne diese Angabe laufen alle Pläne. Der Anmeldeplan des Projekts läuft immer mit.
 - **Optional:** **everyStep**, um nach jedem Schritt einen Screenshot zu machen, für einen Bericht zum Versenden. Langsamer.
 - **Optional:** **film**, mit **pointer** wahr oder falsch, um jeden Plan zu filmen, gespielt wie von einer Person (sanftes Scrollen, eine Maus, die sich bewegt, Tippen Buchstabe für Buchstabe, eine Pause nach jedem Schritt), auch bestandene. Langsamer. Nicht mit **everyStep**.
-- **Optional:** **har**, um auch das Netzwerk jedes Plans in einer `.har`-Datei pro Browser und Gerät aufzuzeichnen, für ein Ticket. Geht mit **film** und **everyStep**.
+- **Optional:** **har**, um das Netzwerk jedes Plans in einer `.har`-Datei zu behalten, auch erfolgreicher Pläne (ein fehlgeschlagener behält es immer), zum Vergleichen. Geht mit **film** und **everyStep**.
 
 Jeder Plan läuft in jedem Browser und auf jedem Gerät des Projekts. Ein Durchlauf pro Projekt auf einmal: Solange einer läuft, wird ein neuer abgelehnt. Ein Durchlauf startet nicht, wenn ein Geheimwert keinen Wert hat, ein Browser fehlt oder eine hochzuladende Datei fehlt; die KI erfährt dann, worum sie Sie bitten soll, etwa den Geheimwert auf der Seite **Geheimwerte** festzulegen.
 
@@ -98,7 +98,7 @@ Jeder Plan läuft in jedem Browser und auf jedem Gerät des Projekts. Ein Durchl
 
 ### `get_run`
 
-Gibt den Zustand eines Durchlaufs an: läuft noch (mit den Sekunden seit dem Start), konnte nicht starten (und warum), unterbrochen oder fertig. Wenn er fertig ist: die Zusammenfassung und für jeden Plan in jedem Browser und auf jedem Gerät sein Ergebnis, seine Bildschirmfotos und, falls er fehlgeschlagen ist, den fehlgeschlagenen Schritt und warum. Auch die Speicherorte des Bildschirmfotos, des Videos und des Trace zum Fehlschlag werden angegeben. Hat der Durchlauf das Netzwerk aufgezeichnet, nennt jedes Ergebnis auch den Ort seiner Netzwerkdatei: Die KI liest sie nie, sie ist für Sie, für ein Ticket.
+Gibt den Zustand eines Durchlaufs an: läuft noch (mit den Sekunden seit dem Start), konnte nicht starten (und warum), unterbrochen oder fertig. Wenn er fertig ist: die Zusammenfassung und für jeden Plan in jedem Browser und auf jedem Gerät sein Ergebnis, seine Bildschirmfotos und, falls er fehlgeschlagen ist, den fehlgeschlagenen Schritt und warum. Auch die Speicherorte des Bildschirmfotos, des Videos und des Trace zum Fehlschlag werden angegeben. Ein fehlgeschlagenes Ergebnis nennt auch den Ort seiner Netzwerkdatei (jedes Ergebnis, mit **har**): Die KI liest sie nie, sie ist für Sie, für ein Ticket.
 
 - **Braucht:** die **ID des Durchlaufs**.
 

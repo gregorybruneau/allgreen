@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- **Also record the network (.har file)** in **Run options…**, and **Record the network of each plan** next to **Run all**: every request and answer of each plan, on every browser and device, passed or failed, kept in a `.har` file to attach to a ticket for the developers. The report's **Network files** part downloads them. It works with every way of running, filming too. On the command line: `allgreen run --har`; for an AI: `har` in `run_plans`. The file may hold what was typed, passwords too.
+- A plan that fails keeps its network: every request and answer of the page, in a `.har` file to attach to a ticket for the developers, downloaded from the failure's detail, beside the trace, or from the report's **Network files** part. **Keep the network of passed plans too** in **Run options…**, and the same box in the menu next to **Run all**, keep it for every plan, to compare; it works with every way of running, filming too. On the command line: `allgreen run --har`; for an AI: `har` in `run_plans`. The file may hold what was typed, passwords too.
 
 - A link to the documentation shared in a chat or on a social network shows a picture of Allgreen, in the page's language.
 

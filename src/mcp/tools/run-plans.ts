@@ -27,8 +27,9 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
         .boolean()
         .optional()
         .describe(
-          "Also record each plan's network (every request and response) to a .har file per browser and device, " +
-            'for a bug ticket; works with film or everyStep. The file may hold typed passwords: never send its content anywhere',
+          'A failed plan always keeps its network (every request and response) in a .har file per browser and device, ' +
+            'for a bug ticket; har keeps it for passed plans too, to compare. Works with film or everyStep. The file may ' +
+            'hold typed passwords: never send its content anywhere',
         ),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },

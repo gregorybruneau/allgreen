@@ -21,7 +21,7 @@ Von oben nach unten sehen Sie:
 - **Video des fehlgeschlagenen Versuchs**: was der Browser bis zum Fehlschlag getan hat. Nützlich, wenn sich die Seite schnell geändert hat (eine Meldung, die erschien und wieder verschwand). **Video herunterladen** speichert eine Kopie.
 - **Erste Zeilen des Fehlers**: die eigene Meldung von Playwright, für Entwickler.
 - **Der Trace**: eine vollständige Aufzeichnung des Durchlaufs. **Trace öffnen** spielt ihn Schritt für Schritt ab, mit der Seite, den Klicks und dem Netzwerk in jedem Moment. **Trace herunterladen** speichert ihn, um ihn an Entwickler zu senden.
-- **Die Netzwerkdatei**, wenn der Durchlauf das Netzwerk aufgezeichnet hat (siehe [Ausführungsoptionen](/allgreen/de/run/running/#auch-das-netzwerk-aufzeichnen)): **Netzwerkdatei herunterladen** im Teil **Netzwerkdateien** des Berichts, für ein Ticket an einen Entwickler.
+- **Die Netzwerkdatei**: **Netzwerkdatei herunterladen (.har)**, jede Anfrage und Antwort der Seite, für ein Ticket an einen Entwickler. Siehe [das Netzwerk jedes Plans](/allgreen/de/run/running/#das-netzwerk-jedes-plans).
 
 Ein Feld mit **Erfolgreich, instabil** ist einmal fehlgeschlagen und war dann bei einem neuen Versuch erfolgreich: siehe [instabile Ergebnisse](/allgreen/de/run/running/#instabile-ergebnisse).
 

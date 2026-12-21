@@ -21,7 +21,7 @@ Dall’alto in basso, vedi:
 - **Video del tentativo non riuscito**: cosa ha fatto il browser, fino all’errore. Utile quando la pagina è cambiata in fretta (un messaggio comparso e poi sparito). **Scarica il video** ne conserva una copia.
 - **Prime righe dell’errore**: il messaggio di Playwright stesso, per uno sviluppatore.
 - **La traccia**: una registrazione completa dell’esecuzione. **Apri la traccia** la rivede passo dopo passo, con la pagina, i clic e la rete in ogni momento. **Scarica la traccia** la salva, per inviarla a uno sviluppatore.
-- **Il file di rete**, se l’esecuzione ha registrato la rete (vedi [Opzioni di esecuzione](/allgreen/it/run/running/#registra-anche-la-rete)): **Scarica il file di rete** nella parte **File di rete** del report, da allegare a un ticket per uno sviluppatore.
+- **Il file di rete**: **Scarica il file di rete (.har)**, ogni richiesta e ogni risposta della pagina, da allegare a un ticket per uno sviluppatore. Vedi [la rete di ogni piano](/allgreen/it/run/running/#la-rete-di-ogni-piano).
 
 Una casella che dice **Riuscito, instabile** non è riuscita una volta, poi è riuscita a un nuovo tentativo: vedi [risultati instabili](/allgreen/it/run/running/#risultati-instabili).
 

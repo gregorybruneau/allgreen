@@ -21,7 +21,7 @@ From top to bottom, you see:
 - **Video of the failed try**: what the browser did, up to the failure. Useful when the page changed quickly (a message that showed and went away). **Download the video** keeps a copy.
 - **First lines of the error**: Playwright's own message, for a developer.
 - **The trace**: a full recording of the run. **Open the trace** replays it step by step, with the page, the clicks and the network at each moment. **Download the trace** saves it, to send to a developer.
-- **The network file**, if the run recorded the network (see [Run options](/allgreen/run/running/#also-record-the-network)): **Download the network file** in the report's **Network files** part, to attach to a ticket for a developer.
+- **The network file**: **Download the network file (.har)**, every request and answer of the page, to attach to a ticket for a developer. See [the network of each plan](/allgreen/run/running/#the-network-of-each-plan).
 
 A box that says **Passed, unstable** failed once, then passed on a new try: see [flaky results](/allgreen/run/running/#flaky-results).
 

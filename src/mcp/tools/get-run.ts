@@ -13,7 +13,7 @@ export const getRun = ({ onProject }: McpContext): Tool =>
     description:
       'A run: running (elapsed seconds), failedToStart (why), interrupted, or done with its summary and, for ' +
       'each plan x browser x device cell, its status, captures, videos (a filmed run, passed cells too), har (the ' +
-      'path of its network file, when the run recorded the network: for the user to attach to a ticket, never to read) and ' +
+      'path of its network file, for a failed cell or every cell of a run with har: for the user to attach to a ticket, never to read) and ' +
       'failure (step, reason). Paths are relative to runDir in the project: open captures with get_image; videos ' +
       'and traces are for the user to open (you cannot watch a video: for the look of each step, run with everyStep).',
     input: z.object({ runId: runIdArg }),

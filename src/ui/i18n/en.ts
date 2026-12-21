@@ -232,6 +232,7 @@ export default {
     traceHelp: 'For a developer, to replay the run step by step:',
     video: 'Video of the failed try',
     downloadVideo: 'Download the video',
+    network: 'Download the network file (.har)',
   },
   plans: {
     lastPassed: 'Passed on {date}',
@@ -876,10 +877,10 @@ export default {
     pointer: 'Show the pointer',
     pointerHelp:
       'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',
-    har: 'Also record the network (.har file)',
+    har: 'Keep the network of passed plans too (.har file)',
     harHelp:
-      'Every request and answer of the page, one file per browser and device, to attach to a ticket for the developers. It may hold what was typed, passwords too',
-    harAll: 'Record the network of each plan',
+      'A plan that fails always keeps every request and answer of the page, to attach to a ticket for the developers. Tick to keep them for passed plans too, to compare. The file may hold what was typed, passwords too',
+    harAll: 'Keep the network of passed plans too',
     reducedMotion:
       'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',

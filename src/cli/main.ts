@@ -69,7 +69,7 @@ program
   .option('--no-pointer', 'with --film: do not draw the mouse pointer on the videos')
   .option(
     '--har',
-    "record each plan's network to a .har file, for a bug ticket (it may hold what was typed, passwords too)",
+    "keep each plan's network in a .har file, passed plans too (a failed plan always keeps it); it may hold what was typed, passwords too",
   )
   .action(
     async (

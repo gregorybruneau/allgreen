@@ -43,7 +43,7 @@ Para enviar el resultado de una ejecución a alguien, mira [Compartir un informe
 
 ## Opciones de ejecución…
 
-En el editor del plan, **Opciones de ejecución…** ofrece otras cuatro maneras de ejecutar el plan abierto, y de grabar también su red.
+En el editor del plan, **Opciones de ejecución…** ofrece otras cuatro maneras de ejecutar el plan abierto, y de guardar su red aunque pase.
 
 ![La ventana Opciones de ejecución, con grabar elegido y Mostrar el puntero marcado](../../../../assets/screens/es/run-options.png)
 
@@ -77,11 +77,13 @@ Si el proyecto tiene **Reducir el movimiento** activado, los vídeos no mostrar�
 
 ![La parte Vídeos de un informe: un reproductor por navegador y dispositivo](../../../../assets/screens/es/videos.png)
 
-### Grabar también la red
+### La red de cada plan
 
-Marca **Grabar también la red (archivo .har)** para guardar, para cada plan en cada navegador y dispositivo, cada petición que envió la página y cada respuesta que recibió, con su contenido y su duración. Funciona con todas las formas de ejecutar de arriba: graba un plan en vídeo y su red, y una incidencia para los desarrolladores tiene las dos cosas. Para todos los planes a la vez, abre el menú junto a **Ejecutar todo** en la página **Planes** y elige **Grabar la red de cada plan**.
+Un plan que falla siempre guarda su red: cada petición que envió la página y cada respuesta que recibió, con su contenido y su duración, en un archivo `.har`. En el detalle del fallo, **Descargar el archivo de red (.har)** está junto a la traza, listo para adjuntar a una incidencia para los desarrolladores, incluso para un fallo que no se consigue repetir.
 
-El informe gana una parte **Archivos de red**: un **Descargar el archivo de red** por plan, navegador y dispositivo, haya pasado o no. Adjunta el archivo a una incidencia: las herramientas para desarrolladores de un navegador lo abren (en Chrome, Firefox o Edge, la pestaña **Red** y luego importar), igual que la mayoría de las herramientas de incidencias y soporte.
+Marca **Guardar también la red de los planes que pasan (archivo .har)** para guardarla de cada plan, y comparar un fallo con una ejecución que funciona. Funciona con todas las formas de ejecutar de arriba: graba un plan en vídeo y guarda su red, y una incidencia tiene las dos cosas. Para todos los planes a la vez, la misma casilla está en el menú junto a **Ejecutar todo** en la página **Planes**: márcala y luego elige **Ejecutar todo** o una forma del menú.
+
+La parte **Archivos de red** del informe lista todos los archivos: un **Descargar el archivo de red** por plan, navegador y dispositivo. Las herramientas para desarrolladores de un navegador lo abren (en Chrome, Firefox o Edge, la pestaña **Red** y luego importar), igual que la mayoría de las herramientas de incidencias y soporte. Una página llena de fotos pesa unos 7 MB por visita, así que un plan puede dar un archivo de unas decenas de MB; la página **Ejecuciones** muestra lo que ocupa cada ejecución, y borra las antiguas.
 
 :::caution[Un archivo de red contiene lo que se envió]
 El archivo guarda todo lo que la página envió y recibió, incluido lo que se escribió en un formulario, contraseñas incluidas, y las cookies de sesión. Compártelo solo con alguien de confianza. Consulta [Cómo se guardan los secretos](/allgreen/es/security/secrets/).

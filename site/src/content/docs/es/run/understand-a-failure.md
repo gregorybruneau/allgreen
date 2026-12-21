@@ -21,7 +21,7 @@ De arriba abajo, ves:
 - **Vídeo del intento fallido**: lo que hizo el navegador, hasta el fallo. Útil cuando la página cambió deprisa (un mensaje que apareció y desapareció). **Descargar el vídeo** guarda una copia.
 - **Primeras líneas del error**: el mensaje del propio Playwright, para un desarrollador.
 - **La traza**: una grabación completa de la ejecución. **Abrir la traza** la repite paso a paso, con la página, los clics y la red en cada momento. **Descargar la traza** la guarda, para enviarla a un desarrollador.
-- **El archivo de red**, si la ejecución grabó la red (consulta [Opciones de ejecución](/allgreen/es/run/running/#grabar-también-la-red)): **Descargar el archivo de red** en la parte **Archivos de red** del informe, para adjuntar a una incidencia para un desarrollador.
+- **El archivo de red**: **Descargar el archivo de red (.har)**, cada petición y cada respuesta de la página, para adjuntar a una incidencia para un desarrollador. Consulta [la red de cada plan](/allgreen/es/run/running/#la-red-de-cada-plan).
 
 Una casilla que dice **Correcto, inestable** falló una vez y luego pasó en un nuevo intento: consulta [resultados inestables](/allgreen/es/run/running/#resultados-inestables).
 

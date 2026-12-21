@@ -534,7 +534,7 @@
     },
     "Network of every test, in a file": {
       "capability": "Red de cada prueba, en un archivo",
-      "note": "«Grabar también la red» al lanzar"
+      "note": "La de un plan que falla, y la de cada plan si se pide"
     },
     "Trace of a failure": {
       "capability": "Traza de un fallo",

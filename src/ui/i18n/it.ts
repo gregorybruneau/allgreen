@@ -239,6 +239,7 @@ export default {
     traceHelp: 'Per uno sviluppatore, per rivedere l’esecuzione passo dopo passo:',
     video: 'Video del tentativo non riuscito',
     downloadVideo: 'Scarica il video',
+    network: 'Scarica il file di rete (.har)',
   },
   plans: {
     lastPassed: 'Riuscito il {date}',
@@ -901,10 +902,10 @@ export default {
     pointer: 'Mostrare il puntatore',
     pointerHelp:
       'Un punto segue il mouse nei video e si ingrandisce a ogni clic; su un telefono o un tablet, un dito. Screenshot e confronti dell’aspetto non lo mostrano mai',
-    har: 'Registra anche la rete (file .har)',
+    har: 'Conserva anche la rete dei piani riusciti (file .har)',
     harHelp:
-      'Ogni richiesta e ogni risposta della pagina, un file per browser e dispositivo, da allegare a un ticket per gli sviluppatori. Può contenere ciò che è stato digitato, password comprese',
-    harAll: 'Registra la rete di ogni piano',
+      'Un piano che non riesce conserva sempre ogni richiesta e ogni risposta della pagina, da allegare a un ticket per gli sviluppatori. Spunta per conservarle anche per i piani riusciti, per confrontare. Il file può contenere ciò che è stato digitato, password comprese',
+    harAll: 'Conserva anche la rete dei piani riusciti',
     reducedMotion:
       'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',

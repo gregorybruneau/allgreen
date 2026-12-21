@@ -43,7 +43,7 @@ Um das Ergebnis eines Durchlaufs jemandem zu schicken, siehe [Einen Bericht teil
 
 ## Ausführungsoptionen…
 
-Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen und dabei auch sein Netzwerk aufzuzeichnen.
+Im Plan-Editor bietet **Ausführungsoptionen…** vier weitere Arten, den geöffneten Plan auszuführen, und sein Netzwerk auch bei Erfolg zu behalten.
 
 ![Das Fenster Ausführungsoptionen, Filmen gewählt, Mauszeiger zeigen angehakt](../../../../assets/screens/de/run-options.png)
 
@@ -77,11 +77,13 @@ Ist im Projekt **Bewegung reduzieren** aktiv, zeigen die Videos die Animationen 
 
 ![Der Teil Videos eines Berichts: ein Player pro Browser und Gerät](../../../../assets/screens/de/videos.png)
 
-### Auch das Netzwerk aufzeichnen
+### Das Netzwerk jedes Plans
 
-Kreuzen Sie **Auch das Netzwerk aufzeichnen (.har-Datei)** an, um für jeden Plan auf jedem Browser und Gerät jede Anfrage der Seite und jede erhaltene Antwort zu behalten, mit Inhalt und Dauer. Das geht mit jeder Art zu starten oben: Filmen Sie einen Plan und zeichnen Sie sein Netzwerk auf, dann bekommt ein Ticket für die Entwickler beides. Für alle Pläne auf einmal öffnen Sie das Menü neben **Alle ausführen** auf der Seite **Pläne** und wählen **Das Netzwerk jedes Plans aufzeichnen**.
+Ein fehlgeschlagener Plan behält immer sein Netzwerk: jede Anfrage der Seite und jede erhaltene Antwort, mit Inhalt und Dauer, in einer `.har`-Datei. Im Detail des Fehlers steht **Netzwerkdatei herunterladen (.har)** neben dem Trace, bereit für ein Ticket an die Entwickler, auch bei einem Fehler, der sich nicht wiederholen lässt.
 
-Der Bericht bekommt einen Teil **Netzwerkdateien**: ein **Netzwerkdatei herunterladen** pro Plan, Browser und Gerät, erfolgreich oder nicht. Hängen Sie die Datei an ein Ticket an: Die Entwicklertools eines Browsers öffnen sie (in Chrome, Firefox oder Edge der Tab **Netzwerk**, dann importieren), ebenso die meisten Ticket- und Support-Werkzeuge.
+Kreuzen Sie **Auch das Netzwerk erfolgreicher Pläne behalten (.har-Datei)** an, um es für jeden Plan zu behalten und einen Fehler mit einem Durchlauf zu vergleichen, der funktioniert. Das geht mit jeder Art zu starten oben: Filmen Sie einen Plan und behalten Sie sein Netzwerk, dann bekommt ein Ticket beides. Für alle Pläne auf einmal steht dasselbe Kästchen im Menü neben **Alle ausführen** auf der Seite **Pläne**: Ankreuzen, dann **Alle ausführen** oder eine Art aus dem Menü wählen.
+
+Der Teil **Netzwerkdateien** des Berichts listet jede Datei: ein **Netzwerkdatei herunterladen** pro Plan, Browser und Gerät. Die Entwicklertools eines Browsers öffnen sie (in Chrome, Firefox oder Edge der Tab **Netzwerk**, dann importieren), ebenso die meisten Ticket- und Support-Werkzeuge. Eine Seite voller Fotos wiegt etwa 7 MB pro Besuch, ein Plan kann also eine Datei von einigen zehn MB ergeben; die Seite **Durchläufe** zeigt, wie viel Platz jeder Durchlauf belegt, und löscht alte.
 
 :::caution[Eine Netzwerkdatei enthält, was gesendet wurde]
 Die Datei enthält alles, was die Seite gesendet und empfangen hat, auch was in ein Formular getippt wurde, Passwörter eingeschlossen, und die Sitzungs-Cookies. Teilen Sie sie nur mit jemandem, dem Sie vertrauen. Siehe [Wie Geheimwerte aufbewahrt werden](/allgreen/de/security/secrets/).

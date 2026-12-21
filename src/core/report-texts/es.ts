@@ -38,6 +38,6 @@ export const texts: ReportTexts = {
   differences: 'Diferencias',
   filmed: 'Esta ejecución se grabó: sus vídeos se ven en Allgreen, en la página de esta ejecución.',
   network:
-    'Esta ejecución grabó la red: sus archivos .har se descargan en Allgreen, en la página de esta ejecución.',
+    'Los archivos de red (.har) de esta ejecución se descargan en Allgreen, en la página de esta ejecución.',
   failuresOnly: 'Abajo solo se detallan los planes fallidos, inestables o no ejecutados.',
 }

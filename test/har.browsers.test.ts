@@ -87,10 +87,13 @@ test("records each cell's network when asked, failed ones too", async () => {
   )
 }, 120_000)
 
-test('records nothing otherwise', async () => {
+test('keeps the network of failed plans only otherwise', async () => {
   const store = fileStore(await project())
   const run = await runProject(store, { plans: ['tab', 'broken'] })
-  for (const c of run.cells) expect(c).not.toHaveProperty('har')
+  const cell = (plan: string) => run.cells.find((c) => c.plan === plan)!
+  expect(cell('tab')).not.toHaveProperty('har')
+  const har = join(store.runsDir, run.id, cell('broken').har!)
+  expect(await urls(har)).toContain(`${server.url}/playground.html`)
   const files = await readdir(join(store.runsDir, run.id), { recursive: true })
-  expect(files.some((f) => f.endsWith('network.har'))).toBe(false)
+  expect(files.filter((f) => f.endsWith('network.har'))).toHaveLength(1)
 }, 120_000)
