@@ -4,13 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Added
 
+- A plan that fails keeps its network: every request and answer of the page, in a `.har` file to attach to a ticket for the developers, downloaded from the failure's detail, beside the trace, or from the report's **Network files** part. **Keep the network of passed plans too** in **Run options…**, and the same box in the menu next to **Run all**, keep it for every plan, to compare; it works with every way of running, filming too. On the command line: `allgreen run --har`; for an AI: `har` in `run_plans`. The file may hold what was typed, passwords too.
 - A link to the documentation shared in a chat or on a social network shows a picture of Allgreen, in the page's language.
 
 ### Changed
 
+- Playwright 1.66.1, with newer browsers (Chromium 161, Firefox 162, WebKit 27.2) and security fixes in its dependencies. After the update, download the browsers again, once: the **Browsers** page in the app, or `allgreen install-browsers`.
+- In the desktop app, downloading a video or a network file saves it to Downloads, under a name that says its plan, browser and device, and a message offers **Show in its folder**.
 - The documentation's menu shows its sections folded, except **Start here** and the section of the page you read.
+
+### Fixed
+
+- WebKit on macOS uses the browser's language set in the project settings exactly, region included (`ja-JP` no longer becomes `ja`).
+- A whole-page screenshot taller than WebP allows (16 383 pixels, such as a long page on a phone) is kept as PNG: it no longer shows as an empty picture with WebKit, nor fails its step with Chromium.
 
 ## [0.4.0] - 2026-12-08
 
@@ -112,7 +122,8 @@ First release.
 - The AI gets a token of its own that opens its route only, sees folders from `~` (never the user's name), and may make or add projects only in the home folder, outside hidden folders.
 - Secrets in the system keychain in the desktop app; the runs folder kept out of git, as its traces may show a secret.
 
-[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/gregorybruneau/allgreen/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/gregorybruneau/allgreen/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/gregorybruneau/allgreen/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/gregorybruneau/allgreen/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/gregorybruneau/allgreen/compare/v0.2.0...v0.2.1

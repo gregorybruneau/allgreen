@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Allgreen è uno strato sopra [Playwright Test](https://playwright.dev/docs/intro), fissato alla versione 1.65.1. I piani sono semplici file; un’esecuzione è `playwright test`; l’esportazione è un progetto Playwright standard.
+Allgreen è uno strato sopra [Playwright Test](https://playwright.dev/docs/intro), fissato alla versione 1.66.1. I piani sono semplici file; un’esecuzione è `playwright test`; l’esportazione è un progetto Playwright standard.
 
 ## Le parole, in Playwright
 

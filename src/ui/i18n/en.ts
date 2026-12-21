@@ -194,6 +194,13 @@ export default {
     videosHelp:
       'Each plan as it was played, on each browser and device, to check by eye that everything shows and moves as it should.',
     downloadVideo: 'Download the video',
+    network: 'Network files',
+    networkFailed: 'Failed plans keep every request and answer of the page, in a .har file.',
+    networkAll: 'Every plan keeps every request and answer of the page, in a .har file.',
+    networkWarning:
+      'It may hold what was typed, passwords too: share it only with people you trust.',
+    downloadNetwork: 'Download the network file',
+    downloadNetworkOf: 'Download the network file: {name}',
     captures: 'Screenshots',
     plan: 'Plan',
     naHelp: 'Firefox does not emulate mobiles',
@@ -227,6 +234,7 @@ export default {
     traceHelp: 'For a developer, to replay the run step by step:',
     video: 'Video of the failed try',
     downloadVideo: 'Download the video',
+    network: 'Download the network file (.har)',
   },
   plans: {
     lastPassed: 'Passed on {date}',
@@ -871,10 +879,18 @@ export default {
     pointer: 'Show the pointer',
     pointerHelp:
       'A dot on the videos follows the mouse and swells at each click; on a phone or tablet, a finger. Screenshots and look checks never show it',
+    har: 'Keep the network of passed plans too (.har file)',
+    harHelp:
+      'A plan that fails always keeps every request and answer of the page. Tick to keep them for passed plans too, to compare. The file may hold what was typed, passwords too',
+    harAll: 'Keep the network of passed plans too',
     reducedMotion:
       'This project has “Reduce motion” on, in its settings: the videos will not show the animations.',
     run: 'Run',
     cancel: 'Cancel',
+  },
+  download: {
+    saved: 'Saved to Downloads: {name}',
+    failed: 'The file could not be saved to Downloads',
   },
   viewer: {
     view: 'View {name}',

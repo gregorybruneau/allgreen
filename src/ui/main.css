@@ -32,4 +32,19 @@
   body {
     padding-right: 0 !important;
   }
+  /* a window or side panel that opens: the room is given back, so the panel reaches the window's edge (the desktop
+     app paints that room over it), and the lock's own padding keeps the page where it was. A list keeps the room: its
+     lock pads nothing */
+  html:has([role='dialog'][data-state='open']) {
+    scrollbar-gutter: auto;
+  }
+  html:has([role='dialog'][data-state='open']) > body {
+    padding-right: var(--scrollbar-width, 0) !important;
+  }
+}
+
+/* what can be clicked shows the hand, like a link: browsers give buttons the arrow */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
 }

@@ -49,7 +49,7 @@ Pour le mettre en place pour tous ceux qui ouvrent le projet dans Claude Code, a
 En ligne de commande, une exécution lancée par l’IA s’arrête quand Claude Code ferme la connexion. Dans l’application de bureau, les exécutions continuent : elles appartiennent à l’application.
 :::
 
-## Vérifier que ça marche
+## Vérifier que ça fonctionne
 
 1. Tapez `/mcp` dans Claude Code : « allgreen » doit apparaître connecté.
 2. Demandez : « Liste mes projets Allgreen ». Claude Code doit répondre avec vos projets, ou avec le dossier que vous avez configuré.

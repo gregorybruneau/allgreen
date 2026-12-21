@@ -92,7 +92,7 @@ export const test = base.extend<
     const server = await startServer({ dir, port: 0, uiDir: UI_DIR, recorder: { headless: true } })
     await use({ dir, url: server.url, site: site.url, recordingPage: server.recordingPage })
     await server.close()
-    await rm(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   },
   desktop: async ({ site, browsers, published }, use) => {
     // a real path: the list keeps real paths, and a symlinked temp folder (macOS /var) would not match
@@ -140,7 +140,8 @@ export const test = base.extend<
       close,
     })
     await close()
-    await rm(home, { recursive: true, force: true })
+    // Windows keeps a stopped run's folder locked a moment, while its browsers finish closing: try again
+    await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   },
   page: async ({ page }, use) => {
     const offline: string[] = []

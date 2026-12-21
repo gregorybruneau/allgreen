@@ -176,6 +176,18 @@ test('run --film films every plan; never with --every-step', async () => {
   expect(reduced.stderr).toContain('will not show the animations')
 })
 
+test('run --har records the network of every plan, with --film too', async () => {
+  const dir = await demoCopy()
+  const r = await allgreen(dir, ['run', '--har', '--film', '--no-pointer', 'login'])
+  expect(r.status, r.stdout + r.stderr).toBe(0)
+  const runs = join(dir, '.allgreen', 'runs')
+  const [id] = await readdir(runs)
+  const result = JSON.parse(await readFile(join(runs, id!, 'result.json'), 'utf8')) as {
+    cells: { har?: string; videos?: string[] }[]
+  }
+  expect(result.cells.every((c) => c.har?.endsWith('network.har') && c.videos?.length)).toBe(true)
+})
+
 test('usage errors exit 2, help exits 0', async () => {
   const dir = await tmp()
   expect((await allgreen(dir, ['run', '--lang', 'de'])).status).toBe(2)

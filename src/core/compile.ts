@@ -93,7 +93,26 @@ const POINTER = `() => {
   if (document.documentElement) draw()
   else addEventListener("DOMContentLoaded", draw)
 }`
-const SHOT = `path, type: "webp", quality: ${SHOT_QUALITY}`
+/**
+ * Takes a screenshot step's picture as WebP, or as PNG when it is taller or wider than WebP allows (16 383 pixels a
+ * side: a long page on a phone, three times as dense): WebKit then writes an empty file, Chromium fails the step.
+ */
+const SHOOT = [
+  "/** A screenshot as WebP, or as PNG past WebP's 16 383 pixels a side (a long page on a phone). */",
+  'async function shoot(take: (o: object) => Promise<Buffer>, name: string) {',
+  '  const webp = test.info().outputPath(`${name}.webp`)',
+  `  const fits = await take({ path: webp, type: "webp", quality: ${SHOT_QUALITY} }).then(`,
+  '    (shot) => shot.length > 0,',
+  '    (e) => { if (/encode/i.test(String(e))) return false; throw e },',
+  '  )',
+  '  if (fits) return { path: webp, contentType: "image/webp" }',
+  '  await rm(webp, { force: true })',
+  '  const png = test.info().outputPath(`${name}.png`)',
+  '  await take({ path: png })',
+  '  return { path: png, contentType: "image/png" }',
+  '}',
+  '',
+]
 
 /** Compiles a target to a Playwright locator expression; every plan string goes through `JSON.stringify`. */
 export function compileTarget(target: Target, parent = 'page'): string {
@@ -364,11 +383,10 @@ function compileStep(step: Step, i: number, file: (name: string) => string, film
     case 'screenshot':
       // Named by step index only: Playwright names its attachment copy after it, so free text never reaches a file name.
       return [
-        `const path = test.info().outputPath(${J(`capture-${i}.webp`)})`,
         step.target
-          ? `await ${compileTarget(step.target)}.screenshot({ ${SHOT}${hide} })`
-          : `await page.screenshot({ ${SHOT}${step.full ? ', fullPage: true' : ''}${hide} })`,
-        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType: "image/webp" })`,
+          ? `const { path, contentType } = await shoot((o) => ${compileTarget(step.target)}.screenshot({ ...o${hide} }), ${J(`capture-${i}`)})`
+          : `const { path, contentType } = await shoot((o) => page.screenshot({ ...o${step.full ? ', fullPage: true' : ''}${hide} }), ${J(`capture-${i}`)})`,
+        `await test.info().attach(${J(`allgreen-capture:${i}`)}, { path, contentType })`,
         "await rm(path) // the report keeps Playwright's copy",
       ]
   }
@@ -399,6 +417,26 @@ const STEP_GATE = [
 ]
 
 /**
+ * Records each test's network to `network.har` in its output folder, attached once the context closed it;
+ * `failed`: the file of a test that went as expected is deleted instead.
+ */
+const har = (keep: 'all' | 'failed'): string[] => [
+  'test.use({ contextOptions: async ({ contextOptions }, use, testInfo) => {',
+  '  const path = testInfo.outputPath("network.har")',
+  '  await use({ ...contextOptions, recordHar: { path, content: "embed", mode: "full" } })',
+  '  // the context is closed by now: the file is complete',
+  ...(keep === 'failed'
+    ? [
+        '  if (testInfo.status === testInfo.expectedStatus) await rm(path, { force: true })',
+        '  else',
+      ]
+    : []),
+  `  ${keep === 'failed' ? '  ' : ''}testInfo.attachments.push({ name: "har", path, contentType: "application/json" })`,
+  '} })',
+  '',
+]
+
+/**
  * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
  * to `metadata.storageStatePath` (set on the setup projects); other specs stay plain Playwright.
  */
@@ -419,6 +457,8 @@ export function compilePlan(input: {
   everyStep?: true
   /** A filmed run: each step played like a person (never in exported tests). */
   film?: Film
+  /** Each test records the page's network to a `.har` file, attached as `har`, kept for every test or a failed one only (never in exported tests). */
+  har?: 'all' | 'failed'
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -435,10 +475,14 @@ export function compilePlan(input: {
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
-    ...(input.everyStep || plan.steps.some((s) => s.action === 'screenshot')
+    ...(input.everyStep ||
+    input.har === 'failed' ||
+    plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
+    ...(input.har ? har(input.har) : []),
+    ...(plan.steps.some((s) => s.action === 'screenshot') ? SHOOT : []),
     ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
     `test(${J(plan.name)}, async ({ ${fixtures.join(', ')} }${input.isLoginPlan ? ', testInfo' : ''}) => {`,
     ...(tabs

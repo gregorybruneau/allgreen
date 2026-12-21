@@ -43,7 +43,7 @@ Per inviare il risultato di un’esecuzione a qualcuno, vedi [Condividere un rap
 
 ## Opzioni di esecuzione…
 
-Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto.
+Nell’editor del piano, **Opzioni di esecuzione…** offre altri quattro modi di eseguire il piano aperto, e di conservare la sua rete anche quando riesce.
 
 ![La finestra Opzioni di esecuzione, con filmare scelto e Mostrare il puntatore spuntato](../../../../assets/screens/it/run-options.png)
 
@@ -76,6 +76,18 @@ Ciò che viene digitato si vede nei video, lettera per lettera: un campo passwor
 Se il progetto ha **Riduci le animazioni** attivo, i video non mostreranno le animazioni; Allgreen lo dice all’avvio.
 
 ![La parte Video di un report: un lettore per browser e dispositivo](../../../../assets/screens/it/videos.png)
+
+### La rete di ogni piano
+
+Un piano che non riesce conserva sempre la sua rete: ogni richiesta inviata dalla pagina e ogni risposta ricevuta, con contenuto e durata, in un file `.har`. Nel dettaglio del fallimento, **Scarica il file di rete (.har)** è accanto alla traccia, pronto da allegare a un ticket per gli sviluppatori, anche per un fallimento che non si riesce a ripetere.
+
+Spunta **Conserva anche la rete dei piani riusciti (file .har)** per conservarla per ogni piano, e confrontare un fallimento con un’esecuzione che funziona. Funziona con tutti i modi di esecuzione qui sopra: filma un piano e conserva la sua rete, e un ticket li ha entrambi. Per tutti i piani insieme, la stessa casella è nel menu accanto a **Esegui tutti** nella pagina **Piani**: spuntala, poi scegli **Esegui tutti** o un modo del menu.
+
+La parte **File di rete** del report elenca tutti i file: un **Scarica il file di rete** per piano, browser e dispositivo. Gli strumenti per sviluppatori di un browser lo aprono (in Chrome, Firefox o Edge, la scheda **Rete**, poi importa), come la maggior parte degli strumenti di ticket e assistenza. Una pagina piena di foto pesa circa 7 MB per visita, quindi un piano può dare un file di qualche decina di MB; la pagina **Esecuzioni** mostra lo spazio di ogni esecuzione, ed elimina le vecchie. Nell’app desktop, ogni download (un video, un file di rete) va nella cartella Download, e un messaggio propone **Mostra nella sua cartella**.
+
+:::caution[Un file di rete contiene ciò che è stato inviato]
+Il file conserva tutto ciò che la pagina ha inviato e ricevuto, compreso ciò che è stato digitato in un modulo, password comprese, e i cookie di sessione. Condividilo solo con una persona di fiducia. Vedi [Come sono conservati i segreti](/allgreen/it/security/secrets/).
+:::
 
 ## Impostazioni di esecuzione
 

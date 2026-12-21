@@ -208,6 +208,14 @@ export default {
     videosHelp:
       'Jeder Plan so, wie er gespielt wurde, auf jedem Browser und Gerät, um mit dem Auge zu prüfen, dass alles richtig erscheint und sich richtig bewegt.',
     downloadVideo: 'Video herunterladen',
+    network: 'Netzwerkdateien',
+    networkFailed:
+      'Fehlgeschlagene Pläne behalten jede Anfrage und Antwort der Seite, in einer .har-Datei.',
+    networkAll: 'Jeder Plan behält jede Anfrage und Antwort der Seite, in einer .har-Datei.',
+    networkWarning:
+      'Sie kann Eingetipptes enthalten, auch Passwörter: Teilen Sie sie nur mit Personen, denen Sie vertrauen.',
+    downloadNetwork: 'Netzwerkdatei herunterladen',
+    downloadNetworkOf: 'Netzwerkdatei herunterladen: {name}',
     captures: 'Bildschirmfotos',
     plan: 'Plan',
     naHelp: 'Firefox emuliert keine Mobilgeräte',
@@ -241,6 +249,7 @@ export default {
     traceHelp: 'Für Entwickler, um den Durchlauf Schritt für Schritt abzuspielen:',
     video: 'Video des fehlgeschlagenen Versuchs',
     downloadVideo: 'Video herunterladen',
+    network: 'Netzwerkdatei herunterladen (.har)',
   },
   plans: {
     lastPassed: 'Erfolgreich am {date}',
@@ -909,10 +918,18 @@ export default {
     pointer: 'Mauszeiger zeigen',
     pointerHelp:
       'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
+    har: 'Auch das Netzwerk erfolgreicher Pläne behalten (.har-Datei)',
+    harHelp:
+      'Ein fehlgeschlagener Plan behält immer jede Anfrage und Antwort der Seite. Ankreuzen, um sie auch für erfolgreiche Pläne zu behalten, zum Vergleichen. Die Datei kann Eingetipptes enthalten, auch Passwörter',
+    harAll: 'Auch das Netzwerk erfolgreicher Pläne behalten',
     reducedMotion:
       'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',
     run: 'Ausführen',
     cancel: 'Abbrechen',
+  },
+  download: {
+    saved: 'In Downloads gespeichert: {name}',
+    failed: 'Die Datei konnte nicht in Downloads gespeichert werden',
   },
   viewer: {
     view: '{name} ansehen',

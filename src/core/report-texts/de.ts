@@ -37,6 +37,8 @@ export const texts: ReportTexts = {
   differences: 'Unterschiede',
   filmed:
     'Dieser Durchlauf wurde gefilmt: Seine Videos sieht man in Allgreen, auf der Seite dieses Durchlaufs.',
+  network:
+    'Die Netzwerkdateien (.har) dieses Durchlaufs werden in Allgreen heruntergeladen, auf der Seite dieses Durchlaufs.',
   failuresOnly:
     'Unten werden nur fehlgeschlagene, instabile oder nicht gestartete Pläne im Detail gezeigt.',
 }

@@ -76,7 +76,7 @@ test('exports standard Playwright tests that pass in CI conditions', async () =>
   }
   const readme = await readFile(join(OUT, 'README.md'), 'utf8')
   expect(readme).toContain('ALLGREEN_PASSWORD')
-  expect(readme).toContain('npm i -D @playwright/test@1.65.1')
+  expect(readme).toContain('npm i -D @playwright/test@1.66.1')
   expect(await readFile(join(OUT, '.gitignore'), 'utf8')).toBe('test-results/\n')
 
   // Node + Playwright's cli.js directly: a shell-less spawn of an npx/.cmd shim fails on Windows.

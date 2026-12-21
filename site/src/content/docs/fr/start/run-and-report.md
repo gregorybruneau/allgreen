@@ -33,9 +33,9 @@ En dessous, la grille a une ligne par plan et une colonne par navigateur et appa
 
 | Statut | Ce que cela veut dire |
 | --- | --- |
-| **Réussi** | Chaque étape a marché. |
-| **Échec** | Une étape n’a pas marché. Ouvrez la case pour savoir pourquoi. |
-| **Réussi, instable** | Il a échoué une fois, puis réussi à une nouvelle tentative. Il marche, mais pas de façon fiable. |
+| **Réussi** | Chaque étape a fonctionné. |
+| **Échec** | Une étape n’a pas fonctionné. Ouvrez la case pour savoir pourquoi. |
+| **Réussi, instable** | Il a échoué une fois, puis réussi à une nouvelle tentative. Il fonctionne, mais pas de façon fiable. |
 | **Non lancé** | Le plan ne s’est pas exécuté, par exemple parce que l’exécution a été arrêtée, ou que le plan de connexion a échoué. |
 | **N/A** | Ne s’applique pas : Firefox n’émule pas les téléphones. |
 

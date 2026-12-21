@@ -100,6 +100,7 @@
  "press": "https://playwright.dev/docs/api/class-locator#locator-press",
  "pressSequentially": "https://playwright.dev/docs/api/class-locator#locator-press-sequentially",
  "proxy": "https://playwright.dev/docs/api/class-testoptions#test-options-proxy",
+ "recordHar": "https://playwright.dev/docs/api/class-browser#browser-new-context-option-record-har",
  "reducedMotion": "https://playwright.dev/docs/api/class-testoptions#test-options-reduced-motion",
  "repeatEach": "https://playwright.dev/docs/api/class-testconfig#test-config-repeat-each",
  "reporter": "https://playwright.dev/docs/api/class-testconfig#test-config-reporter",

@@ -46,7 +46,7 @@ Tapez des demandes comme celles-ci dans votre app d’IA, comme vous le demander
 Commencez par « Liste mes projets Allgreen ». Si l’IA répond avec vos projets, la connexion fonctionne.
 :::
 
-## Comment ça marche
+## Comment ça fonctionne
 
 Allgreen donne à l’IA un ensemble d’**outils** par MCP, une façon standard pour les apps d’IA d’utiliser d’autres programmes. Chaque outil fait une seule chose, comme « lire un plan » ou « lancer des plans ». L’IA choisit quel outil utiliser et quand ; c’est Allgreen qui fait le travail.
 

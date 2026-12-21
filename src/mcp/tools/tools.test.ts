@@ -92,6 +92,8 @@ async function fakeRun() {
         captures: [{ stepIndex: 0, name: 'Home', path: 'artifacts/cell/shot.png' }],
         // a filmed run: every cell keeps its videos
         videos: ['artifacts/cell/video.webm'],
+        // a run that recorded the network
+        har: 'artifacts/cell/network.har',
       },
     ],
     summary: { passed: 0, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
@@ -238,6 +240,7 @@ test('get_run reports a finished run without raw errors; list_runs lists it', as
         status: 'failed',
         captures: [{ name: 'Home', path: 'artifacts/cell/shot.png' }],
         videos: ['artifacts/cell/video.webm'],
+        har: 'artifacts/cell/network.har',
         failure: {
           stepIndex: 1,
           step: 'Click the button "Sign in"',
@@ -314,6 +317,12 @@ test('run_plans films or takes a screenshot at each step, not both', async () =>
     isError: true,
     body: { error: 'badRequest', message: expect.stringContaining('not both') },
   })
+})
+
+test('run_plans can record the network, and get_run never reads the file', async () => {
+  // a known field with the wrong kind of value: refused by name (an unknown field would be ignored)
+  expect(JSON.stringify(await call('run_plans', { har: 'yes' }))).toContain('har')
+  expect(tools.find((t) => t.name === 'get_run')!.description).toContain('network file')
 })
 
 test('run_plans refuses a missing secret by name', async () => {

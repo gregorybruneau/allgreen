@@ -55,6 +55,20 @@ test("Sign in", async ({ page }) => {
 import { test, expect } from "@playwright/test"
 import { rm } from "node:fs/promises"
 
+/** A screenshot as WebP, or as PNG past WebP's 16 383 pixels a side (a long page on a phone). */
+async function shoot(take: (o: object) => Promise<Buffer>, name: string) {
+  const webp = test.info().outputPath(`${name}.webp`)
+  const fits = await take({ path: webp, type: "webp", quality: 80 }).then(
+    (shot) => shot.length > 0,
+    (e) => { if (/encode/i.test(String(e))) return false; throw e },
+  )
+  if (fits) return { path: webp, contentType: "image/webp" }
+  await rm(webp, { force: true })
+  const png = test.info().outputPath(`${name}.png`)
+  await take({ path: png })
+  return { path: png, contentType: "image/png" }
+}
+
 test("P", async ({ page }) => {
   await test.step("[0] Go to /a?b#c", async () => {
     await page.goto("/a?b#c")
@@ -99,9 +113,8 @@ test("P", async ({ page }) => {
     await expect.poll(async () => (await page.getByLabel("Pwd").inputValue()) === (process.env.ALLGREEN_PASSWORD ?? ""), { message: "value matches secret PASSWORD" }).toBe(true)
   }, { box: true })
   await test.step("[14] Take a screenshot \"End\"", async () => {
-    const path = test.info().outputPath("capture-14.webp")
-    await page.screenshot({ path, type: "webp", quality: 80 })
-    await test.info().attach("allgreen-capture:14", { path, contentType: "image/webp" })
+    const { path, contentType } = await shoot((o) => page.screenshot({ ...o }), "capture-14")
+    await test.info().attach("allgreen-capture:14", { path, contentType })
     await rm(path) // the report keeps Playwright's copy
   }, { box: true })
 })
