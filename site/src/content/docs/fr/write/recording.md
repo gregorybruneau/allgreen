@@ -21,7 +21,7 @@ Vous n’avez pas à taper vous-même chaque étape et chaque élément. Allgree
 Les étapes sont ajoutées à la fin du plan, **pas encore enregistrées**. Relisez-les, corrigez ce qui doit l’être, puis ajoutez vos vérifications et choisissez **Enregistrer**.
 
 :::caution[Ajoutez vous-même les vérifications]
-L’enregistrement ne crée que des **actions**, jamais de vérifications. Un plan sans vérification prouve seulement que les clics ont marché. Après l’enregistrement, ajoutez au moins une vérification, comme « le message de confirmation est affiché » (voir [Vérifications](/allgreen/fr/write/checks/)).
+L’enregistrement ne crée que des **actions**, jamais de vérifications. Un plan sans vérification prouve seulement que les clics ont fonctionné. Après l’enregistrement, ajoutez au moins une vérification, comme « le message de confirmation est affiché » (voir [Vérifications](/allgreen/fr/write/checks/)).
 :::
 
 ## Ce qui devient une étape

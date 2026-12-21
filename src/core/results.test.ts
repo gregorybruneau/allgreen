@@ -285,3 +285,37 @@ it('keeps every video of a filmed cell, first page first', () => {
   // a run not filmed: a failure's video stays in its failure only
   expect(cells([video('video')], false)[0]).not.toHaveProperty('videos')
 })
+
+it('keeps the network file of a cell', () => {
+  const cells = (attachments: unknown[], status = 'expected') =>
+    toCells({
+      report: withResults(status, [{ duration: 5, errors: [], steps: [], attachments }]),
+      project,
+      slugs: ['plan'],
+      steps: { plan: [goto] },
+      runDir,
+      secrets: {},
+    })
+  const har = {
+    name: 'har',
+    path: join(runDir, 'artifacts', 'plan-chromium', 'network.har'),
+    contentType: 'application/json',
+  }
+  expect(cells([har])[0]?.har).toBe('artifacts/plan-chromium/network.har')
+  expect(cells([har], 'unexpected')[0]?.har).toBe('artifacts/plan-chromium/network.har')
+  expect(cells([])[0]).not.toHaveProperty('har')
+  // failed, then passed on a new try: the failed try's file, the one a ticket needs
+  const tried = (n: string) => ({ ...har, path: join(runDir, `plan-chromium-${n}`, 'network.har') })
+  const flaky = toCells({
+    report: withResults('flaky', [
+      { duration: 5, status: 'failed', errors: [], steps: [], attachments: [tried('retry0')] },
+      { duration: 5, status: 'passed', errors: [], steps: [], attachments: [tried('retry1')] },
+    ]),
+    project,
+    slugs: ['plan'],
+    steps: { plan: [goto] },
+    runDir,
+    secrets: {},
+  })
+  expect(flaky[0]?.har).toBe('plan-chromium-retry0/network.har')
+})

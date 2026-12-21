@@ -13,7 +13,7 @@ Dans **Réglages du projet**, réglez l’**Adresse du site** sur le site que le
 
 ## 2. Vérifiez que vos plans vérifient
 
-Un plan ne prouve quelque chose qu’avec des **vérifications** : « le message de confirmation est affiché », « le total est de 41 € ». Sans elles, il prouve seulement que les clics ont marché. Voir [Vérifications](/allgreen/fr/write/checks/).
+Un plan ne prouve quelque chose qu’avec des **vérifications** : « le message de confirmation est affiché », « le total est de 41 € ». Sans elles, il prouve seulement que les clics ont fonctionné. Voir [Vérifications](/allgreen/fr/write/checks/).
 
 ## 3. Lancez tous les plans, avec une capture à chaque étape
 

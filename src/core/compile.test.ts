@@ -618,3 +618,31 @@ describe('phase 2c', () => {
     expect(src({})).not.toContain('pageErrors')
   })
 })
+
+describe('network recording', () => {
+  const steps = plan([{ action: 'goto', path: '/' }])
+  const recorded = (har: 'all' | 'failed', isLoginPlan = false) =>
+    compilePlan({ isLoginPlan, plan: steps, locale: 'en', importFrom: FROM, har })
+  it('keeps the network of a failed test only, unless every plan keeps it', () => {
+    const failed = recorded('failed')
+    expect(failed).toContain('import { rm } from "node:fs/promises"')
+    expect(failed).toContain(
+      'if (testInfo.status === testInfo.expectedStatus) await rm(path, { force: true })',
+    )
+    expect(recorded('all')).not.toContain('await rm(path')
+    expect(ts.transpileModule(failed, { reportDiagnostics: true }).diagnostics).toEqual([])
+  })
+  it('records the network when asked', () => {
+    for (const isLoginPlan of [false, true]) {
+      const source = recorded('all', isLoginPlan)
+      expect(source).toContain('test.use({ contextOptions:')
+      expect(source).toContain('recordHar: { path, content: "embed", mode: "full" }')
+      expect(source).toContain('const path = testInfo.outputPath("network.har")')
+      expect(source).toContain('testInfo.attachments.push({ name: "har"')
+      expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+    }
+  })
+  it('compiles plans without network recording as before', () => {
+    expect(compile(steps)).not.toContain('recordHar')
+  })
+})

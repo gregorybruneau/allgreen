@@ -285,6 +285,7 @@ ${contents}
 </ol>
 ${opts.failuresOnly ? `<p class="na only">${esc(t.failuresOnly)}</p>` : ''}
 ${model.filmed ? `<p class="na only">${esc(t.filmed)}</p>` : ''}
+${model.network ? `<p class="na only">${esc(t.network)}</p>` : ''}
 </nav>
 </header>
 ${model.plans.map((p, i) => (detailed(p) ? section(p, i + 1) : '')).join('\n')}

@@ -186,7 +186,7 @@ export default {
     failed: '{n} plan en échec | {n} plans en échec',
     notRun: '{n} plan non lancé | {n} plans non lancés',
     flaky:
-      '{n} plan n’a réussi qu’au second essai\u00a0: il marche, mais pas de façon fiable. | {n} plans n’ont réussi qu’au second essai\u00a0: ils marchent, mais pas de façon fiable.',
+      '{n} plan n’a réussi qu’au second essai\u00a0: il fonctionne, mais pas de façon fiable. | {n} plans n’ont réussi qu’au second essai\u00a0: ils fonctionnent, mais pas de façon fiable.',
     interrupted: 'Interrompue',
     interruptedText:
       'Cette exécution s’est arrêtée avant la fin, peut-être parce qu’Allgreen a été fermé. Relancez-la depuis la page Plans.',
@@ -206,6 +206,15 @@ export default {
     videosHelp:
       'Chaque plan tel qu’il a été joué, sur chaque navigateur et appareil, pour vérifier à l’œil que tout s’affiche et bouge comme il faut.',
     downloadVideo: 'Télécharger la vidéo',
+    network: 'Fichiers réseau',
+    networkFailed:
+      'Les plans en échec gardent chaque requête et chaque réponse de la page, dans un fichier .har.',
+    networkAll:
+      'Chaque plan garde chaque requête et chaque réponse de la page, dans un fichier .har.',
+    networkWarning:
+      'Il peut contenir ce qui a été tapé, mots de passe compris : ne le partagez qu’avec des personnes de confiance.',
+    downloadNetwork: 'Télécharger le fichier réseau',
+    downloadNetworkOf: 'Télécharger le fichier réseau : {name}',
     captures: 'Captures',
     plan: 'Plan',
     naHelp: 'Firefox n’émule pas les mobiles',
@@ -228,7 +237,7 @@ export default {
     step: 'Étape {n}\u00a0: {phrase}',
     unknownStep: 'L’étape en échec n’a pas pu être identifiée.',
     flaky:
-      'Ce plan a échoué une fois ici, puis réussi au second essai. Il marche, mais pas de façon fiable\u00a0: le site est peut-être lent, ou une étape demande un élément plus précis.',
+      'Ce plan a échoué une fois ici, puis réussi au second essai. Il fonctionne, mais pas de façon fiable\u00a0: le site est peut-être lent, ou une étape demande un élément plus précis.',
     raw: 'Premières lignes de l’erreur',
     screenshot: 'La page au moment de l’échec',
     trace: 'Télécharger la trace',
@@ -239,6 +248,7 @@ export default {
     traceHelp: 'Pour un développeur, pour rejouer l’exécution étape par étape\u00a0:',
     video: 'Vidéo de l’essai en échec',
     downloadVideo: 'Télécharger la vidéo',
+    network: 'Télécharger le fichier réseau (.har)',
   },
   plans: {
     lastPassed: 'Réussi le {date}',
@@ -906,10 +916,18 @@ export default {
     pointer: 'Montrer le pointeur',
     pointerHelp:
       'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
+    har: 'Garder aussi le réseau des plans réussis (fichier .har)',
+    harHelp:
+      'Un plan qui échoue garde toujours chaque requête et chaque réponse de la page. Cochez pour les garder aussi pour les plans réussis, pour comparer. Le fichier peut contenir ce qui a été tapé, mots de passe compris',
+    harAll: 'Garder aussi le réseau des plans réussis',
     reducedMotion:
       'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
     run: 'Lancer',
     cancel: 'Annuler',
+  },
+  download: {
+    saved: 'Enregistré dans Téléchargements : {name}',
+    failed: 'Le fichier n’a pas pu être enregistré dans Téléchargements',
   },
   viewer: {
     view: 'Voir {name}',

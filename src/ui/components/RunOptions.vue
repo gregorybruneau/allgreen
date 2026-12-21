@@ -17,6 +17,7 @@ const browser = ref<BrowserName>()
 const device = ref<string>()
 const stepByStep = ref(false)
 const pointer = ref(true)
+const har = ref(false)
 const project = computed(() => inspection.value?.project)
 // which devices are mobiles: Firefox does not emulate them
 const mobiles = ref<string[]>([])
@@ -60,8 +61,7 @@ const valid = computed(() =>
 function run() {
   if (!valid.value) return
   open.value = false
-  emit(
-    'run',
+  const how: RunHow =
     mode.value === 'repeat'
       ? { repeat: Number(times.value) }
       : mode.value === 'everyStep'
@@ -74,8 +74,8 @@ function run() {
                 device: device.value!,
                 ...(stepByStep.value && { stepByStep: true as const }),
               },
-            },
-  )
+            }
+  emit('run', { ...how, ...(har.value && { har: true as const }) })
 }
 </script>
 
@@ -145,6 +145,11 @@ function run() {
             :description="t('runOptions.reducedMotion')"
           />
         </template>
+        <UCheckbox
+          v-model="har"
+          :label="t('runOptions.har')"
+          :description="t('runOptions.harHelp')"
+        />
       </form>
     </template>
     <template #footer>

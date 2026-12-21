@@ -182,6 +182,8 @@ describe('runs history', () => {
         { ...base, plan: 'c', status: 'passed' },
         // a filmed run: every cell's videos, passed ones too
         { ...base, plan: 'd', status: 'passed', videos: ['d/video.webm', 'd/video-1.webm'] },
+        // a run that recorded the network: every cell's file
+        { ...base, plan: 'e', status: 'passed', har: 'e/network.har' },
       ],
     } as Partial<RunResult> as RunResult
     expect(runFiles(result)).toEqual([
@@ -192,6 +194,7 @@ describe('runs history', () => {
       'b/two.png',
       'd/video.webm',
       'd/video-1.webm',
+      'e/network.har',
     ])
   })
   it('newRunId matches the run id shape', () => {

@@ -417,6 +417,26 @@ const STEP_GATE = [
 ]
 
 /**
+ * Records each test's network to `network.har` in its output folder, attached once the context closed it;
+ * `failed`: the file of a test that went as expected is deleted instead.
+ */
+const har = (keep: 'all' | 'failed'): string[] => [
+  'test.use({ contextOptions: async ({ contextOptions }, use, testInfo) => {',
+  '  const path = testInfo.outputPath("network.har")',
+  '  await use({ ...contextOptions, recordHar: { path, content: "embed", mode: "full" } })',
+  '  // the context is closed by now: the file is complete',
+  ...(keep === 'failed'
+    ? [
+        '  if (testInfo.status === testInfo.expectedStatus) await rm(path, { force: true })',
+        '  else',
+      ]
+    : []),
+  `  ${keep === 'failed' ? '  ' : ''}testInfo.attachments.push({ name: "har", path, contentType: "application/json" })`,
+  '} })',
+  '',
+]
+
+/**
  * Compiles a plan to the source of a `.spec.ts` file. The login plan's spec also saves its session
  * to `metadata.storageStatePath` (set on the setup projects); other specs stay plain Playwright.
  */
@@ -437,6 +457,8 @@ export function compilePlan(input: {
   everyStep?: true
   /** A filmed run: each step played like a person (never in exported tests). */
   film?: Film
+  /** Each test records the page's network to a `.har` file, attached as `har`, kept for every test or a failed one only (never in exported tests). */
+  har?: 'all' | 'failed'
 }): string {
   const { plan, locale, importFrom, filesDir } = input
   const file = (name: string) =>
@@ -453,10 +475,13 @@ export function compilePlan(input: {
   const lines = [
     `import { test, expect } from ${J(importFrom)}`,
     ...(uploads && filesDir === undefined ? ['import { join } from "node:path"'] : []),
-    ...(input.everyStep || plan.steps.some((s) => s.action === 'screenshot')
+    ...(input.everyStep ||
+    input.har === 'failed' ||
+    plan.steps.some((s) => s.action === 'screenshot')
       ? ['import { rm } from "node:fs/promises"']
       : []),
     '',
+    ...(input.har ? har(input.har) : []),
     ...(plan.steps.some((s) => s.action === 'screenshot') ? SHOOT : []),
     ...(input.stepByStep ? [`const planName = ${J(plan.name)}`, ...STEP_GATE] : []),
     `test(${J(plan.name)}, async ({ ${fixtures.join(', ')} }${input.isLoginPlan ? ', testInfo' : ''}) => {`,

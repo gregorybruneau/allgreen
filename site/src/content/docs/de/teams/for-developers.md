@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Allgreen ist eine Schicht über [Playwright Test](https://playwright.dev/docs/intro), festgelegt auf Version 1.65.1. Pläne sind einfache Dateien; ein Durchlauf ist `playwright test`; der Export ist ein gewöhnliches Playwright-Projekt.
+Allgreen ist eine Schicht über [Playwright Test](https://playwright.dev/docs/intro), festgelegt auf Version 1.66.1. Pläne sind einfache Dateien; ein Durchlauf ist `playwright test`; der Export ist ein gewöhnliches Playwright-Projekt.
 
 ## Die Begriffe, in Playwright
 

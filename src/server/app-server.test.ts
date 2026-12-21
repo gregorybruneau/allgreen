@@ -70,6 +70,62 @@ test('a run file is shown in its folder, and nothing outside the run is', async 
   expect(shown).toHaveLength(1)
 })
 
+test('a run file is saved to Downloads under a name that says what it is, then shown in its folder', async () => {
+  const shown: string[] = []
+  const downloads = await mkdtemp(join(tmpdir(), 'allgreen-downloads-'))
+  const { api, dataDir } = await appServer({ reveal: (file) => void shown.push(file), downloads })
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const runsDir = appStore(dir, dataDir, fileKeyring(dataDir)).runsDir
+  const run = '2026-11-27T10-00-00-000Z'
+  await mkdir(join(runsDir, run, 'cell'), { recursive: true })
+  await writeFile(join(runsDir, run, 'cell', 'network.har'), '{"log":{}}')
+  const cell = {
+    plan: 'login',
+    browser: 'chromium',
+    device: 'Desktop',
+    status: 'failed',
+    durationMs: 1,
+  }
+  await writeFile(
+    join(runsDir, run, 'result.json'),
+    JSON.stringify({
+      version: 1,
+      id: run,
+      startedAt: '2026-11-27T10:00:00.000Z',
+      finishedAt: '2026-11-27T10:00:05.000Z',
+      projectName: 'Demo shop',
+      cells: [{ ...cell, har: 'cell/network.har' }],
+      summary: { passed: 0, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+    }),
+  )
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  const save = (body: object) => api('POST', `/api/runs/${run}/save`, body, header)
+  const first = await save({ file: 'cell/network.har', name: 'login-chromium-Desktop.har' })
+  expect(first).toMatchObject({ status: 200, body: { name: 'login-chromium-Desktop.har' } })
+  expect(await readFile(join(downloads, 'login-chromium-Desktop.har'), 'utf8')).toBe('{"log":{}}')
+  // saved again: a new file beside it, the first kept
+  expect(
+    (await save({ file: 'cell/network.har', name: 'login-chromium-Desktop.har' })).body,
+  ).toEqual({
+    name: 'login-chromium-Desktop (1).har',
+  })
+  await api('POST', '/api/export/reveal', {}, header)
+  expect(shown).toEqual([join(downloads, 'login-chromium-Desktop (1).har')])
+  // only a file the report names, under a plain name of the same kind
+  for (const body of [
+    { file: 'result.json', name: 'r.json' },
+    { file: '../../x', name: 'x.har' },
+    { file: 'cell/network.har', name: '../../evil.har' },
+    { file: 'cell/network.har', name: 'network.exe' },
+  ])
+    expect((await save(body)).status, JSON.stringify(body)).toBeGreaterThanOrEqual(400)
+  expect((await readdir(downloads)).sort()).toEqual([
+    'login-chromium-Desktop (1).har',
+    'login-chromium-Desktop.har',
+  ])
+})
+
 test('a file sent to the open project is kept in it, by a safe name', async () => {
   const { api, base, server } = await appServer()
   const dir = await demo()
@@ -196,6 +252,19 @@ test('a filmed run says whether to draw the pointer, and is never repeated, watc
     expect(
       (await start({ plans: ['checkout'], film: { pointer: true }, ...other })).body.error,
       JSON.stringify(other),
+    ).toBe('badRequest')
+})
+
+test('a run records the network when asked with true', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  for (const har of [false, 'yes', 1, {}])
+    expect(
+      (await api('POST', '/api/runs', { locale: 'en', plans: ['checkout'], har }, header)).body
+        .error,
+      JSON.stringify(har),
     ).toBe('badRequest')
 })
 

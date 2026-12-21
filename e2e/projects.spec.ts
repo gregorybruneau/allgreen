@@ -520,6 +520,62 @@ test('in the app, a screenshot opens whole and shows its folder', async ({ page,
   await checkA11y(page)
 })
 
+test('in the app, a network file is saved to Downloads, said so, and shown in its folder', async ({
+  page,
+  desktop,
+}) => {
+  const dir = await desktop.demo(join(desktop.home, 'Sites', 'shop'))
+  await page.goto(desktop.url)
+  await openByPath(page, dir)
+  const run = '2026-11-27T10-00-00-000Z'
+  await page.route(`**/api/runs/${run}`, (route) =>
+    route.fulfill({
+      json: {
+        status: 'done',
+        version: 1,
+        id: run,
+        startedAt: '2026-11-27T10:00:00.000Z',
+        finishedAt: '2026-11-27T10:00:05.000Z',
+        projectName: 'Demo shop',
+        cells: [
+          {
+            plan: 'login',
+            browser: 'chromium',
+            device: 'Desktop',
+            status: 'passed',
+            durationMs: 10,
+            har: 'artifacts/cell/network.har',
+          },
+        ],
+        summary: { passed: 1, failed: 0, flaky: 0, notRun: 0, notApplicable: 0, ok: true },
+      },
+    }),
+  )
+  const saved: unknown[] = []
+  await page.route(`**/api/runs/${run}/save`, (route) => {
+    saved.push(route.request().postDataJSON())
+    return route.fulfill({ json: { name: 'login-chromium-Desktop.har' } })
+  })
+  let revealed = 0
+  await page.route('**/api/export/reveal', (route) => {
+    revealed++
+    return route.fulfill({ status: 202, json: {} })
+  })
+  await page.goto(new URL(`/runs/${run}`, page.url()).href)
+  await page
+    .getByRole('region', { name: 'Network files' })
+    .getByRole('button', { name: 'Download the network file: Sign in (Chromium · Computer)' })
+    .click()
+  await expect
+    .poll(() => saved)
+    .toEqual([{ file: 'artifacts/cell/network.har', name: 'login-chromium-Desktop.har' }])
+  const toast = page.getByRole('region', { name: /Notifications/ })
+  await expect(toast).toContainText('Saved to Downloads: login-chromium-Desktop.har')
+  await checkA11y(page)
+  await toast.getByRole('button', { name: 'Show in its folder' }).click()
+  await expect.poll(() => revealed).toBe(1)
+})
+
 test.describe('a newer version published', () => {
   test.use({ published: '9.9.9' })
 
