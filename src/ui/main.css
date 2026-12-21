@@ -33,3 +33,9 @@
     padding-right: 0 !important;
   }
 }
+
+/* what can be clicked shows the hand, like a link: browsers give buttons the arrow */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}

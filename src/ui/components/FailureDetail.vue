@@ -198,13 +198,16 @@ async function accept() {
             />
             <figcaption class="text-sm text-muted">{{ t('detail.video') }}</figcaption>
           </figure>
-          <a
-            :href="fileUrl(runId, failure.video)"
+          <UButton
+            :to="fileUrl(runId, failure.video)"
+            external
             :download="`${baseName}.webm`"
-            class="inline-flex w-fit items-center gap-2 rounded-md border border-default px-3 py-2 text-sm font-medium hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+            icon="i-lucide-download"
+            color="neutral"
+            variant="outline"
+            class="w-fit"
+            >{{ t('detail.downloadVideo') }}</UButton
           >
-            <UIcon name="i-lucide-download" class="size-4" />{{ t('detail.downloadVideo') }}
-          </a>
         </div>
         <div v-if="failure.trace" class="grid gap-2">
           <UButton
@@ -216,28 +219,34 @@ async function accept() {
             @click="openTrace"
             >{{ t('detail.openTrace') }}</UButton
           >
-          <!-- a plain link: the router must not catch a file download -->
-          <a
+          <!-- external: a plain link, the router must not catch a file download -->
+          <UButton
             v-else
-            :href="fileUrl(runId, failure.trace)"
+            :to="fileUrl(runId, failure.trace)"
+            external
             :download="traceName"
-            class="inline-flex w-fit items-center gap-2 rounded-md border border-default px-3 py-2 text-sm font-medium hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+            icon="i-lucide-download"
+            color="neutral"
+            variant="outline"
+            class="w-fit"
+            >{{ t('detail.trace') }}</UButton
           >
-            <UIcon name="i-lucide-download" class="size-4" />{{ t('detail.trace') }}
-          </a>
+          <!-- a failed plan keeps its network: for a ticket, beside the trace -->
+          <UButton
+            v-if="cell.har"
+            :to="fileUrl(runId, cell.har)"
+            external
+            :download="`${baseName}.har`"
+            icon="i-lucide-network"
+            color="neutral"
+            variant="outline"
+            class="w-fit"
+            >{{ t('detail.network') }}</UButton
+          >
           <p class="flex gap-2 text-sm">
             <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
             {{ t('detail.traceWarning') }}
           </p>
-          <!-- a failed plan keeps its network: for a ticket, beside the trace -->
-          <a
-            v-if="cell.har"
-            :href="fileUrl(runId, cell.har)"
-            :download="`${baseName}.har`"
-            class="inline-flex w-fit items-center gap-2 rounded-md border border-default px-3 py-2 text-sm font-medium hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <UIcon name="i-lucide-network" class="size-4" />{{ t('detail.network') }}
-          </a>
           <p v-if="traceFailed" role="alert" class="text-sm text-error">
             {{ t('detail.traceFailed') }}
           </p>

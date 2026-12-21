@@ -113,6 +113,8 @@ test.describe('with the demo secrets', () => {
 
     await expect(heading(page)).toHaveText('1 plan en échec', { timeout: RUN })
     const failed = row(page, 'Add a product to the cart').getByRole('button', { name: /Échec/ })
+    // it opens a detail: the hand says so
+    expect(await failed.evaluate((e) => getComputedStyle(e).cursor)).toBe('pointer')
     await failed.click()
     const detail = page.getByRole('dialog')
     const phrase = 'Cliquer sur le bouton « Add to cart »'
@@ -130,6 +132,15 @@ test.describe('with the demo secrets', () => {
     await expect(viewer).toBeHidden()
     await expect(detail).toContainText('3 éléments correspondent')
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
+    // the downloads look alike: the same frame as a button
+    const frames = await Promise.all(
+      [/trace/i, /^Télécharger la vidéo/, /fichier réseau/].map((name) =>
+        detail.getByRole('link', { name }).evaluate((e) => getComputedStyle(e).boxShadow),
+      ),
+    )
+    // the app's button frame (a ring), as Open the trace has in the desktop app
+    expect(new Set(frames).size).toBe(1)
+    expect(frames[0]).not.toBe('none')
     // a failed plan keeps its network, even when not asked: for a ticket
     await expect(
       detail.getByRole('link', { name: 'Télécharger le fichier réseau (.har)' }),
