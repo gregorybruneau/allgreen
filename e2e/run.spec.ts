@@ -115,6 +115,7 @@ test.describe('with the demo secrets', () => {
     const failed = row(page, 'Add a product to the cart').getByRole('button', { name: /Échec/ })
     // it opens a detail: the hand says so
     expect(await failed.evaluate((e) => getComputedStyle(e).cursor)).toBe('pointer')
+    const titleX = await heading(page).evaluate((h) => h.getBoundingClientRect().x)
     await failed.click()
     const detail = page.getByRole('dialog')
     // the panel reaches the window's right edge: no room kept there for the page's scrollbar
@@ -130,6 +131,8 @@ test.describe('with the demo secrets', () => {
     const inside = await page.screenshot({ clip: { x: width - 40, y: 300, width: 1, height: 1 } })
     // and shows there: the window's last pixels look like the inside of the panel
     expect(edge.equals(inside)).toBe(true)
+    // and the page behind it did not move
+    expect(await heading(page).evaluate((h) => h.getBoundingClientRect().x)).toBe(titleX)
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
     await expect(detail).toContainText('3 éléments correspondent')
