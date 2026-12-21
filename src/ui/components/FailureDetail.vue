@@ -198,64 +198,70 @@ async function accept() {
             />
             <figcaption class="text-sm text-muted">{{ t('detail.video') }}</figcaption>
           </figure>
-          <UButton
-            :to="fileUrl(runId, failure.video)"
-            external
-            :download="`${baseName}.webm`"
-            icon="i-lucide-download"
-            color="neutral"
-            variant="outline"
-            class="w-fit"
-            >{{ t('detail.downloadVideo') }}</UButton
-          >
         </div>
-        <div v-if="failure.trace" class="grid gap-2">
-          <UButton
-            v-if="appState"
-            icon="i-lucide-external-link"
-            color="neutral"
-            variant="outline"
-            class="w-fit"
-            @click="openTrace"
-            >{{ t('detail.openTrace') }}</UButton
-          >
-          <!-- external: a plain link, the router must not catch a file download -->
-          <UButton
-            v-else
-            :to="fileUrl(runId, failure.trace)"
-            external
-            :download="traceName"
-            icon="i-lucide-download"
-            color="neutral"
-            variant="outline"
-            class="w-fit"
-            >{{ t('detail.trace') }}</UButton
-          >
-          <!-- a failed plan keeps its network: for a ticket, beside the trace -->
-          <UButton
-            v-if="cell.har"
-            :to="fileUrl(runId, cell.har)"
-            external
-            :download="`${baseName}.har`"
-            icon="i-lucide-network"
-            color="neutral"
-            variant="outline"
-            class="w-fit"
-            >{{ t('detail.network') }}</UButton
-          >
-          <p class="flex gap-2 text-sm">
-            <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
-            {{ t('detail.traceWarning') }}
-          </p>
-          <p v-if="traceFailed" role="alert" class="text-sm text-error">
-            {{ t('detail.traceFailed') }}
-          </p>
-          <template v-if="!appState">
-            <p class="text-sm text-muted">{{ t('detail.traceHelp') }}</p>
-            <code class="rounded-md bg-muted p-2 text-xs break-all"
-              >npx playwright show-trace {{ traceName }}</code
+        <!-- every download of the failure on one row, the warning that goes with them just below -->
+        <div v-if="failure.video || failure.trace || cell.har" class="grid gap-3">
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              v-if="failure.video"
+              :to="fileUrl(runId, failure.video)"
+              external
+              :download="`${baseName}.webm`"
+              icon="i-lucide-download"
+              color="neutral"
+              variant="outline"
+              class="w-fit"
+              >{{ t('detail.downloadVideo') }}</UButton
             >
-          </template>
+            <UButton
+              v-if="failure.trace && appState"
+              icon="i-lucide-external-link"
+              color="neutral"
+              variant="outline"
+              class="w-fit"
+              @click="openTrace"
+              >{{ t('detail.openTrace') }}</UButton
+            >
+            <!-- external: a plain link, the router must not catch a file download -->
+            <UButton
+              v-else-if="failure.trace"
+              :to="fileUrl(runId, failure.trace)"
+              external
+              :download="traceName"
+              icon="i-lucide-download"
+              color="neutral"
+              variant="outline"
+              class="w-fit"
+              >{{ t('detail.trace') }}</UButton
+            >
+            <!-- a failed plan keeps its network: for a ticket, beside the trace -->
+            <UButton
+              v-if="cell.har"
+              :to="fileUrl(runId, cell.har)"
+              external
+              :download="`${baseName}.har`"
+              icon="i-lucide-network"
+              color="neutral"
+              variant="outline"
+              class="w-fit"
+              >{{ t('detail.network') }}</UButton
+            >
+          </div>
+          <div v-if="failure.trace" class="grid gap-2">
+            <p class="flex gap-2 text-sm">
+              <UIcon name="i-lucide-shield-alert" class="mt-0.5 size-4 shrink-0 text-warning" />
+              {{ t('detail.traceWarning') }}
+            </p>
+            <p v-if="traceFailed" role="alert" class="text-sm text-error">
+              {{ t('detail.traceFailed') }}
+            </p>
+            <template v-if="!appState">
+              <p class="text-sm text-muted">{{ t('detail.traceHelp') }}</p>
+              <code class="rounded-md bg-muted p-2 text-xs break-all"
+                >npx playwright show-trace {{ traceName }}</code
+              >
+            </template>
+          </div>
         </div>
       </div>
     </template>
