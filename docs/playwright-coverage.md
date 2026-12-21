@@ -2,7 +2,7 @@
 
 Allgreen's goal is to let people who do not write code use **all of Playwright**. This file measures how far it is:
 every capability Playwright gives a test author, what Allgreen offers for it, and its status. It is checked against
-Playwright **1.65** (`Page`, `Locator`, `expect` and the test options).
+Playwright **1.66** (`Page`, `Locator`, `expect` and the test options).
 
 **Legend:** ✅ covered · 🟡 partly covered · ❌ not yet · ➖ left out on purpose (plumbing for developers, or against
 the no-code promise; not counted).

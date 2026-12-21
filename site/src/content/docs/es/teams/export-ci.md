@@ -45,7 +45,7 @@ Los **valores** de los secretos nunca se exportan. Cada secreto se convierte en 
 Entrega la carpeta a un desarrollador. Necesita Node, y luego:
 
 ```sh
-npm i -D @playwright/test@1.65.1
+npm i -D @playwright/test@1.66.1
 npx playwright install
 npx playwright test
 ```
