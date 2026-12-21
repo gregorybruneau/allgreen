@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Allgreen is a layer over [Playwright Test](https://playwright.dev/docs/intro), pinned to version 1.65.1. Plans are plain files; a run is `playwright test`; the export is a standard Playwright project.
+Allgreen is a layer over [Playwright Test](https://playwright.dev/docs/intro), pinned to version 1.66.1. Plans are plain files; a run is `playwright test`; the export is a standard Playwright project.
 
 ## The words, in Playwright
 

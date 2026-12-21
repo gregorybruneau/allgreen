@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Allgreen es una capa sobre [Playwright Test](https://playwright.dev/docs/intro), fijada en la versión 1.65.1. Los planes son archivos sencillos; una ejecución es `playwright test`; la exportación es un proyecto de Playwright estándar.
+Allgreen es una capa sobre [Playwright Test](https://playwright.dev/docs/intro), fijada en la versión 1.66.1. Los planes son archivos sencillos; una ejecución es `playwright test`; la exportación es un proyecto de Playwright estándar.
 
 ## Las palabras, en Playwright
 

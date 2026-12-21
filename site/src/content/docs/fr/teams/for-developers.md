@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Allgreen est une couche au-dessus de [Playwright Test](https://playwright.dev/docs/intro), figée à la version 1.65.1. Les plans sont de simples fichiers ; une exécution est `playwright test` ; l’export est un projet Playwright standard.
+Allgreen est une couche au-dessus de [Playwright Test](https://playwright.dev/docs/intro), figée à la version 1.66.1. Les plans sont de simples fichiers ; une exécution est `playwright test` ; l’export est un projet Playwright standard.
 
 ## Les mots, en Playwright
 

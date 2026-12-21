@@ -45,7 +45,7 @@ Die **Werte** der Geheimwerte werden nie exportiert. Jeder Geheimwert wird zu ei
 Geben Sie den Ordner einem Entwickler. Er braucht Node, dann:
 
 ```sh
-npm i -D @playwright/test@1.65.1
+npm i -D @playwright/test@1.66.1
 npx playwright install
 npx playwright test
 ```
