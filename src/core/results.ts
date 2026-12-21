@@ -33,6 +33,8 @@ export type Cell = {
   newReferences?: string[]
   /** The videos of its last attempt, first page first; paths relative to the run directory (a filmed run films every cell). */
   videos?: string[]
+  /** Its last attempt's network, as a `.har` file; path relative to the run directory (a run that recorded the network). */
+  har?: string
 }
 
 /** A screenshot taken by a plan step. */
@@ -303,6 +305,7 @@ export function toCells(input: {
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
         ...(input.filmed && status !== 'notRun' && videosOf(last, runDir)),
+        ...(status !== 'notRun' && harOf(last, runDir)),
         // a repeated run saves a missing reference in its first repetition only
         ...(status === 'passed' && newReferences(tests.flatMap((t) => t.results.at(-1) ?? []))),
       }
@@ -320,6 +323,11 @@ function videosOf(result: JSONReportTestResult, runDir: string): { videos?: stri
     .flatMap((a) => (a.name === 'video' && a.path ? [runPath(runDir, a.path)] : []))
     .sort((a, b) => page(a) - page(b))
   return videos.length ? { videos } : {}
+}
+
+function harOf(result: JSONReportTestResult, runDir: string): { har?: string } {
+  const har = result.attachments.find((a) => a.name === 'har' && a.path)?.path
+  return har ? { har: runPath(runDir, har) } : {}
 }
 
 /** Counts cells per status; `ok` when none is `failed` or `notRun`. */

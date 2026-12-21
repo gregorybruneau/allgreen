@@ -612,3 +612,26 @@ describe('phase 2c', () => {
     expect(src({})).not.toContain('pageErrors')
   })
 })
+
+describe('network recording', () => {
+  const steps = plan([{ action: 'goto', path: '/' }])
+  it('records the network when asked', () => {
+    for (const isLoginPlan of [false, true]) {
+      const source = compilePlan({
+        isLoginPlan,
+        plan: steps,
+        locale: 'en',
+        importFrom: FROM,
+        har: true,
+      })
+      expect(source).toContain('test.use({ contextOptions:')
+      expect(source).toContain('recordHar: { path, content: "embed", mode: "full" }')
+      expect(source).toContain('const path = testInfo.outputPath("network.har")')
+      expect(source).toContain('testInfo.attachments.push({ name: "har"')
+      expect(ts.transpileModule(source, { reportDiagnostics: true }).diagnostics).toEqual([])
+    }
+  })
+  it('compiles plans without network recording as before', () => {
+    expect(compile(steps)).not.toContain('recordHar')
+  })
+})
