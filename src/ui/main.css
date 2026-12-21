@@ -32,6 +32,14 @@
   body {
     padding-right: 0 !important;
   }
+  /* while it is locked, that room is given back, so a side panel reaches the window's edge; the same width of padding
+     keeps the page where it was */
+  html:has(> body[style*='overflow: hidden']) {
+    scrollbar-gutter: auto;
+  }
+  html:has(> body[style*='overflow: hidden']) > body {
+    padding-right: var(--scrollbar-width, 0) !important;
+  }
 }
 
 /* what can be clicked shows the hand, like a link: browsers give buttons the arrow */

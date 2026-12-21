@@ -117,6 +117,13 @@ test.describe('with the demo secrets', () => {
     expect(await failed.evaluate((e) => getComputedStyle(e).cursor)).toBe('pointer')
     await failed.click()
     const detail = page.getByRole('dialog')
+    // the panel reaches the window's right edge: no room kept there for the page's scrollbar
+    await expect
+      .poll(async () => {
+        const box = await detail.boundingBox()
+        return box && Math.round(box.x + box.width) - (await page.evaluate(() => window.innerWidth))
+      })
+      .toBe(0)
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
     await expect(detail).toContainText('3 éléments correspondent')
