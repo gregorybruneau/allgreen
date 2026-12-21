@@ -12,8 +12,11 @@ const groups = computed(() =>
     .map((row) => ({
       ...row,
       files: row.cells.flatMap((cell, i) => {
-        const column = columnLabel(props.grid.columns[i]!, t('devices.desktop'))
-        return cell?.har ? [{ path: cell.har, column, label: `${row.name} (${column})` }] : []
+        const { browser, device } = props.grid.columns[i]!
+        const column = columnLabel({ browser, device }, t('devices.desktop'))
+        // saved under a name that says which plan, browser and device, not all as network.har
+        const name = `${row.slug}-${browser}-${device}`.replace(/[^\w.-]+/g, '-') + '.har'
+        return cell?.har ? [{ path: cell.har, column, name, label: `${row.name} (${column})` }] : []
       }),
     }))
     .filter((g) => g.files.length),
@@ -35,7 +38,7 @@ const groups = computed(() =>
           <span>{{ file.column }}</span>
           <a
             :href="fileUrl(runId, file.path)"
-            download
+            :download="file.name"
             :aria-label="t('report.downloadNetworkOf', { name: file.label })"
             class="text-primary underline"
             >{{ t('report.downloadNetwork') }}</a

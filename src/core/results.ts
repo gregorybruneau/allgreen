@@ -305,7 +305,9 @@ export function toCells(input: {
           : {}),
         ...(status === 'notRun' ? {} : capturesOf(last, steps[plan] ?? [], runDir, secrets)),
         ...(input.filmed && status !== 'notRun' && videosOf(last, runDir)),
-        ...(status !== 'notRun' && harOf(last, runDir)),
+        // a flaky cell: the failed try's network, the one a ticket needs
+        ...(status !== 'notRun' &&
+          harOf(test.results.findLast((r) => r.status !== 'passed') ?? last, runDir)),
         // a repeated run saves a missing reference in its first repetition only
         ...(status === 'passed' && newReferences(tests.flatMap((t) => t.results.at(-1) ?? []))),
       }

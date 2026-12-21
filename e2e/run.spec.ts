@@ -860,7 +860,7 @@ test("a run's network files are offered in its report, passed and failed cells a
     files.getByRole('link', {
       name: 'Download the network file: Place an order (Chromium · Computer)',
     }),
-  ).toHaveAttribute('download', '')
+  ).toHaveAttribute('download', 'checkout-chromium-Desktop.har')
   await expect(links.first()).toHaveAttribute('href', /network\.har/)
   await checkA11y(page)
 
