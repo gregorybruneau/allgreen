@@ -17,7 +17,7 @@ const readme = (names: string[], looks: boolean): string =>
     '## Install',
     '',
     '```sh',
-    'npm i -D @playwright/test@1.65.1',
+    'npm i -D @playwright/test@1.66.1',
     'npx playwright install',
     '```',
     '',

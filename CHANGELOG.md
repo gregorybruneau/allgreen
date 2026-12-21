@@ -10,7 +10,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Playwright 1.66.1, with newer browsers (Chromium 161, Firefox 162, WebKit 27.2) and security fixes in its dependencies. After the update, download the browsers again, once: the **Browsers** page in the app, or `allgreen install-browsers`.
 - The documentation's menu shows its sections folded, except **Start here** and the section of the page you read.
+
+### Fixed
+
+- WebKit on macOS uses the browser's language set in the project settings exactly, region included (`ja-JP` no longer becomes `ja`).
 
 ## [0.4.0] - 2026-12-08
 

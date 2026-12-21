@@ -45,7 +45,7 @@ Secret **values** are never exported. Each secret becomes a setting the develope
 Hand the folder to a developer. They need Node, then:
 
 ```sh
-npm i -D @playwright/test@1.65.1
+npm i -D @playwright/test@1.66.1
 npx playwright install
 npx playwright test
 ```

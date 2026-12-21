@@ -3,7 +3,7 @@ import type { RecordedAction } from './recorded.js'
 
 type Sink = (page: Page, action: unknown, code: string) => void
 
-/** The non-public part of Playwright's `BrowserContext` the recorder uses (Playwright 1.65.1). */
+/** The non-public part of Playwright's `BrowserContext` the recorder uses (Playwright 1.66.1). */
 type RecordingContext = {
   _startRecording(
     params: { language: 'jsonl' },
