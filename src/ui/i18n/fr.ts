@@ -186,7 +186,7 @@ export default {
     failed: '{n} plan en échec | {n} plans en échec',
     notRun: '{n} plan non lancé | {n} plans non lancés',
     flaky:
-      '{n} plan n’a réussi qu’au second essai\u00a0: il marche, mais pas de façon fiable. | {n} plans n’ont réussi qu’au second essai\u00a0: ils marchent, mais pas de façon fiable.',
+      '{n} plan n’a réussi qu’au second essai\u00a0: il fonctionne, mais pas de façon fiable. | {n} plans n’ont réussi qu’au second essai\u00a0: ils fonctionnent, mais pas de façon fiable.',
     interrupted: 'Interrompue',
     interruptedText:
       'Cette exécution s’est arrêtée avant la fin, peut-être parce qu’Allgreen a été fermé. Relancez-la depuis la page Plans.',
@@ -233,7 +233,7 @@ export default {
     step: 'Étape {n}\u00a0: {phrase}',
     unknownStep: 'L’étape en échec n’a pas pu être identifiée.',
     flaky:
-      'Ce plan a échoué une fois ici, puis réussi au second essai. Il marche, mais pas de façon fiable\u00a0: le site est peut-être lent, ou une étape demande un élément plus précis.',
+      'Ce plan a échoué une fois ici, puis réussi au second essai. Il fonctionne, mais pas de façon fiable\u00a0: le site est peut-être lent, ou une étape demande un élément plus précis.',
     raw: 'Premières lignes de l’erreur',
     screenshot: 'La page au moment de l’échec',
     trace: 'Télécharger la trace',

@@ -55,7 +55,7 @@ Certaines parties d’une page sont une autre page intégrée à l’intérieur�
 - **Dans un cadre intégré, par son titre** : tapez le **Titre du cadre**.
 - **Dans un cadre intégré, par sa position** : tapez **Quel cadre (1 = le premier de la page)**.
 
-## Conseils pour des étapes qui continuent de marcher
+## Conseils pour des étapes qui continuent de fonctionner
 
 Un plan devrait toujours réussir quand le site change un peu. Choisissez la façon de reconnaître un élément qu’utiliserait un visiteur, parce que c’est celle qui change le moins :
 

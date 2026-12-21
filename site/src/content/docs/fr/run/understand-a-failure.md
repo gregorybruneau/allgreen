@@ -1,6 +1,6 @@
 ---
 title: Comprendre un échec
-description: Lisez un résultat en échec, trouvez ce qui n’a pas marché, et corrigez le plan ou signalez le bug.
+description: Lisez un résultat en échec, trouvez ce qui n’a pas fonctionné, et corrigez le plan ou signalez le bug.
 sidebar:
   order: 2
 ---

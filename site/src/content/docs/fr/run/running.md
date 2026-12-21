@@ -81,7 +81,7 @@ Si le projet a **Réduire les animations** activé, les vidéos ne montreront pa
 
 Un plan qui échoue garde toujours son réseau : chaque requête envoyée par la page et chaque réponse reçue, avec leur contenu et leur durée, dans un fichier `.har`. Dans le détail de l’échec, **Télécharger le fichier réseau (.har)** est à côté de la trace, prêt à joindre à un ticket pour les développeurs, même pour un échec qu’on n’arrive pas à reproduire.
 
-Cochez **Garder aussi le réseau des plans réussis (fichier .har)** pour le garder pour chaque plan, et comparer un échec avec une exécution qui marche. Cela marche avec toutes les façons de lancer ci-dessus : filmez un plan et gardez son réseau, et un ticket a les deux. Pour tous les plans d’un coup, la même case est dans le menu à côté de **Lancer tout** dans la page **Plans** : cochez-la, puis choisissez **Lancer tout** ou une façon du menu.
+Cochez **Garder aussi le réseau des plans réussis (fichier .har)** pour le garder pour chaque plan, et comparer un échec avec une exécution qui fonctionne. Cela fonctionne avec toutes les façons de lancer ci-dessus : filmez un plan et gardez son réseau, et un ticket a les deux. Pour tous les plans d’un coup, la même case est dans le menu à côté de **Lancer tout** dans la page **Plans** : cochez-la, puis choisissez **Lancer tout** ou une façon du menu.
 
 La partie **Fichiers réseau** du rapport liste tous les fichiers : un **Télécharger le fichier réseau** par plan, navigateur et appareil. Les outils de développement d’un navigateur l’ouvrent (dans Chrome, Firefox ou Edge, l’onglet **Réseau**, puis importer), comme la plupart des outils de ticket et de support. Une page pleine de photos pèse environ 7 Mo par visite, un plan peut donc faire un fichier de quelques dizaines de Mo ; la page **Exécutions** montre la place prise par chaque exécution, et supprime les anciennes.
 
@@ -109,7 +109,7 @@ Pour tester votre site dans une autre langue ou un autre fuseau horaire, ou en m
 
 ## Résultats instables
 
-Un plan qui a échoué une fois, puis réussi à une nouvelle tentative, affiche **Réussi, instable**. Il marche, mais pas de façon fiable. Le rapport les compte : « 1 plan n’a réussi qu’au second essai ».
+Un plan qui a échoué une fois, puis réussi à une nouvelle tentative, affiche **Réussi, instable**. Il fonctionne, mais pas de façon fiable. Le rapport les compte : « 1 plan n’a réussi qu’au second essai ».
 
 Causes fréquentes :
 
