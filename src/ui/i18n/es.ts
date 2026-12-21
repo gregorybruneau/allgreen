@@ -203,8 +203,11 @@ export default {
       'Cada plan tal como se jugó, en cada navegador y dispositivo, para comprobar a simple vista que todo se muestra y se mueve como debe.',
     downloadVideo: 'Descargar el vídeo',
     network: 'Archivos de red',
-    networkHelp:
-      'Cada petición y cada respuesta de cada página, en un archivo .har: adjúntalo a una incidencia. Las herramientas para desarrolladores de un navegador lo abren. Puede contener lo que se escribió, contraseñas incluidas: compártelo solo con personas de confianza.',
+    networkFailed:
+      'Los planes que fallan guardan cada petición y cada respuesta de la página, en un archivo .har.',
+    networkAll: 'Cada plan guarda cada petición y cada respuesta de la página, en un archivo .har.',
+    networkWarning:
+      'Puede contener lo que se escribió, contraseñas incluidas: compártelo solo con personas de confianza.',
     downloadNetwork: 'Descargar el archivo de red',
     downloadNetworkOf: 'Descargar el archivo de red: {name}',
     captures: 'Capturas',
@@ -900,7 +903,7 @@ export default {
       'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
     har: 'Guardar también la red de los planes que pasan (archivo .har)',
     harHelp:
-      'Un plan que falla siempre guarda cada petición y cada respuesta de la página, para adjuntar a una incidencia para los desarrolladores. Márcalo para guardarlas también de los planes que pasan, para comparar. El archivo puede contener lo que se escribió, contraseñas incluidas',
+      'Un plan que falla siempre guarda cada petición y cada respuesta de la página. Márcalo para guardarlas también de los planes que pasan, para comparar. El archivo puede contener lo que se escribió, contraseñas incluidas',
     harAll: 'Guardar también la red de los planes que pasan',
     reducedMotion:
       'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',

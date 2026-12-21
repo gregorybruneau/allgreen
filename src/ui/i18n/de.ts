@@ -209,8 +209,11 @@ export default {
       'Jeder Plan so, wie er gespielt wurde, auf jedem Browser und Gerät, um mit dem Auge zu prüfen, dass alles richtig erscheint und sich richtig bewegt.',
     downloadVideo: 'Video herunterladen',
     network: 'Netzwerkdateien',
-    networkHelp:
-      'Jede Anfrage und Antwort jeder Seite, als .har-Datei: Hängen Sie sie an ein Ticket an. Die Entwicklertools eines Browsers öffnen sie. Sie kann Eingetipptes enthalten, auch Passwörter: Teilen Sie sie nur mit Personen, denen Sie vertrauen.',
+    networkFailed:
+      'Fehlgeschlagene Pläne behalten jede Anfrage und Antwort der Seite, in einer .har-Datei.',
+    networkAll: 'Jeder Plan behält jede Anfrage und Antwort der Seite, in einer .har-Datei.',
+    networkWarning:
+      'Sie kann Eingetipptes enthalten, auch Passwörter: Teilen Sie sie nur mit Personen, denen Sie vertrauen.',
     downloadNetwork: 'Netzwerkdatei herunterladen',
     downloadNetworkOf: 'Netzwerkdatei herunterladen: {name}',
     captures: 'Bildschirmfotos',
@@ -917,7 +920,7 @@ export default {
       'Ein Punkt folgt in den Videos der Maus und wird bei jedem Klick größer; auf einem Telefon oder Tablet ein Finger. Bildschirmfotos und Aussehensprüfungen zeigen ihn nie',
     har: 'Auch das Netzwerk erfolgreicher Pläne behalten (.har-Datei)',
     harHelp:
-      'Ein fehlgeschlagener Plan behält immer jede Anfrage und Antwort der Seite, für ein Ticket an die Entwickler. Ankreuzen, um sie auch für erfolgreiche Pläne zu behalten, zum Vergleichen. Die Datei kann Eingetipptes enthalten, auch Passwörter',
+      'Ein fehlgeschlagener Plan behält immer jede Anfrage und Antwort der Seite. Ankreuzen, um sie auch für erfolgreiche Pläne zu behalten, zum Vergleichen. Die Datei kann Eingetipptes enthalten, auch Passwörter',
     harAll: 'Auch das Netzwerk erfolgreicher Pläne behalten',
     reducedMotion:
       'Bei diesem Projekt ist „Bewegung reduzieren“ in den Einstellungen aktiv: Die Videos werden die Animationen nicht zeigen.',

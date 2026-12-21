@@ -908,7 +908,24 @@ test("a run's network files are offered in its report, passed and failed cells a
     }),
   ).toHaveAttribute('download', 'checkout-chromium-Desktop.har')
   await expect(links.first()).toHaveAttribute('href', /network\.har/)
+  // a passed plan has its file: the run kept every plan's
+  await expect(files).toContainText(
+    'Every plan keeps every request and answer of the page, in a .har file.',
+  )
+  await expect(files).toContainText('passwords too: share it only with people you trust.')
+  // each line says its result: why it is there
+  await expect(files.getByRole('listitem')).toHaveText([
+    /^Chromium · Computer · Passed\s*Download/,
+    /^Chromium · Computer · Failed\s*Download/,
+  ])
   await checkA11y(page)
+
+  // failed plans only: said so
+  cells = [cell('checkout', 'passed'), cell('login', 'failed', 'artifacts/b/network.har')]
+  await page.reload()
+  await expect(files).toContainText(
+    'Failed plans keep every request and answer of the page, in a .har file.',
+  )
 
   // a run that did not record the network: no such part
   cells = [cell('checkout', 'passed')]

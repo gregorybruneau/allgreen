@@ -207,8 +207,12 @@ export default {
       'Chaque plan tel qu’il a été joué, sur chaque navigateur et appareil, pour vérifier à l’œil que tout s’affiche et bouge comme il faut.',
     downloadVideo: 'Télécharger la vidéo',
     network: 'Fichiers réseau',
-    networkHelp:
-      'Chaque requête et chaque réponse de chaque page, dans un fichier .har : joignez-le à un ticket. Les outils de développement d’un navigateur l’ouvrent. Il peut contenir ce qui a été tapé, mots de passe compris : ne le partagez qu’avec des personnes de confiance.',
+    networkFailed:
+      'Les plans en échec gardent chaque requête et chaque réponse de la page, dans un fichier .har.',
+    networkAll:
+      'Chaque plan garde chaque requête et chaque réponse de la page, dans un fichier .har.',
+    networkWarning:
+      'Il peut contenir ce qui a été tapé, mots de passe compris : ne le partagez qu’avec des personnes de confiance.',
     downloadNetwork: 'Télécharger le fichier réseau',
     downloadNetworkOf: 'Télécharger le fichier réseau : {name}',
     captures: 'Captures',
@@ -914,7 +918,7 @@ export default {
       'Un point suit la souris sur les vidéos et grossit à chaque clic\u00a0; sur un téléphone ou une tablette, un doigt. Les captures et les comparaisons d’apparence ne le montrent jamais',
     har: 'Garder aussi le réseau des plans réussis (fichier .har)',
     harHelp:
-      'Un plan qui échoue garde toujours chaque requête et chaque réponse de la page, à joindre à un ticket pour les développeurs. Cochez pour les garder aussi pour les plans réussis, pour comparer. Le fichier peut contenir ce qui a été tapé, mots de passe compris',
+      'Un plan qui échoue garde toujours chaque requête et chaque réponse de la page. Cochez pour les garder aussi pour les plans réussis, pour comparer. Le fichier peut contenir ce qui a été tapé, mots de passe compris',
     harAll: 'Garder aussi le réseau des plans réussis',
     reducedMotion:
       'Ce projet a «\u00a0Réduire les animations\u00a0» activé, dans ses réglages\u00a0: les vidéos ne montreront pas les animations.',
