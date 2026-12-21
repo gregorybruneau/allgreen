@@ -315,7 +315,7 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs$/,
     async ({ runs, dir }, _, body, res) => {
-      const { plans, locale, repeat, watch, everyStep, film } = await body()
+      const { plans, locale, repeat, watch, everyStep, film, har } = await body()
       if (!isLocale(locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
       if (
@@ -346,6 +346,8 @@ const routes: Route<Ctx>[] = [
           'badRequest',
           'A filmed run is not repeated, watched or shot at each step',
         )
+      if (har !== undefined && har !== true)
+        throw new HttpError(400, 'badRequest', '"har" must be true when given')
       if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
@@ -361,6 +363,7 @@ const routes: Route<Ctx>[] = [
             ...(watch !== undefined && { watch: watch as Watch }),
             ...(everyStep && { everyStep: true as const }),
             ...(film !== undefined && { film: { pointer: (film as Film).pointer } }),
+            ...(har && { har: true as const }),
             // a step-by-step run's steps ask this server, as this page does
             ...((watch as Watch | undefined)?.stepByStep && {
               gate: {

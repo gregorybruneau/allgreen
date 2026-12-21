@@ -67,10 +67,14 @@ program
     ).conflicts('everyStep'),
   )
   .option('--no-pointer', 'with --film: do not draw the mouse pointer on the videos')
+  .option(
+    '--har',
+    "record each plan's network to a .har file, for a bug ticket (it may hold what was typed, passwords too)",
+  )
   .action(
     async (
       names: string[],
-      o: { lang: Locale; everyStep?: true; film?: true; pointer: boolean },
+      o: { lang: Locale; everyStep?: true; film?: true; pointer: boolean; har?: true },
     ) => {
       if (o.film && (await loadProject(dir)).project.conditions?.reducedMotion)
         process.stderr.write(`${REDUCED_MOTION[o.lang]}\n`)
@@ -79,6 +83,7 @@ program
         locale: o.lang,
         ...(o.everyStep && { everyStep: true as const }),
         ...(o.film && { film: { pointer: o.pointer } }),
+        ...(o.har && { har: true as const }),
         // where the run is, on the error output: the summary below stays alone on the standard one
         onLive: ({ line }) => {
           if (line && !(line.kind === 'step' && line.ms !== undefined))

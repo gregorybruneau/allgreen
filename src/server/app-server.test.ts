@@ -199,6 +199,19 @@ test('a filmed run says whether to draw the pointer, and is never repeated, watc
     ).toBe('badRequest')
 })
 
+test('a run records the network when asked with true', async () => {
+  const { api } = await appServer()
+  const dir = await demo()
+  await api('POST', '/api/app/open', { dir })
+  const header = { 'x-allgreen-project': encodeURIComponent(dir) }
+  for (const har of [false, 'yes', 1, {}])
+    expect(
+      (await api('POST', '/api/runs', { locale: 'en', plans: ['checkout'], har }, header)).body
+        .error,
+      JSON.stringify(har),
+    ).toBe('badRequest')
+})
+
 test('a report is of a run that is done, in a folder given in full, as a web page or a PDF', async () => {
   const shown: string[] = []
   const { api, dataDir, base, server } = await appServer({

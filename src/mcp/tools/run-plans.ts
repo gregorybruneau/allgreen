@@ -23,9 +23,16 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
           'Film each plan on every browser and device, played like a person (smooth scrolling, a mouse that ' +
             'travels, typing letter by letter, a pause after each step): slower; not with everyStep',
         ),
+      har: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also record each plan's network (every request and response) to a .har file per browser and device, " +
+            'for a bug ticket; works with film or everyStep. The file may hold typed passwords: never send its content anywhere',
+        ),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false },
-    run: async ({ runs }, { plans, everyStep, film }) =>
+    run: async ({ runs }, { plans, everyStep, film, har }) =>
       // one way to run at a time, as the app asks
       film && everyStep
         ? jsonResult(
@@ -41,6 +48,7 @@ export const runPlans = ({ onProject, locale }: McpContext): Tool =>
               plans,
               locale: locale(),
               ...(film ? { film } : everyStep && { everyStep }),
+              ...(har && { har: true as const }),
             }),
           }),
   })
