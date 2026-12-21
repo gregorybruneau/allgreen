@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The documentation's menu shows its sections folded, except **Start here** and the section of the page you read.
 
+### Fixed
+
+- A whole-page screenshot taller than WebP allows (16 383 pixels, such as a long page on a phone) is kept as PNG: it no longer shows as an empty picture with WebKit, nor fails its step with Chromium.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
