@@ -54,7 +54,7 @@ Le rapport affiche **Réussi, instable** quand un plan a échoué, puis réussi 
 ## Windows : chemins de fichiers et dossiers longs
 
 - Quand Allgreen demande un **Chemin du dossier**, donnez le chemin complet avec sa lettre de lecteur, par exemple `C:\Sites\shop`.
-- Les noms de plans et de fichiers doivent marcher sur tous les systèmes : pas de `< > : " | ? *`, pas de nom qui finit par un point ou une espace, et pas de noms réservés de Windows comme `CON` ou `NUL`. Les noms qui ne diffèrent que par les majuscules (`CV.pdf` et `cv.pdf`) comptent comme le même fichier.
+- Les noms de plans et de fichiers doivent fonctionner sur tous les systèmes : pas de `< > : " | ? *`, pas de nom qui finit par un point ou une espace, et pas de noms réservés de Windows comme `CON` ou `NUL`. Les noms qui ne diffèrent que par les majuscules (`CV.pdf` et `cv.pdf`) comptent comme le même fichier.
 - L’Explorateur Windows ne sait pas sélectionner un fichier dont le chemin complet fait 260 caractères ou plus. Quand vous affichez une telle capture dans son dossier, Allgreen ouvre le dossier à la place. Pour éviter les chemins longs, gardez vos projets dans un dossier court, comme `C:\Tests\shop`.
 
 ## Où sont gardés mes fichiers ?

@@ -1,5 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { realpath } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Page } from '@playwright/test'
@@ -56,6 +58,8 @@ export async function startServer(
           showWaitMs?: number
           /** Opens the file manager on a run's file (tests stand in another). */
           reveal?: (file: string, folder?: boolean) => void
+          /** Where a run's file the user downloads is saved (tests stand in another): their Downloads folder. */
+          downloads?: string
           /** The latest published version (tests stand in another: they never ask GitHub). */
           latest?: () => Promise<Release | undefined>
         }
@@ -78,7 +82,11 @@ export async function startServer(
   const context = (store: ProjectStore, name?: string, app?: true): Ctx => ({
     dir: store.dir,
     viewers,
-    ...(app && { app, reveal: ('app' in opts && opts.app.reveal) || revealInFolder }),
+    ...(app && {
+      app,
+      reveal: ('app' in opts && opts.app.reveal) || revealInFolder,
+      downloads: ('app' in opts && opts.app.downloads) || join(homedir(), 'Downloads'),
+    }),
     ...(name && { name }),
     store,
     runs: runRegistry(

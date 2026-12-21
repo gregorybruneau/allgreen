@@ -113,8 +113,26 @@ test.describe('with the demo secrets', () => {
 
     await expect(heading(page)).toHaveText('1 plan en échec', { timeout: RUN })
     const failed = row(page, 'Add a product to the cart').getByRole('button', { name: /Échec/ })
+    // it opens a detail: the hand says so
+    expect(await failed.evaluate((e) => getComputedStyle(e).cursor)).toBe('pointer')
+    const titleX = await heading(page).evaluate((h) => h.getBoundingClientRect().x)
     await failed.click()
     const detail = page.getByRole('dialog')
+    // the panel reaches the window's right edge: no room kept there for the page's scrollbar
+    await expect
+      .poll(async () => {
+        const box = await detail.boundingBox()
+        return box && Math.round(box.x + box.width) - (await page.evaluate(() => window.innerWidth))
+      })
+      .toBe(0)
+    // and shows there: the last pixels of the window are the panel's
+    const width = await page.evaluate(() => window.innerWidth)
+    const edge = await page.screenshot({ clip: { x: width - 3, y: 300, width: 1, height: 1 } })
+    const inside = await page.screenshot({ clip: { x: width - 40, y: 300, width: 1, height: 1 } })
+    // and shows there: the window's last pixels look like the inside of the panel
+    expect(edge.equals(inside)).toBe(true)
+    // and the page behind it did not move
+    expect(await heading(page).evaluate((h) => h.getBoundingClientRect().x)).toBe(titleX)
     const phrase = 'Cliquer sur le bouton « Add to cart »'
     await expect(detail).toContainText(phrase)
     await expect(detail).toContainText('3 éléments correspondent')
@@ -130,6 +148,19 @@ test.describe('with the demo secrets', () => {
     await expect(viewer).toBeHidden()
     await expect(detail).toContainText('3 éléments correspondent')
     await expect(detail.getByRole('link', { name: /trace/i })).toHaveAttribute('download', /.zip$/)
+    // the downloads look alike: the same frame as a button
+    const frames = await Promise.all(
+      [/trace/i, /^Télécharger la vidéo/, /fichier réseau/].map((name) =>
+        detail.getByRole('link', { name }).evaluate((e) => getComputedStyle(e).boxShadow),
+      ),
+    )
+    // the app's button frame (a ring), as Open the trace has in the desktop app
+    expect(new Set(frames).size).toBe(1)
+    expect(frames[0]).not.toBe('none')
+    // a failed plan keeps its network, even when not asked: for a ticket
+    await expect(
+      detail.getByRole('link', { name: 'Télécharger le fichier réseau (.har)' }),
+    ).toHaveAttribute('download', /^add-to-cart-chromium-Desktop\.har$/)
     await expect(detail).toContainText('npx playwright show-trace')
     await expect(detail).toContainText('mots de passe compris')
     const video = detail.getByLabel('Vidéo de l’essai en échec')
@@ -784,6 +815,126 @@ test('a filmed run shows a video of every plan, passed ones too', async ({ page,
   await page.reload()
   await expect(heading(page)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Videos' })).toHaveCount(0)
+})
+
+test('the network is recorded with any way of launching, and from the Run all menu', async ({
+  page,
+  app,
+}) => {
+  let sent: unknown
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    sent = route.request().postDataJSON()
+    return route.fulfill({ json: { id: RUN_ID } })
+  })
+  await page.route(runUrl, (route) => route.fulfill({ json: { status: 'running' } }))
+  const dialog = page.getByRole('dialog', { name: 'Run options' })
+  const network = dialog.getByRole('checkbox', {
+    name: 'Keep the network of passed plans too (.har file)',
+  })
+  for (const [mode, how] of [
+    ['Film it, played like a person', { film: { pointer: true } }],
+    ['Repeat it', { repeat: 5 }],
+  ] as const) {
+    await page.goto(app.url)
+    await page.getByRole('link', { name: 'Place an order', exact: true }).click()
+    await page.getByRole('button', { name: 'Run options…' }).click()
+    await dialog.getByRole('radio', { name: mode }).check()
+    await expect(network).not.toBeChecked()
+    await network.check()
+    await checkA11y(page)
+    await dialog.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+    expect(sent).toMatchObject({ plans: ['checkout'], ...how, har: true })
+  }
+
+  // every plan: a box in the Run all menu, for Run all and the menu's other ways alike
+  await page.goto(app.url)
+  const more = page.getByRole('button', { name: 'More run options' })
+  const keep = page.getByRole('menuitemcheckbox', { name: 'Keep the network of passed plans too' })
+  await more.click()
+  await expect(keep).not.toBeChecked()
+  await keep.click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Run all' }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toEqual(expect.objectContaining({ har: true }))
+  expect(sent).not.toHaveProperty('plans')
+  // not kept from one visit to the next, like the box of Run options
+  await page.goto(app.url)
+  await more.click()
+  await expect(keep).not.toBeChecked()
+  await keep.click()
+  await expect(keep).toBeChecked()
+  await checkA11y(page)
+  await page.getByRole('menuitem', { name: 'Film each plan, played like a person' }).click()
+  await expect(page).toHaveURL(new RegExp(`/runs/${RUN_ID}$`))
+  expect(sent).toMatchObject({ film: { pointer: true }, har: true })
+})
+
+test("a run's network files are offered in its report, passed and failed cells alike", async ({
+  page,
+  app,
+}) => {
+  const cell = (plan: string, status: string, har?: string) => ({
+    plan,
+    browser: 'chromium',
+    device: 'Desktop',
+    status,
+    durationMs: 1,
+    ...(har && { har }),
+  })
+  const result = (cells: unknown[]) => ({
+    status: 'done',
+    version: 1,
+    id: RUN_ID,
+    startedAt: '2026-01-01T00:00:00.000Z',
+    finishedAt: '2026-01-01T00:00:05.000Z',
+    projectName: 'Demo shop',
+    cells,
+    summary: { passed: 1, failed: 1, flaky: 0, notRun: 0, notApplicable: 0, ok: false },
+  })
+  let cells: unknown[] = [
+    cell('checkout', 'passed', 'artifacts/a/network.har'),
+    cell('login', 'failed', 'artifacts/b/network.har'),
+  ]
+  await page.route(runUrl, (route) => route.fulfill({ json: result(cells) }))
+  await page.goto(app.url)
+  await expect(heading(page)).toHaveText('Plans')
+  await page.goto(new URL(`/runs/${RUN_ID}`, page.url()).href)
+  const files = page.getByRole('region', { name: 'Network files' })
+  const links = files.getByRole('link', { name: /Download the network file/ })
+  await expect(links).toHaveCount(2)
+  await expect(
+    files.getByRole('link', {
+      name: 'Download the network file: Place an order (Chromium · Computer)',
+    }),
+  ).toHaveAttribute('download', 'checkout-chromium-Desktop.har')
+  await expect(links.first()).toHaveAttribute('href', /network\.har/)
+  // a passed plan has its file: the run kept every plan's
+  await expect(files).toContainText(
+    'Every plan keeps every request and answer of the page, in a .har file.',
+  )
+  await expect(files).toContainText('passwords too: share it only with people you trust.')
+  // each line says its result: why it is there
+  await expect(files.getByRole('listitem')).toHaveText([
+    /^Chromium · Computer · Passed\s*Download/,
+    /^Chromium · Computer · Failed\s*Download/,
+  ])
+  await checkA11y(page)
+
+  // failed plans only: said so
+  cells = [cell('checkout', 'passed'), cell('login', 'failed', 'artifacts/b/network.har')]
+  await page.reload()
+  await expect(files).toContainText(
+    'Failed plans keep every request and answer of the page, in a .har file.',
+  )
+
+  // a run that did not record the network: no such part
+  cells = [cell('checkout', 'passed')]
+  await page.reload()
+  await expect(heading(page)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Network files' })).toHaveCount(0)
 })
 
 test('a screenshot opens whole, a phone one too, and zooms in and back', async ({ page, app }) => {

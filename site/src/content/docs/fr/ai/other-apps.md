@@ -45,7 +45,7 @@ Répétez `--project` avec un autre dossier pour donner plusieurs projets. Si vo
 
 Sous Windows (hors WSL), si votre app n’arrive pas à démarrer `npx` (c’est le cas de Claude Code), utilisez `cmd` comme commande, et `/c npx -y allgreen mcp --project …` comme arguments.
 
-## Vérifier que ça marche
+## Vérifier que ça fonctionne
 
 Avec l’application Allgreen ouverte (si vous l’utilisez), demandez à votre IA : « Liste mes projets Allgreen ». Elle doit répondre avec vos projets.
 

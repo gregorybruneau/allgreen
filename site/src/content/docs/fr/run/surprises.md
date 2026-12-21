@@ -17,7 +17,7 @@ Certaines choses peuvent arriver sur n’importe quelle page, à tout moment : 
 
 Vous décrivez l’un et l’autre de la même façon que l’élément d’une étape (voir [le guide sur les éléments](/allgreen/fr/write/elements/)).
 
-Désormais, dans chaque plan, sur chaque navigateur et appareil : chaque fois que cette bannière gêne avant qu’une étape agisse sur la page, Allgreen clique d’abord sur le bouton de fermeture, puis poursuit l’étape. Si la bannière n’apparaît jamais, rien ne se passe, et le plan n’échoue pas. Cela marche aussi dans un onglet qu’un clic a ouvert.
+Désormais, dans chaque plan, sur chaque navigateur et appareil : chaque fois que cette bannière gêne avant qu’une étape agisse sur la page, Allgreen clique d’abord sur le bouton de fermeture, puis poursuit l’étape. Si la bannière n’apparaît jamais, rien ne se passe, et le plan n’échoue pas. Cela fonctionne aussi dans un onglet qu’un clic a ouvert.
 
 Chacune apparaît comme une carte, **Bannière 1**, **Bannière 2**… Vous pouvez en ajouter jusqu’à 10. Pour en retirer une, cliquez sur le bouton de suppression de sa carte.
 

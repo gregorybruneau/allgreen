@@ -85,6 +85,8 @@ export function runRegistry(
       everyStep?: true
       /** Each plan filmed, played like a person. */
       film?: Film
+      /** Each plan's network recorded to a `.har` file. */
+      har?: true
     }): Promise<string> {
       if (running) throw new RunInProgressError(running)
       const id = newRunId()

@@ -201,6 +201,14 @@ export default {
     videosHelp:
       'Ogni piano così come è stato eseguito, su ogni browser e dispositivo, per controllare a occhio che tutto si mostri e si muova come deve.',
     downloadVideo: 'Scaricare il video',
+    network: 'File di rete',
+    networkFailed:
+      'I piani non riusciti conservano ogni richiesta e ogni risposta della pagina, in un file .har.',
+    networkAll: 'Ogni piano conserva ogni richiesta e ogni risposta della pagina, in un file .har.',
+    networkWarning:
+      'Può contenere ciò che è stato digitato, password comprese: condividilo solo con persone di fiducia.',
+    downloadNetwork: 'Scarica il file di rete',
+    downloadNetworkOf: 'Scarica il file di rete: {name}',
     captures: 'Screenshot',
     plan: 'Piano',
     naHelp: 'Firefox non emula i dispositivi mobili',
@@ -234,6 +242,7 @@ export default {
     traceHelp: 'Per uno sviluppatore, per rivedere l’esecuzione passo dopo passo:',
     video: 'Video del tentativo non riuscito',
     downloadVideo: 'Scarica il video',
+    network: 'Scarica il file di rete (.har)',
   },
   plans: {
     lastPassed: 'Riuscito il {date}',
@@ -896,10 +905,18 @@ export default {
     pointer: 'Mostrare il puntatore',
     pointerHelp:
       'Un punto segue il mouse nei video e si ingrandisce a ogni clic; su un telefono o un tablet, un dito. Screenshot e confronti dell’aspetto non lo mostrano mai',
+    har: 'Conserva anche la rete dei piani riusciti (file .har)',
+    harHelp:
+      'Un piano che non riesce conserva sempre ogni richiesta e ogni risposta della pagina. Spunta per conservarle anche per i piani riusciti, per confrontare. Il file può contenere ciò che è stato digitato, password comprese',
+    harAll: 'Conserva anche la rete dei piani riusciti',
     reducedMotion:
       'Questo progetto ha «Riduci le animazioni» attivo nelle impostazioni: i video non mostreranno le animazioni.',
     run: 'Esegui',
     cancel: 'Annulla',
+  },
+  download: {
+    saved: 'Salvato in Download: {name}',
+    failed: 'Non è stato possibile salvare il file in Download',
   },
   viewer: {
     view: 'Mostra {name}',

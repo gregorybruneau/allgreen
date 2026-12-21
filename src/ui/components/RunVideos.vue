@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fileUrl } from '../api.js'
 import { columnLabel, type Grid } from '../lib/grid.js'
+import DownloadButton from './DownloadButton.vue'
 
 const props = defineProps<{ runId: string; grid: Grid }>()
 const { t } = useI18n()
@@ -14,6 +15,12 @@ const groups = computed(() =>
       videos: row.cells.flatMap((cell, i) =>
         (cell?.videos ?? []).map((path, n, all) => ({
           path,
+          // saved under a name that says which plan, browser, device (and page)
+          name:
+            `${row.slug}-${props.grid.columns[i]!.browser}-${props.grid.columns[i]!.device}${all.length > 1 ? `-${n + 1}` : ''}`.replace(
+              /[^\w.-]+/g,
+              '-',
+            ) + '.webm',
           label: `${row.name} (${columnLabel(props.grid.columns[i]!, t('devices.desktop'))}${all.length > 1 ? `, ${n + 1}/${all.length}` : ''})`,
         })),
       ),
@@ -39,9 +46,13 @@ const groups = computed(() =>
           ></video>
           <figcaption class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
             <span>{{ video.label }}</span>
-            <a :href="fileUrl(runId, video.path)" download class="text-primary underline">{{
-              t('report.downloadVideo')
-            }}</a>
+            <DownloadButton
+              :run-id="runId"
+              :file="video.path"
+              :name="video.name"
+              :label="t('report.downloadVideo')"
+              variant="link"
+            />
           </figcaption>
         </figure>
       </div>

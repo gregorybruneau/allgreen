@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Une **vérification** est une étape qui réussit ou échoue. C’est ainsi qu’un plan vous dit que votre site marche : « le message de confirmation est affiché », « le panier indique 2 articles », « l’adresse se termine par /merci ».
+Une **vérification** est une étape qui réussit ou échoue. C’est ainsi qu’un plan vous dit que votre site fonctionne : « le message de confirmation est affiché », « le panier indique 2 articles », « l’adresse se termine par /merci ».
 
 Pour en ajouter une, choisissez **Ajouter une étape**, puis l’une des trois familles sous **Vérifier** :
 

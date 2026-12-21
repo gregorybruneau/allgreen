@@ -1,8 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
-import { basename, isAbsolute, join } from 'node:path'
+import { basename, extname, isAbsolute, join } from 'node:path'
 import { devices } from '@playwright/test'
 import { z } from 'zod'
 import { BrowserInstallError, type BrowserTools } from '../core/browsers.js'
@@ -139,6 +139,8 @@ export type Ctx = {
   app?: true
   /** Opens the file manager on a file (the desktop app only). */
   reveal?: (file: string, folder?: boolean) => void
+  /** Where the desktop app saves a run's file the user downloads (their Downloads folder). */
+  downloads?: string
   /** The trace viewers opened from this server (shared by its projects): closed with it. */
   viewers: Set<ChildProcess>
   dir: string
@@ -146,7 +148,7 @@ export type Ctx = {
   store: ProjectStore
   runs: ReturnType<typeof runRegistry>
   recording: Recording
-  /** The zip the plans were last exported to: the one file "Show in its folder" may show after an export. */
+  /** The file last exported or saved to Downloads: the one file "Show in its folder" may show after it. */
   exportedTo?: string
 }
 
@@ -315,7 +317,7 @@ const routes: Route<Ctx>[] = [
     'POST',
     /^\/api\/runs$/,
     async ({ runs, dir }, _, body, res) => {
-      const { plans, locale, repeat, watch, everyStep, film } = await body()
+      const { plans, locale, repeat, watch, everyStep, film, har } = await body()
       if (!isLocale(locale))
         throw new HttpError(400, 'badRequest', `"locale" must be one of ${LOCALES.join(', ')}`)
       if (
@@ -346,6 +348,8 @@ const routes: Route<Ctx>[] = [
           'badRequest',
           'A filmed run is not repeated, watched or shot at each step',
         )
+      if (har !== undefined && har !== true)
+        throw new HttpError(400, 'badRequest', '"har" must be true when given')
       if (watch !== undefined) await checkWatch(dir, plans, watch, repeat)
       if (
         plans !== undefined &&
@@ -361,6 +365,7 @@ const routes: Route<Ctx>[] = [
             ...(watch !== undefined && { watch: watch as Watch }),
             ...(everyStep && { everyStep: true as const }),
             ...(film !== undefined && { film: { pointer: (film as Film).pointer } }),
+            ...(har && { har: true as const }),
             // a step-by-step run's steps ask this server, as this page does
             ...((watch as Watch | undefined)?.stepByStep && {
               gate: {
@@ -564,6 +569,38 @@ const routes: Route<Ctx>[] = [
       if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
       reveal(join(store.runsDir, id ?? '', file))
       return { status: 202, body: {} }
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/runs\/([^/]+)\/save$/,
+    async (ctx, [id], body) => {
+      // the desktop app's window cannot say where a download went: it saves to Downloads, then can show it
+      const { store, downloads } = ctx
+      if (!downloads || !RUN_ID.test(id ?? '')) throw new HttpError(404, 'notFound', 'No such run')
+      const b = await body()
+      const file = str(b, 'file')
+      const named = await readRun(store, id ?? '').then(runFiles, (): string[] => [])
+      if (!named.includes(file)) throw new HttpError(404, 'notFound', 'No such file')
+      // a plain name of the same kind as the file: never a path, never another kind of file
+      const name = str(b, 'name')
+      if (!/^[\w.-]+$/.test(name) || name.startsWith('.') || extname(name) !== extname(file))
+        throw new HttpError(400, 'badRequest', '"name" must be a plain file name of the same kind')
+      await mkdir(downloads, { recursive: true })
+      const stem = name.slice(0, -extname(name).length)
+      let saved = join(downloads, name)
+      for (
+        let n = 1;
+        await stat(saved).then(
+          () => true,
+          () => false,
+        );
+        n++
+      )
+        saved = join(downloads, `${stem} (${n})${extname(name)}`)
+      await copyFile(join(store.runsDir, id ?? '', file), saved)
+      ctx.exportedTo = saved
+      return { body: { name: basename(saved) } }
     },
   ],
   [

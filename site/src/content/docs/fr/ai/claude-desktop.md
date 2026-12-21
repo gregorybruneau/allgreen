@@ -41,7 +41,7 @@ Si vous préférez ne pas installer d’extension :
    Si le fichier a déjà une section `mcpServers`, ajoutez seulement la partie `"allgreen": {…}` à l’intérieur.
 4. Redémarrez Claude Desktop.
 
-## Vérifier que ça marche
+## Vérifier que ça fonctionne
 
 Avec l’application Allgreen ouverte, demandez à Claude : « Liste mes projets Allgreen ». Il doit répondre avec les projets que vous voyez dans l’application.
 

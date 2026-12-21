@@ -202,6 +202,14 @@ export default {
     videosHelp:
       'Cada plan tal como se jugó, en cada navegador y dispositivo, para comprobar a simple vista que todo se muestra y se mueve como debe.',
     downloadVideo: 'Descargar el vídeo',
+    network: 'Archivos de red',
+    networkFailed:
+      'Los planes que fallan guardan cada petición y cada respuesta de la página, en un archivo .har.',
+    networkAll: 'Cada plan guarda cada petición y cada respuesta de la página, en un archivo .har.',
+    networkWarning:
+      'Puede contener lo que se escribió, contraseñas incluidas: compártelo solo con personas de confianza.',
+    downloadNetwork: 'Descargar el archivo de red',
+    downloadNetworkOf: 'Descargar el archivo de red: {name}',
     captures: 'Capturas',
     plan: 'Plan',
     naHelp: 'Firefox no emula móviles',
@@ -235,6 +243,7 @@ export default {
     traceHelp: 'Para un desarrollador, para repetir la ejecución paso a paso:',
     video: 'Vídeo del intento fallido',
     downloadVideo: 'Descargar el vídeo',
+    network: 'Descargar el archivo de red (.har)',
   },
   plans: {
     lastPassed: 'Correcto el {date}',
@@ -892,10 +901,18 @@ export default {
     pointer: 'Mostrar el puntero',
     pointerHelp:
       'Un punto sigue al ratón en los vídeos y crece en cada clic; en un teléfono o una tableta, un dedo. Las capturas y las comparaciones de aspecto nunca lo muestran',
+    har: 'Guardar también la red de los planes que pasan (archivo .har)',
+    harHelp:
+      'Un plan que falla siempre guarda cada petición y cada respuesta de la página. Márcalo para guardarlas también de los planes que pasan, para comparar. El archivo puede contener lo que se escribió, contraseñas incluidas',
+    harAll: 'Guardar también la red de los planes que pasan',
     reducedMotion:
       'Este proyecto tiene «Reducir el movimiento» activado en sus ajustes: los vídeos no mostrarán las animaciones.',
     run: 'Ejecutar',
     cancel: 'Cancelar',
+  },
+  download: {
+    saved: 'Guardado en Descargas: {name}',
+    failed: 'No se pudo guardar el archivo en Descargas',
   },
   viewer: {
     view: 'Ver {name}',

@@ -86,6 +86,7 @@ Lance une exécution en arrière-plan et répond aussitôt avec l’identifiant 
 - **Facultatif :** les **plans** à lancer, par slug. Sans cela, tous les plans sont lancés. Le plan de connexion du projet est toujours lancé aussi.
 - **Facultatif :** **everyStep**, pour prendre une capture après chaque étape, pour un rapport à envoyer. Plus lent.
 - **Facultatif :** **film**, avec **pointer** à vrai ou faux, pour filmer chaque plan joué comme par une personne (défilement doux, souris qui se déplace, frappe lettre par lettre, une pause après chaque étape), réussi ou non. Plus lent. Pas avec **everyStep**.
+- **Facultatif :** **har**, pour garder le réseau de chaque plan dans un fichier `.har`, plans réussis compris (un plan échoué le garde toujours), pour comparer. Fonctionne avec **film** et **everyStep**.
 
 Chaque plan s’exécute sur chaque navigateur et appareil du projet. Une seule exécution à la fois par projet : tant qu’une exécution est en cours, une nouvelle est refusée. Une exécution ne démarre pas quand un secret n’a pas de valeur, qu’un navigateur manque ou qu’un fichier à envoyer manque ; l’IA est alors informée de ce qu’elle doit vous demander, par exemple de définir le secret dans la page **Secrets**.
 
@@ -97,7 +98,7 @@ Chaque plan s’exécute sur chaque navigateur et appareil du projet. Une seule 
 
 ### `get_run`
 
-Donne l’état d’une exécution : toujours en cours (avec les secondes écoulées depuis son lancement), n’a pas pu démarrer (et pourquoi), interrompue ou terminée. Une fois terminée : le résumé, et pour chaque plan sur chaque navigateur et appareil, son résultat, ses captures et, s’il a échoué, l’étape en échec et pourquoi. L’emplacement de la capture, de la vidéo et de la trace de l’échec est aussi donné.
+Donne l’état d’une exécution : toujours en cours (avec les secondes écoulées depuis son lancement), n’a pas pu démarrer (et pourquoi), interrompue ou terminée. Une fois terminée : le résumé, et pour chaque plan sur chaque navigateur et appareil, son résultat, ses captures et, s’il a échoué, l’étape en échec et pourquoi. L’emplacement de la capture, de la vidéo et de la trace de l’échec est aussi donné. Un résultat en échec donne aussi l’emplacement de son fichier réseau (chaque résultat, avec **har**) : l’IA ne le lit jamais, il est pour vous, à joindre à un ticket.
 
 - **Besoin :** l’**identifiant de l’exécution**.
 
